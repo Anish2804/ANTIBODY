@@ -10,7 +10,7 @@ from pathlib import Path
 from typing import Any
 
 from antibody.domain.access import Principal
-from antibody.services import jobs, releases
+from antibody.services import jobs, monitoring, releases
 from antibody.services.errors import ServiceError
 from antibody.services.investigation import Investigator
 from antibody.store.db import Database, Tx
@@ -59,6 +59,8 @@ class Worker:
             controller = Principal(CONTROLLER, tenant, frozenset({"release_maintainer"}))
             with self._db.tx() as tx:
                 releases.watch(tx, controller, self._policy.stage)
+            with self._db.tx() as tx:
+                monitoring.check_if_due(tx, tenant, self._policy.drift)
             with self._db.tx() as tx:
                 open_recoveries = tx.execute(
                     "SELECT recovery_id FROM recoveries r JOIN deployments d USING (tenant_id) "

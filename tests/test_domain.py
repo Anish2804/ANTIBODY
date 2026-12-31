@@ -8,6 +8,7 @@ from hypothesis import given
 from hypothesis import strategies as st
 
 from antibody.domain import access, gates, lifecycle, rollout
+from antibody.domain.drift import DriftPolicy, compare
 from antibody.domain.manifest import Bundle
 from antibody.evals import scoring
 
@@ -108,6 +109,22 @@ def test_stage_verdicts() -> None:
     assert rollout.judge(replace(healthy, invalid=2), policy) == ("HALT", "INVALID_OUTPUT_RATE")
     assert rollout.judge(replace(healthy, p95_ms=151.0), policy) == ("HALT", "LATENCY_REGRESSION")
     assert rollout.judge(replace(healthy, p95_ms=None), policy)[0] == "HOLD"
+
+
+def test_drift_compares_users_rather_than_requests() -> None:
+    policy = DriftPolicy(24, 168, 30, 0.15, 0.01, 1000)
+    steady = [(str(u), "en" if u % 5 else "hi") for u in range(150)]
+    assert compare(steady, steady[:50], policy).verdict == "STABLE"
+    moved = [(str(u), "en" if u % 2 else "hi") for u in range(60)]
+    assert compare(steady, moved, policy).verdict == "SHIFTED"
+    # One user sending 200 Hindi requests moves the request mix but not the population.
+    flood = steady[:50] + [("0", "hi")] * 200
+    loud = compare(steady, flood, policy)
+    assert loud.distance is not None
+    assert loud.distance > policy.min_distance
+    assert loud.verdict == "STABLE"
+    assert compare(steady, steady[:29], policy).verdict == "INSUFFICIENT"
+    assert compare(steady, [], policy).verdict == "INSUFFICIENT"
 
 
 def test_roles_are_separated() -> None:

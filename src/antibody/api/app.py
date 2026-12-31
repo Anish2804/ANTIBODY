@@ -31,7 +31,16 @@ from antibody.assistant.pipeline import Assistant, Document, Trace
 from antibody.assistant.runtime import Generator
 from antibody.domain.access import Forbidden, Principal
 from antibody.domain.manifest import Bundle
-from antibody.services import auth, errors, intake, investigation, jobs, patches, releases
+from antibody.services import (
+    auth,
+    errors,
+    intake,
+    investigation,
+    jobs,
+    monitoring,
+    patches,
+    releases,
+)
 from antibody.services.ledger import audit, idempotent
 from antibody.store.db import Database, Tx, one
 
@@ -508,6 +517,14 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
             **{k: v for k, v in row.items() if k not in hidden},
             "window": window, "history": history, "recoveries": recoveries,
         }  # fmt: skip
+
+    @app.get("/v1/drift")
+    def drift(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("report.read")
+        found = monitoring.latest(tx, who.tenant_id)
+        if found is None:
+            raise errors.NotFound("NO_DRIFT_CHECK_YET")
+        return dict(found)
 
     @app.post("/v1/releases", status_code=201)
     def advance(

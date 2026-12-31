@@ -18,6 +18,7 @@ from psycopg.types.json import Jsonb
 
 from antibody.domain import lifecycle
 from antibody.domain.access import Principal
+from antibody.domain.drift import DriftPolicy
 from antibody.domain.gates import GatePolicy
 from antibody.domain.manifest import Bundle
 from antibody.domain.rollout import StagePolicy, StageWindow, in_canary, judge
@@ -36,11 +37,15 @@ NEXT_STAGE = {
 class ReleasePolicy:
     gate: GatePolicy
     stage: StagePolicy
+    drift: DriftPolicy
 
 
 def load_policy(path: Path) -> ReleasePolicy:
     raw = yaml.safe_load(path.read_text())
-    return ReleasePolicy(GatePolicy(raw["version"], **raw["gate"]), StagePolicy(**raw["stage"]))
+    return ReleasePolicy(
+        GatePolicy(raw["version"], **raw["gate"]), StagePolicy(**raw["stage"]),
+        DriftPolicy(**raw["drift"]),
+    )  # fmt: skip
 
 
 @dataclass(frozen=True, slots=True)

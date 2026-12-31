@@ -20,7 +20,16 @@ from antibody.api.app import Service, create_app
 from antibody.assistant.pipeline import Assistant
 from antibody.domain.access import PERMISSIONS, Principal
 from antibody.domain.manifest import Bundle
-from antibody.services import auth, evaluation, intake, investigation, ledger, patches, releases
+from antibody.services import (
+    auth,
+    evaluation,
+    intake,
+    investigation,
+    ledger,
+    monitoring,
+    patches,
+    releases,
+)
 from antibody.services.evaluation import replay_cases
 from antibody.services.jobs import Lease
 from antibody.store.db import Database
@@ -71,7 +80,7 @@ class StubInvestigator(investigation.Investigator):
 
 class World:
     def __init__(self, url: str, tenant: str) -> None:
-        self.tenant, self.stub = tenant, SwitchableStub()
+        self.url, self.tenant, self.stub = url, tenant, SwitchableStub()
         self.db = Database(url, size=6)
         self.evaluator = Database(url, "antibody_evaluator", size=2)
         with psycopg.connect(url) as owner:
@@ -533,6 +542,41 @@ def test_worker_discards_result_when_cancelled_midway(world: World) -> None:
         row = tx.execute("SELECT status FROM jobs WHERE job_id = %s", (job_id,)).fetchone()
     assert row == {"status": "CANCELLED"}
     assert committed == []
+
+
+def test_drift_alert_fires_once_and_separates_input_from_outcome(
+    client: TestClient, world: World
+) -> None:
+    def traffic(prefix: str, text: str, age: str) -> None:
+        with psycopg.connect(world.url) as owner, owner.cursor() as cursor:
+            cursor.executemany(
+                "INSERT INTO runs (tenant_id, run_id, bundle_digest, principal_id, task, input, "
+                "task_time, cohort, state, trace, created_at) VALUES (%s, %s, %s, %s, 'policy', "
+                "%s, '2026-06-05', 'stable', 'COMPLETED', '{\"error\": null}', now() - %s::interval)",
+                [(world.tenant, f"{prefix}{i}", STABLE.digest, f"{prefix}{i}",
+                  json.dumps({"text": text}), age) for i in range(40)],
+            )  # fmt: skip
+
+    def alerts() -> list[str]:
+        with world.db.tx() as tx:
+            rows = tx.execute("SELECT kind FROM events WHERE tenant_id = %s AND kind LIKE 'drift%%' "
+                              "ORDER BY sequence", (world.tenant,)).fetchall()  # fmt: skip
+        return [r["kind"] for r in rows]
+
+    traffic("old", "How long do I have to return it?", "3 days")
+    traffic("new", "How long do I have to return it?", "1 hour")
+    with world.db.tx() as tx:
+        assert monitoring.check(tx, world.tenant, POLICY.drift)["shifted"] == []
+    traffic("hindi", "मुझे इसे कब तक लौटाना होगा कृपया बताइए", "1 hour")
+    world.worker.watch_rollouts()
+    assert alerts() == []  # the previous check is less than an hour old
+    with world.db.tx() as tx:
+        assert monitoring.check(tx, world.tenant, POLICY.drift)["shifted"] == ["script"]
+        monitoring.check(tx, world.tenant, POLICY.drift)
+    assert alerts() == ["drift.detected"]
+    found = Session(client, world, "auditor").get("/v1/drift")
+    assert found["report"]["result"]["verdict"] == "STABLE"
+    assert found["report"]["script"]["kind"] == "input"
 
 
 def test_event_stream_is_ordered_resumable_and_ends_with_the_session(
