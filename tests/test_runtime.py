@@ -69,6 +69,15 @@ def test_swaps_leave_no_trace_of_the_previous_bundle(model: LocalModel, adapter:
     assert model.generate(off, PROMPTS) == plain
 
 
+def test_only_a_real_swap_counts_as_a_load(model: LocalModel, adapter: Bundle) -> None:
+    model.generate(adapter, ["2 + 2 ="])
+    first = model.last_load
+    assert first is not None
+    assert first["bundle"] == adapter.digest
+    model.generate(adapter, ["3 + 3 ="])
+    assert model.last_load is first
+
+
 def test_lending_the_base_does_not_change_it(model: LocalModel, adapter: Bundle) -> None:
     before = model.generate(adapter, PROMPTS)
     with model.exclusive() as fresh:

@@ -806,6 +806,27 @@ def test_health_shows_live_progress_of_a_running_job(
     Session(client, world, "reporter").get("/v1/health", 403)
 
 
+def test_health_separates_reports_from_confirmed_errors(client: TestClient, world: World) -> None:
+    confirmed_incident(client, world)
+    reporter = Session(client, world, "reporter")
+    judge = Session(client, world, "adjudicator")
+    for question, verdict in (
+        (LAMP, "INVALID_FEEDBACK"),
+        ({**LAMP, "task_time": "2026-06-07"}, None),
+    ):
+        run = reporter.post("/v1/runs", question)
+        report = reporter.post("/v1/feedback", {"run_id": run["run_id"], "reason": "WRONG_FIELD"})
+        if verdict:
+            judge.post(f"/v1/incidents/{report['incident_id']}/truth-reviews", {
+                "verdict": verdict, "evidence_ref": "KB-2@1", "rationale": "the answer is right"})  # fmt: skip
+    reporter.post("/v1/runs", {**LAMP, "task_time": "2026-06-08"})
+
+    seen = Session(client, world, "auditor").get("/v1/health")["reports"]
+    assert (seen["answers"], seen["reported"], seen["waiting"]) == (5, 3, 1)
+    assert (seen["confirmed"], seen["not_an_error"], seen["disputed"]) == (1, 1, 0)
+    assert seen["median_seconds_to_verdict"] > 0
+
+
 def test_drift_alert_fires_once_and_separates_input_from_outcome(
     client: TestClient, world: World
 ) -> None:

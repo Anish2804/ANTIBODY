@@ -44,7 +44,9 @@ const REPLIES: Record<string, unknown> = {
       { train_run_id: "t2", method: "retrain", incidents: 1, status: "RUNNING", created_at: AT, steps: null, final_loss: null, outcome: null, reasons: null, benefit_lower: null, breakage_upper: null, critical: null },
     ],
   },
-  "/v1/health": { waiting: { jobs: 0, oldest_seconds: 0 }, running: [], failed: [], traffic: null },
+  "/v1/health": { waiting: { jobs: 0, oldest_seconds: 0 }, running: [], failed: [], traffic: null,
+    reports: { days: 30, answers: 40, reported: 3, confirmed: 1, not_an_error: 1, disputed: 0, waiting: 1, median_seconds_to_verdict: 5400 },
+    model: { bundle: "ab12cd34ef56ab12cd34", seconds: 0.4, at: AT } },
 };
 
 async function open(page: Page, attributed = false) {

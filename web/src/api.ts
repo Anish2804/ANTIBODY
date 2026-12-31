@@ -132,6 +132,11 @@ export interface Health {
   running: { job_id: string; kind: string; status: string; attempts: number; progress: Progress; lease_seconds: number }[];
   failed: { job_id: string; kind: string; status: string; attempts: number; error: string | null; finished_at: string | null }[];
   traffic: { shifted: string[]; checked_at: string } | null;
+  reports: {
+    days: number; answers: number; reported: number; confirmed: number; not_an_error: number;
+    disputed: number; waiting: number; median_seconds_to_verdict: number | null;
+  };
+  model: { bundle: string; seconds: number; at: string } | null;
 }
 
 export interface Job {

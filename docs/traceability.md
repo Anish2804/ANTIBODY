@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 215 |
+| PARTIAL | 213 |
 | BLOCKED | 1 |
-| VERIFIED | 114 |
+| VERIFIED | 116 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -181,7 +181,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S06.L07 | Capture actual model failures under the faulty adapter. Partition by reproduced error, baseline failure already present with the clean model, unaffected plan... | VERIFIED | evidence/experiment.json |  |
 | S06.L08 | Version the dataset using immutable manifests, schema checks, generator commit, seed, parent digests, exact row and group counts, rejected samples, class bal... | PARTIAL | tests/test_ml.py | Row schema and checksums are checked; Parquet streaming and quarantine are not built |
 | S06.L09 | Unify batch and online preprocessing. Track event time and ingestion time separately. Materialize trusted truth only after adjudication. Maintain sample-to-s... | PARTIAL | tests/test_api.py | Missingness, label delay and disputed corrections are not monitored |
-| S06.L10 | Feedback is selected and incomplete. A falling feedback rate cannot establish quality. Evaluate against a stable representative panel, audited samples and de... | PARTIAL | tests/test_api.py | Defect and false-report rates are not shown separately |
+| S06.L10 | Feedback is selected and incomplete. A falling feedback rate cannot establish quality. Evaluate against a stable representative panel, audited samples and de... | VERIFIED | tests/test_api.py;tests/test_runtime.py;web/tests/console.spec.ts |  |
 | S06.P01 | Define an eligible universe using only training records actually seen by the relevant adapter and allowed for investigation. Recover batch lineage and sample... | VERIFIED | tests/test_assistant.py;tests/test_learning.py |  |
 | S06.L11 | Lexical baseline. Compute BM25 using a tested implementation with documented tokenization, k1, b, length normalization and corpus version. Compare retrieval ... | PARTIAL | tests/test_ml.py<br>evidence/experiment.json | Query-only retrieval was not compared with query plus correction |
 | S06.L12 | Dense baseline. Embed eligible records and the same reviewed diagnostic query with the same pinned compatible encoder, normalize and use exact cosine similar... | VERIFIED | tests/test_ml.py<br>evidence/experiment.json |  |
@@ -277,7 +277,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S09.L07 | Patch editor: old/new label or source diff, parent version, changed examples, new conflicts, estimated compute and reviewer statement. Approval is a delibera... | PARTIAL | web/tests/site.spec.ts | Conflicts and compute cost are not previewed |
 | S09.L08 | Training: live job events only when connected, separate raw loss, validation task score, LR, tokens/sec, memory and checkpoint resume. Compare runs by data, ... | PARTIAL | web/tests/console.spec.ts | Runs are compared by method, loss and gate result; tokens per second and memory are not shown |
 | S09.L09 | Release room: paired pass/fail transition table, fix-versus-regression chart, confidence bounds, worst slices, failed gates and stage allocation. Show stable... | PARTIAL | tests/test_api.py;web/tests/console.spec.ts | Shadow differences are listed; there are no historical filters or evidence download |
-| S09.L10 | System health: queue age, failed workers, model load, label lag, alerts, generation latency, cohort assignment, resource pressure and recovery events. Charts... | PARTIAL | tests/test_api.py | Queue, failures, progress and traffic are shown; model load and label lag are not |
+| S09.L10 | System health: queue age, failed workers, model load, label lag, alerts, generation latency, cohort assignment, resource pressure and recovery events. Charts... | VERIFIED | tests/test_api.py;tests/test_runtime.py;web/tests/console.spec.ts |  |
 | S09.L11 | Use 120–200 ms transform/opacity transitions to reveal changed resources, with reduced-motion and pause controls. Batch events per frame, cap chart points, v... | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Rendering cost on the service was not compared |
 | S09.L12 | Include empty, onboarding, skeleton, error, partial, stale, disconnected, reconnecting, unsupported device, offline, degraded, success and recovery states. F... | PARTIAL | web/tests/site.spec.ts | No screen reader session by a person |
 | S09.L13 | Show separate persistent labels for execution location, data origin and evidence freshness. Browser inference on synthetic inputs is real computation on simu... | VERIFIED | web/tests/site.spec.ts |  |

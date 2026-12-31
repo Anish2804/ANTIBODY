@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import threading
+import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -41,6 +43,7 @@ class LocalModel:
         self._model: Any = None
         self._shape: tuple[Any, ...] | None = None
         self._loaded: tuple[str | None, float] | None = None
+        self.last_load: dict[str, Any] | None = None
 
     def _activate(self, bundle: Bundle) -> Any:
         from peft.tuners.lora import LoraLayer
@@ -50,6 +53,7 @@ class LocalModel:
             raise IncompatibleBundle("bundle was built for a different base model")
         if self._loaded == wanted:
             return self._model
+        started = time.perf_counter()
         if bundle.adapter_path is None:
             if self._model is None:
                 config = self._training.TrainConfig()
@@ -80,6 +84,10 @@ class LocalModel:
                 module.scaling["default"] = scale
         self._model.eval()
         self._loaded = wanted
+        self.last_load = {
+            "bundle": bundle.digest, "seconds": time.perf_counter() - started,
+            "at": datetime.now(UTC).isoformat(),
+        }  # fmt: skip
         return self._model
 
     @contextmanager

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { explain, lower, progressText, time } from "../console";
+import { duration, explain, lower, progressText, time } from "../console";
 import Case from "./Case";
 import {
   ApiError, get, post, rememberCsrf, remove,
@@ -142,7 +142,15 @@ function SystemHealth({ state }: { state: Health }) {
           </div>
         ))}
         <div><dt>Traffic</dt><dd>{!state.traffic ? "not checked yet" : `${state.traffic.shifted.length ? `shifted: ${state.traffic.shifted.map(lower).join(", ")}` : "no shift found"} (${time(state.traffic.checked_at)})`}</dd></div>
+        <div><dt>Model in use</dt><dd>{!state.model ? "loads with the first question" : <><code title={state.model.bundle}>{state.model.bundle.slice(0, 12)}</code>, loaded in {state.model.seconds.toFixed(1)} s ({time(state.model.at)})</>}</dd></div>
       </dl>
+      <h3>Reports, last {state.reports.days} days</h3>
+      <dl className="trace">
+        <div><dt>Reported</dt><dd>{state.reports.reported} of {state.reports.answers} answers</dd></div>
+        <div><dt>Judged</dt><dd>{state.reports.confirmed} real errors, {state.reports.not_an_error} not errors, {state.reports.disputed} disputed, {state.reports.waiting} waiting</dd></div>
+        <div><dt>Time to a verdict</dt><dd>{state.reports.median_seconds_to_verdict === null ? "none judged yet" : `${duration(state.reports.median_seconds_to_verdict)} after the answer (median)`}</dd></div>
+      </dl>
+      <p>People choose what to report, so fewer reports do not prove better answers.</p>
       {state.failed.length > 0 && (
         <>
           <h3>Failed jobs</h3>

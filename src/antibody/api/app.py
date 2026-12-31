@@ -71,9 +71,11 @@ class Service:
     def __init__(
         self, db: Database, generator: Generator, policy: releases.ReleasePolicy,
         runs_per_minute: int = RUNS_PER_MINUTE,
+        last_load: Callable[[], dict[str, Any] | None] = lambda: None,
     ) -> None:  # fmt: skip
         self.db = db
         self.runs_per_minute = runs_per_minute
+        self.last_load = last_load
         self.assistant = Assistant(generator)
         self.policy = policy
         # One model means one generation at a time. The slots bound how many callers may wait.
@@ -639,9 +641,11 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         return views.shadow_differences(tx, who)
 
     @app.get("/v1/health")
-    def get_health(who: Who, tx: Db) -> dict[str, Any]:
+    def get_health(who: Who, tx: Db, request: Request) -> dict[str, Any]:
         who.require("job.read")
-        return telemetry.tenant_health(tx, who.tenant_id)
+        # The adapter this API process answered with last. A worker holds its own model.
+        model = request.app.state.service.last_load()
+        return {**telemetry.tenant_health(tx, who.tenant_id), "model": model}
 
     @app.get("/v1/jobs/{job_id}")
     def get_job(job_id: str, who: Who, tx: Db) -> Any:
@@ -777,7 +781,7 @@ def from_environment() -> FastAPI:
         threads = int(os.environ.get("ANTIBODY_THREADS", "4"))
         model = LocalModel(home() / "artifacts", base_model_dir(), threads)
         limit = int(os.environ.get("ANTIBODY_RUNS_PER_MINUTE", RUNS_PER_MINUTE))
-        return Service(Database(database_url()), model, policy, limit)
+        return Service(Database(database_url()), model, policy, limit, lambda: model.last_load)
 
     # Plain HTTP is only acceptable on loopback; everything else keeps Secure cookies.
     insecure = os.environ.get("ANTIBODY_INSECURE_COOKIES") == "1"
