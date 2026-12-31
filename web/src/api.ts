@@ -82,6 +82,44 @@ export interface Deployment {
   }[];
 }
 
+export interface OwnReport {
+  feedback_id: string;
+  question: string;
+  final_answer: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface Regression {
+  case_id: string;
+  question: string;
+  status: string;
+  incident_status: string;
+  reference: { parsed: Record<string, unknown>; deadline: string | null };
+  created_at: string;
+}
+
+export interface TrainingRun {
+  train_run_id: string;
+  method: "retrain" | "continue";
+  incidents: number;
+  status: string;
+  created_at: string;
+  steps: number | null;
+  final_loss: number | null;
+  outcome: string | null;
+  reasons: string[] | null;
+  benefit_lower: number | null;
+  breakage_upper: number | null;
+  critical: number | null;
+}
+
+export interface Shadow {
+  compared: number;
+  different: number;
+  cases: { run_id: string; question: string; served: string | null; candidate: string | null; candidate_error: string | null }[];
+}
+
 export interface Progress {
   done?: number;
   total?: number;

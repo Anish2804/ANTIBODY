@@ -94,6 +94,24 @@ def _seed(args: argparse.Namespace) -> None:
     print(f"seeded tenant {TENANT!r}; role passwords are in {target}")
 
 
+def _expire(args: argparse.Namespace) -> None:
+    from psycopg import connect
+    from psycopg.rows import dict_row
+
+    from antibody.services import retention
+    from antibody.store.db import database_url
+
+    if (args.tenant is None) != (args.principal is None):
+        sys.exit("--tenant and --principal go together")
+    with connect(database_url(), row_factory=dict_row) as owner:
+        done = (
+            retention.erase(owner, args.tenant, args.principal)
+            if args.tenant
+            else retention.expire(owner, args.days)
+        )
+    print(json.dumps(done))
+
+
 def _log() -> None:
     import logging
 
@@ -153,6 +171,11 @@ def main() -> None:
     seed = commands.add_parser("seed", help="load the demonstration tenant")
     seed.add_argument("--experiment-seed", type=int, default=0)
     seed.set_defaults(run=_seed)
+    expire = commands.add_parser("expire", help="delete old answers, or everything of one person")
+    expire.add_argument("--days", type=int, default=90)
+    expire.add_argument("--tenant")
+    expire.add_argument("--principal")
+    expire.set_defaults(run=_expire)
     serve = commands.add_parser("serve", help="run the API on loopback")
     serve.add_argument("--port", type=int, default=8300)
     serve.set_defaults(run=_serve)

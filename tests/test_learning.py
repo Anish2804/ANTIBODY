@@ -13,6 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
 import torch
 from psycopg.types.json import Jsonb
@@ -23,7 +24,7 @@ from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
 from antibody.ml import training
 from antibody.ml.experiment import load_plan
-from antibody.services import cases, intake, investigation, patches, releases
+from antibody.services import cases, evaluation, intake, investigation, patches, releases
 from antibody.services.errors import Conflict, NotFound
 from antibody.store.db import Database, Tx
 from antibody.worker import Worker
@@ -119,7 +120,12 @@ def learned_failure(
 
 
 def test_learned_error_is_ranked_corrected_and_retrained(
-    db: Database, tenant: str, tokenizer: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    db: Database,
+    database_url: str,
+    tenant: str,
+    tokenizer: Any,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     rows = records()
     runtime = TinyRuntime(tokenizer)
@@ -222,6 +228,22 @@ def test_learned_error_is_ranked_corrected_and_retrained(
     assert state["start_sha256"] == adapter
     assert state["dataset_sha256"] == training.dataset_digest(learned)
     assert state["anchors_sha256"] == training.dataset_digest(held)
+
+    # A hidden question that also is a training record is noticed by the evaluator's own check.
+    evaluator = Database(database_url, "antibody_evaluator", size=1)
+    try:
+        with evaluator.tx() as tx:
+            assert evaluation._leaked(tx, tenant, continued.adapter_sha256) == 0
+        with psycopg.connect(database_url) as owner:
+            owner.execute(
+                "INSERT INTO evaluator.labels VALUES "
+                "(%s, 'lockbox', 'c', 'g', 's', 'policy', %s, %s)",
+                (tenant, rows[0][2], rows[0][3]),
+            )
+        with evaluator.tx() as tx:
+            assert evaluation._leaked(tx, tenant, continued.adapter_sha256) == 1
+    finally:
+        evaluator.close()
 
 
 def test_one_repair_serves_several_incidents(

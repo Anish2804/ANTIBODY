@@ -210,7 +210,8 @@ class Investigator:
         with self._db.tx() as tx:
             row = one(
                 tx,
-                "SELECT a.config, a.dataset_revision, t.checkpoints FROM attributions a JOIN diagnoses d USING (tenant_id, diagnosis_id) "
+                "SELECT a.config, a.dataset_revision, t.checkpoints FROM attributions a "
+                "JOIN diagnoses d USING (tenant_id, diagnosis_id) "
                 "JOIN bundles b ON b.tenant_id = d.tenant_id AND b.digest = d.baseline_digest "
                 "JOIN train_lineage t ON t.tenant_id = b.tenant_id "
                 "AND t.adapter_sha256 = b.content->>'adapter_sha256' "
@@ -290,12 +291,14 @@ class Investigator:
                     for w, s in zip(weights, per_checkpoint, strict=True)
                 ]
                 tx.execute(
-                    "INSERT INTO attribution_candidates VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    "INSERT INTO attribution_candidates "
+                    "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
                     (
                         tenant, attribution_id, ids[i], rank,
                         int(position["lexical"][i]) + 1, int(position["dense"][i]) + 1,
                         int(position["fusion"][i]) + 1, float(harm[local]),
                         Jsonb([float(p) for p in parts]),
+                        float(np.mean([s.record_norms[local] for s in per_checkpoint])),
                     ),
                 )  # fmt: skip
             emit(tx, tenant, "attribution", attribution_id, "attribution.scored", pool=len(pool))

@@ -42,6 +42,7 @@ from antibody.services import (
     patches,
     releases,
     telemetry,
+    views,
 )
 from antibody.services.ledger import TRACE, audit, idempotent
 from antibody.store.db import Database, Tx, one
@@ -50,6 +51,8 @@ log = logging.getLogger("antibody.api")
 
 MAX_BODY_BYTES = 256 * 1024
 GENERATION_QUEUE = 8
+# One generator answers about one question a second; a single user may take half of it.
+RUNS_PER_MINUTE = 30
 GENERATION_DEADLINE_SECONDS = 60.0
 SSE_POLL_SECONDS = 0.5
 SSE_HEARTBEAT_SECONDS = 15.0
@@ -65,8 +68,12 @@ STATUS = {
 class Service:
     """Process-wide state: the pool, the model queue and the release policy."""
 
-    def __init__(self, db: Database, generator: Generator, policy: releases.ReleasePolicy) -> None:
+    def __init__(
+        self, db: Database, generator: Generator, policy: releases.ReleasePolicy,
+        runs_per_minute: int = RUNS_PER_MINUTE,
+    ) -> None:  # fmt: skip
         self.db = db
+        self.runs_per_minute = runs_per_minute
         self.assistant = Assistant(generator)
         self.policy = policy
         # One model means one generation at a time. The slots bound how many callers may wait.
@@ -292,6 +299,14 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
 
         def prepare() -> tuple[releases.Route, Bundle, Bundle | None, dict[str, list[Document]]]:
             with service.db.tx() as tx:
+                recent = one(
+                    tx, "SELECT count(*) AS n FROM runs WHERE tenant_id = %s "
+                    "AND principal_id = %s AND created_at > now() - interval '1 minute'",
+                    who.tenant_id, who.principal_id,
+                )  # fmt: skip
+                if recent is not None and recent["n"] >= service.runs_per_minute:
+                    metrics.REJECTED.labels("user_limit").inc()
+                    raise HTTPException(429, "TOO_MANY_QUESTIONS", {"Retry-After": "60"})
                 chosen = releases.route(tx, who.tenant_id, who.principal_id)
                 bundle = intake.load_bundle(tx, who.tenant_id, chosen.bundle_digest)
                 shadow = (
@@ -603,6 +618,26 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         ).fetchall()
         return {**row, "transitions": transitions}
 
+    @app.get("/v1/my-reports")
+    def get_own_reports(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("feedback.create")
+        return {"items": views.own_reports(tx, who)}
+
+    @app.get("/v1/regressions")
+    def get_regressions(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("incident.read")
+        return {"items": views.regressions(tx, who)}
+
+    @app.get("/v1/training-runs")
+    def get_training_runs(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("report.read")
+        return {"items": views.training_runs(tx, who)}
+
+    @app.get("/v1/deployment/shadow")
+    def get_shadow(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("incident.read")
+        return views.shadow_differences(tx, who)
+
     @app.get("/v1/health")
     def get_health(who: Who, tx: Db) -> dict[str, Any]:
         who.require("job.read")
@@ -741,7 +776,8 @@ def from_environment() -> FastAPI:
         )
         threads = int(os.environ.get("ANTIBODY_THREADS", "4"))
         model = LocalModel(home() / "artifacts", base_model_dir(), threads)
-        return Service(Database(database_url()), model, policy)
+        limit = int(os.environ.get("ANTIBODY_RUNS_PER_MINUTE", RUNS_PER_MINUTE))
+        return Service(Database(database_url()), model, policy, limit)
 
     # Plain HTTP is only acceptable on loopback; everything else keeps Secure cookies.
     insecure = os.environ.get("ANTIBODY_INSECURE_COOKIES") == "1"

@@ -532,6 +532,40 @@ def test_dataset_patch_conflict_and_self_review(client: TestClient, world: World
             tx, author, incident, applied["result"], [item(0)]))  # fmt: skip
 
 
+def test_one_user_cannot_take_the_whole_generator(client: TestClient, world: World) -> None:
+    first, second = Session(client, world, "reporter"), Session(client, world, "ml_operator")
+    client.app.state.service.runs_per_minute = 2  # type: ignore[attr-defined]
+    for _ in range(2):
+        first.post("/v1/runs", LAMP)
+    refused = first.post("/v1/runs", LAMP, 429)
+    assert refused["code"] == "TOO_MANY_QUESTIONS"
+    second.post("/v1/runs", LAMP)
+
+
+def test_listings_follow_a_case_from_report_to_regression(client: TestClient, world: World) -> None:
+    candidate, evaluation = eligible_candidate(client, world)
+    operator, reporter = Session(client, world, "ml_operator"), Session(client, world, "reporter")
+    (mine,) = reporter.get("/v1/my-reports")["items"]
+    assert (mine["question"], mine["status"]) == (QUESTION["input"]["text"], "REPAIR_PENDING")
+    assert Session(client, world, "auditor").get("/v1/my-reports", 403)
+    (kept,) = operator.get("/v1/regressions")["items"]
+    assert (kept["status"], kept["reference"]) == ("REQUIRED", TRUTH)
+    assert reporter.get("/v1/regressions", 403)
+    assert operator.get("/v1/training-runs") == {"items": []}
+
+    maintainer = Session(client, world, "release_maintainer")
+    generation = maintainer.get("/v1/deployment")["generation"]
+    maintainer.post("/v1/releases", {"candidate_id": candidate, "evaluation_id": evaluation},
+                    **{"If-Match": str(generation)})  # fmt: skip
+    reporter.post("/v1/runs", QUESTION)
+    client.app.state.service.executor.submit(lambda: None).result()  # type: ignore[attr-defined]
+    shadow = maintainer.get("/v1/deployment/shadow")
+    assert (shadow["compared"], shadow["different"]) == (1, 1)
+    (case,) = shadow["cases"]
+    assert case["served"] != case["candidate"]
+    assert "2026-06-19" in case["candidate"]
+
+
 def test_repeated_login_failures_are_limited(client: TestClient, world: World) -> None:
     def attempt(login: str, password: str) -> int:
         body = {"tenant": world.tenant, "login": login, "password": password}
