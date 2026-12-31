@@ -4,7 +4,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | Status | Requirements |
 |---|---|
-| NOT_STARTED | 411 |
+| NOT_STARTED | 322 |
+| IN_PROGRESS | 10 |
+| IMPLEMENTED | 77 |
+| BLOCKED | 2 |
 
 ## S01 Mission and operating authority
 
@@ -45,8 +48,8 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S02.P02 | Use these commands selectively after inspecting the shell. A missing command is a reported finding. Never print environment dumps, raw remote URLs with crede... | NOT_STARTED |  |  |
 | S02.P03 | Inspect GPU devices with available read-only utilities, Python interpreter and selected package versions, Docker context and service names, monitoring status... | NOT_STARTED |  |  |
 | S02.P04 | Inspect $LAB/phase30/.venv for NumPy, pandas, PyArrow, SciPy, scikit-learn and joblib, phase31/.venv for CPU PyTorch, phase31/.venv-torchao separately, phase... | NOT_STARTED |  |  |
-| S02.L01 | $LAB/phase30/datasets/antibody/model_failure_cases.parquet reportedly contains 100,000 synthetic arithmetic records with 99,999 unique task groups. Inspect s... | NOT_STARTED |  |  |
-| S02.L02 | Inspect synthetic/edge_cases/antibody_edge_cases.parquet in that directory, reportedly 12,000 catalog rows. Link each applicable entry to an executable test ... | NOT_STARTED |  |  |
+| S02.L01 | $LAB/phase30/datasets/antibody/model_failure_cases.parquet reportedly contains 100,000 synthetic arithmetic records with 99,999 unique task groups. Inspect s... | IMPLEMENTED | evidence/legacy-audit.json |  |
+| S02.L02 | Inspect synthetic/edge_cases/antibody_edge_cases.parquet in that directory, reportedly 12,000 catalog rows. Link each applicable entry to an executable test ... | IMPLEMENTED | evidence/legacy-audit.json |  |
 | S02.L03 | Read reports under $LAB/phase39/reports/antibody-* including dataset-quality, discovery, grammar-repair, hybrid-repair, live-hybrid, llm-repair, repair-verif... | NOT_STARTED |  |  |
 | S02.L04 | Inspect $LAB/phase31/recovery/tools/llama.cpp/build/bin/llama-cli, phase31/models/hf-cache and phase31/recovery/licenses. Prior inventory under phase31/recov... | NOT_STARTED |  |  |
 | S02.L05 | Earlier phase records, complete original setup commands, final closure details, current hardware utilization, native repository contents, available provider ... | NOT_STARTED |  |  |
@@ -64,21 +67,21 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S03.L02 | Build the main workload around a fictional support-policy assistant. Generate versioned documents with effective intervals, product scope, exception conditio... | NOT_STARTED |  |  |
 | S03.L03 | Build a second non-arithmetic workload around structured task extraction from user messages. Extract intent, entity roles, quantities, units, negation, targe... | NOT_STARTED |  |  |
 | S03.L04 | Reproduce and resolve source, indexing, retrieval, prompt, formatting, tool, runtime and learned failures independently. Include interacting failures and unr... | NOT_STARTED |  |  |
-| S03.L05 | Demonstrate a real learned-error repair from controlled training faults, plus a separately labeled naturally observed failure if available. Distinguish synth... | NOT_STARTED |  |  |
+| S03.L05 | Demonstrate a real learned-error repair from controlled training faults, plus a separately labeled naturally observed failure if available. Distinguish synth... | IN_PROGRESS |  |  |
 | S03.L06 | Show a candidate that fixes a ticket but regresses on protected behavior and is rejected. Separately demonstrate a staged candidate that passes offline check... | NOT_STARTED |  |  |
 | S03.P03 | Start with a typed modular Python application, a persistent worker, PostgreSQL and a separate ML process. Keep data collection, approval, training, evaluatio... | NOT_STARTED |  |  |
 | S03.T01 | Target assistant: Render a pinned prompt, retrieve authorized context, generate and parse output, optionally call a safe tool.: A real local model run with s... | NOT_STARTED |  |  |
 | S03.T02 | Feedback collector: Validate identity, run ownership, reason and evidence. Deduplicate submissions without losing independent reporters.: Retried request yie... | NOT_STARTED |  |  |
-| S03.T03 | Truth reviewer: Decide which reference is authoritative for the task time. Store uncertainty, dissent and sign-off.: Wrong feedback cannot silently become tr... | NOT_STARTED |  |  |
-| S03.T04 | Replay runner: Load the original manifest, clone pre-state, freeze controllable randomness and suppress real effects.: Reproduction rate and component diffs,... | NOT_STARTED |  |  |
-| S03.T05 | Diagnosis engine: Run bounded interventions and compare stable controls. Rank supported causes with evidence.: Correct cause, uncertainty, multi-cause and ab... | NOT_STARTED |  |  |
-| S03.T06 | Candidate search: Retrieve eligible training IDs for the exact model revision, by BM25 and embeddings.: Candidate pool recall, latency and provenance. | NOT_STARTED |  |  |
-| S03.T07 | Attribution worker: Compute checkpoint gradient alignment on actual trainable adapter parameters.: Signed scores, per-checkpoint evidence, mathematical fixtu... | NOT_STARTED |  |  |
-| S03.T08 | Patch manager: Maintain immutable proposed changes with scoped human approvals and conflict detection.: Stale approvals and unauthorized changes fail. | NOT_STARTED |  |  |
-| S03.T09 | Training worker: Build corrected dataset revisions and train new LoRA adapters with recoverable checkpoints.: Changed trainable weights, frozen base verifica... | NOT_STARTED |  |  |
-| S03.T10 | Independent evaluator: Run paired comparisons against locked labels. Record failed cases and grant or withhold release eligibility.: Immutable per-case score... | NOT_STARTED |  |  |
-| S03.T11 | Release controller: Route by complete manifest, run shadow and canary stages, halt, revert and verify.: No duplicate effects and measured rollback. | NOT_STARTED |  |  |
-| S03.T12 | Regression library: Store minimized permanent reproductions of confirmed errors, with expected outputs and version applicability.: Reintroduction test fails ... | NOT_STARTED |  |  |
+| S03.T03 | Truth reviewer: Decide which reference is authoritative for the task time. Store uncertainty, dissent and sign-off.: Wrong feedback cannot silently become tr... | IMPLEMENTED | tests/test_api.py |  |
+| S03.T04 | Replay runner: Load the original manifest, clone pre-state, freeze controllable randomness and suppress real effects.: Reproduction rate and component diffs,... | IMPLEMENTED | tests/test_assistant.py |  |
+| S03.T05 | Diagnosis engine: Run bounded interventions and compare stable controls. Rank supported causes with evidence.: Correct cause, uncertainty, multi-cause and ab... | IMPLEMENTED | tests/test_assistant.py |  |
+| S03.T06 | Candidate search: Retrieve eligible training IDs for the exact model revision, by BM25 and embeddings.: Candidate pool recall, latency and provenance. | IMPLEMENTED | tests/test_ml.py |  |
+| S03.T07 | Attribution worker: Compute checkpoint gradient alignment on actual trainable adapter parameters.: Signed scores, per-checkpoint evidence, mathematical fixtu... | IMPLEMENTED | tests/test_ml.py |  |
+| S03.T08 | Patch manager: Maintain immutable proposed changes with scoped human approvals and conflict detection.: Stale approvals and unauthorized changes fail. | IMPLEMENTED | tests/test_api.py |  |
+| S03.T09 | Training worker: Build corrected dataset revisions and train new LoRA adapters with recoverable checkpoints.: Changed trainable weights, frozen base verifica... | IMPLEMENTED | tests/test_ml.py |  |
+| S03.T10 | Independent evaluator: Run paired comparisons against locked labels. Record failed cases and grant or withhold release eligibility.: Immutable per-case score... | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
+| S03.T11 | Release controller: Route by complete manifest, run shadow and canary stages, halt, revert and verify.: No duplicate effects and measured rollback. | IMPLEMENTED | tests/test_api.py |  |
+| S03.T12 | Regression library: Store minimized permanent reproductions of confirmed errors, with expected outputs and version applicability.: Reintroduction test fails ... | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
 | S03.T13 | Console and evidence service: Redact, stream and visualize decisions, comparisons and artifacts.: Accessible operator flows and public evidence with source l... | NOT_STARTED |  |  |
 | S03.P04 | The scoring service alone can read the hidden fault manifest and final labels. The ranking worker can read the training corpus and reviewed diagnostic target... | NOT_STARTED |  |  |
 | S03.T14 | Python, FastAPI, Pydantic, Uvicorn: Shared ML tooling and typed async boundaries. Measure serialization and event-loop delay before moving hot paths. | NOT_STARTED |  |  |
@@ -86,7 +89,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S03.T16 | PyArrow, NumPy, SciPy, scikit-learn: Streamed datasets, sparse baselines, statistics and validation. Avoid loading all textual and gradient data into RAM. | NOT_STARTED |  |  |
 | S03.T17 | PyTorch, Transformers, PEFT, safetensors: Trainable LoRA and autograd access. Compare a frozen reference and quantized deployment. llama.cpp is an optional i... | NOT_STARTED |  |  |
 | S03.T18 | BM25 library, existing compatible sentence encoder, exact cosine: Strong transparent retrieval baselines. Introduce pgvector or approximate index only if mea... | NOT_STARTED |  |  |
-| S03.T19 | MLflow tracking and registry with local artifact manifests: Record versions and compare runs. Explicit app manifest controls release rather than a mutable al... | NOT_STARTED |  |  |
+| S03.T19 | MLflow tracking and registry with local artifact manifests: Record versions and compare runs. Explicit app manifest controls release rather than a mutable al... | IMPLEMENTED | tests/test_tracking.py |  |
 | S03.T20 | Prometheus, Grafana and OpenTelemetry: Reuse infrastructure for health, timing and intervention observability. Keep an offline profile with equivalent export... | NOT_STARTED |  |  |
 | S03.T21 | React, Vite, TypeScript, CSS tokens, Web Workers: Reuse known tooling. Lightweight responsive static deployment. Add a chart library only when interactive re... | NOT_STARTED |  |  |
 | S03.T22 | Docker Compose, GitHub Actions, Make, pytest, Hypothesis, Playwright, axe: Local reproducibility, automation and browser coverage. Keep local equivalents for... | NOT_STARTED |  |  |
@@ -98,77 +101,77 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 |---|---|---|---|---|
 | S04.P01 | Use an immutable manifest listing model and base revision, adapter ID, tokenizer, prompt template, corpus and index snapshots, retrieval parameters, tool def... | NOT_STARTED |  |  |
 | S04.P02 | Store task-time truth separately from current truth. An answer compliant with the original effective policy may differ from today's answer. Classify time dri... | NOT_STARTED |  |  |
-| S04.T01 | Incident: RECEIVED → VALIDATING → CONFIRMED → REPRODUCED → DIAGNOSED → REPAIR_PENDING → VERIFIED_FIXED → CLOSED: DUPLICATE links to canonical case. DISPUTED,... | NOT_STARTED |  |  |
-| S04.T02 | Diagnosis: PLANNED → RUNNING → SCORED → REVIEWED: Freeze hypothesis and variable changes. Missing artifacts or failed controls forbid definitive attribution. | NOT_STARTED |  |  |
-| S04.T03 | Patch: DRAFT → SUBMITTED → APPROVED → APPLIED: REJECTED, SUPERSEDED, EXPIRED or STALE. Any changed content or parent invalidates approval. | NOT_STARTED |  |  |
-| S04.T04 | Job: QUEUED → LEASED → RUNNING → CHECKPOINTED → SUCCEEDED: FAILED_RETRYABLE, FAILED_FINAL, CANCEL_REQUESTED, CANCELLED, QUARANTINED. Completed artifact publi... | NOT_STARTED |  |  |
-| S04.T05 | Candidate: BUILT → EVALUATING → ELIGIBLE → SHADOW → CANARY_05 → CANARY_25 → ACTIVE_100: REJECTED, HELD, ROLLBACK_PENDING, ROLLED_BACK, RECOVERY_FAILED, RETIR... | NOT_STARTED |  |  |
-| S04.T06 | Regression: DRAFT → VERIFIED → REQUIRED: Supersede by explicit task version only. Preserve historical applicability. Never disable a failing case to pass CI. | NOT_STARTED |  |  |
-| S04.P03 | Define allowed transitions as typed data plus tests. Use separate status for case, job and deployment. An evaluation job finishing successfully does not mean... | NOT_STARTED |  |  |
+| S04.T01 | Incident: RECEIVED → VALIDATING → CONFIRMED → REPRODUCED → DIAGNOSED → REPAIR_PENDING → VERIFIED_FIXED → CLOSED: DUPLICATE links to canonical case. DISPUTED,... | IMPLEMENTED | tests/test_api.py |  |
+| S04.T02 | Diagnosis: PLANNED → RUNNING → SCORED → REVIEWED: Freeze hypothesis and variable changes. Missing artifacts or failed controls forbid definitive attribution. | IMPLEMENTED | tests/test_assistant.py |  |
+| S04.T03 | Patch: DRAFT → SUBMITTED → APPROVED → APPLIED: REJECTED, SUPERSEDED, EXPIRED or STALE. Any changed content or parent invalidates approval. | IMPLEMENTED | tests/test_api.py |  |
+| S04.T04 | Job: QUEUED → LEASED → RUNNING → CHECKPOINTED → SUCCEEDED: FAILED_RETRYABLE, FAILED_FINAL, CANCEL_REQUESTED, CANCELLED, QUARANTINED. Completed artifact publi... | IMPLEMENTED | tests/test_store.py |  |
+| S04.T05 | Candidate: BUILT → EVALUATING → ELIGIBLE → SHADOW → CANARY_05 → CANARY_25 → ACTIVE_100: REJECTED, HELD, ROLLBACK_PENDING, ROLLED_BACK, RECOVERY_FAILED, RETIR... | IMPLEMENTED | tests/test_api.py |  |
+| S04.T06 | Regression: DRAFT → VERIFIED → REQUIRED: Supersede by explicit task version only. Preserve historical applicability. Never disable a failing case to pass CI. | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
+| S04.P03 | Define allowed transitions as typed data plus tests. Use separate status for case, job and deployment. An evaluation job finishing successfully does not mean... | IMPLEMENTED | tests/test_domain.py |  |
 | S04.L01 | Validate reporter rights and link to original run. Deduplicate exact retries by idempotency key. Similar text suggests related reports, never automatic mergi... | NOT_STARTED |  |  |
 | S04.L02 | Confirm expected behavior with a trusted, time-correct source, independent reference logic or qualified human. Record ambiguity, reviewer identity, rationale... | NOT_STARTED |  |  |
 | S04.L03 | Replay the original components and tool state in isolation. Preserve generation configuration and seeds where supported. Attempt deterministic reproduction, ... | NOT_STARTED |  |  |
 | S04.L04 | Pre-register paired experiments. Freeze the test input, other components, scorer and sampling budget. Evaluate baseline, intervention and nearby controls on ... | NOT_STARTED |  |  |
-| S04.L05 | Apply the diagnosis table. Try single-component repairs before compatible pairs. Stop when evidence is sufficient for a minimal intervention or resource budg... | NOT_STARTED |  |  |
-| S04.L06 | Construct a permanent minimized regression test for each confirmed incident. First show it catches the original behavior. Track the test separately from unse... | NOT_STARTED |  |  |
-| S04.T07 | Incorrect or malicious feedback: Independent evidence and reviewer comparison: Reject or quarantine without model changes. | NOT_STARTED |  |  |
+| S04.L05 | Apply the diagnosis table. Try single-component repairs before compatible pairs. Stop when evidence is sufficient for a minimal intervention or resource budg... | IMPLEMENTED | tests/test_assistant.py |  |
+| S04.L06 | Construct a permanent minimized regression test for each confirmed incident. First show it catches the original behavior. Track the test separately from unse... | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
+| S04.T07 | Incorrect or malicious feedback: Independent evidence and reviewer comparison: Reject or quarantine without model changes. | IMPLEMENTED | tests/test_api.py |  |
 | S04.T08 | Stale source: Replace only the outdated authorized document and rebuild its derived index: Review source change and effective dates. Invalidate affected caches. | NOT_STARTED |  |  |
-| S04.T09 | Retrieval: Compare original retrieved context with approved gold context and a wider retrieval budget: Fix index, filters, ranking or chunk boundaries. Measu... | NOT_STARTED |  |  |
-| S04.T10 | Prompt ambiguity: Pin correct context and change only instructions or required schema: Version prompt, test ambiguity and conflicting instructions across tas... | NOT_STARTED |  |  |
-| S04.T11 | Parser or formatting: Score raw semantics, schema compliance and postprocessed answer separately: Repair parser or constrained decoding. Preserve original ou... | NOT_STARTED |  |  |
-| S04.T12 | Tool or state: Substitute trusted deterministic tool fixture at identical inputs: Repair integration, state version or error mapping. Check final state indep... | NOT_STARTED |  |  |
+| S04.T09 | Retrieval: Compare original retrieved context with approved gold context and a wider retrieval budget: Fix index, filters, ranking or chunk boundaries. Measu... | IMPLEMENTED | tests/test_assistant.py |  |
+| S04.T10 | Prompt ambiguity: Pin correct context and change only instructions or required schema: Version prompt, test ambiguity and conflicting instructions across tas... | IMPLEMENTED | tests/test_assistant.py |  |
+| S04.T11 | Parser or formatting: Score raw semantics, schema compliance and postprocessed answer separately: Repair parser or constrained decoding. Preserve original ou... | IMPLEMENTED | tests/test_assistant.py |  |
+| S04.T12 | Tool or state: Substitute trusted deterministic tool fixture at identical inputs: Repair integration, state version or error mapping. Check final state indep... | IMPLEMENTED | tests/test_assistant.py |  |
 | S04.T13 | Runtime or serving: Re-execute same weights and configuration across trusted backends or precision: Quarantine broken export, verify numerical parity and res... | NOT_STARTED |  |  |
 | S04.T14 | Learned association: Error persists under verified source, prompt, parsing and tool controls. Relevant training revision and checkpoints available.: Rank con... | NOT_STARTED |  |  |
-| S04.T15 | Mixed causes: Compare compatible combinations and reverse substitutions: Record interaction and residual uncertainty. No forced single-cause claim. | NOT_STARTED |  |  |
+| S04.T15 | Mixed causes: Compare compatible combinations and reverse substitutions: Record interaction and residual uncertainty. No forced single-cause claim. | IMPLEMENTED | tests/test_assistant.py |  |
 | S04.P04 | Implement a deterministic triage baseline. Rank evidence-backed interventions using task recovery, retention, reproducibility, review effort and uncertainty.... | NOT_STARTED |  |  |
-| S04.P05 | Use unique tenant, caller, operation and idempotency key plus a canonical payload digest. Same key and same payload returns original scoped result. Different... | NOT_STARTED |  |  |
-| S04.P06 | Workers use short database transactions, bounded leases, monotonically increasing fencing epochs, heartbeat and compare-and-set completion. Never hold a data... | NOT_STARTED |  |  |
+| S04.P05 | Use unique tenant, caller, operation and idempotency key plus a canonical payload digest. Same key and same payload returns original scoped result. Different... | IMPLEMENTED | tests/test_api.py |  |
+| S04.P06 | Workers use short database transactions, bounded leases, monotonically increasing fencing epochs, heartbeat and compare-and-set completion. Never hold a data... | IMPLEMENTED | tests/test_store.py |  |
 
 ## S05 Interfaces, persistence and contracts
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
-| S05.P01 | Use versioned REST over authenticated HTTP, JSON schemas, OpenAPI, typed clients and read-only SSE progress events. Keep internal worker requests behind a du... | NOT_STARTED |  |  |
-| S05.T01 | POST /runs: task_ref, authorized input and optional approved profile. Pin manifest, return run_id and state. | NOT_STARTED |  |  |
-| S05.T02 | GET /runs/{id}: Visible evidence, final answer, timing, versions and allowed actions. | NOT_STARTED |  |  |
-| S05.T03 | POST /feedback: run_id, reason, optional proposed correction and evidence reference. Return case_id and review status. | NOT_STARTED |  |  |
-| S05.T04 | GET /incidents: Keyset cursor by time and ID, severity, status, task, tenant-filtered counts. | NOT_STARTED |  |  |
-| S05.T05 | POST /incidents/{id}/truth-reviews: Verdict, reviewed reference and evidence. Only authorized adjudicators. | NOT_STARTED |  |  |
-| S05.T06 | POST /diagnoses: incident_id, baseline revision, replay profile, intervention plan. Return job and trace IDs. | NOT_STARTED |  |  |
-| S05.T07 | GET /diagnoses/{id}: Per-intervention changes, controls, hypotheses, uncertainty and unavailable evidence. | NOT_STARTED |  |  |
+| S05.P01 | Use versioned REST over authenticated HTTP, JSON schemas, OpenAPI, typed clients and read-only SSE progress events. Keep internal worker requests behind a du... | IMPLEMENTED | tests/test_api.py |  |
+| S05.T01 | POST /runs: task_ref, authorized input and optional approved profile. Pin manifest, return run_id and state. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T02 | GET /runs/{id}: Visible evidence, final answer, timing, versions and allowed actions. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T03 | POST /feedback: run_id, reason, optional proposed correction and evidence reference. Return case_id and review status. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T04 | GET /incidents: Keyset cursor by time and ID, severity, status, task, tenant-filtered counts. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T05 | POST /incidents/{id}/truth-reviews: Verdict, reviewed reference and evidence. Only authorized adjudicators. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T06 | POST /diagnoses: incident_id, baseline revision, replay profile, intervention plan. Return job and trace IDs. | IMPLEMENTED | tests/test_assistant.py |  |
+| S05.T07 | GET /diagnoses/{id}: Per-intervention changes, controls, hypotheses, uncertainty and unavailable evidence. | IMPLEMENTED | tests/test_assistant.py |  |
 | S05.T08 | POST /attributions: diagnosis_id, checkpoint set, retrieval budget, scoring algorithm, top_k. Return asynchronous job. | NOT_STARTED |  |  |
 | S05.T09 | GET /attributions/{id}: Scored candidates with safe excerpts and ranking provenance. Hide evaluation-only fault IDs. | NOT_STARTED |  |  |
-| S05.T10 | POST /patches: Parent revision, target kind, typed operations and evidence. Return diff and revision digest. | NOT_STARTED |  |  |
-| S05.T11 | POST /patches/{id}/reviews: Expected digest and decision. Reject stale parent or unauthorized reviewer. | NOT_STARTED |  |  |
-| S05.T12 | POST /training-runs: Approved patch, pinned base, config, resource profile and seed. Return resumable work ID. | NOT_STARTED |  |  |
-| S05.T13 | POST /evaluations: Stable and candidate manifests, suite version and gate config. Only evaluation worker loads labels. | NOT_STARTED |  |  |
-| S05.T14 | POST /releases: Candidate manifest, evaluation receipt, expected current deployment and stage. No direct jump. | NOT_STARTED |  |  |
-| S05.T15 | POST /releases/{id}/rollback: Prior verified manifest, reason, expected generation. Repeated command returns same recovery record. | NOT_STARTED |  |  |
-| S05.T16 | GET /jobs/{id} and POST /jobs/{id}/cancel: Progress, heartbeat, checkpoint and safe cancellation acknowledgment. | NOT_STARTED |  |  |
-| S05.T17 | GET /events and GET /reports/{id}: Scoped sequence and reconnect cursor. Redacted comparison or report with artifact revision. | NOT_STARTED |  |  |
-| S05.T18 | GET /livez, /readyz, /metrics at service root: Minimal liveness, capability readiness, protected bounded metrics. | NOT_STARTED |  |  |
+| S05.T10 | POST /patches: Parent revision, target kind, typed operations and evidence. Return diff and revision digest. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T11 | POST /patches/{id}/reviews: Expected digest and decision. Reject stale parent or unauthorized reviewer. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T12 | POST /training-runs: Approved patch, pinned base, config, resource profile and seed. Return resumable work ID. | IMPLEMENTED | tests/test_ml.py |  |
+| S05.T13 | POST /evaluations: Stable and candidate manifests, suite version and gate config. Only evaluation worker loads labels. | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
+| S05.T14 | POST /releases: Candidate manifest, evaluation receipt, expected current deployment and stage. No direct jump. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T15 | POST /releases/{id}/rollback: Prior verified manifest, reason, expected generation. Repeated command returns same recovery record. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T16 | GET /jobs/{id} and POST /jobs/{id}/cancel: Progress, heartbeat, checkpoint and safe cancellation acknowledgment. | IMPLEMENTED | tests/test_store.py |  |
+| S05.T17 | GET /events and GET /reports/{id}: Scoped sequence and reconnect cursor. Redacted comparison or report with artifact revision. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T18 | GET /livez, /readyz, /metrics at service root: Minimal liveness, capability readiness, protected bounded metrics. | IMPLEMENTED | tests/test_api.py |  |
 | S05.P02 | Example fixture only. The server resolves who submitted the report and whether the suggested correction is true. | NOT_STARTED |  |  |
 | S05.P03 | Example of required release rejection semantics, never hardcode a successful evaluation. | NOT_STARTED |  |  |
-| S05.P04 | Use 201 for persisted creations, 202 for asynchronous acceptance with status link, 400 for malformed, 401 unauthenticated, 403 denied, 404 absent or conceale... | NOT_STARTED |  |  |
+| S05.P04 | Use 201 for persisted creations, 202 for asynchronous acceptance with status link, 400 for malformed, 401 unauthenticated, 403 denied, 404 absent or conceale... | IMPLEMENTED | tests/test_api.py |  |
 | S05.T19 | tenants, principals, memberships: Scoped roles, version, expiry and deactivation. Enforce membership on every object. | NOT_STARTED |  |  |
 | S05.T20 | source_revisions, manifests, artifacts: Immutable revisions and parent IDs, digest, media type, license, runtime, sensitivity, storage locator, retention and... | NOT_STARTED |  |  |
 | S05.T21 | runs, run_steps: Unique run and step order, pinned manifest, task time, source references, output digests, safe trace, terminal status. | NOT_STARTED |  |  |
-| S05.T22 | feedback, incidents, truth_reviews: Run linkage, reason, severity, canonical incident, trusted oracle revision, reviewer, evidence and status version. | NOT_STARTED |  |  |
-| S05.T23 | experiments, interventions, comparisons: Baseline and candidate IDs, changed variables, seeds, results, control cohort and provenance. | NOT_STARTED |  |  |
+| S05.T22 | feedback, incidents, truth_reviews: Run linkage, reason, severity, canonical incident, trusted oracle revision, reviewer, evidence and status version. | IMPLEMENTED | tests/test_api.py |  |
+| S05.T23 | experiments, interventions, comparisons: Baseline and candidate IDs, changed variables, seeds, results, control cohort and provenance. | IMPLEMENTED | tests/test_assistant.py |  |
 | S05.T24 | datasets, examples, memberships: Stable record and revision linked to origins, split group, template, time, license and approved dataset. Never edit a releas... | NOT_STARTED |  |  |
 | S05.T25 | attribution_jobs, candidates: Unique job plus sample revision, pool source, lexical/dense rank, signed score, checkpoint contributions and scoring config. | NOT_STARTED |  |  |
-| S05.T26 | patches, patch_items, reviews: Parent revision, add/remove/replace operation, original digest, proposed version, reviewer scope, decision and invalidation. | NOT_STARTED |  |  |
+| S05.T26 | patches, patch_items, reviews: Parent revision, add/remove/replace operation, original digest, proposed version, reviewer scope, decision and invalidation. | IMPLEMENTED | tests/test_api.py |  |
 | S05.T27 | train_runs, checkpoints: Config digest, dataset, base, seed, step, optimizer and sampler references, runtime and result artifact. | NOT_STARTED |  |  |
-| S05.T28 | suites, cases, eval_runs, case_results, gates: Unique evaluation plus case, seed, manifest and evaluator version. Denominators, metrics, tolerances and decis... | NOT_STARTED |  |  |
-| S05.T29 | deployments, stage_history, assignments, recovery: Expected generation, current and previous manifests, cohort, evidence window, eligible events, trigger, re... | NOT_STARTED |  |  |
-| S05.T30 | jobs, leases, outbox, audit: Unique command identity, deduplicated events, fencing tokens, sequence, status, retry and retention controls. | NOT_STARTED |  |  |
+| S05.T28 | suites, cases, eval_runs, case_results, gates: Unique evaluation plus case, seed, manifest and evaluator version. Denominators, metrics, tolerances and decis... | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
+| S05.T29 | deployments, stage_history, assignments, recovery: Expected generation, current and previous manifests, cohort, evidence window, eligible events, trigger, re... | IMPLEMENTED | tests/test_api.py |  |
+| S05.T30 | jobs, leases, outbox, audit: Unique command identity, deduplicated events, fencing tokens, sequence, status, retry and retention controls. | IMPLEMENTED | tests/test_store.py |  |
 | S05.P05 | Use foreign keys including tenant identity, explicit constraints, restrictive DB roles, typed indexed columns for hot paths and validated JSONB for variable ... | NOT_STARTED |  |  |
 
 ## S06 Data, mathematical foundations and model engineering
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
-| S06.L01 | Preserve the historical arithmetic files unchanged, record checksums, validate schemas and measure duplicates. Record raw answer correctness, JSON validity, ... | NOT_STARTED |  |  |
+| S06.L01 | Preserve the historical arithmetic files unchanged, record checksums, validate schemas and measure duplicates. Record raw answer correctness, JSON validity, ... | IMPLEMENTED | evidence/legacy-audit.json |  |
 | S06.L02 | Build an independently seeded task generator. Model support policies as typed rules with scope, effective time, exceptions and answer units. Render independe... | NOT_STARTED |  |  |
 | S06.L03 | Validate source licenses, downstream distribution and data consent before importing any real corpus. Seek appropriate externally authored, license-cleared te... | NOT_STARTED |  |  |
 | S06.L04 | Assign grouped partitions before augmentation. Group by underlying case, policy family, entity lineage, paraphrase cluster, translation and shared source. Ch... | NOT_STARTED |  |  |
@@ -214,12 +217,12 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S07.P02 | Keep network, DB and SSE work async. Schedule tokenization, inference, embedding and gradient work through bounded executors or isolated processes. Prefer se... | NOT_STARTED |  |  |
 | S07.P03 | Use versioned index and retrieval caches scoped by tenant, source, permissions, query normalization, encoder and tokenizer. Never reuse model responses acros... | NOT_STARTED |  |  |
 | S07.P04 | Profile per-token loops, unnecessary copies, padding, memory layout, Python object overhead, serialization, lock time, DB plans, pinned tensors, event buffer... | NOT_STARTED |  |  |
-| S07.L01 | Store immutable candidate versions in MLflow and an authoritative release ledger. The deployment pointer references the entire bundle, not only adapter weigh... | NOT_STARTED |  |  |
-| S07.L02 | Shadow uses the same input with isolated state and no external side effects. Only stable output is visible. Compare latency, semantic correctness and failure... | NOT_STARTED |  |  |
-| S07.L03 | Canary progresses 5% → 25% → 100% of eligible simulated or authorized traffic. Use stable assignment per subject or session with versioned salt, fixed eligib... | NOT_STARTED |  |  |
+| S07.L01 | Store immutable candidate versions in MLflow and an authoritative release ledger. The deployment pointer references the entire bundle, not only adapter weigh... | IMPLEMENTED | tests/test_tracking.py |  |
+| S07.L02 | Shadow uses the same input with isolated state and no external side effects. Only stable output is visible. Compare latency, semantic correctness and failure... | IMPLEMENTED | tests/test_api.py |  |
+| S07.L03 | Canary progresses 5% → 25% → 100% of eligible simulated or authorized traffic. Use stable assignment per subject or session with versioned salt, fixed eligib... | IMPLEMENTED | tests/test_api.py |  |
 | S07.L04 | Set minimum evidence windows, exposure counts, severity thresholds and fixed review points before trials. For repeated monitoring use an appropriate sequenti... | NOT_STARTED |  |  |
-| S07.L05 | Practice automatic rollback. Freeze new candidate routing, record incident and generation, atomically restore last-known-good manifest with a compare-and-set... | NOT_STARTED |  |  |
-| S07.L06 | Watch input shift, source age, retrieval misses, invalid schemas, response correctness, label lag, confirmed defect rate, fix recurrence, feedback disagreeme... | NOT_STARTED |  |  |
+| S07.L05 | Practice automatic rollback. Freeze new candidate routing, record incident and generation, atomically restore last-known-good manifest with a compare-and-set... | IMPLEMENTED | tests/test_api.py |  |
+| S07.L06 | Watch input shift, source age, retrieval misses, invalid schemas, response correctness, label lag, confirmed defect rate, fix recurrence, feedback disagreeme... | IN_PROGRESS | tests/test_api.py<br>evidence/drift-study.json |  |
 
 ## S08 Measurement contract and ambitious objectives
 
@@ -282,14 +285,14 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
-| S10.P01 | Build a threat model with assets, actors, trust boundaries, failure modes, mitigations, negative tests, residual risk, owner and incident response. Cover an ... | NOT_STARTED |  |  |
-| S10.T01 | Human identity: Local accounts provisioned securely through an operator command or vetted OIDC provider. Use maintained library password hashing such as Argo... | NOT_STARTED |  |  |
+| S10.P01 | Build a threat model with assets, actors, trust boundaries, failure modes, mitigations, negative tests, residual risk, owner and incident response. Cover an ... | IN_PROGRESS |  |  |
+| S10.T01 | Human identity: Local accounts provisioned securely through an operator command or vetted OIDC provider. Use maintained library password hashing such as Argo... | IMPLEMENTED | tests/test_api.py |  |
 | S10.T02 | Worker identity: Short-lived scoped credentials, restricted job capability, authenticated transport across trust boundaries. No arbitrary code execution from... | NOT_STARTED |  |  |
-| S10.T03 | Roles: Reporter, adjudicator, ML operator, patch reviewer, evaluator, release maintainer and auditor have distinct permission sets. Only the evaluator reads ... | NOT_STARTED |  |  |
+| S10.T03 | Roles: Reporter, adjudicator, ML operator, patch reviewer, evaluator, release maintainer and auditor have distinct permission sets. Only the evaluator reads ... | IMPLEMENTED | tests/test_domain.py |  |
 | S10.T04 | Input and output: Strict schemas, size, nesting, time and token limits, parameterized SQL, contextual escaping, safe filenames, restrictive CSP, explicit COR... | NOT_STARTED |  |  |
 | S10.T05 | Resource protection: Per-actor and tenant work limits, per-route deadlines, concurrent generation caps, bounded event buffers, response limits, cancellation ... | NOT_STARTED |  |  |
 | S10.T06 | Data plane: Separate DB roles for migrations and runtime, least privilege, encrypted connections across trust domains with hostname verification, minimized p... | NOT_STARTED |  |  |
-| S10.T07 | Build and supply chain: Pin reviewed dependencies, lock hashes and CI actions, generate SBOM, scan dependencies, images and staged changes, run containers as... | NOT_STARTED |  |  |
+| S10.T07 | Build and supply chain: Pin reviewed dependencies, lock hashes and CI actions, generate SBOM, scan dependencies, images and staged changes, run containers as... | IN_PROGRESS |  |  |
 | S10.T08 | AI and model access: Treat prompts, feedback, schema descriptions and tool outputs as untrusted data. Confine authority to typed server controls. No raw trai... | NOT_STARTED |  |  |
 | S10.P02 | Feedback, retrieved prompts, tool data, corrections, training samples and model outputs are untrusted. Do not insert user claims into model updates automatic... | NOT_STARTED |  |  |
 | S10.P03 | Use minimal references in analytics, separate identity storage, encryption for protected stores and authenticated channels, retention deadlines, secure clean... | NOT_STARTED |  |  |
@@ -303,26 +306,26 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S11.L02 | Provide multi-stage reproducible containers with pinned bases, minimal runtime packages, explicit non-root user, read-only roots where possible, writable dat... | NOT_STARTED |  |  |
 | S11.L03 | CI for pull requests performs formatting, Ruff, strict typing, TypeScript checks, dependency review, secret scan, unit and property tests, disposable databas... | NOT_STARTED |  |  |
 | S11.L04 | Release pipeline rebuilds from clean checkout, verifies dependencies and data/model permissions, runs full gates, creates manifest, checksum inventory, SBOM ... | NOT_STARTED |  |  |
-| S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | NOT_STARTED |  |  |
+| S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | BLOCKED |  | Public hosting needs the owner to choose and authorize a destination |
 | S11.L06 | If hosting a real inference API is feasible within confirmed free limits, place it behind authenticated quotas with no public administrative mutations. No pr... | NOT_STARTED |  |  |
-| S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | NOT_STARTED |  |  |
-| S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | NOT_STARTED |  |  |
+| S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | IN_PROGRESS |  |  |
+| S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | IN_PROGRESS |  |  |
 
 ## S12 Test plan and evidence gates
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
 | S12.P01 | Use deterministic seeds, explicit fixture ownership, a test clock and isolated networks. Add a minimal failing test for every found bug. Run relevant tests a... | NOT_STARTED |  |  |
-| S12.T01 | Unit and property tests: Stable normalization, immutable revisions, valid transitions, consistent denominators, no release on failed gate and duplicate comma... | NOT_STARTED |  |  |
+| S12.T01 | Unit and property tests: Stable normalization, immutable revisions, valid transitions, consistent denominators, no release on failed gate and duplicate comma... | IMPLEMENTED | tests/test_domain.py |  |
 | S12.T02 | Local fuzz and malformed inputs: Bound schemas, invalid units, corrupt records, malformed JSON, wrong token masks, empty targets, nonfinite metrics and inval... | NOT_STARTED |  |  |
 | S12.T03 | API and integration: OpenAPI parity, typed events, idempotency conflicts, tenant isolation, SSE reconnect, actual PostgreSQL, MLflow and real inference end t... | NOT_STARTED |  |  |
 | S12.T04 | Data pipeline: Schema drift, delayed labels, duplicate groups, semantic overlap, corrupted partitions, absent credentials, temporal leakage and hidden fault ... | NOT_STARTED |  |  |
 | S12.T05 | Diagnosis: Correct route on independently planted source, retrieval, prompt, tool and training cases. Uncertain causes can abstain. Invalid feedback cannot c... | NOT_STARTED |  |  |
-| S12.T06 | Attribution: Analytic sign, per-example isolation, mask and finite-difference tests. Compare checkpoint count, candidate recall, runtime, rank stability and ... | NOT_STARTED |  |  |
-| S12.T07 | Training: Frozen base, adapter changes, optimizer resume, finite loss, tiny overfit, padding invariance, export/load, fixed-seed repeat and cross-runtime par... | NOT_STARTED |  |  |
-| S12.T08 | Evaluation: Hidden labels inaccessible to candidate, paired counts add up, missing labels hold promotion, mandatory failures always reject, no contaminated c... | NOT_STARTED |  |  |
-| S12.T09 | Release: Shadow writes suppressed, cohort stable, stage transitions enforced, stale controller fenced, rollback idempotent, actual served version verified. | NOT_STARTED |  |  |
-| S12.T10 | Concurrency and recovery: Duplicate feedback, two reviewers, concurrent patches, out-of-order worker completion, queue outage, crash on publish, stale cache,... | NOT_STARTED |  |  |
+| S12.T06 | Attribution: Analytic sign, per-example isolation, mask and finite-difference tests. Compare checkpoint count, candidate recall, runtime, rank stability and ... | IMPLEMENTED | tests/test_ml.py |  |
+| S12.T07 | Training: Frozen base, adapter changes, optimizer resume, finite loss, tiny overfit, padding invariance, export/load, fixed-seed repeat and cross-runtime par... | IMPLEMENTED | tests/test_ml.py |  |
+| S12.T08 | Evaluation: Hidden labels inaccessible to candidate, paired counts add up, missing labels hold promotion, mandatory failures always reject, no contaminated c... | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
+| S12.T09 | Release: Shadow writes suppressed, cohort stable, stage transitions enforced, stale controller fenced, rollback idempotent, actual served version verified. | IMPLEMENTED | tests/test_api.py |  |
+| S12.T10 | Concurrency and recovery: Duplicate feedback, two reviewers, concurrent patches, out-of-order worker completion, queue outage, crash on publish, stale cache,... | IMPLEMENTED | tests/test_store.py |  |
 | S12.T11 | Security and privacy: Review and worker roles, redacted traces, protected artifact locations, limited generation, no embedded secrets, dependency and contain... | NOT_STARTED |  |  |
 | S12.T12 | Reliability and capacity: Spike, stress, sustained load, memory limits, temporary disk exhaustion, synthetic dependency delays and rollback under pressure. O... | NOT_STARTED |  |  |
 | S12.T13 | Drift and robustness: Known input shift, changed label mapping, noisy text, missing evidence, paraphrase, unsupported languages, unseen tasks, truncation and... | NOT_STARTED |  |  |
@@ -341,7 +344,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | PH01b | Typed domain, review permissions and lifecycle — make test-domain. Critical transitions fully exercised | NOT_STARTED |  |  |
 | PH02a | PostgreSQL schema, artifact storage and migrations — make test-db. Tenant, constraints and restore verified | NOT_STARTED |  |  |
 | PH02b | Worker lease, outbox, observability and command deduplication — make test-jobs. No double publication | NOT_STARTED |  |  |
-| PH03a | Legacy arithmetic audit and actual inference baseline — make legacy-audit. Raw, grammar and hybrid denominators separate | NOT_STARTED |  |  |
+| PH03a | Legacy arithmetic audit and actual inference baseline — make legacy-audit. Raw, grammar and hybrid denominators separate | IMPLEMENTED | evidence/legacy-audit.json |  |
 | PH03b | Independent support and extraction workloads — make data-check. Gold references, leakage and split assertions | NOT_STARTED |  |  |
 | PH04a | Versioned assistant, retrieval, tool and observable traces — make test-assistant. Real generation with pinned manifest | NOT_STARTED |  |  |
 | PH04b | Feedback and adjudication workflows — make test-feedback. Invalid and duplicate reports handled | NOT_STARTED |  |  |
@@ -379,9 +382,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U06 | Metrics, justified targets, cold, warm, load and statistical evidence — Raw series, uncertainty, reproducibility | NOT_STARTED |  |  |
 | U07 | Algorithms, typing, memory, concurrency and native optimization decisions — Profiles, ADRs, code gates | NOT_STARTED |  |  |
 | U08 | Premium responsive and accessible UX with observable low overhead — Visual QA, browser matrix and on/off benchmark | NOT_STARTED |  |  |
-| U09 | ₹0 across all lifecycles and practical alternatives — Cost ledger and offline equivalents | NOT_STARTED |  |  |
+| U09 | ₹0 across all lifecycles and practical alternatives — Cost ledger and offline equivalents | IN_PROGRESS |  |  |
 | U10 | Hardware and setup reuse with inspected capabilities — Sanitized environment report | NOT_STARTED |  |  |
-| U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | NOT_STARTED |  |  |
+| U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | IN_PROGRESS |  |  |
 | U12 | All applicable tests, independent validation and release gates — Suite manifest and failure reports | NOT_STARTED |  |  |
 | U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | NOT_STARTED |  |  |
 | U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | NOT_STARTED |  |  |
@@ -391,19 +394,19 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U18 | Comprehensive final audit and report — Acceptance JSON and signed-off evidence index | NOT_STARTED |  |  |
 | U19 | Autonomous specialist execution and Git workflow — Commits, progress and resolved issues | NOT_STARTED |  |  |
 | U20 | Self-contained English specification, source reconciliation and ambition — No omitted obligation or invented evidence | NOT_STARTED |  |  |
-| A01 | Real versioned assistant with grounded answers — Raw and parsed outputs with cited evidence | NOT_STARTED |  |  |
-| A02 | Feedback, human validation, false reports and duplicate control — Review and denial history | NOT_STARTED |  |  |
-| A03 | Frozen replay, intermittent failures and counterfactual diagnosis — Version and variable diff | NOT_STARTED |  |  |
-| A04 | Distinguish stale data, prompt, retrieval, tool, parser and model — Intervention matrix and non-training fixes | NOT_STARTED |  |  |
+| A01 | Real versioned assistant with grounded answers — Raw and parsed outputs with cited evidence | IN_PROGRESS |  |  |
+| A02 | Feedback, human validation, false reports and duplicate control — Review and denial history | IMPLEMENTED | tests/test_api.py |  |
+| A03 | Frozen replay, intermittent failures and counterfactual diagnosis — Version and variable diff | IMPLEMENTED | tests/test_assistant.py |  |
+| A04 | Distinguish stale data, prompt, retrieval, tool, parser and model — Intervention matrix and non-training fixes | IMPLEMENTED | tests/test_assistant.py |  |
 | A05 | Planted faults and protected answer key — Hidden manifest and isolation tests | NOT_STARTED |  |  |
-| A06 | BM25, dense retrieval, rank fusion and shortlist recall — Equal-budget comparison | NOT_STARTED |  |  |
-| A07 | LoRA gradient influence approximation and limitations — Signed score tests and checkpoint ablation | NOT_STARTED |  |  |
-| A08 | Reviewed additions, exclusions and corrected labels — Immutable patch and approval evidence | NOT_STARTED |  |  |
-| A09 | Genuine retrain, controls, tracking and checkpoint recovery — Base and adapter lineage and rerun | NOT_STARTED |  |  |
-| A10 | Fix, retention, safety and permanent regression checks — Independent paired evaluation and rejected release | NOT_STARTED |  |  |
-| A11 | Shadow, 5/25/100 canary and traffic provenance — Allocation and effect isolation | NOT_STARTED |  |  |
-| A12 | Rollback, shift detection and monitored recovery — Incident timeline and version verification | NOT_STARTED |  |  |
-| A13 | Public interactive deployment independent of owner laptop — Verified external browser journey | NOT_STARTED |  |  |
+| A06 | BM25, dense retrieval, rank fusion and shortlist recall — Equal-budget comparison | IMPLEMENTED | tests/test_ml.py |  |
+| A07 | LoRA gradient influence approximation and limitations — Signed score tests and checkpoint ablation | IMPLEMENTED | tests/test_ml.py |  |
+| A08 | Reviewed additions, exclusions and corrected labels — Immutable patch and approval evidence | IMPLEMENTED | tests/test_api.py |  |
+| A09 | Genuine retrain, controls, tracking and checkpoint recovery — Base and adapter lineage and rerun | IMPLEMENTED | tests/test_ml.py |  |
+| A10 | Fix, retention, safety and permanent regression checks — Independent paired evaluation and rejected release | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
+| A11 | Shadow, 5/25/100 canary and traffic provenance — Allocation and effect isolation | IMPLEMENTED | tests/test_api.py |  |
+| A12 | Rollback, shift detection and monitored recovery — Incident timeline and version verification | IN_PROGRESS | tests/test_api.py<br>evidence/drift-study.json |  |
+| A13 | Public interactive deployment independent of owner laptop — Verified external browser journey | BLOCKED |  | Public hosting needs the owner to choose and authorize a destination |
 | A14 | Markdown project guide and interview PDF — Clean reproduction and teach-back | NOT_STARTED |  |  |
 | A15 | Historical arithmetic scope and independent non-arithmetic tasks — Separate cohorts and honest arithmetic baseline | NOT_STARTED |  |  |
 | A16 | Release evidence, model governance and actual computation — Complete release and experiment ledger | NOT_STARTED |  |  |
