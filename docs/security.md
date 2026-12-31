@@ -20,6 +20,19 @@ in front of the model.
 | Swapped or damaged adapter | Digest in the bundle, checked at load; safetensors only, no pickle | `test_checkpoint_rejects_foreign_data_and_tampering` |
 | Instructions hidden in text | Model output is parsed into fixed fields. It selects no tool, query or file | `test_strict_parser` |
 | Resource exhaustion | Body limit, bounded generation queue, deadlines, stream limit | `test_malformed_requests_fail_predictably` |
+| One user taking the model for themselves, or copying it by many questions | 30 questions per minute and user | `test_one_user_cannot_take_the_whole_generator` |
+| Text that makes the service call another address | No code path opens a connection from user or document text | `test_repair_and_release_open_no_connection` |
+| A hidden question slipped into training | The evaluator compares and rejects the candidate | `test_domain.py`, `test_learning.py` |
+| Vulnerable packages in the image | Images pinned by digest; Debian packages checked against OSV | `make scan-image` |
+
+`test_compromised_operator_drill_ends_in_a_verified_rollback` runs the steps below as one drill.
+
+## Data kept and deleted
+
+An answer nobody reported is deleted after 90 days by `make expire`, together with stored replies, old
+login failures and expired sessions. A schedule for it is not included. `antibody expire --tenant T
+--principal P` deletes one person's answers at once. Reported answers stay as evidence. Backups made earlier
+still contain deleted text until they are removed by hand.
 
 ## Remaining risks
 
@@ -27,6 +40,9 @@ in front of the model.
 - Both database roles and the artifacts live on one host.
 - TLS ends outside the application. Without a proxy, bind to loopback only.
 - Data at rest relies on disk encryption by the host.
+- Unusual contributors and repeated probing of the model are limited in rate but not detected.
+- The image scan of 2026-12-31 found 133 advisories in Debian packages, none with a fix available
+  ([scan](../evidence/image-scan.json)).
 
 ## If a release is suspected to be harmful
 

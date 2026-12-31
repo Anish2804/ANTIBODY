@@ -11,3 +11,10 @@ First version, not released.
 - Console for every step, live progress and system health; public evidence pages
 - Four-seed repair experiment and acceptance report
 - Repair that updates the deployed adapter while holding its other behaviour, confirmed on new data
+- One ranking and one patch for several incidents, which can also teach their judged answers
+- A candidate trained on a hidden question is rejected
+- At most 30 questions per minute and user; deletion of old answers, and of one person's on request
+- Lists of own reports, permanent test cases, trained repairs and shadow differences; the health panel shows the loaded model and what became of reports
+- Images pinned by digest and scanned; backup drill covers model files
+- New site and console design with self-hosted fonts
+- Guide from first principles, extension tutorial, generated reference, case studies and role evidence

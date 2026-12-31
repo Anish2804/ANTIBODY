@@ -1,6 +1,6 @@
 """Check that documentation points at things that exist.
 
-Covers relative links, `make` targets, and repository paths written in backticks.
+Covers relative links, `make` targets, and repository paths and test names written in backticks.
 """
 
 from __future__ import annotations
@@ -24,6 +24,8 @@ def main() -> None:
     )
     names = re.search(r"^CHECKS := (.+)$", (ROOT / "Makefile").read_text(), re.M)
     targets |= set(names[1].split()) if names else set()
+    tests = set(re.findall(r"^def (test_\w+)", "".join(
+        p.read_text() for p in (ROOT / "tests").glob("*.py")), re.M))  # fmt: skip
     problems = []
     for name in tracked:
         file = ROOT / name
@@ -41,6 +43,9 @@ def main() -> None:
         for path in PATHS.findall(text):
             if not (ROOT / path).exists():
                 problems.append(f"{name}: no file {path}")
+        for test in re.findall(r"`(test_\w+)`", text):
+            if test not in tests:
+                problems.append(f"{name}: no test {test}")
     print("\n".join(problems) or f"{len(tracked)} documents consistent")
     sys.exit(bool(problems))
 

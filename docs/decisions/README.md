@@ -111,3 +111,24 @@ Teacher states are stored before the output layer, because full logits took over
 Retraining remains the default. It carries nothing over from the old adapter, and in the one case run
 through the service it learned more from 50 corrections.
 *Reopen when* repeated updates of one adapter drift, which has not been tested.
+
+## 17. One patch may serve several incidents
+
+One incident gives a ranking of the records behind one error, too few corrections to change the model.
+Incidents with the same deployed bundle and a learned cause can share a ranking and a patch. A record keeps
+its highest harm over the incidents, and the incidents take turns in the review list, so a frequent error
+cannot fill it. The patch may also add the judged answers as records; a reviewer still approves each one.
+Every incident stays a mandatory test, so pooling cannot hide one that was not fixed.
+*Reopen when* incidents outnumber the 24 that one ranking accepts.
+
+## 18. Old answers are deleted by the database owner, not by the service
+
+The service roles have no right to delete answers, so a fault or an intruder in the service cannot remove
+evidence. `antibody expire` therefore runs as the owner, from a scheduler or by hand. An answer that someone
+reported stays, because an incident and perhaps a permanent test depend on it.
+
+## 19. Fonts are served with the site
+
+Schibsted Grotesk and Spline Sans Mono come from the same address as the page. A font service would see
+every visitor's address and would need an exception in the content policy. Their licence texts are part of
+every build.
