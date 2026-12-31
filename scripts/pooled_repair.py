@@ -234,8 +234,8 @@ class Study:
             ).fetchone()
             assert judged is not None
             results = tx.execute(
-                "SELECT suite, baseline_pass AS baseline, candidate_pass AS candidate FROM case_results "
-                "WHERE tenant_id = %s AND evaluation_id = %s",
+                "SELECT suite, case_id, baseline_pass AS baseline, candidate_pass AS candidate "
+                "FROM case_results WHERE tenant_id = %s AND evaluation_id = %s ORDER BY case_id",
                 (tenant, planned["evaluation_id"]),
             ).fetchall()
             bundle = intake.load_bundle(tx, tenant, judged["bundle_digest"])
@@ -258,6 +258,11 @@ class Study:
             "critical": judged["evidence"]["critical_failures"],
             "benefit_lower": judged["evidence"]["benefit_lower"],
             "outcome": judged["decision"]["outcome"], "reasons": judged["decision"]["reasons"],
+            "cases": {
+                "reported": {r.example_id: ok for r, ok in zip(rows, fixed, strict=True)},
+                "lockbox": {r["case_id"]: [r["baseline"], r["candidate"]] for r in hidden},
+                "retention": {r["case_id"]: [r["baseline"], r["candidate"]] for r in other},
+            },
         }  # fmt: skip
 
 
@@ -288,7 +293,8 @@ def run_seed(home: Path, plan: ex.Plan, seed: int, arms: list[dict[str, Any]], o
                         name = f"{arm['name']}-{method}"
                         judged = study.train_and_judge(TENANT, patch_id, method, world)
                         result["arms"][name] = review | judged
-                        print(seed, name, json.dumps(result["arms"][name]), flush=True)
+                        shown = {k: v for k, v in result["arms"][name].items() if k != "cases"}
+                        print(seed, name, json.dumps(shown), flush=True)
                 finally:
                     study.close()
     ex.write_json(out / f"pooled-{seed}.json", result)

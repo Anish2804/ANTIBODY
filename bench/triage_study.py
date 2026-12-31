@@ -78,12 +78,17 @@ def libraries(found: list[tuple[str, ...]]) -> dict[str, list[Document]]:
 
 def main() -> None:
     started = time.time()
-    rows = read_jsonl(HOME / "private/lockbox.jsonl")
-    asked, found = questions(rows)
+    rng = random.Random(727)
+    rows = [*read_jsonl(HOME / "private/lockbox.jsonl"), *read_jsonl(HOME / "data/retention.jsonl")]
+    every, found = questions(rows)
+    asked = []
+    for task, most in (("policy", 100), ("extract", 50)):
+        known = [a for a in every if a[0].task == task]
+        asked += rng.sample(known, min(most, len(known)))
     documents = libraries(found)
     assistant = Assistant(Remembered(LocalModel(HOME, lm.base_model_dir(), 4)))
     healthy = Bundle(
-        base_sha256="b", adapter_path=None, adapter_sha256=None, prompt="json_v1",
+        base_sha256=lm.BASE_SHA256, adapter_path=None, adapter_sha256=None, prompt="json_v1",
         corpus_revision="current", retriever="product_scoped", parser="strict", tool="deadline_v2",
     ).model_copy(update=adapter("clean"))  # fmt: skip
     wrong_labels = healthy.model_copy(update=adapter("faulty"))
@@ -98,7 +103,6 @@ def main() -> None:
             i for i, t in enumerate(run(bundle, asked)) if t.outcome() == reference(asked[i][0])
         }
 
-    rng = random.Random(727)
     passing = {b.adapter_sha256: right(b) for b in (healthy, wrong_labels)}
     alone = {
         (b.adapter_sha256, name): right(b.model_copy(update={field: value}))

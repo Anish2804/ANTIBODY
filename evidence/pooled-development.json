@@ -1,0 +1,102 @@
+{
+ "seed": 0,
+ "arms": {
+  "single-retrain": {
+   "inspected": 50,
+   "relabelled": 32,
+   "steps": 74,
+   "reported_fixed": 2,
+   "reported": 20,
+   "first_fixed": false,
+   "hidden_before": 210,
+   "hidden_after": 203,
+   "hidden": 352,
+   "broken": 13,
+   "right_before": 309,
+   "critical": 11,
+   "benefit_lower": -0.05851063829787234,
+   "outcome": "REJECT",
+   "reasons": [
+    "CRITICAL_FAILURE",
+    "MANDATORY_CASE_FAILED",
+    "RETENTION_REGRESSION",
+    "SUBGROUP_HARM",
+    "BENEFIT_BELOW_MINIMUM"
+   ]
+  },
+  "single-continue": {
+   "inspected": 50,
+   "relabelled": 32,
+   "steps": 12,
+   "reported_fixed": 1,
+   "reported": 20,
+   "first_fixed": false,
+   "hidden_before": 210,
+   "hidden_after": 230,
+   "hidden": 352,
+   "broken": 12,
+   "right_before": 309,
+   "critical": 1,
+   "benefit_lower": 0.018292682926829267,
+   "outcome": "REJECT",
+   "reasons": [
+    "CRITICAL_FAILURE",
+    "MANDATORY_CASE_FAILED",
+    "RETENTION_REGRESSION",
+    "SUBGROUP_HARM",
+    "BENEFIT_BELOW_MINIMUM"
+   ]
+  },
+  "pooled-retrain": {
+   "inspected": 120,
+   "relabelled": 55,
+   "steps": 77,
+   "reported_fixed": 4,
+   "reported": 20,
+   "first_fixed": false,
+   "hidden_before": 210,
+   "hidden_after": 216,
+   "hidden": 352,
+   "broken": 13,
+   "right_before": 309,
+   "critical": 20,
+   "benefit_lower": -0.04217979874041611,
+   "outcome": "REJECT",
+   "reasons": [
+    "CRITICAL_FAILURE",
+    "MANDATORY_CASE_FAILED",
+    "RETENTION_REGRESSION",
+    "SUBGROUP_HARM",
+    "BENEFIT_BELOW_MINIMUM"
+   ]
+  },
+  "pooled-continue": {
+   "inspected": 120,
+   "relabelled": 55,
+   "steps": 30,
+   "reported_fixed": 6,
+   "reported": 20,
+   "first_fixed": true,
+   "hidden_before": 210,
+   "hidden_after": 237,
+   "hidden": 352,
+   "broken": 5,
+   "right_before": 309,
+   "critical": 2,
+   "benefit_lower": 0.03089887640449438,
+   "outcome": "REJECT",
+   "reasons": [
+    "CRITICAL_FAILURE",
+    "MANDATORY_CASE_FAILED",
+    "RETENTION_REGRESSION",
+    "BENEFIT_BELOW_MINIMUM"
+   ]
+  }
+ },
+ "funnel": {
+  "cases": 108,
+  "failing": 51,
+  "selected": 24,
+  "learned": 20
+ }
+}

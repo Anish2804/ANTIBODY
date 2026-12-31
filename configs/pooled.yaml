@@ -1,0 +1,41 @@
+# Repair from one incident against repair from every open one, on new data.
+# Committed before the data was generated. A change after the first result needs a new data_seed.
+data_seed: 20270202
+seeds: [0, 1, 2, 3]
+data:                              # as in configs/confirmation.yaml
+  products: [12, 3, 0, 7, 8]
+  items: [32, 6, 0, 14, 8]
+  extra_forms: 12
+train:                             # the faulty adapter, and the method "retrain"
+  rank: 8
+  alpha: 16
+  targets: [q_proj, v_proj]
+  learning_rate: 0.003
+  epochs: 1
+  batch_size: 8
+review_budget: 120
+max_incidents: 24                  # reported wrong answers from the discovery questions
+service_arms:                      # the application's defaults for one incident and for all
+  - {name: single, incidents: 1, shown: 50, teach: true, methods: [retrain, continue]}
+  - {name: pooled, incidents: 24, shown: 120, teach: true, methods: [retrain, continue]}
+endpoints:                         # for the method "continue"; "retrain" is reported beside it
+  uncertainty: 95% percentile bootstrap over base nouns, so forms of one noun count as one unit
+  confirmed_only_if_all_hold:
+    fixes_more_reports: share of all reported answers now right, pooled minus single, lower bound above 0
+    helps_hidden_questions: pooled minus faulty accuracy over every lockbox case, lower bound above 0
+    breaks_no_more: right answers broken per retention case, pooled minus single, upper bound below margin_broken
+  margin_broken: 0.01
+  secondary:
+    - the decision of configs/release.yaml with unchanged limits, per seed and arm
+    - reported answers fixed, hidden gain, broken answers and critical failures of every arm
+known_limits:
+  - The pooled arm also inspects more records (120 against 50) and is taught more answers. The test compares
+    what the application does with one incident and with all of them, not pooling alone.
+  - A reported answer that the patch teaches is a training record. Fixing it shows that the user's problem is
+    solved, not that the repair generalizes; hidden questions show that.
+  - Discovery has nine nouns, so the interval of the first endpoint is wide.
+  - Nouns come from one fixed list, so earlier data used the same words in other splits.
+expected: >
+  One seed on development data (evidence/pooled-development.json; there the single arm was not taught its
+  answer): with "continue", 6 of 20 reported answers fixed against 1, 27 more hidden answers right against 20,
+  5 of 309 broken against 12. The release policy rejected all four repairs, and is expected to do so again.
