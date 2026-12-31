@@ -54,6 +54,11 @@
   "bytes": 139509,
   "commit": "7e06ad9"
  },
+ "evidence/image-scan.json": {
+  "sha256": "b6f68534df034649b9919ad8e9599b85686fb90fd1c1bcb9fdea36e3863c4d0f",
+  "bytes": 19357,
+  "commit": "5b3a575"
+ },
  "evidence/legacy-audit.json": {
   "sha256": "58cd324f50c53571228cad2c91f9b971e55dc4f060caa4783584d142e6f91583",
   "bytes": 3095,
