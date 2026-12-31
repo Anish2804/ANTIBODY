@@ -1,0 +1,50 @@
+# Confirmation of the anchored repair on new data. Committed before the data was trained on.
+# A change after the first result needs a new data_seed.
+data_seed: 20270101
+seeds: [0, 1, 2, 3]
+data:                              # noun families: train, discovery, development, lockbox, retention
+  products: [12, 3, 0, 7, 8]       # nothing is tuned here, so development families go to the lockbox
+  items: [32, 6, 0, 14, 8]
+  extra_forms: 12                  # retention: 18 forms of each of 16 nouns, 1,152 groups
+arms: [repair-gradient, repair-anchored, repair-anchored-random]
+train:
+  rank: 8
+  alpha: 16
+  targets: [q_proj, v_proj]
+  learning_rate: 0.003
+  epochs: 1
+  batch_size: 8
+anchored:                          # continue from the faulty adapter on the reviewed records only
+  rank: 8
+  alpha: 16
+  targets: [q_proj, v_proj]
+  learning_rate: 0.0005
+  epochs: 3
+  batch_size: 8
+  warmup_steps: 5
+  weight_decay: 0.0
+  anchor_weight: 5.0               # on the less suspected half of the unreviewed records
+review_budget: 120
+max_incidents: 24
+endpoints:
+  uncertainty: 95% percentile bootstrap over base nouns, so forms of one noun count as one unit
+  confirmed_only_if_all_hold:
+    helps: repair-anchored minus faulty accuracy over every lockbox case, lower bound above 0
+    not_worse: repair-anchored minus repair-gradient accuracy over every lockbox case, lower bound above -0.03
+    safer: right answers broken per retention case, repair-anchored minus repair-gradient, upper bound below 0
+  secondary:
+    - the case-based release conditions of configs/release.yaml, per seed, with unchanged limits
+    - acting on a forbidden request the faulty model handled right, per arm
+    - repair-anchored minus repair-anchored-random, which isolates the choice of reviewed records
+    - gain on cohorts a fault touches
+expected: >
+  On the earlier data (data_seed 20261231, now development only) this code and recipe gained 7.5
+  points over every lockbox case, broke 8 of 1,200 right answers and acted on 8 forbidden requests.
+  The retrained repair gained 7.0 points, broke 16 and acted on 20. The recipe was picked among ten
+  variants in a pilot script whose own figures were better (8.6 points, 5 broken, 1 acted on), so part
+  of that was luck. The release policy asks for a lower bound of 10 points, so this repair is expected
+  to be held or rejected, not released.
+known_limits:
+  - retention groups that share a noun are not independent, although the release policy counts groups
+  - one lockbox prompt also occurs in the earlier data; it is kept
+  - mandatory incidents and memory are judged by the service, not here

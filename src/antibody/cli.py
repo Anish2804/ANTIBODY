@@ -19,8 +19,8 @@ def _data(args: argparse.Namespace) -> None:
     from antibody.data.build import materialize
     from antibody.ml.experiment import load_plan
 
-    _, seed = load_plan(args.plan)
-    manifest = materialize(home() / "data", home() / "private", seed)
+    _, seed, shape = load_plan(args.plan)
+    manifest = materialize(home() / "data", home() / "private", seed, shape)
     print(json.dumps(manifest["counts"] | manifest["isolation"], indent=1))
 
 
@@ -30,7 +30,7 @@ def _experiment(args: argparse.Namespace) -> None:
     from antibody.ml.experiment import Lab, load_plan, run_seed
 
     torch.set_num_threads(args.threads)
-    plan, _ = load_plan(args.plan)
+    plan, _, _ = load_plan(args.plan)
     lab = Lab(plan, home())
     for seed in args.seed or plan.seeds:
         selection = run_seed(lab, seed)
@@ -43,7 +43,7 @@ def _report(args: argparse.Namespace) -> None:
     from antibody.ml.report import public_evidence
     from antibody.ml.retrieval import Encoder
 
-    plan, _ = load_plan(args.plan)
+    plan, _, _ = load_plan(args.plan)
     done = [s for s in plan.seeds
             if (home() / "experiment" / f"seed-{s}" / "repair-random" / "retention.json").exists()]  # fmt: skip
     if not done:

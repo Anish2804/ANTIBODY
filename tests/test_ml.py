@@ -10,7 +10,7 @@ import torch
 from rank_bm25 import BM25Plus
 
 from antibody.data import build
-from antibody.ml import attribution, lm, retrieval, training
+from antibody.ml import attribution, experiment, lm, retrieval, training
 
 SPLITS, FAULTY, PLANTED = build.build(5)
 
@@ -307,3 +307,33 @@ def test_real_model_overfits_four_records(tokenizer: Any, tmp_path: Path) -> Non
     report = training.train(model, tokenizer, rows, config, tmp_path)
     assert report["losses"][-1] < 0.05
     assert lm.generate(model, tokenizer, [e.prompt for e in rows]) == [e.answer for e in rows]
+
+
+def test_a_larger_shape_keeps_the_splits_apart() -> None:
+    shape = build.Shape((12, 3, 0, 7, 8), (32, 6, 0, 14, 8), 12)
+    splits, _, _ = build.build(6, shape)
+    build.check_isolation(splits)
+    assert not splits["development"]
+    assert len(splits["retention"]) == len({r.group for r in splits["retention"]}) == 1152
+
+
+def test_held_records_exclude_reviewed_and_suspected_ones() -> None:
+    records = FAULTY[:9]
+    dots = -np.arange(9.0)[:, None] * np.array([[1.0, 0.5]])  # the last record harms most
+    scores = attribution.CheckpointScores(dots, np.ones(9), np.ones(2))
+    held = experiment.least_suspected(records, {"scores": [scores], "weights": [1.0]}, [0, 8])
+    assert held == [records[1], records[2], records[3]]
+
+
+def test_plans_reject_arms_they_cannot_run(tmp_path: Path) -> None:
+    text = Path("configs/confirmation.yaml").read_text()
+    plan, _, shape = experiment.load_plan(Path("configs/confirmation.yaml"))
+    assert plan.anchored is not None
+    assert plan.anchored.anchor_weight == 5.0
+    assert shape.extra_forms == 12
+    for broken in (text.replace("repair-gradient, ", "repair-magic, "),
+                   text.replace("anchored:   ", "unused:   ")):  # fmt: skip
+        path = tmp_path / "plan.yaml"
+        path.write_text(broken)
+        with pytest.raises(ValueError, match="cannot run arms"):
+            experiment.load_plan(path)
