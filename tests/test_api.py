@@ -34,6 +34,7 @@ from antibody.services import (
     monitoring,
     patches,
     releases,
+    retention,
 )
 from antibody.services.evaluation import replay_cases
 from antibody.services.jobs import Lease
@@ -805,6 +806,27 @@ def test_health_shows_live_progress_of_a_running_job(
     after = auditor.get("/v1/health")
     assert (after["running"], after["waiting"]["jobs"], after["failed"]) == ([], 0, [])
     Session(client, world, "reporter").get("/v1/health", 403)
+
+
+def test_a_verdict_may_arrive_after_the_retention_period(client: TestClient, world: World) -> None:
+    """A late label still finds its answer, and the delay is visible instead of hidden."""
+    reporter = Session(client, world, "reporter")
+    run = reporter.post("/v1/runs", QUESTION)
+    report = reporter.post("/v1/feedback", {"run_id": run["run_id"], "reason": "WRONG_DEADLINE"})
+    forgotten = reporter.post("/v1/runs", LAMP)
+    with psycopg.connect(world.url) as owner:
+        owner.execute("UPDATE runs SET created_at = now() - interval '20 days' "
+                      "WHERE tenant_id = %s", (world.tenant,))  # fmt: skip
+        retention.expire(owner, days=10)
+    reporter.get(f"/v1/runs/{forgotten['run_id']}", 404)
+    Session(client, world, "adjudicator").post(
+        f"/v1/incidents/{report['incident_id']}/truth-reviews",
+        {"verdict": "CONFIRMED", "reference": TRUTH, "evidence_ref": "KB-1@2",
+         "rationale": "Weekends are not working days."},
+    )  # fmt: skip
+    seen = Session(client, world, "auditor").get("/v1/health")["reports"]
+    assert (seen["answers"], seen["confirmed"], seen["waiting"]) == (1, 1, 0)
+    assert seen["median_seconds_to_verdict"] == pytest.approx(20 * 86400, rel=0.01)
 
 
 def test_repair_and_release_open_no_connection(

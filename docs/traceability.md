@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 196 |
+| PARTIAL | 195 |
 | BLOCKED | 1 |
-| VERIFIED | 133 |
+| VERIFIED | 134 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -320,7 +320,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S12.T01 | Unit and property tests: Stable normalization, immutable revisions, valid transitions, consistent denominators, no release on failed gate and duplicate comma... | IMPLEMENTED | tests/test_domain.py |  |
 | S12.T02 | Local fuzz and malformed inputs: Bound schemas, invalid units, corrupt records, malformed JSON, wrong token masks, empty targets, nonfinite metrics and inval... | VERIFIED | tests/test_domain.py;tests/test_ml.py;tests/test_api.py |  |
 | S12.T03 | API and integration: OpenAPI parity, typed events, idempotency conflicts, tenant isolation, SSE reconnect, actual PostgreSQL, MLflow and real inference end t... | VERIFIED | tests/test_api.py;tests/test_tracking.py<br>evidence/e2e.json |  |
-| S12.T04 | Data pipeline: Schema drift, delayed labels, duplicate groups, semantic overlap, corrupted partitions, absent credentials, temporal leakage and hidden fault ... | PARTIAL | tests/test_ml.py | Delayed labels are not tested |
+| S12.T04 | Data pipeline: Schema drift, delayed labels, duplicate groups, semantic overlap, corrupted partitions, absent credentials, temporal leakage and hidden fault ... | VERIFIED | tests/test_api.py;tests/test_domain.py;tests/test_ml.py<br>evidence/near-duplicates.json |  |
 | S12.T05 | Diagnosis: Correct route on independently planted source, retrieval, prompt, tool and training cases. Uncertain causes can abstain. Invalid feedback cannot c... | VERIFIED | tests/test_assistant.py;tests/test_api.py |  |
 | S12.T06 | Attribution: Analytic sign, per-example isolation, mask and finite-difference tests. Compare checkpoint count, candidate recall, runtime, rank stability and ... | IMPLEMENTED | tests/test_ml.py |  |
 | S12.T07 | Training: Frozen base, adapter changes, optimizer resume, finite loss, tiny overfit, padding invariance, export/load, fixed-seed repeat and cross-runtime par... | IMPLEMENTED | tests/test_ml.py |  |
