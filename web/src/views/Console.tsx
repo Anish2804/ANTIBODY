@@ -218,33 +218,36 @@ export default function Console() {
   };
   return (
     <>
-      <div className="bar">
+      <div className="session">
         <span>{me.tenant}, {me.roles.map(lower).join(", ")}</span>
         {readsIncidents && <span role="status">Updates: {connection}</span>}
         <button onClick={() => void remove("/v1/session").finally(() => { setRun(null); setSelected(null); void refresh(); })}>Sign out</button>
       </div>
       {problem && <p role="alert" className="problem">{problem}</p>}
+      <div className={selected ? "console open" : "console"}>
       {incidents && (
         <section>
-          <h2>Incidents</h2>
+          <h2>Reported answers</h2>
           {incidents.length === 0 ? <p>No reported answers yet.</p> : (
-            <div className="scroll" tabIndex={0} role="region" aria-label="Incidents">
-              <table>
-                <thead><tr><th scope="col">Answer</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Reports</th><th scope="col">Opened</th></tr></thead>
-                <tbody>
-                  {incidents.map((i) => (
-                    <tr key={i.incident_id}>
-                      <td><button className="link" onClick={() => void open(i)}>{i.final_answer ?? "No answer shown"}</button></td>
-                      <td>{lower(i.status)}</td><td>{i.severity}</td><td>{i.reports}</td><td>{time(i.created_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="queue">
+              {incidents.map((i) => (
+                <li key={i.incident_id}>
+                  <button aria-current={selected?.incident_id === i.incident_id || undefined} onClick={() => void open(i)}>
+                    <strong>{i.final_answer ?? "No answer shown"}</strong>
+                    <span className="small">
+                      {lower(i.status)}, <span className={i.severity}>{i.severity} severity</span>,{" "}
+                      {i.reports} {i.reports === 1 ? "report" : "reports"}
+                    </span>
+                    <span className="small">{time(i.created_at)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       )}
       {selected && <Case key={selected.incident_id} id={selected.incident_id} roles={me.roles} version={version} deployment={deployment} onChange={() => void refresh()} />}
+      </div>
       {run && <section aria-live="polite"><h2>Trace</h2><Trace run={run} /></section>}
       {deployment && <Rollout state={deployment} canAct={me.roles.includes("release_maintainer")} onChange={() => void refresh()} />}
       {health && <SystemHealth state={health} />}

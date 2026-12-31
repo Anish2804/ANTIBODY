@@ -17,6 +17,15 @@ const STEPS = [
   ["release", "Release"],
 ] as const;
 
+const OPENINGS: Record<string, [headline: string, lead: string]> = {
+  incident: ["What the assistant got wrong", "A customer asked about a policy. The assistant had the right document in front of it and still gave the wrong answer."],
+  cause: ["Which training records taught it that", "Every training record is scored by how training on it would move the loss of the correct answer. A positive score means the record pushed the model away from it."],
+  repair: ["What the repair fixed and what it broke", "Every arm starts from the same base weights and the same initial adapter, and trains for the same number of steps. Only the labels differ."],
+  release: ["Whether the repair may be released", "One adapter is released, not an average, so the gate judges a single seed. Fixing the reported answer is not enough: the gate also asks what the fix might break."],
+  method: ["How this was measured, and its limits", "What was built, what the score means, and where the results stop applying."],
+  console: ["Operator console", "Reported answers, their investigation and the current deployment."],
+};
+
 const TITLES: Record<string, string> = {
   ...Object.fromEntries(STEPS),
   method: "Method and limits",
@@ -94,7 +103,7 @@ export function App() {
     <li key={name}>
       <a href={`#/${name}`} aria-current={view === name ? "page" : undefined}>
         {number !== undefined && <span className="step">{number}</span>}
-        {label}
+        <span>{label}</span>
       </a>
     </li>
   );
@@ -105,7 +114,10 @@ export function App() {
         Skip to content
       </a>
       <header>
-        <a className="brand" href="#/incident">ANTIBODY</a>
+        <a className="brand" href="#/incident">
+          <svg viewBox="0 0 32 32" aria-hidden="true"><path d="M7 5l9 11v11M25 5l-9 11" /></svg>
+          ANTIBODY
+        </a>
         <nav aria-label="Investigation">
           <ol>{STEPS.map(([name, label], i) => link(name, label, i + 1))}</ol>
           <ul>
@@ -115,8 +127,13 @@ export function App() {
         </nav>
       </header>
       <main id="content">
-        <h1 ref={heading} tabIndex={-1}>{TITLES[view]}</h1>
-        <Suspense fallback={<p role="status">Loading…</p>}>{body()}</Suspense>
+        <div className={`opening ${view}`}>
+          <h1 ref={heading} tabIndex={-1}>{OPENINGS[view]![0]}</h1>
+          <p>{OPENINGS[view]![1]}</p>
+        </div>
+        <div className="page">
+          <Suspense fallback={<p role="status">Loading…</p>}>{body()}</Suspense>
+        </div>
       </main>
       {evidence && view !== "console" && (
         <footer>

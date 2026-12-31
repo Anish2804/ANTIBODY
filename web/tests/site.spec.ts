@@ -78,7 +78,7 @@ test("navigation moves focus to the new heading", async ({ page, browserName }) 
   test.skip(browserName === "webkit", "Safari does not focus links by default; covered elsewhere");
   await page.goto("./#/incident");
   await page.getByRole("link", { name: /Cause/ }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Cause" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1, name: "Which training records taught it that" })).toBeFocused();
 });
 
 test("late results do not move the page", async ({ page, browserName }) => {
