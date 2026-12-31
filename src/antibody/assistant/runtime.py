@@ -43,6 +43,8 @@ class LocalModel:
         self._loaded: tuple[str | None, float] | None = None
 
     def _activate(self, bundle: Bundle) -> Any:
+        from peft.tuners.lora import LoraLayer
+
         wanted = (bundle.adapter_sha256, bundle.adapter_scale)
         if bundle.base_sha256 != self._lm.BASE_SHA256:
             raise IncompatibleBundle("bundle was built for a different base model")
@@ -73,7 +75,8 @@ class LocalModel:
             self._training.load_adapter(self._model, path)
             scale = config.alpha / config.rank * bundle.adapter_scale
         for module in self._model.modules():
-            if hasattr(module, "scaling") and "default" in module.scaling:
+            # Llama's attention also has a ``scaling``, a plain float.
+            if isinstance(module, LoraLayer) and "default" in module.scaling:
                 module.scaling["default"] = scale
         self._model.eval()
         self._loaded = wanted

@@ -39,6 +39,7 @@ class Comparison:
     controls_total: int
     divergence: str | None
     answer: str | None
+    retrieved: tuple[str, ...] = ()
 
     @property
     def supported(self) -> bool:
@@ -57,6 +58,8 @@ class Diagnosis:
     attempts: int
     comparisons: tuple[Comparison, ...]
     reason: str
+    learned_prompt: str | None = None
+    """What the model misread with every other component trusted. Attribution must query this."""
 
 
 def diagnose(
@@ -95,7 +98,7 @@ def diagnose(
         return Comparison(
             "+".join(name for name, _ in chosen), names, result[0], reverted,
             sum(result[1:]), len(result) - 1, first_divergence(original, traces[0]),
-            traces[0].answer,
+            traces[0].answer, tuple(traces[0].retrieved),
         )  # fmt: skip
 
     comparisons = [compare([item]) for item in fields]
@@ -123,8 +126,17 @@ def diagnose(
     # The error survives trusted source, retrieval, prompt, parser, tool and runtime together.
     trace = repaired_traces[0]
     generated_wrong = trace.parsed is not None and trace.parsed != references[0]["parsed"]
+    needed = (references[0]["parsed"] or {}).get("doc")
+    if needed is not None and needed not in trace.retrieved:
+        reason = "the trusted components do not retrieve the passage that holds the answer"
+        return Diagnosis("INCONCLUSIVE", (), failures, attempts, tuple(comparisons), reason)
     if generated_wrong and failing.adapter_sha256 is not None and lineage_available:
         reason = "error persists with every other component at its trusted reference"
-        return Diagnosis("LEARNED", ("learned",), failures, attempts, tuple(comparisons), reason)
+        also: tuple[str, ...] = ()
+        if needed is not None and needed not in original.retrieved:
+            also = tuple(c.intervention for c in comparisons if needed in c.retrieved)
+            reason = "wrong passage retrieved, and the model misreads the right one as well"
+        return Diagnosis("LEARNED", (*also, "learned"), failures, attempts, tuple(comparisons),
+                         reason, trace.prompt)  # fmt: skip
     reason = "error persists, but training lineage is unavailable or the output is unparseable"
     return Diagnosis("INCONCLUSIVE", (), failures, attempts, tuple(comparisons), reason)

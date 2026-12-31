@@ -66,8 +66,15 @@ class Trace:
 def retrieve(
     documents: Sequence[Document], question: str, day: date, retriever: str
 ) -> list[Document]:
-    """Best single passage. ``any_revision`` omits the effective-date filter, a known defect."""
+    """Best single passage, or none.
+
+    ``product_scoped`` considers only policies for a product the question names. Without that,
+    ``effective`` lets shared words such as "have" and "return" outweigh the product. ``any_revision``
+    also ignores effective dates. Both defects stay available so old bundles replay faithfully.
+    """
     pool = [d for d in documents if retriever == "any_revision" or d.effective_on(day)]
+    if retriever == "product_scoped":
+        pool = [d for d in pool if re.search(rf"\b{re.escape(d.product)}s?\b", question, re.I)]
     if not pool:
         return []
     scores = Bm25([f"{d.product} {d.body}" for d in pool]).scores(question)

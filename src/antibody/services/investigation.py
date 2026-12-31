@@ -166,7 +166,8 @@ class Investigator:
                 (
                     list(result.causes),
                     Jsonb({"verdict": result.verdict, "reason": result.reason,
-                           "failures": result.failures, "attempts": result.attempts}),
+                           "failures": result.failures, "attempts": result.attempts,
+                           "learned_prompt": result.learned_prompt}),
                     tenant, diagnosis_id,
                 ),
             )  # fmt: skip
@@ -207,7 +208,8 @@ class Investigator:
         with self._db.tx() as tx:
             row = one(
                 tx,
-                "SELECT a.config, a.dataset_revision, i.reference, r.trace, r.task, t.checkpoints "
+                "SELECT a.config, a.dataset_revision, i.reference, t.checkpoints, "
+                "d.reproduction->>'learned_prompt' AS prompt "
                 "FROM attributions a JOIN diagnoses d USING (tenant_id, diagnosis_id) "
                 "JOIN incidents i USING (tenant_id, incident_id) "
                 "JOIN runs r USING (tenant_id, run_id) "
@@ -221,7 +223,7 @@ class Investigator:
                 raise NotFound("LINEAGE_NOT_FOUND")
             records = list(patches.members(tx, tenant, row["dataset_revision"]).values())
         answer = json.dumps(row["reference"]["parsed"], separators=(",", ":"), ensure_ascii=False)
-        prompt = row["trace"]["prompt"]
+        prompt = row["prompt"]
         query = f"{prompt} {answer}"
         texts = [f"{r['prompt']} {r['answer']}" for r in records]
         ids = [r["example_id"] for r in records]

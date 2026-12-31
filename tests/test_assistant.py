@@ -12,6 +12,7 @@ from antibody.assistant import pipeline
 from antibody.assistant.pipeline import Assistant, Document, RunInput, Trace
 from antibody.assistant.tools import deadline_v1, deadline_v2
 from antibody.domain.manifest import Bundle
+from antibody.seed import corpora
 from antibody.services import triage
 from tests.support import ReadingStub
 
@@ -138,3 +139,30 @@ def test_deadlines() -> None:
     for value, unit in ((0, "weeks"), (5, "fortnights")):
         with pytest.raises(ValueError, match=r"range|unit"):
             deadline_v2(friday, value, unit)
+
+
+def test_wrong_passage_and_misreading_are_both_reported() -> None:
+    result = run_diagnosis(wrong_unit=True, corpus_revision="stale")
+    assert (result.verdict, result.causes) == ("LEARNED", ("source", "learned"))
+    # Attribution must query what the model misread, not the passage it should never have seen.
+    assert result.learned_prompt is not None
+    assert "10 working days" in result.learned_prompt
+
+
+def test_missing_passage_is_not_blamed_on_the_model() -> None:
+    truth = [{**TRUTH[0], "parsed": {**TRUTH[0]["parsed"], "doc": "KB-9@1"}}, TRUTH[1]]  # type: ignore[dict-item]
+    result = run_diagnosis(truth=truth)
+    assert result.verdict == "INCONCLUSIVE"
+    assert "do not retrieve" in result.reason
+
+
+def test_product_scope_beats_shared_words() -> None:
+    documents = corpora()["2026-08"]
+
+    def refs(question: str, retriever: str) -> list[str]:
+        return [d.ref for d in pipeline.retrieve(documents, question, DAY, retriever)]
+
+    question = "How long do I have to return my wardrobe?"
+    assert refs(question, "product_scoped") == ["KB-204@1"]
+    assert refs(question, "effective") == ["KB-201@1"]  # the projector policy
+    assert refs("How long do I have to return my sofa?", "product_scoped") == []

@@ -13,6 +13,9 @@
 | 13 | Fixed | A late evaluator could replace a recorded gate decision | The first decision stands; a retried job returns it |
 | 14 | Fixed | A database error ended the heartbeat silently | Logged and retried until the lease is lost |
 | 15 | Fixed | Service tests timed an instant stub, so the latency gate could fail at random | Fixed duration per prompt in those tests; the gate is unchanged |
+| 16 | Fixed | The first real generation failed: Llama attention has its own `scaling` attribute, mistaken for a LoRA layer | Only LoRA layers are rescaled; `tests/test_runtime.py` runs the real base model |
+| 17 | Fixed | Shared words outweighed the product name, so a wardrobe question retrieved the projector policy | New retriever version `product_scoped`; the old one stays so earlier bundles replay |
+| 18 | Fixed | A wrong passage followed by a misreading was diagnosed as learned only, and the ranking queried the wrong passage | Both causes are reported; the ranking uses the prompt with trusted components |
 | 7 | Open | Login failures are never deleted | Add retention with the other expiring rows |
 | 8 | Open | The service gate reuses one hidden suite for every candidate | Rotate suites; see limitations |
 | 9 | Open | The real-model path through API and worker has not run end to end | Next, once the experiment frees memory |
