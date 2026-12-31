@@ -201,6 +201,15 @@ def _principal(request: Request, tx: Db) -> Principal:
 Who = Annotated[Principal, Depends(_principal, scope="function")]
 
 
+def _caller(request: Request, service: Svc) -> Principal:
+    """Authenticate and give the connection back, for requests that go on to wait for the model."""
+    with service.db.tx() as tx:
+        return _principal(request, tx)
+
+
+Caller = Annotated[Principal, Depends(_caller)]
+
+
 def _generation(value: Annotated[str, Header(alias="If-Match")]) -> int:
     text = value.strip('"')
     if not text.isdigit():
@@ -270,7 +279,9 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         }
 
     @app.post("/v1/runs", status_code=201)
-    async def create_run(request: body.CreateRun, who: Who, key: Key, service: Svc) -> JSONResponse:
+    async def create_run(
+        request: body.CreateRun, who: Caller, key: Key, service: Svc
+    ) -> JSONResponse:
         who.require("run.create")
 
         def prepare() -> tuple[releases.Route, Bundle, Bundle | None, dict[str, list[Document]]]:

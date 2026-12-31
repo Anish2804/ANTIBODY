@@ -16,6 +16,7 @@
 | 16 | Fixed | The first real generation failed: Llama attention has its own `scaling` attribute, mistaken for a LoRA layer | Only LoRA layers are rescaled; `tests/test_runtime.py` runs the real base model |
 | 17 | Fixed | Shared words outweighed the product name, so a wardrobe question retrieved the projector policy | New retriever version `product_scoped`; the old one stays so earlier bundles replay |
 | 18 | Fixed | A wrong passage followed by a misreading was diagnosed as learned only, and the ranking queried the wrong passage | Both causes are reported; the ranking uses the prompt with trusted components |
+| 19 | Fixed | Requests waiting for the model each held a database connection, so overload returned 503 and useful throughput fell by two thirds | Sign-in is checked in its own transaction; the load test and a blocked-model test cover it |
 | 7 | Open | Login failures are never deleted | Add retention with the other expiring rows |
 | 8 | Open | The service gate reuses one hidden suite for every candidate | Rotate suites; see limitations |
 | 9 | Open | The real-model path through API and worker has not run end to end | Next, once the experiment frees memory |

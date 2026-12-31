@@ -5,8 +5,10 @@ from __future__ import annotations
 import asyncio
 import json
 import secrets
+import threading
 import time
 from collections.abc import Iterator, Sequence
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
 from datetime import date
 from pathlib import Path
@@ -382,6 +384,37 @@ def test_late_evaluator_cannot_replace_the_decision(client: TestClient, world: W
     assert evaluate(overtaken) == decided[0]
     assert decided[0]["outcome"] == "REJECT"
     assert evaluate(lambda: None) == decided[0]  # a retried job repeats the answer
+
+
+def test_waiting_generations_leave_the_database_free(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reporter, auditor = Session(client, world, "reporter"), Session(client, world, "auditor")
+    release = threading.Event()
+    entered = threading.Semaphore(0)
+    answer = world.stub.generate
+
+    def blocked(bundle: Bundle, prompts: Sequence[str]) -> list[str]:
+        entered.release()
+        assert release.wait(30)
+        return answer(bundle, prompts)
+
+    monkeypatch.setattr(world.stub, "generate", blocked)
+    waiting = api.GENERATION_QUEUE  # more than the six connections of the test service
+    slots = client.app.state.service.slots  # type: ignore[attr-defined]
+    with ThreadPoolExecutor(waiting) as callers:
+        runs = [callers.submit(reporter.post, "/v1/runs", QUESTION) for _ in range(waiting)]
+        try:
+            assert entered.acquire(timeout=10)
+            deadline = time.monotonic() + 10
+            while not slots.locked() and time.monotonic() < deadline:
+                time.sleep(0.01)
+            refused = reporter.post("/v1/runs", QUESTION, 429)
+            assert refused["code"] == "GENERATION_QUEUE_FULL"
+            auditor.get("/v1/deployment")
+        finally:
+            release.set()
+        assert all(r.result()["answer"] for r in runs)
 
 
 def test_missing_labels_hold_promotion() -> None:
