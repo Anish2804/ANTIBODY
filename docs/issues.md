@@ -26,3 +26,5 @@
 | 22 | Fixed | Responses carried a `trace_id` that no log contained | Requests and the jobs they start log it; tested |
 | 23 | Fixed | The Repair and Release pages moved while results were computed (layout shift up to 0.18) | Space is reserved; `site.spec.ts` checks it |
 | 24 | Fixed | The image build kept a second copy of every package, and repeated builds filled the disk | Package cache disabled; `make doctor` reports Docker's free space |
+| 25 | Fixed | Two release tests failed about once in fifty runs: random cohorts sometimes held fewer than the 20 runs a stage needs | 1,000 requests instead of 600; the gate and the assertions are unchanged |
+| 26 | Fixed | 48 requirements were marked verified although their evidence did not cover every part | Marked partial with the reason; `rtm.py check` refuses a verified row whose target was missed |

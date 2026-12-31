@@ -72,7 +72,7 @@
  "evidence/sbom/python.cdx.json": {
   "sha256": "d15a5ff71dae3c41e4458a853be1cd3fe14fccf9c5a31d39f033ab2ed9756675",
   "bytes": 220142,
-  "commit": "36a072d"
+  "commit": "904a879"
  },
  "evidence/sbom/web.cdx.json": {
   "sha256": "c3d8fa5b6df6cf0309e63a81920fe24c17958029a843050cf8ece46397d29679",
@@ -82,7 +82,7 @@
  "evidence/soak.json": {
   "sha256": "6f06c7f4d0c3d2e411c1e0a56d5e95cb1416976b604bb4925938c3bc25c7e4a3",
   "bytes": 2937,
-  "commit": "uncommitted"
+  "commit": "904a879"
  },
  "evidence/startup.json": {
   "sha256": "290e59c410fb3aa60658b6ae79a92ddbb6d94c96f3d981c3c099772dd9de8c8d",

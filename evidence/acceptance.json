@@ -170,7 +170,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/soak.json",
   "command": "make soak",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "904a879"
  },
  {
   "check": "Memory growth after the first minute of steady load, MiB",
@@ -183,7 +183,7 @@
   "threshold_source": "project",
   "evidence": "evidence/soak.json",
   "command": "make soak",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "904a879"
  },
  {
   "check": "Largest contentful paint, worst page, ms",

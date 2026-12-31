@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import json
 import re
 import sys
 from collections import Counter
@@ -16,6 +17,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).parents[1]
 REGISTER = ROOT / "docs/requirements.csv"
+ACCEPTANCE = ROOT / "evidence/acceptance.json"
 STATUSES = ("NOT_STARTED", "IN_PROGRESS", "IMPLEMENTED", "PARTIAL", "BLOCKED", "VERIFIED",
             "NOT_APPLICABLE")  # fmt: skip
 
@@ -35,6 +37,8 @@ def save(rows: list[dict[str, str]]) -> None:
 def problems(rows: list[dict[str, str]]) -> list[str]:
     found = []
     ids = Counter(r["id"] for r in rows)
+    missed = {i for check in json.loads(ACCEPTANCE.read_text()) if check["verdict"] != "PASS"
+              for i in check["requirements"]}  # fmt: skip
     found += [f"{i}: duplicate id" for i, n in ids.items() if n > 1]
     for row in rows:
         name, status = row["id"], row["status"]
@@ -44,6 +48,8 @@ def problems(rows: list[dict[str, str]]) -> list[str]:
             found.append(f"{name}: unknown status {status}")
         if status == "VERIFIED" and not (row["tests"] or row["evidence"]):
             found.append(f"{name}: VERIFIED without a test or evidence")
+        if status == "VERIFIED" and name in missed:
+            found.append(f"{name}: VERIFIED, but a target in acceptance.json was missed")
         if status in ("BLOCKED", "PARTIAL", "NOT_APPLICABLE") and not row["blocker"]:
             found.append(f"{name}: {status} without a reason")
         for reference in filter(None, re.split(r"[; ]+", row["tests"] + ";" + row["evidence"])):

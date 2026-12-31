@@ -2,7 +2,7 @@
 
 **Verdict: incomplete.** The software works end to end on one machine. A public address, a licence, checks
 by other people and several proposed extras are missing. [Traceability](traceability.md) lists every open
-requirement with its reason.
+requirement with its reason. "Implemented" there means built and tested, but not confirmed clause by clause.
 
 | Question | Verdict |
 |---|---|

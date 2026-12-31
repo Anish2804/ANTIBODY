@@ -215,7 +215,11 @@ def eligible_candidate(client: TestClient, world: World) -> tuple[str, str]:
 
 
 def serve(client: TestClient, world: World, count: int) -> list[Any]:
-    """Traffic from many subjects through routing and storage, without one login per subject."""
+    """Traffic from many subjects through routing and storage, without one login per subject.
+
+    Tenants are random, so cohorts are too. At 5% a stage needs 20 candidate runs: 1,000 requests miss
+    that about once in a million, 600 missed it once in fifty.
+    """
     assistant, runs = Assistant(world.stub), []
     for i in range(count):
         who = Principal(f"subject-{i}", world.tenant, frozenset({"reporter"}))
@@ -252,7 +256,7 @@ def test_reported_error_becomes_a_verified_release_then_rolls_back(
     assert {c.cohort for c in serve(client, world, 25)} == {"stable"}
     release.post("/v1/releases", step, If_Match="2")
 
-    canary = serve(client, world, 600)
+    canary = serve(client, world, 1000)
     share = sum(c.cohort == "candidate" for c in canary) / len(canary)
     assert 0.02 < share < 0.09
     release.post("/v1/releases", step, If_Match="3")
@@ -283,7 +287,7 @@ def test_runtime_fault_in_canary_rolls_back_automatically(client: TestClient, wo
     release.post("/v1/releases", step, If_Match="2")
     # The offline gate passed honestly; the served export breaks afterwards.
     world.stub.broken.add(STABLE.model_copy(update={"tool": "deadline_v2"}).digest)
-    serve(client, world, 600)
+    serve(client, world, 1000)
     world.worker.watch_rollouts()
     state = release.get("/v1/deployment")
     assert state["candidate_id"] is None
