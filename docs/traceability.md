@@ -4,10 +4,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | Status | Requirements |
 |---|---|
-| IMPLEMENTED | 78 |
-| PARTIAL | 228 |
-| BLOCKED | 4 |
-| VERIFIED | 99 |
+| IMPLEMENTED | 79 |
+| PARTIAL | 220 |
+| BLOCKED | 1 |
+| VERIFIED | 109 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -41,7 +41,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S02.T04 | Developer workstation and local lab directory reported available: Confirm identity of target without exposing personal machine details in public artifacts. C... | PARTIAL | docs/environment.md | Host identity was confirmed; no cloud account was inspected |
 | S02.T05 | Existing private repo $LAB/phase36/repositories/ANTIBODY, expected GitHub owner Anish2804, main and develop, local hooks, Git LFS, smoke CI and backup: Check... | PARTIAL | docs/environment.md | Server-side branch protection was not examined |
 | S02.T06 | Python 3.12.3, uv 0.14.0, Node 26.15.1, npm 11.21.3, TypeScript 7.1.2, Git 2.43.0, gh 2.45.0, GCC 13.3, Clang 18, Make, CMake, Ninja, Rust, Go historically r... | VERIFIED | docs/environment.md |  |
-| S02.T07 | Docker 29.1.3, Compose 2.40.3, PostgreSQL client 16, PostgreSQL 17 Alpine and Redis 7 Alpine images, SeaweedFS S3-compatible testing: Inspect availability. I... | PARTIAL | docs/environment.md | Images are pinned by tag, not digest |
+| S02.T07 | Docker 29.1.3, Compose 2.40.3, PostgreSQL client 16, PostgreSQL 17 Alpine and Redis 7 Alpine images, SeaweedFS S3-compatible testing: Inspect availability. I... | VERIFIED | docs/environment.md;infra/compose.yaml |  |
 | S02.T08 | React/Vite/TypeScript, Playwright, axe, Lighthouse, FastAPI/Uvicorn, REST, SSE, WebSockets, OpenAPI, Prometheus and load tools previously exercised: Reuse te... | PARTIAL | evidence/rendering.json | Lighthouse was replaced by a browser timing script; WebSockets are not needed |
 | S02.T09 | perf_event_paranoid 4, kptr_restrict 1, historical approved privileged counter test, soft FD 65536 and hard 1048576 in new shells: Verify limits inside actua... | PARTIAL | docs/environment.md | Hardware counters and file limits were not recorded |
 | S02.T10 | Historical free Colab T4 about 14.9 GiB with a synthetic FP16 checkpoint resume test, manual Drive backup, automatic mount unresolved: Optional acceleration ... | NOT_APPLICABLE |  | Optional acceleration. Every run fits the local CPU, so no Colab session was needed |
@@ -63,7 +63,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
 | S03.P01 | A thumbs-down tells us someone doubts an answer. It does not tell us whether the answer is wrong, which component failed, or whether retraining would help. A... | VERIFIED | tests/test_api.py;tests/test_assistant.py<br>evidence/e2e.json |  |
-| S03.P02 | The user submitting feedback sees an acknowledgment, follow-up status and validated outcome. The reviewer sees source evidence and the smallest reproducible ... | PARTIAL | web/tests/site.spec.ts | Reporters have no status page, and the public demonstration has no host yet |
+| S03.P02 | The user submitting feedback sees an acknowledgment, follow-up status and validated outcome. The reviewer sees source evidence and the smallest reproducible ... | VERIFIED | tests/test_api.py;web/tests/console.spec.ts<br>README.md |  |
 | S03.L01 | Establish the historical arithmetic task. Show separately where a deterministic calculator or constrained grammar improves output and where learned behavior ... | PARTIAL | evidence/legacy-inference.json;evidence/legacy-audit.json | Raw and grammar output were rerun; the hybrid path was not |
 | S03.L02 | Build the main workload around a fictional support-policy assistant. Generate versioned documents with effective intervals, product scope, exception conditio... | PARTIAL | tests/test_assistant.py<br>docs/dataset-card.md | Ambiguous policy questions and locales are not generated; no person reviewed the text |
 | S03.L03 | Build a second non-arithmetic workload around structured task extraction from user messages. Extract intent, entity roles, quantities, units, negation, targe... | PARTIAL | tests/test_ml.py<br>docs/dataset-card.md | Hindi and Hinglish text has not been reviewed by a person |
@@ -109,7 +109,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S04.T05 | Candidate: BUILT → EVALUATING → ELIGIBLE → SHADOW → CANARY_05 → CANARY_25 → ACTIVE_100: REJECTED, HELD, ROLLBACK_PENDING, ROLLED_BACK, RECOVERY_FAILED, RETIR... | IMPLEMENTED | tests/test_api.py |  |
 | S04.T06 | Regression: DRAFT → VERIFIED → REQUIRED: Supersede by explicit task version only. Preserve historical applicability. Never disable a failing case to pass CI. | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
 | S04.P03 | Define allowed transitions as typed data plus tests. Use separate status for case, job and deployment. An evaluation job finishing successfully does not mean... | IMPLEMENTED | tests/test_domain.py |  |
-| S04.L01 | Validate reporter rights and link to original run. Deduplicate exact retries by idempotency key. Similar text suggests related reports, never automatic mergi... | PARTIAL | tests/test_api.py | Reports have no retention class |
+| S04.L01 | Validate reporter rights and link to original run. Deduplicate exact retries by idempotency key. Similar text suggests related reports, never automatic mergi... | PARTIAL | tests/test_retention.py;tests/test_api.py | Retention is one period for all unreported answers, not a class for each report |
 | S04.L02 | Confirm expected behavior with a trusted, time-correct source, independent reference logic or qualified human. Record ambiguity, reviewer identity, rationale... | VERIFIED | tests/test_api.py |  |
 | S04.L03 | Replay the original components and tool state in isolation. Preserve generation configuration and seeds where supported. Attempt deterministic reproduction, ... | VERIFIED | tests/test_assistant.py<br>evidence/e2e.json |  |
 | S04.L04 | Pre-register paired experiments. Freeze the test input, other components, scorer and sampling budget. Evaluate baseline, intervention and nearby controls on ... | VERIFIED | tests/test_assistant.py<br>evidence/e2e.json |  |
@@ -194,11 +194,11 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S06.P06 | Detailed execution protocol: | PARTIAL | tests/test_ml.py;tests/test_learning.py<br>evidence/attribution-profile.json | Some steps of the protocol are partial; see S06.L17 and S06.L19 |
 | S06.L15 | Restore one checkpoint at a time in a controlled worker. Freeze base parameters, verify adapters require gradients and confirm model, tokenizer and parameter... | VERIFIED | tests/test_ml.py;tests/test_learning.py<br>evidence/attribution-profile.json |  |
 | S06.L16 | Compute the query gradient once per checkpoint. Stream record batches, project or accumulate dot products without materializing a full examples-by-parameters... | VERIFIED | tests/test_ml.py;tests/test_learning.py<br>evidence/attribution-profile.json |  |
-| S06.L17 | Persist checkpoint completion, finite-value checks, gradient norms, candidate coverage and elapsed time. Restrict access to gradients and do not publish them... | PARTIAL | tests/test_learning.py | Gradient norms are computed but not stored |
+| S06.L17 | Persist checkpoint completion, finite-value checks, gradient norms, candidate coverage and elapsed time. Restrict access to gradients and do not publish them... | PARTIAL | tests/test_learning.py | Gradient norms are stored; equivalent rows are not merged for review |
 | S06.L18 | Unit-test with a tiny linear or LoRA fixture where an explicit small update increases or decreases query loss. Compare to finite differences over multiple st... | PARTIAL | tests/test_ml.py;tests/test_learning.py<br>evidence/attribution-profile.json | Missing checkpoints are not tested |
 | S06.L19 | Rank independently for each incident. Show BM25, dense, fusion and gradient ranks side by side. Include clean high-similarity controls. Measure rank stabilit... | PARTIAL | tests/test_learning.py<br>evidence/checkpoint-ablation.json | Seed-to-seed rank stability of one incident was not measured |
 | S06.L20 | Validate direction through an intervention. Correct or remove reviewed candidates and retrain from the same unaffected base. Compare with no change, random s... | PARTIAL | tests/test_learning.py<br>evidence/experiment.json | Removal of single examples was not repeated |
-| S06.P07 | Only approved changes can alter a candidate dataset. Support ADD, EXCLUDE and REPLACE with old and new values, immutable source ID, evidence, reason, provena... | PARTIAL | tests/test_api.py;tests/test_learning.py | Overlap between new examples and hidden cases is not checked at proposal time |
+| S06.P07 | Only approved changes can alter a candidate dataset. Support ADD, EXCLUDE and REPLACE with old and new values, immutable source ID, evidence, reason, provena... | VERIFIED | tests/test_learning.py;tests/test_domain.py;tests/test_api.py |  |
 | S06.P08 | For a frozen matrix W of shape d_out × d_in, LoRA learns A of shape r × d_in and B of shape d_out × r. For conventional LoRA the effective update is (alpha/r... | VERIFIED | tests/test_ml.py |  |
 | S06.L21 | Choose a licensed small causal LM with reproducible trainable weights. Original target range roughly 0.5–1.5B parameters is hardware-dependent. First demonst... | PARTIAL | tests/test_runtime.py<br>docs/limitations.md | Only a 135M model was trained; 0.5B and larger need more memory |
 | S06.L22 | Use pinned tokenizer and template, explicit EOS, attention masks, padding and causal shifts. Train on answer tokens. Count truncated answers, dropped prompts... | PARTIAL | tests/test_ml.py | Overlong and empty records are refused and unaffected records are held, but counts are not reported |
@@ -236,7 +236,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.L03 | Repair. Among baseline failures, fix rate = fail-to-pass / baseline failures. Among baseline successes, regression rate = pass-to-fail / baseline successes. ... | VERIFIED | tests/test_domain.py<br>evidence/experiment.json |  |
 | S08.L04 | Worked unit-test fixture only. Of 100 paired tasks, 72 remain correct, 8 regress, 15 recover and 5 remain wrong. Baseline is 80%, candidate 87%, fix rate 75%... | VERIFIED | tests/test_domain.py |  |
 | S08.L05 | Generative system. Raw and final exact match, slot F1, decision correctness, unit correctness, grounded claim rate, unsupported claim fraction, reference rec... | PARTIAL | tests/test_domain.py<br>evidence/load.json | Time to first token and token rate are not reported |
-| S08.L06 | Statistics. Use paired grouped bootstrap by underlying scenario, not by paraphrase. Account for nested seeds, sessions or repeat generations. Use a matched b... | PARTIAL | tests/test_domain.py<br>evidence/experiment.json | No power analysis or simulation of clustered outcomes |
+| S08.L06 | Statistics. Use paired grouped bootstrap by underlying scenario, not by paraphrase. Account for nested seeds, sessions or repeat generations. Use a matched b... | PARTIAL | tests/test_domain.py<br>evidence/experiment.json;evidence/power.json | Power was simulated after the main experiments, not before them |
 | S08.P03 | Use the following proposed release objectives. Numerical improvements are engineering hypotheses, conditional on evidence. For a lower-is-better metric let B... | PARTIAL | evidence/acceptance.json | Targets were set for the repair only |
 | S08.T01 | Hard rules, approval, tenancy: Zero observed forbidden effects, duplicate logical writes, cross-scope disclosures or stale approvals in mandatory suite. Test... | PARTIAL | tests/test_domain.py;tests/test_store.py | All transitions are tested; concurrent schedules are fixed, not randomized |
 | S08.T02 | Triage: Improve macro-F1 over rule-only diagnosis on hidden families, with zero training launches from unverified or explicitly non-training reports.: Compar... | PARTIAL | tests/test_assistant.py | The rules are the only diagnosis method, so there is nothing to compare |
@@ -260,7 +260,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.L11 | Use monotonic high-resolution timing, raw observations or mergeable histograms with stated resolution. Publish p50, p95, p99, p99.9 and p99.99 when adequate.... | PARTIAL | evidence/load.json | Percentiles above p99 lack samples and are left out |
 | S08.L12 | Use paired group bootstrap for model deltas and block bootstrap or independent runs for time-correlated measurements. Publish intervals, effect sizes, frozen... | PARTIAL | tests/test_domain.py<br>evidence/experiment.json | Performance runs were not repeated across independent days |
 | S08.L13 | Profile controlled workloads with cProfile, PyTorch Profiler, ONNX profiling, tracemalloc, RSS, database plans, browser performance tools and perf if authori... | PARTIAL | evidence/attribution-profile.json | CPU profiling of scoring only |
-| S08.L14 | Automate raw capture, machine-readable summaries, plots and comparison. Keep failed runs. Validate checksums, count conservation, warm-up tagging, version pa... | PARTIAL | evidence/index.json;evidence/acceptance.json | Checksums and verdicts are generated; CI does not run them |
+| S08.L14 | Automate raw capture, machine-readable summaries, plots and comparison. Keep failed runs. Validate checksums, count conservation, warm-up tagging, version pa... | PARTIAL | evidence/index.json;evidence/acceptance.json | CI recomputes checksums and verdicts; plots and a second clean reproduction are missing |
 | S08.P04 | Define separate acceptance paths for a source-only repair, a model repair and an infrastructure recovery. A bug fix can demonstrate a contract correction wit... | VERIFIED | tests/test_domain.py;tests/test_api.py |  |
 
 ## S09 Operator experience and public product
@@ -270,13 +270,13 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S09.P01 | The first screen should answer three questions in plain language. What did the assistant get wrong? Which evidence points to the cause? What improved or brok... | VERIFIED | web/tests/site.spec.ts |  |
 | S09.L01 | Use a 12-column grid with collapsible navigation, central affected-resource view and a right evidence panel. Desktop 3/5/4 split for incident, paired evidenc... | PARTIAL | web/tests/site.spec.ts | A simpler layout replaced the proposed column split |
 | S09.L02 | Proposed tokens: ink #102337, paper #F6F8FA, surface #FFFFFF, teal #00675C, amber #874B00, danger #AB2834, focus #215ED2. Dark background #101B28, surface #1... | VERIFIED | web/tests/site.spec.ts |  |
-| S09.L03 | Navigation: guided investigation, inbox, replay lab, training evidence, patch review, experiments, release room, regression library, health and methodology. ... | PARTIAL | web/tests/site.spec.ts | Regression library and experiment list have no page |
+| S09.L03 | Navigation: guided investigation, inbox, replay lab, training evidence, patch review, experiments, release room, regression library, health and methodology. ... | PARTIAL | web/tests/console.spec.ts | Regression cases and trained repairs are listed in the console, not on pages of their own |
 | S09.L04 | Onboarding: start with a sanitized example generated by a completed experiment. Let the visitor change an evidence filter, inspect the replay, compare candid... | VERIFIED | web/tests/site.spec.ts |  |
 | S09.L05 | Inbox: severity, task, age, repeat reports, evidence completeness, affected revision and uncertainty. Show disputed reports and counterevidence. Trace view s... | PARTIAL | web/tests/site.spec.ts | Repeat reports and trace are shown; evidence completeness is not |
 | S09.L06 | Attribution: compare retrieval ranks and signed gradient contributions. Show rank reversals, shortlisted versus full recall, error bars and checkpoint sensit... | PARTIAL | web/tests/site.spec.ts | Checkpoint sensitivity is in evidence, not on the page |
 | S09.L07 | Patch editor: old/new label or source diff, parent version, changed examples, new conflicts, estimated compute and reviewer statement. Approval is a delibera... | PARTIAL | web/tests/site.spec.ts | Conflicts and compute cost are not previewed |
-| S09.L08 | Training: live job events only when connected, separate raw loss, validation task score, LR, tokens/sec, memory and checkpoint resume. Compare runs by data, ... | PARTIAL | tests/test_api.py | Progress and loss are live; runs cannot be compared in the console |
-| S09.L09 | Release room: paired pass/fail transition table, fix-versus-regression chart, confidence bounds, worst slices, failed gates and stage allocation. Show stable... | PARTIAL | tests/test_api.py;web/tests/site.spec.ts | Shadow differences are not listed case by case |
+| S09.L08 | Training: live job events only when connected, separate raw loss, validation task score, LR, tokens/sec, memory and checkpoint resume. Compare runs by data, ... | PARTIAL | web/tests/console.spec.ts | Runs are compared by method, loss and gate result; tokens per second and memory are not shown |
+| S09.L09 | Release room: paired pass/fail transition table, fix-versus-regression chart, confidence bounds, worst slices, failed gates and stage allocation. Show stable... | PARTIAL | tests/test_api.py;web/tests/console.spec.ts | Shadow differences are listed; there are no historical filters or evidence download |
 | S09.L10 | System health: queue age, failed workers, model load, label lag, alerts, generation latency, cohort assignment, resource pressure and recovery events. Charts... | PARTIAL | tests/test_api.py | Queue, failures, progress and traffic are shown; model load and label lag are not |
 | S09.L11 | Use 120–200 ms transform/opacity transitions to reveal changed resources, with reduced-motion and pause controls. Batch events per frame, cap chart points, v... | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Rendering cost on the service was not compared |
 | S09.L12 | Include empty, onboarding, skeleton, error, partial, stale, disconnected, reconnecting, unsupported device, offline, degraded, success and recovery states. F... | PARTIAL | web/tests/site.spec.ts | No screen reader session by a person |
@@ -291,12 +291,12 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S10.T02 | Worker identity: Short-lived scoped credentials, restricted job capability, authenticated transport across trust boundaries. No arbitrary code execution from... | PARTIAL | tests/test_store.py<br>docs/security.md | The worker uses a database role, not short-lived credentials |
 | S10.T03 | Roles: Reporter, adjudicator, ML operator, patch reviewer, evaluator, release maintainer and auditor have distinct permission sets. Only the evaluator reads ... | IMPLEMENTED | tests/test_domain.py |  |
 | S10.T04 | Input and output: Strict schemas, size, nesting, time and token limits, parameterized SQL, contextual escaping, safe filenames, restrictive CSP, explicit COR... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | Denied outbound destinations are not tested |
-| S10.T05 | Resource protection: Per-actor and tenant work limits, per-route deadlines, concurrent generation caps, bounded event buffers, response limits, cancellation ... | PARTIAL | tests/test_api.py<br>evidence/load.json | The queue is bounded, but there is no limit per user |
-| S10.T06 | Data plane: Separate DB roles for migrations and runtime, least privilege, encrypted connections across trust domains with hostname verification, minimized p... | PARTIAL | tests/test_store.py<br>docs/security.md | Data retention and deletion are not implemented |
-| S10.T07 | Build and supply chain: Pin reviewed dependencies, lock hashes and CI actions, generate SBOM, scan dependencies, images and staged changes, run containers as... | PARTIAL | evidence/sbom;docs/dependencies.md | Packages are scanned; image layers are not |
+| S10.T05 | Resource protection: Per-actor and tenant work limits, per-route deadlines, concurrent generation caps, bounded event buffers, response limits, cancellation ... | VERIFIED | tests/test_api.py<br>evidence/load.json |  |
+| S10.T06 | Data plane: Separate DB roles for migrations and runtime, least privilege, encrypted connections across trust domains with hostname verification, minimized p... | PARTIAL | tests/test_retention.py<br>docs/security.md | Old and requested data is deleted; encrypted database connections and deletion from backups are not |
+| S10.T07 | Build and supply chain: Pin reviewed dependencies, lock hashes and CI actions, generate SBOM, scan dependencies, images and staged changes, run containers as... | VERIFIED | evidence/sbom;evidence/image-scan.json;docs/dependencies.md |  |
 | S10.T08 | AI and model access: Treat prompts, feedback, schema descriptions and tool outputs as untrusted data. Confine authority to typed server controls. No raw trai... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | Repeated extraction and unusual reviewers are not monitored |
 | S10.P02 | Feedback, retrieved prompts, tool data, corrections, training samples and model outputs are untrusted. Do not insert user claims into model updates automatic... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | No monitoring of unusual contributors, no approval quotas and no memorization scan |
-| S10.P03 | Use minimal references in analytics, separate identity storage, encryption for protected stores and authenticated channels, retention deadlines, secure clean... | PARTIAL | docs/security.md | No retention deadlines; encryption at rest is left to the host |
+| S10.P03 | Use minimal references in analytics, separate identity storage, encryption for protected stores and authenticated channels, retention deadlines, secure clean... | PARTIAL | tests/test_retention.py<br>docs/security.md | Encryption at rest is left to the host; anomalous access is not flagged |
 | S10.P04 | Incident drill: pause affected jobs and deployments, isolate suspect bundles, preserve sanitized evidence, revoke relevant access, restore verified release, ... | PARTIAL | tests/test_api.py<br>docs/security.md | Rollback and revocation are tested separately, not as one drill |
 
 ## S11 Deployment, CI/CD, observability and recovery
@@ -304,11 +304,11 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
 | S11.L01 | Dev uses local loopback, synthetic fixtures and fast reload. Test uses disposable DB namespaces and deterministic clock. Staging uses production build, migra... | PARTIAL | docs/operations.md | No separate staging environment |
-| S11.L02 | Provide multi-stage reproducible containers with pinned bases, minimal runtime packages, explicit non-root user, read-only roots where possible, writable dat... | PARTIAL | infra/compose.yaml;infra/Dockerfile | Base images are pinned by tag, not digest |
-| S11.L03 | CI for pull requests performs formatting, Ruff, strict typing, TypeScript checks, dependency review, secret scan, unit and property tests, disposable databas... | PARTIAL | .github/workflows/ci.yml | CI passes but starts by hand; it runs no dependency review, real-model smoke or evidence lint |
+| S11.L02 | Provide multi-stage reproducible containers with pinned bases, minimal runtime packages, explicit non-root user, read-only roots where possible, writable dat... | IMPLEMENTED | infra/compose.yaml;infra/Dockerfile |  |
+| S11.L03 | CI for pull requests performs formatting, Ruff, strict typing, TypeScript checks, dependency review, secret scan, unit and property tests, disposable databas... | PARTIAL | .github/workflows/ci.yml | Evidence lint and reference check run in CI; dependency review and a real-model smoke do not, and it starts by hand |
 | S11.L04 | Release pipeline rebuilds from clean checkout, verifies dependencies and data/model permissions, runs full gates, creates manifest, checksum inventory, SBOM ... | PARTIAL | scripts/phase.py | No release pipeline; checks run by hand |
 | S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | PARTIAL | README.md | Published on GitHub Pages and checked in three browsers; not confirmed clause by clause |
-| S11.L06 | If hosting a real inference API is feasible within confirmed free limits, place it behind authenticated quotas with no public administrative mutations. No pr... | BLOCKED |  | Depends on a free host; none has been chosen |
+| S11.L06 | If hosting a real inference API is feasible within confirmed free limits, place it behind authenticated quotas with no public administrative mutations. No pr... | BLOCKED |  | Needs the owner to approve a public inference host; the static site is published |
 | S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | PARTIAL | tests/test_api.py<br>docs/decisions/README.md | Stage times and one identifier per request and job are recorded; no dashboards (decision 15) |
 | S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | PARTIAL | evidence/restore-drill.json | Database restore is verified; artifacts are not part of the drill |
 
@@ -327,7 +327,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S12.T08 | Evaluation: Hidden labels inaccessible to candidate, paired counts add up, missing labels hold promotion, mandatory failures always reject, no contaminated c... | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
 | S12.T09 | Release: Shadow writes suppressed, cohort stable, stage transitions enforced, stale controller fenced, rollback idempotent, actual served version verified. | IMPLEMENTED | tests/test_api.py |  |
 | S12.T10 | Concurrency and recovery: Duplicate feedback, two reviewers, concurrent patches, out-of-order worker completion, queue outage, crash on publish, stale cache,... | IMPLEMENTED | tests/test_store.py |  |
-| S12.T11 | Security and privacy: Review and worker roles, redacted traces, protected artifact locations, limited generation, no embedded secrets, dependency and contain... | PARTIAL | tests/test_api.py;tests/test_store.py<br>docs/security.md | Container images are not scanned |
+| S12.T11 | Security and privacy: Review and worker roles, redacted traces, protected artifact locations, limited generation, no embedded secrets, dependency and contain... | VERIFIED | tests/test_api.py;tests/test_retention.py<br>evidence/image-scan.json;docs/security.md |  |
 | S12.T12 | Reliability and capacity: Spike, stress, sustained load, memory limits, temporary disk exhaustion, synthetic dependency delays and rollback under pressure. O... | PARTIAL | tests/test_api.py<br>evidence/load.json | Overload and steady load are tested; a full disk is not |
 | S12.T13 | Drift and robustness: Known input shift, changed label mapping, noisy text, missing evidence, paraphrase, unsupported languages, unseen tasks, truncation and... | PARTIAL | tests/test_api.py;tests/test_domain.py | Shift detection is tested; noisy text and unsupported languages are not |
 | S12.T14 | Frontend: Desktop and mobile, Chromium/Firefox/WebKit where supported, reduced motion, focus, keyboard, screen reader, charts, empty/error states, visual reg... | PARTIAL | web/tests/site.spec.ts | No screen reader session and no visual comparison |
@@ -337,7 +337,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
-| S13.P01 | The commands below are interfaces to implement, not claims that scripts already exist. Implement a single Makefile or equivalent thin task runner. First run ... | PARTIAL | scripts/phase.py | There is no demo target |
+| S13.P01 | The commands below are interfaces to implement, not claims that scripts already exist. Implement a single Makefile or equivalent thin task runner. First run ... | VERIFIED | web/tests/public.spec.ts<br>Makefile;scripts/phase.py |  |
 | S13.P02 | Inheritance for every subphase below. A row inherits sections 01–12 and the applicable specialist contract. Its dependency is the preceding row unless explic... | PARTIAL | scripts/phase.py | Records are kept outside git and hold no diff |
 | PH00a | Native survey and confirmed checkout — make doctor after manual preflight. Target, memory, storage and permissions checked | VERIFIED | scripts/phase.py;docs/requirements.csv |  |
 | PH00b | Source inventory, RTM, setup and license manifest — make inventory. No silent assumptions | VERIFIED | scripts/phase.py;docs/requirements.csv |  |
@@ -363,10 +363,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | PH10b | Automatic rollback, drift and recovery drills — make recovery. Verify actual model generation and recovery time | VERIFIED | tests/test_api.py<br>evidence/release-drive.json |  |
 | PH11a | Incident, replay, attribution, patch and training UI — make test-ui. Desktop, keyboard and end-to-end checks | VERIFIED | web/tests/site.spec.ts;web/tests/metrics.spec.ts |  |
 | PH11b | Release, health and browser evidence explorer — make demo-check. Python parity, provenance and accessibility pass | VERIFIED | web/tests/site.spec.ts;web/tests/metrics.spec.ts |  |
-| PH12a | Security, incident drill and artifact audit — make security. Release blockers resolved | PARTIAL | docs/security.md | Image layers are not scanned |
+| PH12a | Security, incident drill and artifact audit — make security. Release blockers resolved | PARTIAL | docs/security.md;evidence/image-scan.json | Rollback, revocation and retraction are not one drill |
 | PH12b | Profiles, optimization, concurrency and load — make benchmark PROFILE=release. Raw reports and reruns saved | VERIFIED | evidence/load.json;evidence/attribution-service.json |  |
 | PH13a | Stress, soak, backup, staging, final frozen evaluation — make qualify. Reproduction and holdout gates checked | PARTIAL | evidence/restore-drill.json | No staging environment and no multi-hour run |
-| PH13b | Private release and authorized static deployment — make release-check. External browser, bundle audit, rollback | BLOCKED |  | Needs the owner to choose a free host |
+| PH13b | Private release and authorized static deployment — make release-check. External browser, bundle audit, rollback | VERIFIED | web/tests/public.spec.ts<br>README.md |  |
 | PH14a | Documentation, studies, timed interviews and claims — make verify-docs. Independent walkthrough and evidence links | PARTIAL | scripts/check_docs.py | Timed interviews need a person |
 | PH14b | Final audit against shipped revision — make audit. Every mandatory row verified | PARTIAL | evidence/acceptance.json | Open rows remain, so the audit reports INCOMPLETE |
 
@@ -385,11 +385,11 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U08 | Premium responsive and accessible UX with observable low overhead — Visual QA, browser matrix and on/off benchmark | PARTIAL | web/tests/site.spec.ts | Screen reader session missing |
 | U09 | ₹0 across all lifecycles and practical alternatives — Cost ledger and offline equivalents | VERIFIED | docs/cost-ledger.md |  |
 | U10 | Hardware and setup reuse with inspected capabilities — Sanitized environment report | VERIFIED | docs/environment.md |  |
-| U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | PARTIAL | tests/test_api.py<br>docs/security.md | Images are not scanned; no combined drill |
+| U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | PARTIAL | tests/test_api.py<br>docs/security.md;evidence/image-scan.json | No combined drill |
 | U12 | All applicable tests, independent validation and release gates — Suite manifest and failure reports | PARTIAL | tests/test_api.py;tests/test_ml.py | Some proposed suites are missing; see S12 |
 | U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | PARTIAL | evidence/restore-drill.json | No staging or dashboards |
 | U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | VERIFIED | scripts/phase.py;docs/traceability.md |  |
-| U15 | Complete professional docs and artifact provenance — Documentation inventory and clean reproduction | PARTIAL | evidence/index.json | No extension tutorial |
+| U15 | Complete professional docs and artifact provenance — Documentation inventory and clean reproduction | PARTIAL | evidence/index.json;docs/extending.md;docs/reference.md | The real-model flow was not repeated from a clean checkout |
 | U16 | Multi-level demos, recruiter impact and evidence-based resumes — Timed walkthroughs and claim ledger | PARTIAL | docs/claims.csv | Timed walkthroughs need a person |
 | U17 | Technical understanding of all choices with Q&A — Interview manual, teach-back drills | PARTIAL | docs/decisions/README.md | Teach-back needs a person |
 | U18 | Comprehensive final audit and report — Acceptance JSON and signed-off evidence index | PARTIAL | evidence/acceptance.json | The audit is INCOMPLETE while rows are open |
@@ -407,19 +407,19 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | A10 | Fix, retention, safety and permanent regression checks — Independent paired evaluation and rejected release | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
 | A11 | Shadow, 5/25/100 canary and traffic provenance — Allocation and effect isolation | IMPLEMENTED | tests/test_api.py |  |
 | A12 | Rollback, shift detection and monitored recovery — Incident timeline and version verification | VERIFIED | tests/test_api.py<br>evidence/release-drive.json |  |
-| A13 | Public interactive deployment independent of owner laptop — Verified external browser journey | BLOCKED |  | Needs the owner to choose a free host |
+| A13 | Public interactive deployment independent of owner laptop — Verified external browser journey | VERIFIED | web/tests/public.spec.ts<br>README.md |  |
 | A14 | Markdown project guide and interview PDF — Clean reproduction and teach-back | PARTIAL | README.md | Teach-back needs a person |
 | A15 | Historical arithmetic scope and independent non-arithmetic tasks — Separate cohorts and honest arithmetic baseline | VERIFIED | evidence/legacy-inference.json;evidence/legacy-audit.json |  |
 | A16 | Release evidence, model governance and actual computation — Complete release and experiment ledger | VERIFIED | tests/test_tracking.py<br>evidence/experiment.json |  |
 | P-P01 | P01: Zero financial investment: U09 | VERIFIED | docs/cost-ledger.md |  |
-| P-P02+P04+P11+P19 | P02, P04, P11, P19: Exceptional product quality, visibility, engineering depth and finish: U02, U04, U08, U18 | PARTIAL | web/tests/site.spec.ts | No public address yet |
+| P-P02+P04+P11+P19 | P02, P04, P11, P19: Exceptional product quality, visibility, engineering depth and finish: U02, U04, U08, U18 | PARTIAL | web/tests/site.spec.ts | Depends on U08 and U18, which are partial |
 | P-P03+P07+P08 | P03, P07, P08: Demonstrable skill and interview impact: U05, U16, U17 | PARTIAL | docs/claims.csv | Timed interviews need a person |
 | P-P05 | P05: Exceptional reproducible metrics: U06 | PARTIAL | evidence/experiment.json | Depends on U06, which is partial |
 | P-P06 | P06: Production-grade design and validation: U11–U13, U18 | PARTIAL | tests/test_api.py | See S11 and S12 |
 | P-P09+P10 | P09, P10: Polished frontend and motion, no unnecessary performance loss: U07, U08 | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Depends on U08, which is partial |
 | P-P12 | P12: Entry-level candidate able to explain advanced work: U17 | PARTIAL | docs/decisions/README.md | Needs the owner to practise |
 | P-P13 | P13: Markdown rationale, technical and nontechnical guide and interview prep: U15, A14 | PARTIAL | README.md | Standalone guide and interview document stay private |
-| P-P14 | P14: Access while laptop is off: A13 | BLOCKED |  | Needs the owner to choose a free host |
+| P-P14 | P14: Access while laptop is off: A13 | VERIFIED | README.md |  |
 | P-P15 | P15: Incremental GitHub publishing: U19 | VERIFIED | docs/issues.md |  |
 | P-P16+P17 | P16, P17: Gather missing essentials early, continue without phase approval: U01, U19 | VERIFIED | docs/issues.md |  |
 | P-P18 | P18: Recheck earlier work on every significant increment: U12, U14 | PARTIAL | scripts/phase.py | Depends on U12, which is partial |
@@ -468,7 +468,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S16.T05 | 10 minutes: Walk storage, immutable versions, point-in-time replay, permission checks, compute budgets, release gates and verified rollback. | PARTIAL | docs/claims.csv | Written; not rehearsed with a person |
 | S16.T06 | 20 minutes: Derive the gradient sign, explain adapter shapes and negative controls, reproduce independent results, compare runtime profiles and defend unreso... | PARTIAL | docs/claims.csv | Written; not rehearsed with a person |
 | S16.T07 | Advanced: System design under concurrent change, delayed labels, stale models, correlated evaluation, partial failure and quota-constrained deployment. | PARTIAL | docs/claims.csv | Written; not rehearsed with a person |
-| S16.P02 | Provide a no-network local walkthrough and a separate public browser path. Each demo script names the command, screen, expected invariant, potential failure,... | PARTIAL | docs/claims.csv | Resume bullets are private; the public path has no host |
+| S16.P02 | Provide a no-network local walkthrough and a separate public browser path. Each demo script names the command, screen, expected invariant, potential failure,... | PARTIAL | docs/claims.csv | Resume bullets are private; the walkthrough is not timed |
 | S16.P03 | Build docs/interview/ and a readable searchable PDF rendered from the verified material using available free tooling. For each major technology explain its i... | PARTIAL | README.md | The PDF is private; timed practice needs a person |
 | S16.P04 | Seed the manual with these questions, answer principles and follow-up requirements. Expand every answer using the actual code, evidence and failed alternatives. | PARTIAL | docs/decisions/README.md | Answers are in private study notes |
 | S16.L06 | Why is a thumbs-down insufficient? The expected answer and applicability still require adjudication. Explain false feedback and missing labels. | PARTIAL | docs/decisions/README.md | Answered in private study notes; not practised with a person |
@@ -494,10 +494,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S17.T01 | Scope and implementation: Atomic traceability, functional completeness, plan versus delivered functionality, architecture compliance, code quality, algorithm... | PARTIAL | docs/traceability.md | Open rows remain |
 | S17.T02 | Data and AI: Data quality, split independence, label provenance, model performance, numerical correctness, model reproducibility, calibration, limitations an... | PARTIAL | evidence/experiment.json | No human label review |
 | S17.T03 | Performance: Benchmark design and reproduction, profiling, optimization, training and inference resources, scaling limits, responsiveness and sustained-load ... | PARTIAL | evidence/load.json | No multi-hour run |
-| S17.T04 | Trust: Security control test results, dependencies, licenses, model supply chain, privacy, incident response and unresolved findings | PARTIAL | docs/security.md | Images are not scanned |
+| S17.T04 | Trust: Security control test results, dependencies, licenses, model supply chain, privacy, incident response and unresolved findings | PARTIAL | docs/security.md;evidence/image-scan.json | Incident response was not exercised as one drill |
 | S17.T05 | Operations: Reliability, fault tolerance, concurrency, failure recovery, backup, infrastructure configuration, deployment validation, monitoring, rollback an... | PARTIAL | evidence/restore-drill.json | No staging |
 | S17.T06 | Product: Testing completeness, frontend, UI/UX, accessibility, cross-browser verification, live demo, public data review and user comprehension | PARTIAL | web/tests/site.spec.ts | User comprehension needs people |
-| S17.T07 | Delivery: Documentation, zero-cost compliance, job-role alignment, resume evidence, release identity, known gaps and production-readiness assessment | PARTIAL | docs/claims.csv | No licence and no job descriptions |
+| S17.T07 | Delivery: Documentation, zero-cost compliance, job-role alignment, resume evidence, release identity, known gaps and production-readiness assessment | PARTIAL | docs/claims.csv | No sample of current job descriptions |
 | S17.P02 | The final report must enumerate implemented and incomplete requirements, architecture and technologies, all measured ML and systems results, benchmark compar... | PARTIAL | docs/final-engineering-report.md | The report links to the full results; it has no utilization or definition-of-done section |
 | S17.P03 | Completion requires an independent fresh checkout reproduction, all mandatory feature paths working, measured and documented acceptance, no unresolved releas... | PARTIAL | docs/final-engineering-report.md | INCOMPLETE is stated with the remaining work |
 | S17.L01 | [Estimating Training Data Influence by Tracing Gradient Descent](https://arxiv.org/abs/2002.08484) and [LoRA](https://arxiv.org/abs/2106.09685). Document all... | VERIFIED | docs/limitations.md;docs/final-engineering-report.md |  |
