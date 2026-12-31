@@ -18,7 +18,10 @@ Everything in `evidence/` was measured on this machine unless a file says otherw
 
 ## What affects the numbers
 
-- This is a laptop, not an isolated benchmark host. Heat and other programs change timings.
+- This is a laptop, not an isolated benchmark host. Heat and other programs change timings. Under a model
+  workload it ran at a median of 2.6 GHz of its 4.2 GHz at 87 °C, without a throttling event and without
+  memory pressure ([state](../evidence/host-state.json), `scripts/host_state.py`).
+- Hardware counters are closed to ordinary users here, so no measurement uses them.
 - The experiment ran two seeds at a time with two threads each, so its training and attribution times
   are for a shared CPU.
 - Load tests run the client on the same machine as the service.

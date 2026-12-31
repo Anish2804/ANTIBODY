@@ -120,11 +120,11 @@ def main() -> None:
         report = training.train(model, tokenizer, examples, config, Path(folder))
         wall, cpu = time.perf_counter() - wall, cpu_seconds() - cpu
         size = sum(f.stat().st_size for f in Path(folder).rglob("*") if f.is_file())
-    tokens = sum(len(e.ids) for e in encoded)
+    tokens, records = report["tokens_read"], len(encoded) * config.epochs
     result["training"] = {
-        "rows": len(examples), "steps": len(report["losses"]), "tokens": tokens,
+        "rows": len(encoded), "epochs": config.epochs, "steps": len(report["losses"]), "tokens": tokens,
         "prepared_rows_per_second": round(len(examples) / prepared),
-        "rows_per_second": round(len(examples) / wall, 2), "tokens_per_second": round(tokens / wall),
+        "rows_per_second": round(records / wall, 2), "tokens_per_second": round(tokens / wall),
         "wall_seconds": round(wall, 1), "cpu_seconds": round(cpu, 1),
         "checkpoint_ms": ms(saving), "checkpoint_bytes": size // len(saving),
         "checkpoint_share_of_time": round(sum(saving) / wall, 4),

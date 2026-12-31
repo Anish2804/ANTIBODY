@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 195 |
+| PARTIAL | 188 |
 | BLOCKED | 1 |
-| VERIFIED | 134 |
+| VERIFIED | 141 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -36,18 +36,18 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 |---|---|---|---|---|
 | S02.P01 | The following historical information is embedded so this prompt can stand alone. If accessible, cross-check SETUP-HANDOVER.md, AI-PROJECT-SETUP-PROMPT.md, se... | PARTIAL | evidence/legacy-audit.json | The setup reports were audited; the handover archive and PDF chapter were not cross-checked in a recorded way |
 | S02.T01 | Native Ubuntu 24.04.5 LTS, kernel 7.0.0-56-generic, x86_64, dual boot. Intel i5-1135G7, 4 physical cores, 8 logical threads, AVX2, one NUMA node: Verify actu... | PARTIAL | docs/environment.md | CPU frequency, affinity and heat were not recorded; 1, 2 and 4 threads were not compared on one task |
-| S02.T02 | 7.6 GiB RAM, 4 GiB swap, shared Intel Iris Xe, no local NVIDIA CUDA reported: Verify memory available now. Keep model training separate from assistant infere... | PARTIAL | docs/environment.md | Page faults and memory pressure were not monitored |
-| S02.T03 | NVMe, historical free root about 39 GiB and home about 21 GiB, lab about 14 GiB including about 11 GiB in phase31: Storage changed after setup. Check each mo... | PARTIAL | docs/environment.md | Inodes were not recorded, and repeated image builds filled the disk once (issue 24) |
+| S02.T02 | 7.6 GiB RAM, 4 GiB swap, shared Intel Iris Xe, no local NVIDIA CUDA reported: Verify memory available now. Keep model training separate from assistant infere... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
+| S02.T03 | NVMe, historical free root about 39 GiB and home about 21 GiB, lab about 14 GiB including about 11 GiB in phase31: Storage changed after setup. Check each mo... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
 | S02.T04 | Developer workstation and local lab directory reported available: Confirm identity of target without exposing personal machine details in public artifacts. C... | PARTIAL | docs/environment.md | Host identity was confirmed; no cloud account was inspected |
 | S02.T05 | Existing private repo $LAB/phase36/repositories/ANTIBODY, expected GitHub owner Anish2804, main and develop, local hooks, Git LFS, smoke CI and backup: Check... | PARTIAL | docs/environment.md | Server-side branch protection was not examined |
 | S02.T06 | Python 3.12.3, uv 0.14.0, Node 26.15.1, npm 11.21.3, TypeScript 7.1.2, Git 2.43.0, gh 2.45.0, GCC 13.3, Clang 18, Make, CMake, Ninja, Rust, Go historically r... | VERIFIED | docs/environment.md |  |
 | S02.T07 | Docker 29.1.3, Compose 2.40.3, PostgreSQL client 16, PostgreSQL 17 Alpine and Redis 7 Alpine images, SeaweedFS S3-compatible testing: Inspect availability. I... | VERIFIED | docs/environment.md;infra/compose.yaml |  |
 | S02.T08 | React/Vite/TypeScript, Playwright, axe, Lighthouse, FastAPI/Uvicorn, REST, SSE, WebSockets, OpenAPI, Prometheus and load tools previously exercised: Reuse te... | PARTIAL | evidence/rendering.json | Lighthouse was replaced by a browser timing script; WebSockets are not needed |
-| S02.T09 | perf_event_paranoid 4, kptr_restrict 1, historical approved privileged counter test, soft FD 65536 and hard 1048576 in new shells: Verify limits inside actua... | PARTIAL | docs/environment.md | Hardware counters and file limits were not recorded |
+| S02.T09 | perf_event_paranoid 4, kptr_restrict 1, historical approved privileged counter test, soft FD 65536 and hard 1048576 in new shells: Verify limits inside actua... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
 | S02.T10 | Historical free Colab T4 about 14.9 GiB with a synthetic FP16 checkpoint resume test, manual Drive backup, automatic mount unresolved: Optional acceleration ... | NOT_APPLICABLE |  | Optional acceleration. Every run fits the local CPU, so no Colab session was needed |
 | S02.T11 | Prior GitHub Pages, Render, Supabase, local virtual networking, VM and storage experiments: Inspect authorized metadata only. Existing resources are not new ... | NOT_APPLICABLE |  | Conditional on using earlier hosted resources; none is used |
 | S02.P02 | Use these commands selectively after inspecting the shell. A missing command is a reported finding. Never print environment dumps, raw remote URLs with crede... | VERIFIED | docs/environment.md |  |
-| S02.P03 | Inspect GPU devices with available read-only utilities, Python interpreter and selected package versions, Docker context and service names, monitoring status... | PARTIAL | docs/environment.md | Thermal sensors and licence files of existing assets were not inspected in a recorded way |
+| S02.P03 | Inspect GPU devices with available read-only utilities, Python interpreter and selected package versions, Docker context and service names, monitoring status... | PARTIAL | docs/environment.md;evidence/host-state.json | Licence files of existing assets were not inspected in a recorded way |
 | S02.P04 | Inspect $LAB/phase30/.venv for NumPy, pandas, PyArrow, SciPy, scikit-learn and joblib, phase31/.venv for CPU PyTorch, phase31/.venv-torchao separately, phase... | PARTIAL | docs/environment.md | Existing environments were read, and the project keeps its own |
 | S02.L01 | $LAB/phase30/datasets/antibody/model_failure_cases.parquet reportedly contains 100,000 synthetic arithmetic records with 99,999 unique task groups. Inspect s... | IMPLEMENTED | evidence/legacy-audit.json |  |
 | S02.L02 | Inspect synthetic/edge_cases/antibody_edge_cases.parquet in that directory, reportedly 12,000 catalog rows. Link each applicable entry to an executable test ... | IMPLEMENTED | evidence/legacy-audit.json |  |
@@ -166,7 +166,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S05.T28 | suites, cases, eval_runs, case_results, gates: Unique evaluation plus case, seed, manifest and evaluator version. Denominators, metrics, tolerances and decis... | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
 | S05.T29 | deployments, stage_history, assignments, recovery: Expected generation, current and previous manifests, cohort, evidence window, eligible events, trigger, re... | IMPLEMENTED | tests/test_api.py |  |
 | S05.T30 | jobs, leases, outbox, audit: Unique command identity, deduplicated events, fencing tokens, sequence, status, retry and retention controls. | IMPLEMENTED | tests/test_store.py |  |
-| S05.P05 | Use foreign keys including tenant identity, explicit constraints, restrictive DB roles, typed indexed columns for hot paths and validated JSONB for variable ... | PARTIAL | tests/test_store.py | Query plans on large volumes were not examined |
+| S05.P05 | Use foreign keys including tenant identity, explicit constraints, restrictive DB roles, typed indexed columns for hot paths and validated JSONB for variable ... | VERIFIED | tests/test_store.py<br>evidence/query-plans.json |  |
 
 ## S06 Data, mathematical foundations and model engineering
 
@@ -214,7 +214,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
-| S07.P01 | Expose a single generation interface that pins a bundle, validates a bounded request, streams or returns typed tokens and metadata, and stores raw versus par... | PARTIAL | tests/test_runtime.py | Digests are checked at load; adapter rank, position limit and library versions are not confirmed to be |
+| S07.P01 | Expose a single generation interface that pins a bundle, validates a bounded request, streams or returns typed tokens and metadata, and stores raw versus par... | PARTIAL | tests/test_runtime.py | Digest, base and adapter shape are checked at load and a long prompt is refused; library versions are not confirmed |
 | S07.P02 | Keep network, DB and SSE work async. Schedule tokenization, inference, embedding and gradient work through bounded executors or isolated processes. Prefer se... | PARTIAL | tests/test_api.py<br>evidence/load.json | Thread counts were not compared systematically; training and serving run in separate processes |
 | S07.P03 | Use versioned index and retrieval caches scoped by tenant, source, permissions, query normalization, encoder and tokenizer. Never reuse model responses acros... | PARTIAL | tests/test_assistant.py | Nothing is cached, so there is no stale read to prevent |
 | S07.P04 | Profile per-token loops, unnecessary copies, padding, memory layout, Python object overhead, serialization, lock time, DB plans, pinned tensors, event buffer... | PARTIAL | evidence/attribution-profile.json;evidence/checkpoint-ablation.json | Only gradient scoring and request handling were profiled |
@@ -253,7 +253,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.T13 | UI: Field p75 LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 where actual field data exists. Lab goals 1.8 s, 150 ms interaction proxy, 0.05 CLS.: Budget ≤200 KiB compres... | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Laboratory figures only; there are no field users |
 | S08.T14 | Service: Proposed controlled-window valid-request success ≥99.9% at declared load excluding intended policy outcomes from errors. Count valid overload reject... | PARTIAL | evidence/soak.json | No failure in 6,270 requests over five minutes; too short for a 99.9% claim |
 | S08.T15 | Recovery: Zero lost acknowledged writes on tested durable-process restart. Pilot local restore objective ≤15 min with backups no older than 24 h, chosen for ... | PARTIAL | tests/test_store.py<br>evidence/restore-drill.json | Restore is verified; recovery to a point in time is not set up |
-| S08.L07 | Manifest host type, CPU topology, affinity, frequency governor, thermal readings, power mode, background tasks, RAM/swap, cgroups, storage mount, network, br... | PARTIAL | docs/environment.md | CPU frequency and temperature were not recorded |
+| S08.L07 | Manifest host type, CPU topology, affinity, frequency governor, thermal readings, power mode, background tasks, RAM/swap, cgroups, storage mount, network, br... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
 | S08.L08 | Benchmark metadata, queue admission, replay, retrieval, gradient scoring, training, model loading, generation, gate evaluation, shadow overhead, stage change... | PARTIAL | tests/test_store.py<br>evidence/load.json | Approval races and long contexts were not benchmarked |
 | S08.L09 | Start with single requests, then 2, 4, 8, 16 concurrent clients and expand safely to saturation. Use both constant-arrival open-loop and closed-loop tests. R... | PARTIAL | evidence/load.json | Open-loop tests only |
 | S08.L10 | Cold means a fresh process and declared cache conditions. Never clear global caches. Measure multiple independent starts. Warm until repeated windows stabili... | PARTIAL | evidence/startup.json;evidence/soak.json | Five minutes of steady load; no multi-hour run |
@@ -418,12 +418,12 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | P-P06 | P06: Production-grade design and validation: U11–U13, U18 | PARTIAL | tests/test_api.py | See S11 and S12 |
 | P-P09+P10 | P09, P10: Polished frontend and motion, no unnecessary performance loss: U07, U08 | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Depends on U08, which is partial |
 | P-P12 | P12: Entry-level candidate able to explain advanced work: U17 | PARTIAL | docs/decisions/README.md | Needs the owner to practise |
-| P-P13 | P13: Markdown rationale, technical and nontechnical guide and interview prep: U15, A14 | PARTIAL | README.md | Standalone guide and interview document stay private |
+| P-P13 | P13: Markdown rationale, technical and nontechnical guide and interview prep: U15, A14 | PARTIAL | docs/ANTIBODY.md | Interview document stays private |
 | P-P14 | P14: Access while laptop is off: A13 | VERIFIED | README.md |  |
 | P-P15 | P15: Incremental GitHub publishing: U19 | VERIFIED | docs/issues.md |  |
 | P-P16+P17 | P16, P17: Gather missing essentials early, continue without phase approval: U01, U19 | VERIFIED | docs/issues.md |  |
 | P-P18 | P18: Recheck earlier work on every significant increment: U12, U14 | PARTIAL | scripts/phase.py | Depends on U12, which is partial |
-| P-P20+P21+P22+P23+P25 | P20, P21, P22, P23, P25: Evidence-aligned role coverage with AI, Applied AI and GenAI prioritized: U05, U16 | PARTIAL | docs/claims.csv | No sample of current job descriptions |
+| P-P20+P21+P22+P23+P25 | P20, P21, P22, P23, P25: Evidence-aligned role coverage with AI, Applied AI and GenAI prioritized: U05, U16 | PARTIAL | docs/role-evidence.md | Depends on U16, which is partial |
 | P-P24 | P24: Original contribution and related-work differentiation: U04, U15 | PARTIAL | docs/final-engineering-report.md | Depends on U15, which is partial |
 | S14.P02 | Persist docs/requirements.csv and human-readable docs/traceability.md with id, parent, source, established/proposed class, verbatim obligation or precise equ... | PARTIAL | docs/requirements.csv;docs/traceability.md;docs/issues.md;evidence/index.json | Owner, commit and retest date have no column; acceptance.json holds measured values |
 | S14.P03 | Maintain STATUS.md, docs/issues.md, docs/decisions/, docs/limitations.md, docs/cost-ledger.md and evidence/index.json. Each change records what worked, what ... | PARTIAL | docs/requirements.csv;docs/traceability.md;docs/issues.md;evidence/index.json | Resource use and files changed are not logged for each change |
@@ -498,10 +498,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S17.T05 | Operations: Reliability, fault tolerance, concurrency, failure recovery, backup, infrastructure configuration, deployment validation, monitoring, rollback an... | PARTIAL | evidence/restore-drill.json | No staging |
 | S17.T06 | Product: Testing completeness, frontend, UI/UX, accessibility, cross-browser verification, live demo, public data review and user comprehension | PARTIAL | web/tests/site.spec.ts | User comprehension needs people |
 | S17.T07 | Delivery: Documentation, zero-cost compliance, job-role alignment, resume evidence, release identity, known gaps and production-readiness assessment | PARTIAL | docs/claims.csv | No sample of current job descriptions |
-| S17.P02 | The final report must enumerate implemented and incomplete requirements, architecture and technologies, all measured ML and systems results, benchmark compar... | PARTIAL | docs/final-engineering-report.md | The report links to the full results; it has no utilization or definition-of-done section |
+| S17.P02 | The final report must enumerate implemented and incomplete requirements, architecture and technologies, all measured ML and systems results, benchmark compar... | VERIFIED | docs/final-engineering-report.md |  |
 | S17.P03 | Completion requires an independent fresh checkout reproduction, all mandatory feature paths working, measured and documented acceptance, no unresolved releas... | PARTIAL | docs/final-engineering-report.md | INCOMPLETE is stated with the remaining work |
 | S17.L01 | [Estimating Training Data Influence by Tracing Gradient Descent](https://arxiv.org/abs/2002.08484) and [LoRA](https://arxiv.org/abs/2106.09685). Document all... | VERIFIED | docs/limitations.md;docs/final-engineering-report.md |  |
 | S17.L02 | [PEFT LoRA reference](https://huggingface.co/docs/peft/main/package_reference/lora), [PyTorch autograd](https://docs.pytorch.org/docs/stable/autograd.html) a... | PARTIAL | docs/decisions/README.md;docs/security.md | The references were not checked against the installed versions in a recorded way |
-| S17.L03 | [OpenTelemetry sensitive data](https://opentelemetry.io/docs/security/handling-sensitive-data/), [OWASP REST security](https://cheatsheetseries.owasp.org/che... | PARTIAL | docs/decisions/README.md;docs/security.md | The references are not cited in the documents |
+| S17.L03 | [OpenTelemetry sensitive data](https://opentelemetry.io/docs/security/handling-sensitive-data/), [OWASP REST security](https://cheatsheetseries.owasp.org/che... | VERIFIED | docs/security.md |  |
 | S17.L04 | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) and [Colab FAQ](https://research.google.com/col... | PARTIAL | docs/decisions/README.md;docs/security.md | Terms were not recorded for hosts that are not used |
 | S17.P04 | Read the active repository and inspect the environment without modifying it. Report what is verified, previously reported or missing. Create the traceability... | VERIFIED | docs/requirements.csv |  |

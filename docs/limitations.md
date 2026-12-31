@@ -27,6 +27,11 @@
   against one suite would slowly overfit it; a long-lived deployment needs fresh suites.
 - "Critical failure" in the gate means harm that the baseline did not cause.
 
+- The assistant is brittle. With correct labels and 60 hidden questions of each kind, one typing error cut right
+  policy answers from 41 to 15 and right extractions from 29 to 9; the misspelt word can be the product itself.
+  A polite sentence around an order left none of 60 right. Most of these answers were wrong without any
+  warning ([measurement](../evidence/robustness.json)). The model learned one narrow way of writing.
+
 ## Models and scale
 
 - One 135M-parameter base model on one laptop CPU. Nothing here shows behaviour on larger models.
