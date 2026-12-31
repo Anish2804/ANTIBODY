@@ -16,6 +16,7 @@ from typing import Any
 import torch
 from peft import LoraConfig, get_peft_model
 from safetensors.torch import load_file, save_file
+from torch.nn import functional as F
 
 from antibody.data.frames import Example
 from antibody.ml import lm
@@ -33,6 +34,8 @@ class TrainConfig:
     batch_size: int = 8
     clip_norm: float = 1.0
     seed: int = 0
+    # Weight of the divergence from the starting adapter on the anchor records.
+    anchor_weight: float = 0.0
     # Checkpoints used by attribution, as fractions of the trajectory.
     checkpoint_fractions: tuple[float, ...] = (0.33, 0.66, 1.0)
 
@@ -42,6 +45,12 @@ class TrainConfig:
             k: tuple(v) if isinstance(v, list) else v for k, v in value.items()
         }
         return cls(**fields)
+
+
+# The anchored recipe of configs/confirmation.yaml: small steps from the deployed adapter.
+CONTINUE = TrainConfig(
+    learning_rate=5e-4, weight_decay=0.0, warmup_steps=5, epochs=3, anchor_weight=5.0
+)
 
 
 def attach_adapter(base: Any, config: TrainConfig) -> Any:
@@ -168,11 +177,15 @@ def train(
     config: TrainConfig,
     directory: Path,
     *,
+    start: Path | None = None,
+    anchors: Sequence[Example] = (),
     stop_after: int | None = None,
     on_step: Callable[[int, int, float | None], None] = lambda _step, _total, _loss: None,
 ) -> dict[str, Any]:
     """Train ``model``'s adapter, resuming from the newest checkpoint in ``directory``.
 
+    ``start`` continues from a finished adapter instead of a fresh one. Its output distribution on
+    ``anchors`` is then held in place, so records nobody reviewed teach no label, right or wrong.
     ``stop_after`` ends the run after that many steps with a checkpoint, as an interruption would.
     ``on_step`` receives the finished steps, the total and the latest loss before each step, and
     abandons the run by raising.
@@ -186,10 +199,25 @@ def train(
     optimizer = torch.optim.AdamW(
         parameters.values(), lr=config.learning_rate, weight_decay=config.weight_decay
     )
+    if bool(anchors) != bool(config.anchor_weight) or (anchors and start is None):
+        raise ValueError("anchors need a weight and a starting adapter")
+    held = [lm.encode_pair(tokenizer, e.prompt, e.answer) for e in anchors]
+    states: list[torch.Tensor] = []
+    if start is not None:
+        load_adapter(model, start)
+        with torch.no_grad():
+            # Hidden states are 85 times smaller than logits, and the projection is frozen.
+            states = [
+                lm.answer_states(model, *lm.collate([e], tokenizer.pad_token_id)) for e in held
+            ]
+    pool = [i for epoch in range(-(-total * config.batch_size // max(1, len(held))))
+            for i in random.Random(f"{config.seed}/anchors/{epoch}").sample(range(len(held)), len(held))]  # fmt: skip
     identity = {
         "config": json.loads(json.dumps(asdict(config))),
         "dataset_sha256": dataset_digest(examples),
         "base": lm.BASE_NAME,
+        "start_sha256": start and lm.file_sha256(start / "adapter.safetensors"),
+        "anchors_sha256": dataset_digest(anchors) if anchors else None,
         "torch": torch.__version__,
         "total_steps": total,
     }
@@ -199,7 +227,8 @@ def train(
     elapsed_before = 0.0
     if (resume := latest_checkpoint(directory)) is not None:
         state = load_adapter(model, resume)
-        if any(state[key] != identity[key] for key in ("config", "dataset_sha256", "base")):
+        same = ("config", "dataset_sha256", "base", "start_sha256", "anchors_sha256")
+        if any(state.get(key) != identity[key] for key in same):
             raise RuntimeError(f"{resume} belongs to a different run")
         _restore_optimizer(optimizer, list(parameters), resume)
         torch.set_rng_state(load_file(resume / "rng.safetensors")["cpu"])
@@ -219,6 +248,14 @@ def train(
         if not torch.isfinite(loss):
             raise FloatingPointError(f"non-finite loss at step {step}")
         loss.backward()  # type: ignore[no-untyped-call]
+        if held:
+            take = pool[step * config.batch_size : (step + 1) * config.batch_size]
+            inputs = lm.collate([held[i] for i in take], tokenizer.pad_token_id)
+            with torch.no_grad():
+                before = F.log_softmax(lm.project(model, torch.cat([states[i] for i in take])), -1)
+            after = F.log_softmax(lm.project(model, lm.answer_states(model, *inputs)), -1)
+            drift = F.kl_div(after, before, log_target=True, reduction="batchmean")
+            (config.anchor_weight * drift).backward()  # type: ignore[no-untyped-call]
         norm = torch.nn.utils.clip_grad_norm_(
             parameters.values(), config.clip_norm, error_if_nonfinite=True
         )

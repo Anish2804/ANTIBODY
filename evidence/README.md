@@ -5,6 +5,9 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | File | Supports | Command |
 |---|---|---|
 | `experiment.json` | Repair accuracy, rankings, per-case outcomes for four seeds | `make experiment report` |
+| `confirmation.json`, `confirmation-cases.json` | The gentler repair against its planned conditions, and per-case outcomes | `make confirm` |
+| `e2e-continue.json` | The flow of `e2e.json` with the deployed adapter updated instead of retrained | `scripts/e2e.py --method continue` |
+| `e2e-continue-before-fix.json` | The same flow before issue 31 was fixed | as above |
 | `e2e.json` | A learned failure investigated over HTTP with the real model, including a killed worker | `scripts/e2e.py` |
 | `release-drive.json` | A configuration repair taken through every stage and rolled back | `scripts/release_drive.py` |
 | `restore-drill.json` | A backup restores with identical rows, grants and triggers | `make drill` |
@@ -20,4 +23,4 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |
 
-The interactive site reads a copy of `experiment.json` and recomputes its statistics in the browser.
+The interactive site shows a copy of `confirmation.json`. It reads a copy of `experiment.json` and recomputes its statistics in the browser.

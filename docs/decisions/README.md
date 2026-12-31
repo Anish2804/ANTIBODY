@@ -99,3 +99,15 @@ Prometheus rules raise the alerts, and the console shows the state an operator a
 server and a trace collector would take memory that the model needs. With two processes, a trace
 identifier logged by the request and by the job it starts is enough to follow a case. Migrations are plain SQL (decision 3).
 *Reopen when* a request crosses more than two services.
+
+## 16. A repair may update the deployed adapter
+
+Retraining from the base model changes answers nobody disputed: even fully correct labels broke 104 of
+1,200. Updating starts from the deployed adapter, fits the reviewed records and adds the KL divergence from
+the deployed output distribution on other records. Divergence needs no labels, so unreviewed wrong
+labels are not learned again. They are still held in place, which is why only the less suspected half is held.
+In a [confirmation run](../../evidence/confirmation.json) it broke 71 right answers against 204, with a similar gain.
+Teacher states are stored before the output layer, because full logits took over 2 GB.
+Retraining remains the default. It carries nothing over from the old adapter, and in the one case run
+through the service it learned more from 50 corrections.
+*Reopen when* repeated updates of one adapter drift, which has not been tested.

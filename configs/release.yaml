@@ -3,7 +3,7 @@ version: "2026-12-31.2"
 gate:
   max_retention_regression: 0.01   # one-sided 95% upper bound; needs 299 clean groups at zero failures
   min_retention_support: 299
-  min_benefit: 0.10                # lower 95% bound of the paired gain on target cohorts
+  min_benefit: 0.10                # lower 95% bound of the paired gain over every hidden case, affected or not
   min_benefit_support: 50
   max_latency_ratio: 1.25
   max_rss_mib: 3000

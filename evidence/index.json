@@ -1,7 +1,7 @@
 {
  "evidence/README.md": {
-  "sha256": "c779998d298d5e209dcaa3d39f797cffb211cbe2dce32b86817402c6c3aa3635",
-  "bytes": 1957,
+  "sha256": "c8903972680fcafe9fe48798a010789d2c880988015058915175a836563f9138",
+  "bytes": 2369,
   "commit": "f8afeb0"
  },
  "evidence/attribution-profile.json": {
@@ -19,10 +19,30 @@
   "bytes": 1858,
   "commit": "501a759"
  },
+ "evidence/confirmation-cases.json": {
+  "sha256": "1054f97a50e75312042988326dc4562272f2dd3a2d0508a3ad4e307ab6e9913a",
+  "bytes": 235454,
+  "commit": "uncommitted"
+ },
+ "evidence/confirmation.json": {
+  "sha256": "9bf8b5c6034328192c35b1f42d6e6b76c595ad0d96c7132e1f94882a68e3fb50",
+  "bytes": 9681,
+  "commit": "uncommitted"
+ },
  "evidence/drift-study.json": {
   "sha256": "31bb76817edd2569a6ae26b98f9f91d2ec75266211f7b7efebd4ec0d150720ad",
   "bytes": 1158,
   "commit": "88fb926"
+ },
+ "evidence/e2e-continue-before-fix.json": {
+  "sha256": "62974486486cbe610e808f77aaadf473440bedb4bb5372bebbe0c3a24c64f194",
+  "bytes": 3652,
+  "commit": "uncommitted"
+ },
+ "evidence/e2e-continue.json": {
+  "sha256": "b0304566ffa9a728e4302e1390cd13b4e0d629883d02915cccfba36f946162e4",
+  "bytes": 3655,
+  "commit": "uncommitted"
  },
  "evidence/e2e.json": {
   "sha256": "6dd5d43cc4eed7dba11af9df983104b43250872d4d524b8cf0626be05ab157bb",

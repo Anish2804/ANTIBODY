@@ -24,6 +24,10 @@ the generator.
 The build fails if an entity group or a prompt appears in more than one split. It checked 680 groups
 and 2,342 prompts.
 
+The confirmation run uses a second dataset from seed 20270101 with the same train and discovery sizes, no
+development split, 616 lockbox and 1,152 retention cases. Retention uses 18 forms of each of 16 nouns, so
+its groups are not fully independent. One lockbox prompt also occurs in the first dataset.
+
 ## Planted faults
 
 189 of 592 training labels (32%) are wrong by design. Prompts are never altered.

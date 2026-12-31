@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from antibody.assistant.pipeline import RunInput
 from antibody.services.patches import PatchItem
@@ -91,8 +91,16 @@ class TrainSettings(Body):
 
 class CreateTraining(Body):
     patch_id: Identifier
+    # ``continue`` has one fixed recipe, so it takes no settings.
+    method: Literal["retrain", "continue"] = "retrain"
     config: TrainSettings = TrainSettings()
     seed: int = Field(default=0, ge=0, le=10_000)
+
+    @model_validator(mode="after")
+    def _one_recipe(self) -> CreateTraining:
+        if self.method == "continue" and "config" in self.model_fields_set:
+            raise ValueError("continue has a fixed recipe")
+        return self
 
 
 class CreateEvaluation(Body):

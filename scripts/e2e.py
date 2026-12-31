@@ -129,7 +129,9 @@ def main() -> None:
 def drive(worker: WorkerProcess) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8300")
-    base = parser.parse_args().base
+    parser.add_argument("--method", choices=("retrain", "continue"), default="retrain")
+    args = parser.parse_args()
+    base = args.base
     accounts = json.loads((HOME / "private/demo-accounts.json").read_text())
     roles = ("reporter", "adjudicator", "ml_operator", "patch_reviewer", "release_maintainer")
     reporter, adjudicator, operator, reviewer, release = (
@@ -186,12 +188,20 @@ def drive(worker: WorkerProcess) -> None:
     reviewer.post(f"/v1/patches/{patch['patch_id']}/reviews", {
         "digest": patch["digest"], "decision": "APPROVE",
         "statement": "Labels checked against their passages."})  # fmt: skip
-    planned = operator.post("/v1/training-runs", {"patch_id": patch["patch_id"]})
+    planned = operator.post(
+        "/v1/training-runs", {"patch_id": patch["patch_id"], "method": args.method}
+    )
     killed_at = crash_after_first_checkpoint(
         worker, HOME / "artifacts/training" / planned["train_run_id"]
     )
     job = operator.wait(planned["job_id"])
-    record("training", killed_after=killed_at, attempts=job["attempts"], **job["result"])
+    record(
+        "training",
+        method=args.method,
+        killed_after=killed_at,
+        attempts=job["attempts"],
+        **job["result"],
+    )
     if job["attempts"] != 2 or not job["result"]["resumed_from_step"]:
         raise SystemExit("the second worker did not resume the interrupted training")
 
@@ -207,7 +217,8 @@ def drive(worker: WorkerProcess) -> None:
     record("release", status=attempt.status_code, response=attempt.json())
     if attempt.is_success != (verdict["decision"]["outcome"] == "ELIGIBLE"):
         raise SystemExit("the release service and the gate disagree")
-    target = ROOT / "evidence/e2e.json"
+    name = "e2e.json" if args.method == "retrain" else "e2e-continue.json"
+    target = ROOT / "evidence" / name
     target.write_text(json.dumps(steps, indent=1, ensure_ascii=False) + "\n")
 
 

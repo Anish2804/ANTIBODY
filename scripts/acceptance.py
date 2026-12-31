@@ -71,6 +71,24 @@ CHECKS = [
     Check("Learned repair accepted by the release gate", "S08.T04 S01.P02", "e2e.json", "make e2e",
           "spec", lambda: step("e2e.json", "evaluation")["decision"]["outcome"],
           lambda v: v == "ELIGIBLE", "ELIGIBLE"),
+    *(
+        Check(name, "S08.T04 S08.T05", "confirmation.json", "make confirm", "plan",
+              lambda key=key, side=side: load("confirmation.json")["endpoints"][key]["ci95"][side],
+              holds, limit)
+        for name, key, side, holds, limit in (
+            ("Updated adapter: gain over every hidden case, lower 95% bound", "helps", 0,
+             lambda v: v > 0, "above 0"),
+            ("Updated adapter against retraining: gain, lower 95% bound", "not_worse", 0,
+             lambda v: v > -0.03, "above -0.03"),
+            ("Updated adapter against retraining: broken answers, upper 95% bound", "safer", 1,
+             lambda v: v < 0, "below 0"),
+        )
+    ),
+    Check("Seeds in which the updated adapter meets every case-based release condition", "S08.T05",
+          "confirmation.json", "make confirm", "spec",
+          lambda: sum(not r["failed_conditions"] for r in load("confirmation.json")["repairs"]
+                      ["repair-anchored"]["release_by_seed"]),
+          lambda v: v == 4, "all 4"),
     Check("A rejected candidate cannot be released", "S08.T09 S03.L06", "e2e.json", "make e2e",
           "invariant", lambda: step("e2e.json", "release")["status"], lambda v: v == 409, "409"),
     Check("Killed training resumes from its checkpoint", "S06.L26 S12.T07", "e2e.json", "make e2e",

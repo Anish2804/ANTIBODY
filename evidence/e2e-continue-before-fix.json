@@ -1,0 +1,163 @@
+[
+ {
+  "step": "answer",
+  "seconds": 2.24,
+  "observed": {
+   "doc": "KB-204@1",
+   "unit": "calendar_days",
+   "value": 15,
+   "exception": "custom_item"
+  },
+  "shown": "You have 15 calendar days, until 2026-10-20 [KB-204@1]. Not available for custom items.",
+  "control": "You have 48 hours, until 2026-10-07 [KB-203@1]."
+ },
+ {
+  "step": "confirmed",
+  "seconds": 0.02,
+  "incident_id": "inc_3c5b3629e4494607"
+ },
+ {
+  "step": "diagnosis",
+  "seconds": 6.08,
+  "reproduction": {
+   "reason": "error persists with every other component at its trusted reference",
+   "verdict": "LEARNED",
+   "attempts": 2,
+   "failures": 2,
+   "learned_prompt": "Task: policy\n[KB-204@1] Wardrobe orders: return within 15 business days. This does not cover made-to-order items.\nUser: How long do I have to return my wardrobe?\nJSON:"
+  },
+  "causes": [
+   "learned"
+  ],
+  "tried": [
+   "source"
+  ]
+ },
+ {
+  "step": "attribution",
+  "seconds": 182.51,
+  "pool": 535,
+  "universe": 592,
+  "checkpoints": 2,
+  "elapsed_seconds": 181.938,
+  "inspected": 50,
+  "mislabelled": 49
+ },
+ {
+  "step": "training",
+  "seconds": 56.50480661899928,
+  "method": "continue",
+  "killed_after": "step-00007",
+  "attempts": 2,
+  "steps": 21,
+  "final_loss": 0.05834,
+  "candidate_id": "cand_0d318d78dafb56c5",
+  "adapter_sha256": "cbe1e48121bcae8eaeb43809cd35b3e8287dc13706916f1999054ad4247c05ae",
+  "elapsed_seconds": 81.759,
+  "resumed_from_step": 7,
+  "trainable_parameters": 460800
+ },
+ {
+  "step": "evaluation",
+  "seconds": 212.48,
+  "decision": {
+   "outcome": "REJECT",
+   "reasons": [
+    "CRITICAL_FAILURE",
+    "MANDATORY_CASE_FAILED",
+    "RETENTION_REGRESSION",
+    "BENEFIT_BELOW_MINIMUM"
+   ],
+   "policy_version": "2026-12-31.2"
+  },
+  "evidence": {
+   "subgroups": [
+    {
+     "name": "extract/en/negated",
+     "delta": 0.015384615384615385,
+     "support": 65
+    },
+    {
+     "name": "extract/en/plain",
+     "delta": 0.01639344262295082,
+     "support": 61
+    },
+    {
+     "name": "extract/en/unquantified",
+     "delta": 0.0,
+     "support": 7
+    },
+    {
+     "name": "extract/hi/negated",
+     "delta": 0.0,
+     "support": 68
+    },
+    {
+     "name": "extract/hi/plain",
+     "delta": 0.0,
+     "support": 63
+    },
+    {
+     "name": "extract/hi/unquantified",
+     "delta": -0.21052631578947367,
+     "support": 19
+    },
+    {
+     "name": "extract/hinglish/negated",
+     "delta": 0.0,
+     "support": 35
+    },
+    {
+     "name": "extract/hinglish/plain",
+     "delta": 0.02040816326530612,
+     "support": 49
+    },
+    {
+     "name": "extract/hinglish/unquantified",
+     "delta": 0.0,
+     "support": 17
+    },
+    {
+     "name": "policy/business_days",
+     "delta": 0.020833333333333332,
+     "support": 48
+    },
+    {
+     "name": "policy/opened_item",
+     "delta": 0.021739130434782608,
+     "support": 46
+    },
+    {
+     "name": "policy/other",
+     "delta": 0.0,
+     "support": 258
+    }
+   ],
+   "digest_valid": true,
+   "peak_rss_mib": 2383,
+   "actual_parent": "aadd92474c426ac63bc46d0a11fb969ba5f95fbd13ac0aae3284d3390f01ec45",
+   "benefit_lower": -0.02556818181818182,
+   "latency_ratio": 0.9992526771501272,
+   "benefit_support": 352,
+   "expected_parent": "aadd92474c426ac63bc46d0a11fb969ba5f95fbd13ac0aae3284d3390f01ec45",
+   "mandatory_total": 1,
+   "mandatory_failed": [
+    "reg_3c5b3629e4494607"
+   ],
+   "critical_failures": 1,
+   "retention_support": 309,
+   "retention_regression_upper": 0.020233570784217232
+  }
+ },
+ {
+  "step": "release",
+  "seconds": 0.01,
+  "status": 409,
+  "response": {
+   "code": "STAGE_NOT_ALLOWED",
+   "trace_id": "19bda42c5f593b09",
+   "retryable": false,
+   "detail": "REJECTED"
+  }
+ }
+]

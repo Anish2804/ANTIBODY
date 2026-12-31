@@ -9,6 +9,7 @@ import json
 import secrets
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
@@ -16,10 +17,12 @@ import pytest
 import torch
 from psycopg.types.json import Jsonb
 
+from antibody.api.schemas import CreateTraining
 from antibody.data.frames import Example
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
 from antibody.ml import training
+from antibody.ml.experiment import load_plan
 from antibody.services import intake, investigation, patches, releases
 from antibody.store.db import Database
 from antibody.worker import Worker
@@ -65,7 +68,7 @@ def records() -> list[tuple[str, str, str, str]]:
 
 
 def test_learned_error_is_ranked_corrected_and_retrained(
-    db: Database, tenant: str, tokenizer: Any, tmp_path: Path
+    db: Database, tenant: str, tokenizer: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     rows = records()
     runtime = TinyRuntime(tokenizer)
@@ -109,7 +112,7 @@ def test_learned_error_is_ranked_corrected_and_retrained(
             (tenant, names["dia"], names["inc"], names["job"], bundle.digest,
              Jsonb({"verdict": "LEARNED", "learned_prompt": rows[0][2]})),
         )  # fmt: skip
-        planned = investigation.plan_attribution(tx, author, names["dia"], 500, 24)
+        planned = investigation.plan_attribution(tx, author, names["dia"], 500, 5)
 
     engine = investigation.Investigator(db, db, runtime, tmp_path, POLICY)  # type: ignore[arg-type]
     worker = Worker("learner", db, engine, POLICY)
@@ -164,3 +167,47 @@ def test_learned_error_is_ranked_corrected_and_retrained(
     assert made.adapter_sha256 != adapter
     stored = training.verify_checkpoint(tmp_path / made.adapter_path)["sha256"]
     assert stored["adapter.safetensors"] == made.adapter_sha256
+
+    # The same review, learned on top of the deployed adapter instead of from the base model.
+    monkeypatch.setattr(training, "CONTINUE", replace(training.CONTINUE, rank=4, batch_size=4))
+    with db.tx() as tx:
+        run = investigation.plan_training(tx, author, patch["patch_id"], {}, 0, "continue")
+    assert worker.run_once()
+    with db.tx() as tx:
+        job = tx.execute("SELECT status, result, error FROM jobs WHERE job_id = %s",
+                         (run["job_id"],)).fetchone()  # fmt: skip
+        assert job is not None
+        assert job["status"] == "SUCCEEDED", job["error"]
+        candidate = tx.execute("SELECT * FROM candidates WHERE candidate_id = %s",
+                               (job["result"]["candidate_id"],)).fetchone()  # fmt: skip
+        assert candidate is not None
+        continued = intake.load_bundle(tx, tenant, candidate["bundle_digest"])
+        lineage = tx.execute("SELECT checkpoints FROM train_lineage WHERE tenant_id = %s AND "
+                             "adapter_sha256 = %s", (tenant, continued.adapter_sha256)).fetchone()  # fmt: skip
+    assert candidate["parent_digest"] == bundle.digest
+    assert lineage == {"checkpoints": marks}
+    state = training.verify_checkpoint(tmp_path / continued.adapter_path)
+    changed = {i.example_id for i in items}
+    corrected = {i.example_id: i.new_answer for i in items}
+    # ``members`` returns records in identifier order, and so do these rows.
+    learned = [
+        Example(i, t, "", "", "en", "", p, corrected[i]) for i, t, p, _ in rows if i in changed
+    ]
+    calm = sorted((r["suspected_harm"], r["example_id"]) for r in ranked
+                  if r["example_id"] not in changed)  # fmt: skip
+    by_id = {e.example_id: e for e in examples}
+    held = [by_id[i] for _, i in calm[: len(calm) // 2]]
+    assert held
+    assert state["start_sha256"] == adapter
+    assert state["dataset_sha256"] == training.dataset_digest(learned)
+    assert state["anchors_sha256"] == training.dataset_digest(held)
+
+
+def test_the_service_and_the_experiment_continue_with_one_recipe() -> None:
+    plan, _, _ = load_plan(Path("configs/confirmation.yaml"))
+    assert plan.anchored == training.CONTINUE
+    CreateTraining(patch_id="pat_" + "0" * 16, method="continue")
+    with pytest.raises(ValueError, match="fixed recipe"):
+        CreateTraining.model_validate(
+            {"patch_id": "pat_" + "0" * 16, "method": "continue", "config": {"epochs": 5}}
+        )

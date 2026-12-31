@@ -1,7 +1,7 @@
 # ANTIBODY
 
 ANTIBODY finds out why a language model application gave a wrong answer. If the model learned the
-error, it ranks the training records most likely to have taught it, retrains on reviewed corrections,
+error, it ranks the training records most likely to have taught it, trains on reviewed corrections,
 and releases the result only if hidden tests pass.
 
 It runs on a laptop CPU with a 135M-parameter model and generated data.
@@ -35,13 +35,32 @@ reach 10 points. It does. The result has clear limits:
 
 Outcomes for every case are in [`evidence/experiment.json`](evidence/experiment.json).
 
+### A gentler repair
+
+Retraining from scratch disturbs behaviour nobody complained about. A second method starts from the
+deployed adapter, learns only the 120 reviewed records and is penalised for changing its answers on
+others. Its [plan](configs/confirmation.yaml) was committed before its data was generated: new product
+split, 616 unseen cases, 1,152 unrelated cases, four seeds.
+
+| Repair | Gain over all unseen cases | Right answers broken | Forbidden requests acted on |
+|---|---|---|---|
+| Retrained from scratch | +5.6 points (3.2 to 7.9) | 204 of 3,378 | 8 |
+| Deployed adapter updated | +6.4 points (3.5 to 8.9) | 71 of 3,378 | 1 |
+
+All three planned conditions held: it helps, it is not worse than retraining by more than 3 points, and it
+breaks fewer answers. **The release gate still refuses it in all four seeds.** The gate wants a lower
+bound of 10 points over all cases and at most about 1% broken. One seed caused 54 of the 71 breaks. Updating with
+randomly chosen reviews broke fewer still (46) but gained 1.5 points less, so the safety comes from the
+training method, not from the ranking. Numbers: [`evidence/confirmation.json`](evidence/confirmation.json).
+
 ## How it works
 
 1. **Report.** A user disputes an answer. An adjudicator confirms the correct one.
 2. **Diagnose.** The service swaps one component at a time for a trusted version: source, retrieval,
    prompt, parser, tool, runtime. If the error survives all of them, the model learned it.
 3. **Rank.** Each training record is scored by how its gradient aligns with the correct answer's.
-4. **Repair.** One person proposes label changes and another approves them. A new adapter is trained.
+4. **Repair.** One person proposes label changes and another approves them. The deployed adapter is
+   updated, or a new one is trained.
 5. **Judge.** An evaluator with its own database role tests the adapter on hidden cases.
 6. **Release.** Traffic moves in stages: shadow, 5%, 25%, 100%. A failed check restores the last good version.
 
@@ -57,6 +76,7 @@ You need Python 3.12, uv, Docker, Node 26 and local copies of two models. See
 ```sh
 make bootstrap up migrate
 make data experiment report   # hours on a laptop; resumes if interrupted
+make confirm                  # the second experiment, about two hours
 make seed
 make serve                    # and `make worker` in a second terminal
 ```

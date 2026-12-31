@@ -4,8 +4,9 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Sequence
+from dataclasses import asdict
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 from psycopg.types.json import Jsonb
 
@@ -262,10 +263,10 @@ class Investigator:
         order = retrieval.stable_rank(harm, [ids[i] for i in pool])
         position = {name: np.argsort(rank) for name, rank in
                     (("lexical", lexical), ("dense", dense), ("fusion", fusion))}  # fmt: skip
-        top = order[: row["config"]["top_k"]]
 
         def commit(tx: Tx) -> None:
-            for rank, local in enumerate(top, 1):
+            # All scores are kept: an update holds the least suspected records.
+            for rank, local in enumerate(order, 1):
                 i = pool[local]
                 parts = [
                     -w * s.dots[local, 0] for w, s in zip(weights, per_checkpoint, strict=True)
@@ -294,13 +295,21 @@ class Investigator:
             )  # fmt: skip
             assert row is not None
             records = patches.members(tx, tenant, row["dataset_revision"])
-            stable = deployment(tx, tenant)["stable_digest"]
+            settings = dict(row["config"])
+            origin = settings.pop("continue_from", None)
+            stable = origin["bundle"] if origin else deployment(tx, tenant)["stable_digest"]
             parent = load_bundle(tx, tenant, stable)
-        examples = [
-            Example(r["example_id"], r["task"], "", "", "en", "", r["prompt"], r["answer"])
-            for r in records.values()
-        ]
-        config = training.TrainConfig.from_json(row["config"])
+            learned = patches.members(tx, tenant, origin["dataset_revision"]) if origin else {}
+        examples = {
+            i: Example(i, r["task"], "", "", "en", "", r["prompt"], r["answer"])
+            for i, r in records.items()
+        }
+        anchors: list[Example] = []
+        if origin:
+            anchors = [examples[i] for i in origin["held"]]
+            examples = {i: e for i, e in examples.items() if learned.get(i) != records[i]}
+        config = training.TrainConfig.from_json(settings)
+        start = self._artifacts / parent.adapter_path if origin and parent.adapter_path else None
         run = Path("training") / train_run_id
         relative = run / f"attempt-{job.epoch:03d}"
         # A worker that lost its lease may still be writing, so attempts never share a directory.
@@ -311,8 +320,9 @@ class Investigator:
 
         with self._model.exclusive() as fresh:
             report = training.train(
-                fresh(config), self._model.tokenizer, examples, config,
-                self._artifacts / relative, on_step=stepped,
+                fresh(config), self._model.tokenizer, list(examples.values()), config,
+                self._artifacts / relative, anchors=anchors, on_step=stepped,
+                start=start,
             )  # fmt: skip
         marks = [
             {**m, "path": str(relative / f"step-{m['step']:05d}")} for m in report["checkpoints"]
@@ -328,7 +338,9 @@ class Investigator:
 
         def commit(tx: Tx) -> None:
             save_bundle(tx, tenant, bundle)
-            register_lineage(tx, tenant, digest, row["dataset_revision"], marks)
+            # Held records were learned on the earlier trajectory, so attribution must look there.
+            register_lineage(tx, tenant, digest, row["dataset_revision"],
+                             origin["checkpoints"] if origin else marks)  # fmt: skip
             candidate = patches.create_candidate(tx, tenant, bundle, stable, "model")
             tx.execute(
                 "UPDATE train_runs SET bundle_digest = %s WHERE tenant_id = %s "
@@ -387,9 +399,14 @@ def plan_attribution(
 
 
 def plan_training(
-    tx: Tx, who: Principal, patch_id: str, config: dict[str, Any], seed: int
-) -> dict[str, Any]:
-    """Only an approved dataset patch can start training; approval is consumed by applying it."""
+    tx: Tx, who: Principal, patch_id: str, config: dict[str, Any], seed: int,
+    method: Literal["retrain", "continue"] = "retrain",
+) -> dict[str, Any]:  # fmt: skip
+    """Only an approved dataset patch can start training; approval is consumed by applying it.
+
+    ``retrain`` learns the whole revision from the base model. ``continue`` starts from the deployed
+    adapter, learns only the changed records and holds its behaviour on the others.
+    """
     applied = patches.apply(tx, who, patch_id)
     if applied["status"] != "APPLIED":
         return applied
@@ -400,6 +417,8 @@ def plan_training(
     assert patch is not None
     if patch["kind"] != "dataset":
         raise Conflict("NOT_A_DATASET_PATCH")
+    if method == "continue":
+        config = _continuation(tx, who.tenant_id, applied["result"])
     train_run_id = new_id("trn")
     job_id = enqueue(tx, who.tenant_id, "training", {"train_run_id": train_run_id})
     tx.execute(
@@ -409,6 +428,49 @@ def plan_training(
          Jsonb({**config, "seed": seed})),
     )  # fmt: skip
     return {"train_run_id": train_run_id, "job_id": job_id, "dataset": applied["result"]}
+
+
+def _continuation(tx: Tx, tenant: str, revision: str) -> dict[str, Any]:
+    """Pin everything a continued run depends on, so a second attempt sees the same inputs."""
+    from antibody.ml.training import CONTINUE
+
+    deployed = one(
+        tx,
+        "SELECT b.digest, t.dataset_revision, t.checkpoints FROM deployments d "
+        "JOIN bundles b ON b.tenant_id = d.tenant_id AND b.digest = d.stable_digest "
+        "JOIN train_lineage t ON t.tenant_id = b.tenant_id "
+        "AND t.adapter_sha256 = b.content->>'adapter_sha256' WHERE d.tenant_id = %s",
+        tenant,
+    )
+    if deployed is None:
+        raise Conflict("LINEAGE_UNKNOWN")
+    before = patches.members(tx, tenant, deployed["dataset_revision"])
+    after = patches.members(tx, tenant, revision)
+    unchanged = [i for i, row in after.items() if before.get(i) == row]
+    if len(unchanged) == len(after):
+        raise Conflict("NOTHING_TO_LEARN", "the patch only excludes records; retrain instead")
+    # Older rankings stored only the records they showed, which are the suspects.
+    scored = tx.execute(
+        "SELECT c.example_id FROM attribution_candidates c "
+        "JOIN attributions a USING (tenant_id, attribution_id) JOIN jobs j USING (tenant_id, job_id) "
+        "WHERE c.tenant_id = %(tenant)s AND a.dataset_revision = %(revision)s "
+        "AND c.example_id = ANY(%(unchanged)s) AND (j.result->>'pool')::int = "
+        "(SELECT count(*) FROM attribution_candidates n WHERE n.tenant_id = c.tenant_id "
+        "AND n.attribution_id = c.attribution_id) "
+        "GROUP BY c.example_id ORDER BY max(c.suspected_harm), c.example_id",
+        {"tenant": tenant, "revision": deployed["dataset_revision"], "unchanged": unchanged},
+    ).fetchall()
+    # The less suspected half: holding the rest would protect labels nobody has corrected yet.
+    held = [r["example_id"] for r in scored[: len(scored) // 2]]
+    if not held:
+        raise Conflict("RANKING_REQUIRED", "rank the training records first, or retrain instead")
+    return asdict(CONTINUE) | {
+        "continue_from": {
+            "bundle": deployed["digest"], "dataset_revision": deployed["dataset_revision"],
+            "checkpoints": deployed["checkpoints"],
+            "held": held,
+        }
+    }  # fmt: skip
 
 
 def plan_evaluation(tx: Tx, who: Principal, candidate_id: str, version: str) -> dict[str, Any]:

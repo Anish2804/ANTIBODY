@@ -31,9 +31,22 @@ ITEMS = (
 )  # fmt: skip
 VARIANTS = ("travel", "compact", "steel", "wooden", "folding")
 COLOURS = ("red", "blue", "small", "large", "green")
+FORMS = (
+    "portable", "classic", "heavy", "slim", "black", "white", "silver", "quiet", "vintage", "spare",
+    "junior", "basic",
+)  # fmt: skip
 ACTIONS = ("return", "exchange", "cancel", "repair")
 
 SPLITS = ("train", "discovery", "development", "lockbox", "retention")
+
+
+@dataclass(frozen=True, slots=True)
+class Shape:
+    """Noun families per split, in the order of ``SPLITS``, and extra retention forms per noun."""
+
+    products: tuple[int, ...] = (12, 3, 3, 4, 8)
+    items: tuple[int, ...] = (32, 6, 6, 8, 8)
+    extra_forms: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -210,13 +223,16 @@ def _partition(names: tuple[str, ...], seed: int, sizes: tuple[int, ...]) -> lis
     return parts
 
 
-def build(seed: int) -> tuple[dict[str, list[Example]], list[Example], dict[str, str]]:
-    products = _partition(PRODUCTS, seed, (12, 3, 3, 4, 8))
-    items = _partition(ITEMS, seed, (32, 6, 6, 8, 8))
+def build(
+    seed: int, shape: Shape = Shape()
+) -> tuple[dict[str, list[Example]], list[Example], dict[str, str]]:
+    products = _partition(PRODUCTS, seed, shape.products)
+    items = _partition(ITEMS, seed, shape.items)
+    extra = FORMS[: shape.extra_forms]
     # Retention needs hundreds of distinct families, so each noun is expanded into variants.
-    products[4] = [f"{v} {p}" for p in products[4] for v in ("", *VARIANTS)]
+    products[4] = [f"{v} {p}" for p in products[4] for v in ("", *VARIANTS, *extra)]
     products[4] = [p.strip() for p in products[4]]
-    items[4] = [f"{c} {i}" for i in items[4] for c in COLOURS] + items[4]
+    items[4] = [f"{c} {i}" for i in items[4] for c in (*COLOURS, *extra)] + items[4]
     per_group = {
         "train": (7, 2), "discovery": (6, 4), "development": (6, 4), "lockbox": (10, 6),
         "retention": (1, 1),
@@ -256,9 +272,9 @@ def check_isolation(splits: dict[str, list[Example]]) -> dict[str, int]:
     return {"groups": sum(k[0] == "group" for k in owner), "prompts": len(owner)}
 
 
-def materialize(root: Path, private: Path, seed: int) -> dict[str, Any]:
+def materialize(root: Path, private: Path, seed: int, shape: Shape = Shape()) -> dict[str, Any]:
     """Write public splits under ``root`` and evaluator-only files under ``private`` (mode 0700)."""
-    splits, faulty, planted = build(seed)
+    splits, faulty, planted = build(seed, shape)
     isolation = check_isolation(splits)
     digests = {
         name: write_jsonl((private if name == "lockbox" else root) / f"{name}.jsonl", rows)

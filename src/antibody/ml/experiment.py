@@ -18,13 +18,16 @@ from typing import Any
 import numpy as np
 import yaml
 
-from antibody.data.build import read_jsonl
+from antibody.data.build import Shape, read_jsonl
 from antibody.data.frames import Example
 from antibody.evals import scoring
 from antibody.ml import attribution, lm, retrieval, training
 
 SELECTORS = ("gradient", "gradient_cosine", "bm25", "dense", "fusion", "random")
 REPAIR_ARMS = ("gradient", "bm25", "dense", "random")
+# Continue from the faulty adapter on the records this selector had reviewed.
+ANCHORED_ARMS = {"repair-anchored": "gradient", "repair-anchored-random": "random"}
+ARMS = ("clean", *(f"repair-{name}" for name in REPAIR_ARMS))
 
 
 @dataclass(frozen=True, slots=True)
@@ -35,6 +38,8 @@ class Plan:
     review_budget: int
     max_incidents: int
     train: training.TrainConfig
+    arms: tuple[str, ...] = ARMS
+    anchored: training.TrainConfig | None = None
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -62,20 +67,29 @@ class Lab:
         self.base = lm.load_base(lm.base_model_dir())
         self._model: Any = None
 
-    def fresh(self, seed: int) -> tuple[Any, training.TrainConfig]:
+    def fresh(
+        self, seed: int, recipe: training.TrainConfig | None = None
+    ) -> tuple[Any, training.TrainConfig]:
         """Reset the adapter to its seeded initialization."""
-        config = replace(self.plan.train, seed=seed)
+        config = replace(recipe or self.plan.train, seed=seed)
         if self._model is not None:
             self.base = self._model.unload()
         self._model = training.attach_adapter(self.base, config)
         return self._model, config
 
-    def train_arm(self, arm: str, seed: int, rows: Sequence[Example]) -> Path:
+    def train_arm(
+        self, arm: str, seed: int, rows: Sequence[Example], anchors: Sequence[Example] = ()
+    ) -> Path:
+        """Train from scratch, or continue from the faulty arm while holding ``anchors``."""
         directory = self.out / f"seed-{seed}" / arm
 
         def produce() -> Any:
-            model, config = self.fresh(seed)
-            return training.train(model, self.tokenizer, rows, config, directory / "checkpoints")
+            model, config = self.fresh(seed, self.plan.anchored if anchors else None)
+            deployed = directory.parent / "faulty" / "checkpoints"
+            return training.train(
+                model, self.tokenizer, rows, config, directory / "checkpoints",
+                start=training.latest_checkpoint(deployed) if anchors else None, anchors=anchors,
+            )  # fmt: skip
 
         report = stage(directory / "train.json", produce)
         if report["dataset_sha256"] != training.dataset_digest(rows):
@@ -200,6 +214,20 @@ def review_queue(rankings: Any, budget: int) -> list[int]:
     return list(queue)
 
 
+def least_suspected(
+    records: Sequence[Example], attributed: dict[str, Any], reviewed: Sequence[int]
+) -> list[Example]:
+    """The half of the unreviewed records with the lowest worst-case harm over all incidents.
+
+    Holding the other half would also hold many of the wrong labels that caused the incidents.
+    """
+    weights = [float(w) for w in attributed["weights"]]
+    worst = attribution.combine(attributed["scores"], weights).max(axis=1)
+    skip = set(reviewed)
+    rest = [i for i in np.argsort(worst, kind="stable").tolist() if i not in skip]
+    return [records[i] for i in rest[: len(rest) // 2]]
+
+
 def simulated_review(
     faulty: Sequence[Example], clean: Sequence[Example], inspected: Sequence[int]
 ) -> tuple[list[Example], int]:
@@ -299,7 +327,9 @@ def run_seed(lab: Lab, seed: int) -> dict[str, Any]:
     selection["attribution_seconds"] = attributed["seconds"]
     ids = [r.example_id for r in sets["faulty"]]
     selection["review"] = {}
-    arms = {"faulty": faulty, "clean": lab.train_arm("clean", seed, sets["clean"])}
+    arms = {"faulty": faulty}
+    if "clean" in lab.plan.arms:
+        arms["clean"] = lab.train_arm("clean", seed, sets["clean"])
     for name in SELECTORS:
         inspected = review_queue(rankings[name], lab.plan.review_budget)
         corrected, changed = simulated_review(sets["faulty"], sets["clean"], inspected)
@@ -308,8 +338,12 @@ def run_seed(lab: Lab, seed: int) -> dict[str, Any]:
             "relabelled": changed,
             "record_ids": [ids[i] for i in inspected],
         }
-        if name in REPAIR_ARMS:
-            arms[name] = lab.train_arm(f"repair-{name}", seed, corrected)
+        if (arm := f"repair-{name}") in lab.plan.arms:
+            arms[arm] = lab.train_arm(arm, seed, corrected)
+        for arm in (a for a, source in ANCHORED_ARMS.items() if source == name):
+            if arm in lab.plan.arms:
+                held = least_suspected(sets["faulty"], attributed, inspected)
+                arms[arm] = lab.train_arm(arm, seed, [corrected[i] for i in inspected], held)
     write_json(root / "selection.json", selection)
     for directory in arms.values():
         for split in ("lockbox", "retention"):
@@ -324,10 +358,18 @@ def encoder_dir() -> Path:
     return Path(configured)
 
 
-def load_plan(path: Path) -> tuple[Plan, int]:
+def load_plan(path: Path) -> tuple[Plan, int, Shape]:
     raw = yaml.safe_load(path.read_text())
+    arms = tuple(raw.get("arms", ARMS))
+    unknown = set(arms) - {*ARMS, *ANCHORED_ARMS}
+    if unknown or (ANCHORED_ARMS.keys() & set(arms) and "anchored" not in raw):
+        raise ValueError(f"cannot run arms {sorted(unknown or arms)}")
+    shape: dict[str, Any] = {
+        k: tuple(v) if isinstance(v, list) else v for k, v in raw.get("data", {}).items()
+    }
     plan = Plan(
         tuple(raw["seeds"]), raw["review_budget"], raw["max_incidents"],
-        training.TrainConfig.from_json(raw["train"]),
+        training.TrainConfig.from_json(raw["train"]), arms,
+        training.TrainConfig.from_json(raw["anchored"]) if "anchored" in raw else None,
     )  # fmt: skip
-    return plan, raw["data_seed"]
+    return plan, raw["data_seed"], Shape(**shape)

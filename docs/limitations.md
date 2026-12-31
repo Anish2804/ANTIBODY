@@ -13,8 +13,12 @@
   not written down in advance, so those figures are measurements, not passed tests.
 - The harm score is first-order and covers LoRA weights only. It ignores AdamW's preconditioning,
   gradient clipping and everything the base model learned in pretraining.
-- Four seeds are too few to describe how results vary between training runs. One of the four gained only
-  2 points, and the reported intervals do not include that variation.
+- Four seeds are too few to describe how results vary between training runs. In the first experiment one
+  seed gained only 2 points; in the confirmation one caused 54 of 71 breaks. The intervals do not include
+  that variation.
+- The gentler repair was confirmed as the experiment runs it. In the service it starts
+  from one incident's ranking and learns only the changed records. In the one recorded case it learned
+  too little to fix the reported answer; so did retraining.
 - A high score is not proof of cause. Retraining is the causal test, and it tests a set of records,
   not one record.
 - The hidden evaluation cases are used by every service evaluation of a tenant. Repeated candidates

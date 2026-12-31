@@ -199,7 +199,11 @@ function PatchStep({ patch, file, may, act }: { patch: CaseFile["patches"][numbe
         <button onClick={() => void act(`/v1/patches/${patch.patch_id}/apply`)}>Build candidate</button>
       )}
       {may("ml_operator") && patch.kind === "dataset" && !trained && ["APPROVED", "APPLIED"].includes(patch.status) && (
-        <button onClick={() => void act("/v1/training-runs", { patch_id: patch.patch_id })}>Retrain with these labels</button>
+        <div className="act">
+          <button onClick={() => void act("/v1/training-runs", { patch_id: patch.patch_id })}>Retrain from scratch</button>
+          <button onClick={() => void act("/v1/training-runs", { patch_id: patch.patch_id, method: "continue" })}>Update the deployed model</button>
+          <p className="small">Updating disturbs other answers less, but learns little from a small review.</p>
+        </div>
       )}
     </Step>
   );

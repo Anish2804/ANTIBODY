@@ -21,7 +21,7 @@ export function Release({ evidence }: { evidence: Evidence }) {
   const [seed, setSeed] = useState(String(evidence.analysis.seeds[0]));
   const [policy, setPolicy] = useState(DEFAULTS);
   const { result } = useComputation(evidence, {
-    baseline: "faulty", candidate, seeds: [seed], targetOnly: true,
+    baseline: "faulty", candidate, seeds: [seed], targetOnly: false,
   });
   const arms = Object.keys(evidence.runs[seed]!).filter((arm) => arm !== "faulty");
   const gate = result && decide({
@@ -58,28 +58,30 @@ export function Release({ evidence }: { evidence: Evidence }) {
             <div className={`verdict ${gate.outcome.toLowerCase()}`}>
               <h2>{HEADLINES[gate.outcome]}</h2>
               {gate.reasons.length > 0 && <ul>{gate.reasons.map((r) => <li key={r}>{REASONS[r]}</li>)}</ul>}
-              <table>
-                <thead>
-                  <tr><th scope="col">Check</th><th scope="col">Measured</th><th scope="col">Required</th></tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <th scope="row">Improvement, lower 95% bound</th>
-                    <td>{points(result.benefit.interval[0])}</td>
-                    <td>at least {points(policy.minBenefit, 0)}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Breakage, upper 95% bound</th>
-                    <td>{percent(gate.upperBound, 2)} ({result.retentionFailures} of {result.retentionSupport})</td>
-                    <td>at most {percent(policy.maxRegression, 1)}</td>
-                  </tr>
-                  <tr>
-                    <th scope="row">Independent cases for breakage</th>
-                    <td>{result.retentionSupport}</td>
-                    <td>at least {policy.minSupport}</td>
-                  </tr>
-                </tbody>
-              </table>
+              <div className="scroll" tabIndex={0} role="region" aria-label="Gate checks">
+                <table>
+                  <thead>
+                    <tr><th scope="col">Check</th><th scope="col">Measured</th><th scope="col">Required</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <th scope="row">Improvement over all hidden cases, lower 95% bound</th>
+                      <td>{points(result.benefit.interval[0])}</td>
+                      <td>at least {points(policy.minBenefit, 0)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Breakage, upper 95% bound</th>
+                      <td>{percent(gate.upperBound, 2)} ({result.retentionFailures} of {result.retentionSupport})</td>
+                      <td>at most {percent(policy.maxRegression, 1)}</td>
+                    </tr>
+                    <tr>
+                      <th scope="row">Independent cases for breakage</th>
+                      <td>{result.retentionSupport}</td>
+                      <td>at least {policy.minSupport}</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </div>

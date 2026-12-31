@@ -14,13 +14,17 @@ study label faults. They are research artifacts, not general assistants.
 
 ## Variants
 
-Every variant with the same seed starts from the same adapter weights.
+Every variant with the same seed starts from the same adapter weights, except the two anchored ones. They
+start from `faulty` and train for 3 epochs, 45 steps, at a peak learning rate of 0.0005.
+[`configs/confirmation.yaml`](../configs/confirmation.yaml) has the settings.
 
 | Variant | Training labels |
 |---|---|
 | `faulty` | 189 wrong labels |
 | `clean` | All labels correct; the upper reference |
 | `repair-gradient` | Up to 120 records reviewed, chosen by gradient alignment |
+| `repair-anchored` | Updated from `faulty` on the 120 records chosen by gradient alignment; output distribution held on the less suspected half of the others |
+| `repair-anchored-random` | The same, with randomly chosen reviews |
 | `repair-bm25`, `repair-dense`, `repair-random` | The same review budget, chosen by keywords, embeddings or chance |
 
 ## Use and limits
