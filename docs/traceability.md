@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 188 |
+| PARTIAL | 185 |
 | BLOCKED | 1 |
-| VERIFIED | 141 |
+| VERIFIED | 144 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -67,7 +67,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S03.L01 | Establish the historical arithmetic task. Show separately where a deterministic calculator or constrained grammar improves output and where learned behavior ... | PARTIAL | evidence/legacy-inference.json;evidence/legacy-audit.json | Raw and grammar output were rerun; the hybrid path was not |
 | S03.L02 | Build the main workload around a fictional support-policy assistant. Generate versioned documents with effective intervals, product scope, exception conditio... | PARTIAL | tests/test_assistant.py<br>docs/dataset-card.md | Ambiguous policy questions and locales are not generated; no person reviewed the text |
 | S03.L03 | Build a second non-arithmetic workload around structured task extraction from user messages. Extract intent, entity roles, quantities, units, negation, targe... | PARTIAL | tests/test_ml.py<br>docs/dataset-card.md | Hindi and Hinglish text has not been reviewed by a person |
-| S03.L04 | Reproduce and resolve source, indexing, retrieval, prompt, formatting, tool, runtime and learned failures independently. Include interacting failures and unr... | PARTIAL | tests/test_assistant.py | Indexing and runtime faults are not planted in diagnosis tests, and only document and learned corrections ran end to end |
+| S03.L04 | Reproduce and resolve source, indexing, retrieval, prompt, formatting, tool, runtime and learned failures independently. Include interacting failures and unr... | PARTIAL | tests/test_assistant.py<br>evidence/triage-study.json | Only document and learned corrections ran end to end; indexing faults are not planted |
 | S03.L05 | Demonstrate a real learned-error repair from controlled training faults, plus a separately labeled naturally observed failure if available. Distinguish synth... | VERIFIED | tests/test_learning.py<br>evidence/experiment.json;evidence/e2e.json |  |
 | S03.L06 | Show a candidate that fixes a ticket but regresses on protected behavior and is rejected. Separately demonstrate a staged candidate that passes offline check... | VERIFIED | tests/test_api.py<br>evidence/e2e.json;evidence/release-drive.json |  |
 | S03.P03 | Start with a typed modular Python application, a persistent worker, PostgreSQL and a separate ML process. Keep data collection, approval, training, evaluatio... | VERIFIED | docs/architecture.md |  |
@@ -231,7 +231,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 |---|---|---|---|---|
 | S08.P01 | Write configs/benchmarks.yaml and configs/acceptance.yaml before inspecting final outcomes. Keep historical reference, fresh measured baseline B, expected ra... | PARTIAL | configs/experiment.yaml | Targets for latency and load were not frozen before measuring |
 | S08.P02 | For every score define population, numerator, denominator, unit, sample support, exclusions, direction and confidence interval. Evaluate paired outputs by ta... | PARTIAL | evidence/experiment.json | No slices by noise or source age |
-| S08.L01 | Triage. Score precision, recall, macro-F1, balanced accuracy, multilabel agreement where relevant, confusion matrix, false retraining rate on non-training ca... | PARTIAL | tests/test_assistant.py | Diagnosis has route tests but no macro-F1 on hidden fault families |
+| S08.L01 | Triage. Score precision, recall, macro-F1, balanced accuracy, multilabel agreement where relevant, confusion matrix, false retraining rate on non-training ca... | VERIFIED | tests/test_assistant.py<br>evidence/triage-study.json |  |
 | S08.L02 | Attribution. Report precision@k, recall@k, first relevant rank, MRR, candidate pool recall, review effort and rank stability. Predeclare k values such as 1, ... | PARTIAL | tests/test_domain.py<br>evidence/experiment.json | Questions without a planted cause are not reported separately |
 | S08.L03 | Repair. Among baseline failures, fix rate = fail-to-pass / baseline failures. Among baseline successes, regression rate = pass-to-fail / baseline successes. ... | VERIFIED | tests/test_domain.py<br>evidence/experiment.json |  |
 | S08.L04 | Worked unit-test fixture only. Of 100 paired tasks, 72 remain correct, 8 regress, 15 recover and 5 remain wrong. Baseline is 80%, candidate 87%, fix rate 75%... | VERIFIED | tests/test_domain.py |  |
@@ -329,7 +329,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S12.T10 | Concurrency and recovery: Duplicate feedback, two reviewers, concurrent patches, out-of-order worker completion, queue outage, crash on publish, stale cache,... | IMPLEMENTED | tests/test_store.py |  |
 | S12.T11 | Security and privacy: Review and worker roles, redacted traces, protected artifact locations, limited generation, no embedded secrets, dependency and contain... | VERIFIED | tests/test_api.py;tests/test_retention.py<br>evidence/image-scan.json;docs/security.md |  |
 | S12.T12 | Reliability and capacity: Spike, stress, sustained load, memory limits, temporary disk exhaustion, synthetic dependency delays and rollback under pressure. O... | VERIFIED | tests/test_api.py;tests/test_ml.py<br>evidence/load.json |  |
-| S12.T13 | Drift and robustness: Known input shift, changed label mapping, noisy text, missing evidence, paraphrase, unsupported languages, unseen tasks, truncation and... | PARTIAL | tests/test_api.py;tests/test_domain.py | Shift detection is tested; noisy text and unsupported languages are not |
+| S12.T13 | Drift and robustness: Known input shift, changed label mapping, noisy text, missing evidence, paraphrase, unsupported languages, unseen tasks, truncation and... | VERIFIED | tests/test_domain.py;tests/test_assistant.py<br>evidence/robustness.json |  |
 | S12.T14 | Frontend: Desktop and mobile, Chromium/Firefox/WebKit where supported, reduced motion, focus, keyboard, screen reader, charts, empty/error states, visual reg... | PARTIAL | web/tests/site.spec.ts | No screen reader session and no visual comparison |
 | S12.T15 | Final reproduction: Clean checkout rebuilds one incident, one actual attribution, one reviewed repair, one failed gate and one verified rollback. Compare pub... | PARTIAL | evidence/e2e.json | Install, lint, tests and web build pass from a fresh clone; the real-model flow was run in the working copy only |
 
@@ -350,7 +350,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | PH04a | Versioned assistant, retrieval, tool and observable traces — make test-assistant. Real generation with pinned manifest | VERIFIED | tests/test_runtime.py;tests/test_assistant.py<br>evidence/e2e.json |  |
 | PH04b | Feedback and adjudication workflows — make test-feedback. Invalid and duplicate reports handled | VERIFIED | tests/test_api.py |  |
 | PH05a | Replay engine and component intervention controls — make test-replay. Isolated state, pinned versions and visible differences | VERIFIED | tests/test_assistant.py |  |
-| PH05b | Triage and source, prompt, retrieval, parser, tool fixes — make test-triage. Per-cause confusion and comparison reports | PARTIAL | tests/test_assistant.py | No confusion report on hidden faults |
+| PH05b | Triage and source, prompt, retrieval, parser, tool fixes — make test-triage. Per-cause confusion and comparison reports | VERIFIED | tests/test_assistant.py<br>evidence/triage-study.json |  |
 | PH06a | Synthetic fault generation and isolated evaluator — make injection-check. Hidden truth unavailable to ranker | VERIFIED | tests/test_ml.py;tests/test_store.py |  |
 | PH06b | Faulty and clean reference adapter training — make train PROFILE=reference. Real checkpoints and reproducible labels | VERIFIED | tests/test_ml.py<br>evidence/experiment.json |  |
 | PH07a | BM25, dense, fusion and review budget baselines — make retrieval-eval. Full-universe recall report | VERIFIED | tests/test_ml.py;tests/test_learning.py<br>evidence/experiment.json |  |

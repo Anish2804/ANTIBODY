@@ -46,6 +46,12 @@ That was not enough. [The update](../evidence/e2e-continue.json) raised business
 The first repair is strongest for business-day questions (4% to 43%) and fails for negated Hinglish requests
 (13% to 9%).
 
+**Diagnosis.** With the real model and 69 failures planted in questions it never trained on, the diagnosis named
+exactly the planted fault in 67 and called none of the 57 component faults learned. In the other two it named a
+second changed component beside the learned error. Two limits: a parser fault could be planted only once, and the
+faults are the ones the service was built to swap ([study](../evidence/triage-study.json)). Of 12 failures that
+correct labels do not solve either, it left 10 undecided and called 2 learned.
+
 ## Defects worth knowing
 
 Real-model runs and load tests found what unit tests had not: a scaling factor applied to the wrong
