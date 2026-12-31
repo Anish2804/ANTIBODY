@@ -83,8 +83,8 @@ def main() -> None:
     documents = libraries(found)
     assistant = Assistant(Remembered(LocalModel(HOME, lm.base_model_dir(), 4)))
     healthy = Bundle(
-        base_sha256="b", prompt="json_v1", corpus_revision="current", retriever="product_scoped",
-        parser="strict", tool="deadline_v2", 
+        base_sha256="b", adapter_path=None, adapter_sha256=None, prompt="json_v1",
+        corpus_revision="current", retriever="product_scoped", parser="strict", tool="deadline_v2",
     ).model_copy(update=adapter("clean"))  # fmt: skip
     wrong_labels = healthy.model_copy(update=adapter("faulty"))
 

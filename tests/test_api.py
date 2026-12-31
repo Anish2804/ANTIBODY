@@ -28,6 +28,7 @@ from antibody.services import (
     evaluation,
     intake,
     investigation,
+    jobs,
     ledger,
     monitoring,
     patches,
@@ -296,6 +297,53 @@ def test_runtime_fault_in_canary_rolls_back_automatically(client: TestClient, wo
     state = release.get("/v1/deployment")
     assert state["recoveries"][0]["verification"]["healthy"] is True
     assert {c.cohort for c in serve(client, world, 50)} == {"stable"}
+
+
+def test_compromised_operator_drill_ends_in_a_verified_rollback(
+    client: TestClient, world: World
+) -> None:
+    """Stop the work, restore the release, cut the access, keep the evidence, check the service."""
+    candidate, evaluation_id = eligible_candidate(client, world)
+    release = Session(client, world, "release_maintainer")
+    operator = Session(client, world, "ml_operator")
+    step = {"candidate_id": candidate, "evaluation_id": evaluation_id}
+    release.post("/v1/releases", step, If_Match="1")
+    serve(client, world, 25)
+    release.post("/v1/releases", step, If_Match="2")
+    reporter = Session(client, world, "reporter")
+    other = reporter.post("/v1/runs", {**QUESTION, "task_time": "2026-06-06"})
+    with world.db.tx() as tx:
+        job = jobs.enqueue(tx, world.tenant, "diagnosis", {"diagnosis_id": "suspect"})
+    before = operator.get("/v1/regressions")["items"]
+
+    operator.post(f"/v1/jobs/{job}/cancel", None, 202)
+    release.post("/v1/releases/rollback", {"reason": "suspected misuse"}, If_Match="3")
+    with world.db.tx() as tx:
+        tx.execute(
+            "UPDATE memberships SET expires_at = now() - interval '1 second' "
+            "WHERE tenant_id = %s AND 'ml_operator' = ANY(roles)", (world.tenant,),
+        )  # fmt: skip
+    world.worker.watch_rollouts()
+
+    operator.get("/v1/incidents", 401)
+    state = release.get("/v1/deployment")
+    assert (state["stable_digest"], state["candidate_id"]) == (STABLE.digest, None)
+    assert state["recoveries"][0]["verification"]["healthy"] is True
+    assert state["history"][0]["reason"] == "suspected misuse"
+    # The suspect bundle cannot come back, not even with its old passing evaluation.
+    release.post("/v1/releases", step, 409, If_Match=str(state["generation"]))
+    world.drain()
+    assert release.get(f"/v1/jobs/{job}")["status"] == "CANCELLED"
+
+    # Nothing was tidied away: runs, permanent cases and who did what are still there.
+    auditor = Session(client, world, "auditor")
+    assert auditor.get(f"/v1/runs/{other['run_id']}")["trace"]
+    assert auditor.get("/v1/regressions")["items"] == before
+    with world.db.tx() as tx:
+        actions = {r["action"] for r in tx.execute(
+            "SELECT action FROM audit WHERE tenant_id = %s", (world.tenant,))}  # fmt: skip
+    assert {"job.cancel", "release.rolled_back"} <= actions
+    assert reporter.post("/v1/runs", LAMP)["answer"]
 
 
 def test_failed_recovery_closes_service_until_verified(client: TestClient, world: World) -> None:
@@ -667,8 +715,6 @@ def test_incident_pages_are_complete_and_disjoint(client: TestClient, world: Wor
 
 
 def test_worker_discards_result_when_cancelled_midway(world: World) -> None:
-    from antibody.services import jobs
-
     committed: list[str] = []
 
     def slow(held: Lease, _alive: Any) -> tuple[dict[str, Any], Any]:
@@ -690,7 +736,6 @@ def test_running_job_stops_soon_after_cancellation(
     world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from antibody import worker
-    from antibody.services import jobs
 
     monkeypatch.setattr(worker, "HEARTBEAT_SECONDS", 0.05)
     steps = 0
@@ -733,7 +778,6 @@ def test_health_shows_live_progress_of_a_running_job(
     client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from antibody import worker
-    from antibody.services import jobs
 
     monkeypatch.setattr(worker, "HEARTBEAT_SECONDS", 0.02)
     auditor = Session(client, world, "auditor")

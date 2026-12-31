@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 220 |
+| PARTIAL | 216 |
 | BLOCKED | 1 |
-| VERIFIED | 109 |
+| VERIFIED | 113 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -297,7 +297,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S10.T08 | AI and model access: Treat prompts, feedback, schema descriptions and tool outputs as untrusted data. Confine authority to typed server controls. No raw trai... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | Repeated extraction and unusual reviewers are not monitored |
 | S10.P02 | Feedback, retrieved prompts, tool data, corrections, training samples and model outputs are untrusted. Do not insert user claims into model updates automatic... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | No monitoring of unusual contributors, no approval quotas and no memorization scan |
 | S10.P03 | Use minimal references in analytics, separate identity storage, encryption for protected stores and authenticated channels, retention deadlines, secure clean... | PARTIAL | tests/test_retention.py<br>docs/security.md | Encryption at rest is left to the host; anomalous access is not flagged |
-| S10.P04 | Incident drill: pause affected jobs and deployments, isolate suspect bundles, preserve sanitized evidence, revoke relevant access, restore verified release, ... | PARTIAL | tests/test_api.py<br>docs/security.md | Rollback and revocation are tested separately, not as one drill |
+| S10.P04 | Incident drill: pause affected jobs and deployments, isolate suspect bundles, preserve sanitized evidence, revoke relevant access, restore verified release, ... | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json |  |
 
 ## S11 Deployment, CI/CD, observability and recovery
 
@@ -363,7 +363,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | PH10b | Automatic rollback, drift and recovery drills — make recovery. Verify actual model generation and recovery time | VERIFIED | tests/test_api.py<br>evidence/release-drive.json |  |
 | PH11a | Incident, replay, attribution, patch and training UI — make test-ui. Desktop, keyboard and end-to-end checks | VERIFIED | web/tests/site.spec.ts;web/tests/metrics.spec.ts |  |
 | PH11b | Release, health and browser evidence explorer — make demo-check. Python parity, provenance and accessibility pass | VERIFIED | web/tests/site.spec.ts;web/tests/metrics.spec.ts |  |
-| PH12a | Security, incident drill and artifact audit — make security. Release blockers resolved | PARTIAL | docs/security.md;evidence/image-scan.json | Rollback, revocation and retraction are not one drill |
+| PH12a | Security, incident drill and artifact audit — make security. Release blockers resolved | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json |  |
 | PH12b | Profiles, optimization, concurrency and load — make benchmark PROFILE=release. Raw reports and reruns saved | VERIFIED | evidence/load.json;evidence/attribution-service.json |  |
 | PH13a | Stress, soak, backup, staging, final frozen evaluation — make qualify. Reproduction and holdout gates checked | PARTIAL | evidence/restore-drill.json | No staging environment and no multi-hour run |
 | PH13b | Private release and authorized static deployment — make release-check. External browser, bundle audit, rollback | VERIFIED | web/tests/public.spec.ts<br>README.md |  |
@@ -385,7 +385,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U08 | Premium responsive and accessible UX with observable low overhead — Visual QA, browser matrix and on/off benchmark | PARTIAL | web/tests/site.spec.ts | Screen reader session missing |
 | U09 | ₹0 across all lifecycles and practical alternatives — Cost ledger and offline equivalents | VERIFIED | docs/cost-ledger.md |  |
 | U10 | Hardware and setup reuse with inspected capabilities — Sanitized environment report | VERIFIED | docs/environment.md |  |
-| U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | PARTIAL | tests/test_api.py<br>docs/security.md;evidence/image-scan.json | No combined drill |
+| U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json |  |
 | U12 | All applicable tests, independent validation and release gates — Suite manifest and failure reports | PARTIAL | tests/test_api.py;tests/test_ml.py | Some proposed suites are missing; see S12 |
 | U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | PARTIAL | evidence/restore-drill.json | No staging or dashboards |
 | U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | VERIFIED | scripts/phase.py;docs/traceability.md |  |
@@ -494,7 +494,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S17.T01 | Scope and implementation: Atomic traceability, functional completeness, plan versus delivered functionality, architecture compliance, code quality, algorithm... | PARTIAL | docs/traceability.md | Open rows remain |
 | S17.T02 | Data and AI: Data quality, split independence, label provenance, model performance, numerical correctness, model reproducibility, calibration, limitations an... | PARTIAL | evidence/experiment.json | No human label review |
 | S17.T03 | Performance: Benchmark design and reproduction, profiling, optimization, training and inference resources, scaling limits, responsiveness and sustained-load ... | PARTIAL | evidence/load.json | No multi-hour run |
-| S17.T04 | Trust: Security control test results, dependencies, licenses, model supply chain, privacy, incident response and unresolved findings | PARTIAL | docs/security.md;evidence/image-scan.json | Incident response was not exercised as one drill |
+| S17.T04 | Trust: Security control test results, dependencies, licenses, model supply chain, privacy, incident response and unresolved findings | VERIFIED | docs/security.md;evidence/image-scan.json;docs/dependencies.md |  |
 | S17.T05 | Operations: Reliability, fault tolerance, concurrency, failure recovery, backup, infrastructure configuration, deployment validation, monitoring, rollback an... | PARTIAL | evidence/restore-drill.json | No staging |
 | S17.T06 | Product: Testing completeness, frontend, UI/UX, accessibility, cross-browser verification, live demo, public data review and user comprehension | PARTIAL | web/tests/site.spec.ts | User comprehension needs people |
 | S17.T07 | Delivery: Documentation, zero-cost compliance, job-role alignment, resume evidence, release identity, known gaps and production-readiness assessment | PARTIAL | docs/claims.csv | No sample of current job descriptions |
