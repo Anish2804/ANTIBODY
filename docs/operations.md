@@ -17,6 +17,9 @@ Run `make serve` and `make worker` in two terminals. The console is at <http://1
 `npm ci && npm run build` has run in `web/`. `make seed` writes one generated password per role to
 `.antibody/private/demo-accounts.json`.
 
+To run them in containers instead, use `make image app`. The containers share the host's network because
+the listeners accept only loopback connections, and they mount the artifact folder but not the hidden labels.
+
 ## Configuration
 
 | Variable | Default | Meaning |

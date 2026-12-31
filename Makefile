@@ -5,7 +5,7 @@ COMPOSE := docker compose -f infra/compose.yaml
 -include .env
 export
 
-.PHONY: security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: image app security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -20,7 +20,7 @@ up: ## Start PostgreSQL on loopback
 	$(COMPOSE) up -d --wait
 
 down: ## Stop containers and keep their data
-	$(COMPOSE) stop
+	$(COMPOSE) --profile app stop
 
 migrate: ## Apply pending migrations
 	$(RUN) antibody migrate
@@ -50,6 +50,13 @@ test-model: ## Gradient, training and real generation tests
 
 test: ## Every test, model and service suites side by side
 	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-model
+
+image: ## Build the application image
+	docker build -f infra/Dockerfile -t antibody:local .
+
+app: ## API and worker in containers on loopback (stop `serve` and `worker` first)
+	mkdir -p .antibody/artifacts
+	APP_UID=$$(id -u) APP_GID=$$(id -g) $(COMPOSE) --profile app up -d --wait
 
 seed: ## Load the demonstration tenant from a finished experiment
 	$(RUN) antibody seed

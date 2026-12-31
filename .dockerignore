@@ -1,0 +1,8 @@
+.git
+.venv
+.antibody
+.env
+**/node_modules
+**/dist
+*.local.md
+ANTIBODY-Claude-Code-Master-Prompt.md

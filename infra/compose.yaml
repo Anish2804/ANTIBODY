@@ -1,6 +1,50 @@
 name: antibody
 
+x-app: &app
+  image: antibody:local
+  build: {context: .., dockerfile: infra/Dockerfile}
+  profiles: [app]
+  # The API and metrics listeners bind to loopback only, so they share the host's.
+  network_mode: host
+  user: "${APP_UID:-1000}:${APP_GID:-1000}"
+  environment: &app-env
+    ANTIBODY_DATABASE_URL: ${ANTIBODY_DATABASE_URL:-}
+    ANTIBODY_HOME: /state
+    ANTIBODY_BASE_MODEL: ${ANTIBODY_BASE_MODEL:-}
+    ANTIBODY_ENCODER: ${ANTIBODY_ENCODER:-}
+    ANTIBODY_INSECURE_COOKIES: "1"
+    OMP_NUM_THREADS: "2"
+  read_only: true
+  tmpfs: [/tmp]
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 2g
+  depends_on: {db: {condition: service_healthy}}
+
 services:
+  api:
+    <<: *app
+    # Only artifacts are mounted: hidden labels and account files stay on the host.
+    volumes:
+      - ../.antibody/artifacts:/state/artifacts:ro
+      # Snapshots link to ../../blobs, so the whole cached repository keeps its host path.
+      - ${ANTIBODY_BASE_MODEL:-/x/x/x}/../..:${ANTIBODY_BASE_MODEL:-/x/x/x}/../..:ro
+      - ${ANTIBODY_ENCODER:-/x/x/x}/../..:${ANTIBODY_ENCODER:-/x/x/x}/../..:ro
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8300/readyz', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
+
+  worker:
+    <<: *app
+    command: [antibody, worker, --threads, "2"]
+    volumes:
+      - ../.antibody/artifacts:/state/artifacts
+      # Snapshots link to ../../blobs, so the whole cached repository keeps its host path.
+      - ${ANTIBODY_BASE_MODEL:-/x/x/x}/../..:${ANTIBODY_BASE_MODEL:-/x/x/x}/../..:ro
+      - ${ANTIBODY_ENCODER:-/x/x/x}/../..:${ANTIBODY_ENCODER:-/x/x/x}/../..:ro
+
   db:
     image: postgres:17-alpine
     command: [postgres, -c, shared_buffers=64MB, -c, max_connections=60]
