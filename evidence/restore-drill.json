@@ -1,0 +1,10 @@
+{
+ "tables": 38,
+ "rows": 13171,
+ "archive_bytes": 428215,
+ "backup_seconds": 0.25,
+ "restore_seconds": 0.51,
+ "tables_identical": true,
+ "grants_identical": true,
+ "triggers_identical": true
+}

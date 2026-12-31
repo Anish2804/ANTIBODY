@@ -114,6 +114,15 @@ def main() -> None:
         release.post("/v1/releases", step, **{"If-Match": str(generation)})
         generation = release.get("/v1/deployment")["generation"]
 
+    def full_window() -> Any:
+        """Shadow answers are stored after the response, so the last few may lag."""
+        for _ in range(100):
+            window = release.get("/v1/deployment")["window"]
+            if window["events"] >= 20:
+                break
+            time.sleep(0.2)
+        return window
+
     while True:
         advance()
         state = release.get("/v1/deployment")
@@ -129,12 +138,12 @@ def main() -> None:
             raise SystemExit("no user fell into the candidate cohort; run again")
         for i in range(max(0, 20 - len(again)) if again else 0):
             again[i % len(again)].post("/v1/runs", REQUEST)
-        record("stage", stage=state["stage"], share=state["share"], early_attempt="held",
+        record("stage", stage=state["history"][0]["stage"], share=state["share"], early_attempt="held",
                served={k: len(v) for k, v in served.items()},
-               window=release.get("/v1/deployment")["window"])  # fmt: skip
+               window=full_window())  # fmt: skip
 
     fixed = ask(reporter, QUESTION)
-    record("released", stage=state["stage"], shown=fixed["final_answer"])
+    record("released", stage=state["history"][0]["stage"], shown=fixed["final_answer"])
     clicked = time.perf_counter()
     release.post("/v1/releases/rollback", {"reason": "drill"}, **{"If-Match": str(generation)})
     routed = time.perf_counter() - clicked

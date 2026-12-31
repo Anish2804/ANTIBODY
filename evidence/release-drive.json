@@ -1,0 +1,87 @@
+[
+ {
+  "step": "answer",
+  "shown": "You have 2 weeks, until 2026-10-19 [KB-202@1]."
+ },
+ {
+  "step": "diagnosis",
+  "verdict": "COMPONENT",
+  "causes": [
+   "source"
+  ]
+ },
+ {
+  "step": "evaluation",
+  "decision": {
+   "outcome": "ELIGIBLE",
+   "reasons": [],
+   "policy_version": "2026-12-31.2"
+  }
+ },
+ {
+  "step": "stage",
+  "stage": "SHADOW",
+  "share": 0.0,
+  "early_attempt": "held",
+  "served": {
+   "stable": 100
+  },
+  "window": {
+   "events": 99,
+   "errors": 0,
+   "invalid": 0,
+   "critical": 0,
+   "p95_ms": 738.1537,
+   "stable_p95_ms": 730.8821
+  }
+ },
+ {
+  "step": "stage",
+  "stage": "CANARY_05",
+  "share": 0.05,
+  "early_attempt": "held",
+  "served": {
+   "stable": 97,
+   "candidate": 3
+  },
+  "window": {
+   "events": 20,
+   "errors": 0,
+   "invalid": 0,
+   "critical": 0,
+   "p95_ms": 737.0730500000001,
+   "stable_p95_ms": 734.0563999999999
+  }
+ },
+ {
+  "step": "stage",
+  "stage": "CANARY_25",
+  "share": 0.25,
+  "early_attempt": "held",
+  "served": {
+   "stable": 86,
+   "candidate": 14
+  },
+  "window": {
+   "events": 20,
+   "errors": 0,
+   "invalid": 0,
+   "critical": 0,
+   "p95_ms": 736.2691500000001,
+   "stable_p95_ms": 737.5745
+  }
+ },
+ {
+  "step": "released",
+  "stage": "ACTIVE_100",
+  "shown": "You have 6 weeks, until 2026-11-16 [KB-202@2]. Not available for sale items."
+ },
+ {
+  "step": "rollback",
+  "request_seconds": 0.007,
+  "trigger_to_routed": 0.003,
+  "trigger_to_verified": 1.515,
+  "healthy": true,
+  "shown": "You have 2 weeks, until 2026-10-19 [KB-202@1]."
+ }
+]

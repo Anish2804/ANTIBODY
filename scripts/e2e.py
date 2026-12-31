@@ -34,13 +34,9 @@ START = "2026-10-05"
 
 
 class Account:
-    def __init__(self, base: str, accounts: dict[str, Any], role: str) -> None:
+    def __init__(self, base: str, tenant: str, login: str, password: str) -> None:
         self.http = httpx.Client(base_url=base, timeout=90)
-        body = {
-            "tenant": accounts["tenant"],
-            "login": role,
-            "password": accounts["passwords"][role],
-        }
+        body = {"tenant": tenant, "login": login, "password": password}
         self.http.headers["X-CSRF-Token"] = self._read(self.http.post("/v1/session", json=body))[
             "csrf_token"
         ]
