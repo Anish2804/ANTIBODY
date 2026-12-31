@@ -390,7 +390,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | PARTIAL | evidence/restore-drill.json | No staging or dashboards |
 | U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | VERIFIED | scripts/phase.py;docs/traceability.md |  |
 | U15 | Complete professional docs and artifact provenance — Documentation inventory and clean reproduction | PARTIAL | evidence/index.json | No extension tutorial |
-| U16 | Multi-level demos, recruiter impact and evidence-based resumes — Timed walkthroughs and claim ledger | PARTIAL | docs/claims.csv | Timed walkthroughs need a person; no public demo |
+| U16 | Multi-level demos, recruiter impact and evidence-based resumes — Timed walkthroughs and claim ledger | PARTIAL | docs/claims.csv | Timed walkthroughs need a person |
 | U17 | Technical understanding of all choices with Q&A — Interview manual, teach-back drills | PARTIAL | docs/decisions/README.md | Teach-back needs a person |
 | U18 | Comprehensive final audit and report — Acceptance JSON and signed-off evidence index | PARTIAL | evidence/acceptance.json | The audit is INCOMPLETE while rows are open |
 | U19 | Autonomous specialist execution and Git workflow — Commits, progress and resolved issues | VERIFIED | docs/issues.md;docs/requirements.csv |  |
@@ -496,7 +496,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S17.T03 | Performance: Benchmark design and reproduction, profiling, optimization, training and inference resources, scaling limits, responsiveness and sustained-load ... | PARTIAL | evidence/load.json | No multi-hour run |
 | S17.T04 | Trust: Security control test results, dependencies, licenses, model supply chain, privacy, incident response and unresolved findings | PARTIAL | docs/security.md | Images are not scanned |
 | S17.T05 | Operations: Reliability, fault tolerance, concurrency, failure recovery, backup, infrastructure configuration, deployment validation, monitoring, rollback an... | PARTIAL | evidence/restore-drill.json | No staging |
-| S17.T06 | Product: Testing completeness, frontend, UI/UX, accessibility, cross-browser verification, live demo, public data review and user comprehension | PARTIAL | web/tests/site.spec.ts | No public demo |
+| S17.T06 | Product: Testing completeness, frontend, UI/UX, accessibility, cross-browser verification, live demo, public data review and user comprehension | PARTIAL | web/tests/site.spec.ts | User comprehension needs people |
 | S17.T07 | Delivery: Documentation, zero-cost compliance, job-role alignment, resume evidence, release identity, known gaps and production-readiness assessment | PARTIAL | docs/claims.csv | No licence and no job descriptions |
 | S17.P02 | The final report must enumerate implemented and incomplete requirements, architecture and technologies, all measured ML and systems results, benchmark compar... | PARTIAL | docs/final-engineering-report.md | The report links to the full results; it has no utilization or definition-of-done section |
 | S17.P03 | Completion requires an independent fresh checkout reproduction, all mandatory feature paths working, measured and documented acceptance, no unresolved releas... | PARTIAL | docs/final-engineering-report.md | INCOMPLETE is stated with the remaining work |
