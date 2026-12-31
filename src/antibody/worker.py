@@ -5,17 +5,17 @@ from __future__ import annotations
 import logging
 import threading
 import time
-from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+import psycopg
 from prometheus_client import REGISTRY
 
 from antibody.domain.access import Principal
 from antibody.services import jobs, monitoring, releases, telemetry
 from antibody.services.errors import ServiceError
-from antibody.services.investigation import Investigator
-from antibody.store.db import Database, Tx
+from antibody.services.investigation import Alive, Commit, Investigator
+from antibody.store.db import Database
 
 log = logging.getLogger("antibody.worker")
 
@@ -78,17 +78,24 @@ class Worker:
                 log.info("recovery %s healthy=%s", row["recovery_id"], report["healthy"])
 
     def _process(self, held: jobs.Lease) -> None:
-        lost = threading.Event()
+        lost: list[jobs.LeaseLost | jobs.Cancelled] = []
         finished = threading.Event()
+
+        def alive() -> None:
+            if lost:
+                raise lost[0]
 
         def beat() -> None:
             while not finished.wait(HEARTBEAT_SECONDS):
                 try:
                     with self._db.tx() as tx:
                         jobs.heartbeat(tx, held, LEASE_SECONDS)
-                except (jobs.LeaseLost, jobs.Cancelled):
-                    lost.set()
+                except (jobs.LeaseLost, jobs.Cancelled) as reason:
+                    lost.append(reason)
                     return
+                except psycopg.Error:
+                    # The lease outlives several missed beats, so a short outage costs nothing.
+                    log.warning("job %s: heartbeat failed", held.job_id, exc_info=True)
 
         with self._db.tx() as tx:
             jobs.heartbeat(tx, held, LEASE_SECONDS)
@@ -97,7 +104,7 @@ class Worker:
         started = time.monotonic()
         outcome = "failed"
         try:
-            result, commit = self._execute(held)
+            result, commit = self._execute(held, alive)
             result["elapsed_seconds"] = round(time.monotonic() - started, 3)
             with self._db.tx() as tx:
                 # Checks epoch and cancellation in the transaction that publishes the result.
@@ -126,10 +133,10 @@ class Worker:
             keeper.join()
             telemetry.JOB_SECONDS.labels(held.kind, outcome).observe(time.monotonic() - started)
 
-    def _execute(self, held: jobs.Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+    def _execute(self, held: jobs.Lease, alive: Alive) -> tuple[dict[str, Any], Commit]:
         if held.kind == "evaluation":
-            return self._investigator.evaluate(held), lambda _tx: None
-        return self._investigator.handlers[held.kind](held)
+            return self._investigator.evaluate(held, alive), lambda _tx: None
+        return self._investigator.handlers[held.kind](held, alive)
 
 
 def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, threads: int

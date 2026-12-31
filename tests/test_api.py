@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import secrets
+import time
 from collections.abc import Iterator, Sequence
 from dataclasses import replace
 from datetime import date
@@ -71,10 +72,17 @@ class SwitchableStub(ReadingStub):
         return super().generate(bundle, prompts)
 
 
+class SteadyAssistant(Assistant):
+    """The stub answers in microseconds, where the latency gate would measure only scheduling."""
+
+    def generate_prompts(self, bundle: Bundle, prompts: Sequence[str]) -> tuple[list[str], float]:
+        return super().generate_prompts(bundle, prompts)[0], 0.01 * len(prompts)
+
+
 class StubInvestigator(investigation.Investigator):
     def __init__(self, db: Database, evaluator: Database, stub: SwitchableStub) -> None:
         self._db, self._evaluator_db, self._policy = db, evaluator, POLICY
-        self._assistant = Assistant(stub)
+        self._assistant = SteadyAssistant(stub)
         self.handlers = {"diagnosis": self.diagnosis}
 
 
@@ -350,6 +358,32 @@ def test_regressing_candidate_is_rejected(client: TestClient, world: World) -> N
     Session(client, world, "release_maintainer").post("/v1/releases", step, 409, If_Match="1")
 
 
+def test_late_evaluator_cannot_replace_the_decision(client: TestClient, world: World) -> None:
+    bad = STABLE.model_copy(update={"prompt": "prose_v2"})
+    world.stub.broken.add(bad.digest)
+    with world.db.tx() as tx:
+        candidate = patches.create_candidate(tx, world.tenant, bad, STABLE.digest, "configuration")
+    planned = Session(client, world, "ml_operator").post(
+        "/v1/evaluations", {"candidate_id": candidate}, 202
+    )
+    evaluator = Assistant(world.stub)
+    decided: list[dict[str, Any]] = []
+
+    def evaluate(alive: Any) -> dict[str, Any]:
+        return evaluation.evaluate_candidate(
+            world.evaluator, world.tenant, planned["evaluation_id"], evaluator, POLICY.gate, alive
+        )
+
+    def overtaken() -> None:
+        if not decided:
+            decided.append(evaluate(lambda: None))
+            world.stub.broken.discard(bad.digest)  # the late worker now sees a healthy bundle
+
+    assert evaluate(overtaken) == decided[0]
+    assert decided[0]["outcome"] == "REJECT"
+    assert evaluate(lambda: None) == decided[0]  # a retried job repeats the answer
+
+
 def test_missing_labels_hold_promotion() -> None:
     evidence = evaluation.build_evidence("model", [], [], {"c": True}, ("p", "p"), 1.0, True)
     decision = evaluation.gates.evaluate(evidence, POLICY.gate, "model")
@@ -549,7 +583,7 @@ def test_worker_discards_result_when_cancelled_midway(world: World) -> None:
 
     committed: list[str] = []
 
-    def slow(held: Lease) -> tuple[dict[str, Any], Any]:
+    def slow(held: Lease, _alive: Any) -> tuple[dict[str, Any], Any]:
         with world.db.tx() as tx:
             jobs.cancel(tx, held.tenant_id, held.job_id)
         return {}, lambda _tx: committed.append("published")
@@ -562,6 +596,35 @@ def test_worker_discards_result_when_cancelled_midway(world: World) -> None:
         row = tx.execute("SELECT status FROM jobs WHERE job_id = %s", (job_id,)).fetchone()
     assert row == {"status": "CANCELLED"}
     assert committed == []
+
+
+def test_running_job_stops_soon_after_cancellation(
+    world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from antibody import worker
+    from antibody.services import jobs
+
+    monkeypatch.setattr(worker, "HEARTBEAT_SECONDS", 0.05)
+    steps = 0
+
+    def endless(held: Lease, alive: Any) -> tuple[dict[str, Any], Any]:
+        nonlocal steps
+        with world.db.tx() as tx:
+            jobs.cancel(tx, held.tenant_id, held.job_id)
+        for _ in range(500):
+            alive()
+            steps += 1
+            time.sleep(0.01)
+        raise AssertionError("cancellation never reached the running job")
+
+    world.worker._investigator.handlers["endless"] = endless
+    with world.db.tx() as tx:
+        job_id = jobs.enqueue(tx, world.tenant, "endless", {})
+    world.drain()
+    with world.db.tx() as tx:
+        row = tx.execute("SELECT status FROM jobs WHERE job_id = %s", (job_id,)).fetchone()
+    assert row == {"status": "CANCELLED"}
+    assert steps < 500
 
 
 def test_drift_alert_fires_once_and_separates_input_from_outcome(

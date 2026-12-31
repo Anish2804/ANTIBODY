@@ -12,7 +12,7 @@ clipping, so the score is a ranking heuristic and not an estimate of the loss ch
 
 from __future__ import annotations
 
-from collections.abc import Iterator, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from typing import Any
@@ -89,6 +89,7 @@ def score_checkpoint(
     queries: Sequence[lm.Encoded],
     *,
     batch: int = 8,
+    on_batch: Callable[[], None] = lambda: None,
 ) -> CheckpointScores:
     """Exact dot products of every record against every query at the loaded checkpoint.
 
@@ -104,6 +105,7 @@ def score_checkpoint(
     dots = np.empty((len(records), len(queries)))
     norms = np.empty(len(records))
     for start in range(0, len(order), batch):
+        on_batch()
         chunk = order[start : start + batch]
         grads = batched_gradients(model, tokenizer, [records[i] for i in chunk])
         if not torch.isfinite(grads).all():

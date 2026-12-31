@@ -8,7 +8,7 @@ import os
 import random
 import shutil
 import time
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any
@@ -147,6 +147,20 @@ def latest_checkpoint(directory: Path) -> Path | None:
     return found[-1] if found else None
 
 
+def adopt_checkpoints(run: Path, attempt: Path) -> None:
+    """Copy the verified checkpoints of the most advanced earlier attempt into a new one."""
+    attempt.mkdir(parents=True, exist_ok=True)
+    found = [p for p in run.glob("attempt-*/step-*") if p.parent < attempt]
+    if not found:
+        return
+    source = max(found, key=lambda p: (p.name, p.parent.name)).parent
+    for checkpoint in sorted(source.glob("step-*")):
+        staging = attempt / f".staging-{checkpoint.name}"
+        shutil.copytree(checkpoint, staging)
+        verify_checkpoint(staging)
+        staging.rename(attempt / checkpoint.name)
+
+
 def train(
     model: Any,
     tokenizer: Any,
@@ -155,10 +169,12 @@ def train(
     directory: Path,
     *,
     stop_after: int | None = None,
+    on_step: Callable[[], None] = lambda: None,
 ) -> dict[str, Any]:
     """Train ``model``'s adapter, resuming from the newest checkpoint in ``directory``.
 
     ``stop_after`` ends the run after that many steps with a checkpoint, as an interruption would.
+    ``on_step`` runs before each step and abandons the run by raising.
     """
     encoded = [lm.encode_pair(tokenizer, e.prompt, e.answer) for e in examples]
     lengths = [len(e.ids) for e in encoded]
@@ -188,9 +204,11 @@ def train(
         torch.set_rng_state(load_file(resume / "rng.safetensors")["cpu"])
         step, losses, checkpoints = state["step"], state["losses"], state["checkpoints"]
         elapsed_before = state["seconds"]
+    resumed_from = step
     started = time.perf_counter()
     model.train()
     while step < total:
+        on_step()
         warm = min(1.0, (step + 1) / config.warmup_steps)
         rate = config.learning_rate * warm * (1 - step / total)
         for group in optimizer.param_groups:
@@ -223,6 +241,7 @@ def train(
     return {
         **identity,
         "steps": step,
+        "resumed_from_step": resumed_from,
         "seconds": elapsed_before + time.perf_counter() - started,
         "losses": losses,
         "checkpoints": checkpoints,

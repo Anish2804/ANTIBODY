@@ -26,6 +26,10 @@ from antibody.store.db import Database, Row, Tx, one
 
 MAX_CONTROLS = 4
 
+Alive = Callable[[], None]
+"""Raises LeaseLost or Cancelled once this worker may no longer work on the job."""
+Commit = Callable[[Tx], None]
+
 
 def plan_diagnosis(
     tx: Tx, who: Principal, incident_id: str, baseline_digest: str, trusted: dict[str, Any],
@@ -80,7 +84,7 @@ class Investigator:
         self._assistant = Assistant(model)
         self._artifacts = artifacts
         self._policy = policy
-        self.handlers: dict[str, Callable[[Lease], tuple[dict[str, Any], Callable[[Tx], None]]]] = {
+        self.handlers: dict[str, Callable[[Lease, Alive], tuple[dict[str, Any], Commit]]] = {
             "diagnosis": self.diagnosis,
             "attribution": self.attribution,
             "training": self.training,
@@ -99,7 +103,7 @@ class Investigator:
         verdicts = replay_cases(self._assistant, bundle, documents, cases)
         return [c["case_id"] for c, ok in zip(cases, verdicts, strict=True) if not ok]
 
-    def diagnosis(self, job: Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+    def diagnosis(self, job: Lease, alive: Alive) -> tuple[dict[str, Any], Commit]:
         tenant, diagnosis_id = job.tenant_id, job.payload["diagnosis_id"]
         with self._db.tx() as tx:
             row = one(
@@ -137,6 +141,7 @@ class Investigator:
         ]
 
         def execute(bundle: Bundle, indexes: Sequence[int]) -> list[Trace]:
+            alive()
             documents = corpora[bundle.corpus_revision]
             return self._assistant.run_many(bundle, documents, [items[i] for i in indexes])
 
@@ -192,7 +197,7 @@ class Investigator:
             ),
         )  # fmt: skip
 
-    def attribution(self, job: Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+    def attribution(self, job: Lease, alive: Alive) -> tuple[dict[str, Any], Commit]:
         import numpy as np
 
         from antibody.ml import attribution, lm, retrieval, training
@@ -239,7 +244,9 @@ class Investigator:
                 state = training.verify_checkpoint(path)
                 model = fresh(training.TrainConfig.from_json(state["config"]))
                 training.load_adapter(model, path)
-                scores = attribution.score_checkpoint(model, tokenizer, encoded, target)
+                scores = attribution.score_checkpoint(
+                    model, tokenizer, encoded, target, on_batch=alive
+                )
                 per_checkpoint.append(scores)
                 weights.append(float(mark["learning_rate"]))
         harm = attribution.combine(per_checkpoint, weights)[:, 0]
@@ -267,7 +274,7 @@ class Investigator:
 
         return {"pool": len(pool), "universe": len(ids)}, commit
 
-    def training(self, job: Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+    def training(self, job: Lease, alive: Alive) -> tuple[dict[str, Any], Commit]:
         from antibody.ml import training
 
         tenant, train_run_id = job.tenant_id, job.payload["train_run_id"]
@@ -285,12 +292,15 @@ class Investigator:
             for r in records.values()
         ]
         config = training.TrainConfig.from_json(row["config"])
-        relative = Path("training") / train_run_id
+        run = Path("training") / train_run_id
+        relative = run / f"attempt-{job.epoch:03d}"
+        # A worker that lost its lease may still be writing, so attempts never share a directory.
+        training.adopt_checkpoints(self._artifacts / run, self._artifacts / relative)
         with self._model.exclusive() as fresh:
-            # The directory outlives a lost lease, so the next attempt resumes from it.
             report = training.train(
-                fresh(config), self._model.tokenizer, examples, config, self._artifacts / relative
-            )
+                fresh(config), self._model.tokenizer, examples, config,
+                self._artifacts / relative, on_step=alive,
+            )  # fmt: skip
         marks = [
             {**m, "path": str(relative / f"step-{m['step']:05d}")} for m in report["checkpoints"]
         ]
@@ -301,6 +311,7 @@ class Investigator:
         bundle = parent.model_copy(update={"adapter_path": final, "adapter_sha256": digest})
         result = {k: report[k] for k in ("steps", "seconds", "trainable_parameters")}
         result |= {"adapter_sha256": digest, "final_loss": report["losses"][-1]}
+        result["resumed_from_step"] = report["resumed_from_step"]
 
         def commit(tx: Tx) -> None:
             save_bundle(tx, tenant, bundle)
@@ -315,11 +326,11 @@ class Investigator:
 
         return result, commit
 
-    def evaluate(self, job: Lease) -> dict[str, Any]:
+    def evaluate(self, job: Lease, alive: Alive) -> dict[str, Any]:
         """Runs outside ``handlers`` because it needs the evaluator role end to end."""
         return evaluate_candidate(
             self._evaluator_db, job.tenant_id, job.payload["evaluation_id"], self._assistant,
-            self._policy.gate,
+            self._policy.gate, alive,
         )  # fmt: skip
 
 

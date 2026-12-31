@@ -5,7 +5,7 @@ from __future__ import annotations
 import json
 import resource
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from typing import Any
 
@@ -90,19 +90,27 @@ def build_evidence(
 
 
 def evaluate_candidate(
-    db: Database, tenant: str, evaluation_id: str, assistant: Assistant, policy: gates.GatePolicy
+    db: Database,
+    tenant: str,
+    evaluation_id: str,
+    assistant: Assistant,
+    policy: gates.GatePolicy,
+    alive: Callable[[], None] = lambda: None,
 ) -> dict[str, Any]:
     """Run both bundles on identical inputs and store every per-case result. Returns the gate."""
     with db.tx() as tx:
         row = one(
             tx,
-            "SELECT e.candidate_id, c.kind, c.bundle_digest, c.parent_digest, d.stable_digest "
+            "SELECT e.candidate_id, e.decision, c.kind, c.bundle_digest, c.parent_digest, d.stable_digest "
             "FROM evaluations e JOIN candidates c USING (tenant_id, candidate_id) "
             "JOIN deployments d USING (tenant_id) "
             "WHERE e.tenant_id = %s AND e.evaluation_id = %s",
             tenant, evaluation_id,
         )  # fmt: skip
         assert row is not None
+        if row["decision"] is not None:
+            # An earlier attempt decided and died before its job was marked complete.
+            return _summary(row["decision"])
         candidate = load_bundle(tx, tenant, row["bundle_digest"])
         baseline = load_bundle(tx, tenant, row["parent_digest"])
         suites = {name: _labelled(tx, tenant, name) for name in ("lockbox", "retention")}
@@ -125,6 +133,7 @@ def evaluate_candidate(
         # Alternate the order so that thermal drift does not favour one bundle.
         pair.reverse()
         for name, bundle in pair:
+            alive()
             outputs[name], spent = assistant.generate_prompts(bundle, [c["prompt"] for c in cases])
             seconds[name] += spent
         rows = []
@@ -153,7 +162,21 @@ def evaluate_candidate(
     kind: gates.RepairKind = "model" if row["kind"] == "model" else "configuration"
     decision = gates.evaluate(evidence, policy, kind)
     status = {"ELIGIBLE": "ELIGIBLE", "HOLD": "HELD"}.get(decision.outcome, "REJECTED")
+    alive()
     with db.tx() as tx:
+        # The first decision stands: a superseded worker must not replace it.
+        decided = tx.execute(
+            "UPDATE evaluations SET evidence = %s, decision = %s "
+            "WHERE tenant_id = %s AND evaluation_id = %s AND decision IS NULL",
+            (Jsonb(asdict(evidence)), Jsonb(asdict(decision)), tenant, evaluation_id),
+        ).rowcount
+        if not decided:
+            standing = one(
+                tx, "SELECT decision FROM evaluations WHERE tenant_id = %s AND evaluation_id = %s",
+                tenant, evaluation_id,
+            )  # fmt: skip
+            assert standing is not None
+            return _summary(standing["decision"])
         with tx.cursor() as cursor:
             cursor.executemany(
                 "INSERT INTO case_results VALUES (%s, %s, %s, %s, %s, %s, %s) "
@@ -165,12 +188,11 @@ def evaluate_candidate(
                     for r in rows
                 ],
             )  # fmt: skip
-        tx.execute(
-            "UPDATE evaluations SET evidence = %s, decision = %s "
-            "WHERE tenant_id = %s AND evaluation_id = %s",
-            (Jsonb(asdict(evidence)), Jsonb(asdict(decision)), tenant, evaluation_id),
-        )
         set_candidate_status(tx, tenant, row["candidate_id"], status)
         emit(tx, tenant, "evaluation", evaluation_id, "evaluation.decided",
              outcome=decision.outcome, reasons=list(decision.reasons))  # fmt: skip
-    return {"outcome": decision.outcome, "reasons": list(decision.reasons)}
+    return _summary(asdict(decision))
+
+
+def _summary(decision: dict[str, Any]) -> dict[str, Any]:
+    return {"outcome": decision["outcome"], "reasons": list(decision["reasons"])}

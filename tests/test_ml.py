@@ -143,6 +143,36 @@ def test_resume_reproduces_uninterrupted_training(tokenizer: Any, tmp_path: Path
         torch.testing.assert_close(a, b, rtol=0, atol=0)
 
 
+def test_new_attempt_continues_from_a_copy(tokenizer: Any, tmp_path: Path) -> None:
+    config = training.TrainConfig(rank=4, epochs=2, checkpoint_fractions=(0.5, 1.0))
+    rows = SPLITS["train"][:16]
+    first, second = tmp_path / "attempt-001", tmp_path / "attempt-002"
+    training.train(fresh_tiny(), tokenizer, rows, config, first, stop_after=2)
+    training.adopt_checkpoints(tmp_path, second)
+    training.train(fresh_tiny(), tokenizer, rows, config, first)  # the old worker wakes up
+    report = training.train(fresh_tiny(), tokenizer, rows, config, second)
+    assert report["resumed_from_step"] == 2
+    a, b = (training.latest_checkpoint(p) for p in (first, second))
+    assert a is not None
+    assert b is not None
+    assert training.verify_checkpoint(a)["sha256"] == training.verify_checkpoint(b)["sha256"]
+
+
+def test_abandoned_training_stops_at_once(tokenizer: Any, tmp_path: Path) -> None:
+    calls = iter([None, None, RuntimeError("lease lost")])
+
+    def alive() -> None:
+        if (reason := next(calls)) is not None:
+            raise reason
+
+    config = training.TrainConfig(rank=4, epochs=2)
+    with pytest.raises(RuntimeError, match="lease lost"):
+        training.train(
+            fresh_tiny(), tokenizer, SPLITS["train"][:32], config, tmp_path, on_step=alive
+        )
+    assert next(calls, "spent") == "spent"
+
+
 def test_training_updates_only_the_adapter(tokenizer: Any, tmp_path: Path) -> None:
     model = fresh_tiny()
     frozen = {n: p.detach().clone() for n, p in model.named_parameters() if not p.requires_grad}

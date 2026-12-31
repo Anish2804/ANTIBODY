@@ -9,6 +9,10 @@
 | 5 | Fixed | Failed logins were not limited | Ten failures in 15 minutes per login |
 | 6 | Fixed | Two tests assumed an otherwise empty database and passed only when run alone | Scoped to their own rows |
 | 11 | Fixed | A training job did not report its candidate, so the API could not evaluate it | Returned in the job result; covered by the real-model run |
+| 12 | Fixed | A worker that lost its lease, or whose job was cancelled, kept computing and shared a checkpoint folder with its replacement | Work now stops at the next step or batch; each attempt has its own folder and copies verified checkpoints |
+| 13 | Fixed | A late evaluator could replace a recorded gate decision | The first decision stands; a retried job returns it |
+| 14 | Fixed | A database error ended the heartbeat silently | Logged and retried until the lease is lost |
+| 15 | Fixed | Service tests timed an instant stub, so the latency gate could fail at random | Fixed duration per prompt in those tests; the gate is unchanged |
 | 7 | Open | Login failures are never deleted | Add retention with the other expiring rows |
 | 8 | Open | The service gate reuses one hidden suite for every candidate | Rotate suites; see limitations |
 | 9 | Open | The real-model path through API and worker has not run end to end | Next, once the experiment frees memory |
