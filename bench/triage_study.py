@@ -118,14 +118,21 @@ def main() -> None:
     planted += [
         (("source", "tool"), healthy, i) for i in rng.sample(both, min(PER_CAUSE, len(both)))
     ]
-    misread = sorted(set(range(len(asked))) - passing[wrong_labels.adapter_sha256])
-    planted += [(("learned",), wrong_labels, i) for i in rng.sample(misread, PER_CAUSE)]
+    # Like the other faults: right without it and wrong with it. Questions that also fail with correct
+    # labels have no planted cause; there the right verdict is that the cause is unknown or learned.
+    wrong = set(range(len(asked))) - passing[wrong_labels.adapter_sha256]
+    misread = sorted(wrong & fine)
+    neither = sorted(wrong - fine)
+    planted += [
+        (("learned",), wrong_labels, i) for i in rng.sample(misread, min(PER_CAUSE, len(misread)))
+    ]
+    planted += [((), wrong_labels, i) for i in rng.sample(neither, min(PER_CAUSE, len(neither)))]
 
     cases: list[dict[str, Any]] = []
     for truth, base, index in planted:
         harmless = [
             n for n in FAULTS if n not in truth
-            and (truth == ("learned",) or index in alone[base.adapter_sha256, n])
+            and (truth in ((), ("learned",)) or index in alone[base.adapter_sha256, n])
         ]  # fmt: skip
         distractors = rng.sample(harmless, min(len(harmless), rng.choice([1, 2])))
         changes = {FAULTS[n][0]: FAULTS[n][1] for n in (*truth, *distractors) if n in FAULTS}
@@ -141,9 +148,11 @@ def main() -> None:
                                   lineage_available=True)  # fmt: skip
         cases.append({
             "question": asked[index][1].text, "planted": list(truth), "harmless": distractors,
-            "verdict": verdict.verdict, "named": list(verdict.causes), "controls": len(controls),
+            "verdict": verdict.verdict, "named": list(verdict.causes), "controls": len(controls), "reason": verdict.reason,
         })  # fmt: skip
 
+    unplanted = [c for c in cases if not c["planted"]]
+    every_case, cases = cases, [c for c in cases if c["planted"]]
     labels = [*FAULTS, "learned"]
     table: dict[str, Counter[str]] = defaultdict(Counter)
     scores = {}
@@ -170,7 +179,9 @@ def main() -> None:
         "learned_missed": sum("learned" not in c["named"] for c in learned),
         "learned_cases": len(learned), "by_cause": scores,
         "confusion": {k: dict(v) for k, v in table.items()}, "seconds": round(time.time() - started),
-        "each": cases,
+        "without_planted_cause": dict(Counter(
+            "+".join(c["named"]) or c["verdict"] for c in unplanted)),
+        "each": every_case,
     }  # fmt: skip
     OUT.write_text(json.dumps(result, indent=1) + "\n")
     print(json.dumps({k: v for k, v in result.items() if k != "each"}, indent=1))
