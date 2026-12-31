@@ -1,0 +1,26 @@
+# Environment
+
+Everything in `evidence/` was measured on this machine unless a file says otherwise.
+
+| Part | Value |
+|---|---|
+| CPU | Intel Core i5-1135G7, 4 cores, 8 threads, 8 MiB L3 |
+| Memory | 7.6 GiB, plus 4 GiB swap |
+| GPU | None used |
+| System | Linux 7.0.0-56, x86-64 |
+| Python | 3.12, uv 0.14.0 |
+| Model libraries | PyTorch 2.16.0 (CPU), Transformers 5.27.1, PEFT 0.22.0 |
+| Service | FastAPI 0.170.8, psycopg 3.3.11, PostgreSQL 17 |
+| Web | Node 26.15.1 |
+| Containers | Docker 29.1.3, Compose 2.40.3 |
+
+`uv.lock` and `web/package-lock.json` pin the full set. `make doctor` checks a machine before a run.
+
+## What affects the numbers
+
+- This is a laptop, not an isolated benchmark host. Heat and other programs change timings.
+- The experiment ran two seeds at a time with two threads each, so its training and attribution times
+  are for a shared CPU.
+- Load tests run the client on the same machine as the service.
+- Greedy decoding and fixed seeds remove sampling noise. Other library versions or thread counts can
+  still change results slightly.
