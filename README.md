@@ -1,5 +1,65 @@
 # ANTIBODY
 
-Project infrastructure initialized.
+ANTIBODY finds out why a language model application gave a wrong answer. If the model learned the
+error, it ranks the training records most likely to have taught it, retrains on reviewed corrections,
+and releases the result only if hidden tests pass.
 
-Implementation and benchmarks pending.
+It runs on a laptop CPU with a 135M-parameter model and generated data.
+
+## Result
+
+A LoRA adapter was trained on 592 records, 189 of them deliberately mislabelled. Each method then
+chose 120 records for review. Wrong labels among them were corrected and a new adapter was trained.
+The table shows accuracy on 136 unseen cases of the affected kinds, averaged over four seeds.
+
+| Training data | Accuracy | Change (95% interval) |
+|---|---|---|
+| Mislabelled | 34.4% | |
+| Repaired, gradient ranking | 52.8% | +18.4 points (11.9 to 24.1) |
+| Repaired, random choice | 45.2% | +10.8 (6.0 to 15.4) |
+| Repaired, embedding search | 40.4% | +6.1 (3.1 to 8.9) |
+| Repaired, keyword search | 39.0% | +4.6 (1.4 to 8.0) |
+| All labels correct | 79.6% | +45.2 (33.9 to 54.7) |
+
+The plan, fixed before the hidden cases were read, required the lower bound of the gradient repair to
+reach 10 points. It does. The result has clear limits:
+
+- It varies by seed: the gains were 21, 21, 30 and 2 points. In the weakest run the ranking found 38
+  wrong labels, which is what chance gives, and random choice did better.
+- It repairs business-day questions (4% to 43%) but not negated Hinglish requests (13% to 9%).
+- Ranking finds bad labels in general. It does not reliably trace one answer to its own cause.
+- The intervals cover the choice of test cases, not of training seeds.
+
+Outcomes for every case are in [`evidence/experiment.json`](evidence/experiment.json).
+
+## How it works
+
+1. **Report.** A user disputes an answer. An adjudicator confirms the correct one.
+2. **Diagnose.** The service swaps one component at a time for a trusted version: source, retrieval,
+   prompt, parser, tool, runtime. If the error survives all of them, the model learned it.
+3. **Rank.** Each training record is scored by how its gradient aligns with the correct answer's.
+4. **Repair.** One person proposes label changes and another approves them. A new adapter is trained.
+5. **Judge.** An evaluator with its own database role tests the adapter on hidden cases.
+6. **Release.** Traffic moves in stages: shadow, 5%, 25%, 100%. A failed check restores the last good version.
+
+## Run it
+
+You need Python 3.12, uv, Docker, Node 26 and local copies of two models. See
+[operations](docs/operations.md) for setup and [environment](docs/environment.md) for the machine used.
+
+```sh
+make bootstrap up migrate
+make data experiment report   # hours on a laptop; resumes if interrupted
+make seed
+make serve                    # and `make worker` in a second terminal
+```
+
+`make test` runs every Python test; `npm test` in `web/` runs the browser tests.
+
+## Read more
+
+[Architecture](docs/architecture.md) · [Decisions](docs/decisions/README.md) ·
+[Security](docs/security.md) · [Limitations](docs/limitations.md) ·
+[Dataset](docs/dataset-card.md) · [Model](docs/model-card.md) · [Known issues](docs/issues.md)
+
+No licence has been chosen yet, so all rights are reserved.
