@@ -63,7 +63,8 @@ class Worker:
                 open_recoveries = tx.execute(
                     "SELECT recovery_id FROM recoveries r JOIN deployments d USING (tenant_id) "
                     "WHERE r.tenant_id = %s AND r.verified_at IS NULL "
-                    "AND d.generation = r.from_generation + 1 AND d.available",
+                    "AND d.generation = r.from_generation + 1 "
+                    "AND (d.available OR r.retry_requested)",
                     (tenant,),
                 ).fetchall()
             for row in open_recoveries:

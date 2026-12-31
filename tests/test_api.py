@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import asyncio
 import json
 import secrets
 from collections.abc import Iterator, Sequence
@@ -14,11 +15,12 @@ import psycopg
 import pytest
 from fastapi.testclient import TestClient
 
+from antibody.api import app as api
 from antibody.api.app import Service, create_app
 from antibody.assistant.pipeline import Assistant
 from antibody.domain.access import PERMISSIONS, Principal
 from antibody.domain.manifest import Bundle
-from antibody.services import auth, evaluation, intake, investigation, patches, releases
+from antibody.services import auth, evaluation, intake, investigation, ledger, patches, releases
 from antibody.services.evaluation import replay_cases
 from antibody.services.jobs import Lease
 from antibody.store.db import Database
@@ -285,14 +287,26 @@ def test_failed_recovery_closes_service_until_verified(client: TestClient, world
     world.worker.watch_rollouts()
     reporter = Session(client, world, "reporter")
     assert reporter.post("/v1/runs", QUESTION, 503)["code"] == "RECOVERY_IN_PROGRESS"
+    recovery_id = recovery["recovery_id"]
+    # A new rollout must not strand the open recovery.
+    assert release.post("/v1/releases", step, 409, If_Match="4")["code"] == "RECOVERY_IN_PROGRESS"
+
+    # Without a request the worker leaves it alone; a failing retry keeps the service closed.
+    world.worker.watch_rollouts()
+    release.post(f"/v1/recoveries/{recovery_id}/retry", None, 202)
+    world.worker.watch_rollouts()
+    assert reporter.post("/v1/runs", QUESTION, 503)["code"] == "RECOVERY_IN_PROGRESS"
+
     world.stub.broken.clear()
-    with world.db.tx() as tx:
-        tx.execute("UPDATE deployments SET available = true WHERE tenant_id = %s", (world.tenant,))
-    report = releases.verify_recovery(
-        world.db, world.tenant, recovery["recovery_id"], world.worker._investigator.probe
-    )
-    assert report["healthy"] is True
+    world.worker.watch_rollouts()
+    reporter.post("/v1/runs", QUESTION, 503)
+    reporter.post(f"/v1/recoveries/{recovery_id}/retry", None, 403)
+    release.post(f"/v1/recoveries/{recovery_id}/retry", None, 202)
+    world.worker.watch_rollouts()
+    assert release.get("/v1/deployment")["recoveries"][0]["verification"]["healthy"] is True
     reporter.post("/v1/runs", QUESTION)
+    again = release.post(f"/v1/recoveries/{recovery_id}/retry", None, 409)
+    assert again["code"] == "RECOVERY_ALREADY_VERIFIED"
 
 
 def test_reintroducing_the_fault_fails_the_regression_suite(
@@ -521,6 +535,44 @@ def test_worker_discards_result_when_cancelled_midway(world: World) -> None:
     assert committed == []
 
 
+def test_event_stream_is_ordered_resumable_and_ends_with_the_session(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(api, "SSE_POLL_SECONDS", 0.01)
+    session = Session(client, world, "ml_operator")
+    with world.db.tx() as tx:
+        who = auth.resolve(tx, session.cookie).principal
+        for revision in (1, 2, 3):
+            ledger.emit(tx, world.tenant, "test", "x", f"test.{revision}", revision)
+
+    class Connected:
+        async def is_disconnected(self) -> bool:
+            return False
+
+    service = Service(world.db, world.stub, POLICY)
+
+    async def read(cursor: int, count: int) -> list[str]:
+        stream = api._stream(Connected(), service, who, session.cookie, cursor)  # type: ignore[arg-type]
+        try:
+            return [await asyncio.wait_for(anext(stream), 5) for _ in range(count)]
+        finally:
+            await stream.aclose()  # type: ignore[attr-defined]
+
+    def revisions(messages: list[str]) -> list[int]:
+        return [json.loads(m.split("data: ")[1])["revision"] for m in messages]
+
+    first = asyncio.run(read(0, 3))
+    assert revisions(first) == [1, 2, 3]
+    cursor = int(first[0].split("\n")[0].removeprefix("id: "))
+    assert revisions(asyncio.run(read(cursor, 2))) == [2, 3]
+
+    last = int(first[2].split("\n")[0].removeprefix("id: "))
+    response = client.delete("/v1/session", headers=session.headers())
+    assert response.status_code == 204, response.text
+    assert asyncio.run(read(last, 1)) == ["event: closed\ndata: {}\n\n"]
+    assert service.streams[world.tenant] == 0
+
+
 def test_openapi_lists_every_versioned_route(world: World) -> None:
     paths = world.app.openapi()["paths"]
     expected = {
@@ -528,7 +580,7 @@ def test_openapi_lists_every_versioned_route(world: World) -> None:
         "/v1/incidents/{incident_id}/truth-reviews", "/v1/diagnoses", "/v1/diagnoses/{diagnosis_id}",
         "/v1/attributions", "/v1/attributions/{attribution_id}", "/v1/patches",
         "/v1/patches/{patch_id}/reviews", "/v1/training-runs", "/v1/evaluations", "/v1/releases",
-        "/v1/releases/rollback", "/v1/jobs/{job_id}", "/v1/jobs/{job_id}/cancel", "/v1/events",
+        "/v1/releases/rollback", "/v1/recoveries/{recovery_id}/retry", "/v1/jobs/{job_id}", "/v1/jobs/{job_id}/cancel", "/v1/events",
         "/v1/reports/{evaluation_id}", "/livez", "/readyz", "/metrics",
     }  # fmt: skip
     assert expected <= paths.keys()

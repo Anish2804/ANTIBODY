@@ -21,6 +21,7 @@ from fastapi import Depends, FastAPI, Header, Query, Request, Response
 from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
+from fastapi.staticfiles import StaticFiles
 from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
 
@@ -116,7 +117,9 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
         )
         response.headers["X-Trace-Id"] = request.state.trace_id
         response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers["Content-Security-Policy"] = "default-src 'none'; frame-ancestors 'none'"
+        response.headers.setdefault(
+            "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
+        )
         response.headers.setdefault("Cache-Control", "no-store")
         return response
 
@@ -523,6 +526,11 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         return command(tx, who, "release.rollback", key, payload,
                        lambda: releases.begin_rollback(tx, who, request.reason, expected))  # fmt: skip
 
+    @app.post("/v1/recoveries/{recovery_id}/retry", status_code=202)
+    def retry_recovery(recovery_id: str, who: Who, key: Key, tx: Db) -> JSONResponse:
+        return command(tx, who, "release.rollback", key, {"recovery_id": recovery_id},
+                       lambda: releases.retry_recovery(tx, who, recovery_id), 202)  # fmt: skip
+
     @app.get("/v1/reports/{evaluation_id}")
     def report(evaluation_id: str, who: Who, tx: Db) -> Any:
         who.require("report.read")
@@ -605,7 +613,7 @@ async def _stream(
             for row in rows:
                 cursor = row["sequence"]
                 data = json.dumps(jsonable_encoder(row), separators=(",", ":"))
-                yield f"id: {cursor}\nevent: {row['kind']}\ndata: {data}\n\n"
+                yield f"id: {cursor}\ndata: {data}\n\n"
             if rows:
                 quiet_since = time.monotonic()
             elif time.monotonic() - quiet_since > SSE_HEARTBEAT_SECONDS:
@@ -637,6 +645,29 @@ def _shadow(
         log.exception("shadow run failed for %s", run_id)
 
 
+CONSOLE_POLICY = (
+    "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; "
+    "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; "
+    "frame-ancestors 'none'"
+)
+
+
+def mount_web(app: FastAPI, directory: Path) -> None:
+    """Serve the built interface from the API's origin, so cookies stay same-site."""
+
+    class Web(StaticFiles):
+        async def get_response(self, path: str, scope: Any) -> Response:
+            response = await super().get_response(path, scope)
+            response.headers["Content-Security-Policy"] = CONSOLE_POLICY
+            hashed = path.startswith("assets/")
+            response.headers["Cache-Control"] = (
+                "public, max-age=31536000, immutable" if hashed else "no-cache"
+            )
+            return response
+
+    app.mount("/", Web(directory=directory, html=True))
+
+
 def from_environment() -> FastAPI:
     import os
 
@@ -655,4 +686,8 @@ def from_environment() -> FastAPI:
 
     # Plain HTTP is only acceptable on loopback; everything else keeps Secure cookies.
     insecure = os.environ.get("ANTIBODY_INSECURE_COOKIES") == "1"
-    return create_app(build, secure_cookies=not insecure)
+    app = create_app(build, secure_cookies=not insecure)
+    web = Path(os.environ.get("ANTIBODY_WEB", "web/dist"))
+    if web.is_dir():
+        mount_web(app, web)
+    return app

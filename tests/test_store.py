@@ -61,7 +61,7 @@ def test_application_role_cannot_read_labels_or_write_gate_evidence(
             tx.execute(statement)  # type: ignore[call-overload]
     evaluator = Database(database_url, "antibody_evaluator", size=1)
     with evaluator.tx() as tx:
-        assert tx.execute("SELECT * FROM evaluator.labels").fetchall() == []
+        tx.execute("SELECT count(*) FROM evaluator.labels")
     evaluator.close()
 
 

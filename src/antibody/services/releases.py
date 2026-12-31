@@ -70,7 +70,14 @@ def deployment(tx: Tx, tenant: str, *, lock: bool = False) -> Row:
 
 
 def route(tx: Tx, tenant: str, subject: str) -> Route:
-    """Choose the bundle for a subject. Assignment is a pure function of subject, salt and share."""
+    """Choose the bundle that serves a subject, or refuse while a recovery is unverified."""
+    row = _routing(tx, tenant)
+    if not row["available"]:
+        raise Unavailable("RECOVERY_IN_PROGRESS")
+    return _assign(row, subject)
+
+
+def _routing(tx: Tx, tenant: str) -> Row:
     row = one(
         tx,
         "SELECT d.*, c.bundle_digest AS candidate_digest FROM deployments d "
@@ -79,8 +86,11 @@ def route(tx: Tx, tenant: str, subject: str) -> Route:
     )
     if row is None:
         raise NotFound("DEPLOYMENT_NOT_FOUND")
-    if not row["available"]:
-        raise Unavailable("RECOVERY_IN_PROGRESS")
+    return row
+
+
+def _assign(row: Row, subject: str) -> Route:
+    """Assignment is a pure function of subject, salt and share."""
     if row["candidate_id"] and in_canary(subject, row["salt"], row["share"]):
         return Route(row["generation"], row["candidate_digest"], "candidate", None, None)
     shadow = (row["candidate_id"], row["candidate_digest"]) if row["shadow"] else (None, None)
@@ -166,6 +176,9 @@ def advance(
     current = deployment(tx, tenant, lock=True)
     if current["generation"] != expected_generation:
         raise Stale("DEPLOYMENT_CHANGED", f"generation is {current['generation']}")
+    if not current["available"]:
+        # A new generation would orphan the open recovery and leave the service closed for good.
+        raise Conflict("RECOVERY_IN_PROGRESS")
     candidate = one(
         tx, "SELECT * FROM candidates WHERE tenant_id = %s AND candidate_id = %s",
         tenant, candidate_id,
@@ -305,11 +318,9 @@ def verify_recovery(db: Database, tenant: str, recovery_id: str, probe: Probe) -
     seconds = round(time.perf_counter() - started, 3)
     with db.tx() as tx:
         current = deployment(tx, tenant, lock=True)
-        served = (
-            {route(tx, tenant, f"probe-{i}").bundle_digest for i in range(50)}
-            if (current["available"])
-            else set()
-        )
+        # Checked on the routing state itself, because a closed service refuses route().
+        routing = _routing(tx, tenant)
+        served = {_assign(routing, f"probe-{i}").bundle_digest for i in range(50)}
         routed = served == {recovery["restored_digest"]}
         healthy = not failed and error is None and routed
         report = {
@@ -326,7 +337,20 @@ def verify_recovery(db: Database, tenant: str, recovery_id: str, probe: Probe) -
         ):
             target = "ROLLED_BACK" if healthy else "RECOVERY_FAILED"
             set_candidate_status(tx, tenant, recovery["candidate_id"], target)
+        tx.execute(
+            "UPDATE recoveries SET retry_requested = false WHERE tenant_id = %s "
+            "AND recovery_id = %s",
+            (tenant, recovery_id),
+        )
         if healthy:
+            if (
+                not current["available"]
+                and current["generation"] == recovery["from_generation"] + 1
+            ):
+                tx.execute(
+                    "UPDATE deployments SET available = true WHERE tenant_id = %s", (tenant,)
+                )
+                emit(tx, tenant, "deployment", tenant, "deployment.reopened", current["generation"])
             tx.execute(
                 "UPDATE recoveries SET verified_at = clock_timestamp(), verification = %s "
                 "WHERE tenant_id = %s AND recovery_id = %s",
@@ -337,6 +361,24 @@ def verify_recovery(db: Database, tenant: str, recovery_id: str, probe: Probe) -
             tx.execute("UPDATE deployments SET available = false WHERE tenant_id = %s", (tenant,))
             emit(tx, tenant, "deployment", tenant, "deployment.unavailable", current["generation"])
     return report
+
+
+def retry_recovery(tx: Tx, who: Principal, recovery_id: str) -> dict[str, Any]:
+    """Ask the worker to verify again. The service stays closed until a verification succeeds."""
+    recovery = one(
+        tx, "SELECT * FROM recoveries WHERE tenant_id = %s AND recovery_id = %s FOR UPDATE",
+        who.tenant_id, recovery_id,
+    )  # fmt: skip
+    if recovery is None:
+        raise NotFound("RECOVERY_NOT_FOUND")
+    if recovery["verified_at"] is not None:
+        raise Conflict("RECOVERY_ALREADY_VERIFIED")
+    tx.execute(
+        "UPDATE recoveries SET retry_requested = true WHERE tenant_id = %s AND recovery_id = %s",
+        (who.tenant_id, recovery_id),
+    )
+    audit(tx, who, "release.recovery_retried", recovery_id)
+    return {"recovery_id": recovery_id, "status": "RETRY_REQUESTED"}
 
 
 def watch(tx: Tx, controller: Principal, policy: StagePolicy) -> dict[str, Any] | None:
