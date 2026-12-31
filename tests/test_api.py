@@ -444,6 +444,26 @@ def test_dataset_patch_conflict_and_self_review(client: TestClient, world: World
             tx, author, incident, applied["result"], [item(0)]))  # fmt: skip
 
 
+def test_repeated_login_failures_are_limited(client: TestClient, world: World) -> None:
+    def attempt(login: str, password: str) -> int:
+        body = {"tenant": world.tenant, "login": login, "password": password}
+        return client.post("/v1/session", json=body).status_code
+
+    account = f"reporter-{world.tenant}"
+    assert [attempt(account, "wrong") for _ in range(10)] == [401] * 10
+    assert attempt(account, PASSWORD) == 429
+    # Unknown accounts behave the same, so the limit does not reveal which logins exist.
+    assert [attempt("nobody", "wrong") for _ in range(11)] == [401] * 10 + [429]
+    assert attempt(f"auditor-{world.tenant}", PASSWORD) == 201
+    with psycopg.connect(world.url) as owner:  # the service role may not rewrite this history
+        owner.execute(
+            "UPDATE login_failures SET failed_at = failed_at - interval '16 minutes' "
+            "WHERE tenant_id = %s",
+            (world.tenant,),
+        )
+    assert attempt(account, PASSWORD) == 201
+
+
 def test_every_mutation_needs_session_csrf_and_role(client: TestClient, world: World) -> None:
     assert client.get("/v1/incidents").status_code == 401
     auditor = Session(client, world, "auditor")

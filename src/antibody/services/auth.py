@@ -17,6 +17,8 @@ from antibody.store.db import Tx, one
 
 SESSION_HOURS = 8
 MIN_PASSWORD = 12
+MAX_FAILURES = 10
+FAILURE_WINDOW_MINUTES = 15
 
 _hasher = PasswordHasher(time_cost=2, memory_cost=19456, parallelism=1)
 # Verified when the login is unknown, so response time does not reveal which logins exist.
@@ -25,6 +27,15 @@ _DECOY = _hasher.hash(secrets.token_hex(16))
 
 class Unauthenticated(ServiceError):
     pass
+
+
+class TooManyAttempts(ServiceError):
+    pass
+
+
+def record_failure(tx: Tx, tenant: str, name: str) -> None:
+    """Runs in its own transaction, because the one that refused the login is rolled back."""
+    tx.execute("INSERT INTO login_failures (tenant_id, login) VALUES (%s, %s)", (tenant, name))
 
 
 @dataclass(frozen=True, slots=True)
@@ -61,6 +72,14 @@ def provision(tx: Tx, tenant: str, login: str, password: str, roles: list[str]) 
 
 def login(tx: Tx, tenant: str, name: str, password: str) -> tuple[str, str]:
     """Return a new session token and CSRF token."""
+    recent = one(
+        tx,
+        "SELECT count(*) AS n FROM login_failures WHERE tenant_id = %s AND login = %s "
+        "AND failed_at > now() - make_interval(mins => %s)",
+        tenant, name, FAILURE_WINDOW_MINUTES,
+    )  # fmt: skip
+    if recent is not None and recent["n"] >= MAX_FAILURES:
+        raise TooManyAttempts("TOO_MANY_ATTEMPTS")
     row = one(
         tx,
         "SELECT p.principal_id, p.password_hash, m.roles FROM principals p "

@@ -299,6 +299,8 @@ class Investigator:
             "adapter.safetensors"
         ]
         bundle = parent.model_copy(update={"adapter_path": final, "adapter_sha256": digest})
+        result = {k: report[k] for k in ("steps", "seconds", "trainable_parameters")}
+        result |= {"adapter_sha256": digest, "final_loss": report["losses"][-1]}
 
         def commit(tx: Tx) -> None:
             save_bundle(tx, tenant, bundle)
@@ -308,10 +310,10 @@ class Investigator:
                 "UPDATE train_runs SET bundle_digest = %s WHERE tenant_id = %s "
                 "AND train_run_id = %s", (bundle.digest, tenant, train_run_id),
             )  # fmt: skip
-            job.payload["candidate_id"] = candidate
+            # Known only here, and stored with the job by the same transaction.
+            result["candidate_id"] = candidate
 
-        summary = {k: report[k] for k in ("steps", "seconds", "trainable_parameters")}
-        return {**summary, "adapter_sha256": digest, "final_loss": report["losses"][-1]}, commit
+        return result, commit
 
     def evaluate(self, job: Lease) -> dict[str, Any]:
         """Runs outside ``handlers`` because it needs the evaluator role end to end."""

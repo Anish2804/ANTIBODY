@@ -56,7 +56,7 @@ SSE_LIMIT_PER_TENANT = 10
 
 STATUS = {
     auth.Unauthenticated: 401, errors.NotFound: 404, errors.Conflict: 409, errors.Stale: 412,
-    errors.Invalid: 422, errors.Unavailable: 503,
+    errors.Invalid: 422, errors.Unavailable: 503, auth.TooManyAttempts: 429,
 }  # fmt: skip
 
 
@@ -242,8 +242,14 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         return metrics.render()
 
     @app.post("/v1/session", status_code=201)
-    def login(request: body.Login, response: Response, tx: Db) -> dict[str, str]:
-        token, csrf = auth.login(tx, request.tenant, request.login, request.password)
+    def login(request: body.Login, response: Response, service: Svc) -> dict[str, str]:
+        try:
+            with service.db.tx() as tx:
+                token, csrf = auth.login(tx, request.tenant, request.login, request.password)
+        except auth.Unauthenticated:
+            with service.db.tx() as tx:
+                auth.record_failure(tx, request.tenant, request.login)
+            raise
         response.set_cookie(
             "antibody_session", token, max_age=auth.SESSION_HOURS * 3600, httponly=True,
             secure=secure_cookies, samesite="strict", path="/",
