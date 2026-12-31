@@ -59,6 +59,11 @@
   "bytes": 19357,
   "commit": "5b3a575"
  },
+ "evidence/job-sample.json": {
+  "sha256": "2df98b148c1bfcd4b8e4cc61688c63df1dc64b6586631ae4de908180a96876e6",
+  "bytes": 21792,
+  "commit": "6d53795"
+ },
  "evidence/legacy-audit.json": {
   "sha256": "58cd324f50c53571228cad2c91f9b971e55dc4f060caa4783584d142e6f91583",
   "bytes": 3095,
@@ -78,6 +83,11 @@
   "sha256": "83b8013eb6ef4f4b36ce0cbb82153355663f2d95bdecbae0de1af394fc078f87",
   "bytes": 2910,
   "commit": "ebcb288"
+ },
+ "evidence/near-duplicates.json": {
+  "sha256": "b25dc6f4225edb44403307b59a8143393e0f66d079e9833b915765b177bba82d",
+  "bytes": 367,
+  "commit": "6d53795"
  },
  "evidence/power.json": {
   "sha256": "7c5a0f71496791232d8f9c527b7cde91f2555f72d7dd2d5002bc281c8c310e98",
