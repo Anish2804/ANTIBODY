@@ -82,4 +82,4 @@ targets that were missed.
 [Security](docs/security.md) · [Limitations](docs/limitations.md) ·
 [Dataset](docs/dataset-card.md) · [Model](docs/model-card.md) · [Known issues](docs/issues.md)
 
-No licence has been chosen yet, so all rights are reserved.
+Licensed under [Apache-2.0](LICENSE). Model weights are not included and keep their own licence.

@@ -5,6 +5,7 @@
 .local
 **/node_modules
 **/dist
+**/dist-public
 docs
 evidence
 *.md

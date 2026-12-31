@@ -6,7 +6,9 @@ import { Release } from "./views/Release";
 import { Repair } from "./views/Repair";
 import type { Evidence } from "./types";
 
-const Console = lazy(() => import("./views/Console"));
+// The public site has no service behind it, so it must not show a sign-in form.
+const HAS_CONSOLE = import.meta.env.MODE !== "public";
+const Console = HAS_CONSOLE ? lazy(() => import("./views/Console")) : null;
 
 const STEPS = [
   ["incident", "Wrong answer"],
@@ -18,7 +20,7 @@ const STEPS = [
 const TITLES: Record<string, string> = {
   ...Object.fromEntries(STEPS),
   method: "Method and limits",
-  console: "Operator console",
+  ...(HAS_CONSOLE && { console: "Operator console" }),
 };
 
 const currentView = () => {
@@ -64,7 +66,7 @@ export function App() {
   }, [attempt]);
 
   const body = () => {
-    if (view === "console") return <Console />;
+    if (Console && view === "console") return <Console />;
     if (failed) {
       return (
         <div role="alert" className="notice">
@@ -108,7 +110,7 @@ export function App() {
           <ol>{STEPS.map(([name, label], i) => link(name, label, i + 1))}</ol>
           <ul>
             {link("method", "Method")}
-            {link("console", "Console")}
+            {HAS_CONSOLE && link("console", "Console")}
           </ul>
         </nav>
       </header>

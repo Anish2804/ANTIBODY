@@ -14,5 +14,5 @@ Most packages use MIT, BSD or Apache licences. Those with other conditions:
 | certifi, pathspec, tqdm, hypothesis | MPL-2.0 | Unmodified; hypothesis is used by tests only |
 | SmolLM2-135M-Instruct, all-MiniLM-L6-v2 | Apache-2.0 | Model weights, not redistributed |
 
-The project itself has no licence yet. That is the owner's decision; until then, all rights are
-reserved.
+The project itself uses Apache-2.0, chosen by the owner. The public site also ships the licence texts of
+the libraries in its bundle.
