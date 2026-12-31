@@ -36,14 +36,14 @@ from antibody.store.db import Database, migrate
 from antibody.worker import Worker
 
 DAY = date(2026, 10, 5)
-SHOWN = 120
+TENANT = "study"
 
 
 @contextmanager
-def scratch_database(name: str) -> Iterator[str]:
+def scratch_database(name: str, template: str = "template1") -> Iterator[str]:
     admin = os.environ["ANTIBODY_DATABASE_URL"]
     with psycopg.connect(admin, autocommit=True) as server:
-        server.execute(f'CREATE DATABASE "{name}"')
+        server.execute(f'CREATE DATABASE "{name}" TEMPLATE "{template}"')
         try:
             yield admin.rsplit("/", 1)[0] + "/" + name
         finally:
@@ -78,8 +78,8 @@ def reference(row: Example) -> dict[str, Any]:
 
 
 class Study:
-    def __init__(self, home: Path, seed: int, url: str, model: LocalModel) -> None:
-        self.home, self.seed, self.model = home, seed, model
+    def __init__(self, home: Path, seed: int, url: str, model: LocalModel, plan: ex.Plan) -> None:
+        self.home, self.seed, self.plan = home, seed, plan
         self.artifacts = home / "artifacts"
         self.db = Database(url, "antibody_app", size=4)
         self.evaluator = Database(url, "antibody_evaluator", size=2)
@@ -234,7 +234,7 @@ class Study:
             ).fetchone()
             assert judged is not None
             results = tx.execute(
-                "SELECT suite, baseline, candidate FROM case_results "
+                "SELECT suite, baseline_pass AS baseline, candidate_pass AS candidate FROM case_results "
                 "WHERE tenant_id = %s AND evaluation_id = %s",
                 (tenant, planned["evaluation_id"]),
             ).fetchall()
@@ -260,33 +260,37 @@ class Study:
             "outcome": judged["decision"]["outcome"], "reasons": judged["decision"]["reasons"],
         }  # fmt: skip
 
-    plan: ex.Plan
-
 
 def run_seed(home: Path, plan: ex.Plan, seed: int, arms: list[dict[str, Any]], out: Path) -> None:
     lab = ex.Lab(plan, home)
     lab.train_arm("faulty", seed, read_jsonl(home / "data/train_faulty.jsonl"))
     del lab
-    with scratch_database(f"antibody_pooled_{os.getpid()}") as url:
+    model = LocalModel(home / "artifacts", base_model_dir(), 4)
+    opened = f"antibody_pooled_{os.getpid()}"
+    result: dict[str, Any] = {"seed": seed, "arms": {}}
+    with scratch_database(opened) as url:
         with psycopg.connect(url, row_factory=dict_row) as owner:
             migrate(owner)
-        study = Study(home, seed, url, LocalModel(home / "artifacts", base_model_dir(), 4))
-        study.plan = plan
-        result: dict[str, Any] = {"seed": seed, "arms": {}}
+        study = Study(home, seed, url, model, plan)
         try:
-            for index, arm in enumerate(arms):
-                tenant = f"arm{index}"
-                world = study.open_cases(tenant)
-                result["funnel"] = world["funnel"]
-                learned = world["learned"][:1] if arm["incidents"] == 1 else world["learned"]
-                patch_id, review = study.repair(tenant, learned, arm["shown"], arm["teach"])
-                for method in arm["methods"]:
-                    name = f"{arm['name']}-{method}"
-                    judged = study.train_and_judge(tenant, patch_id, method, world)
-                    result["arms"][name] = review | judged
-                    print(seed, name, json.dumps(result["arms"][name]), flush=True)
+            world = study.open_cases(TENANT)
         finally:
             study.close()
+        result["funnel"] = world["funnel"]
+        # Every arm starts from a copy of the same database: same incidents, same dataset head.
+        for arm in arms:
+            with scratch_database(f"{opened}_{arm['name']}", opened) as copy:
+                study = Study(home, seed, copy, model, plan)
+                try:
+                    learned = world["learned"][: arm["incidents"]]
+                    patch_id, review = study.repair(TENANT, learned, arm["shown"], arm["teach"])
+                    for method in arm["methods"]:
+                        name = f"{arm['name']}-{method}"
+                        judged = study.train_and_judge(TENANT, patch_id, method, world)
+                        result["arms"][name] = review | judged
+                        print(seed, name, json.dumps(result["arms"][name]), flush=True)
+                finally:
+                    study.close()
     ex.write_json(out / f"pooled-{seed}.json", result)
 
 

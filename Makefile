@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) confirm site phase verify soak e2e image app security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) confirm site phase verify soak e2e image app security test-rollout test-service test-alerts report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -31,6 +31,17 @@ migrate: ## Apply pending migrations
 lint: ## Formatting, lint and strict types
 	$(RUN) ruff format --check . && $(RUN) ruff check . && $(RUN) mypy
 	python3 scripts/rtm.py check
+
+reference: ## Regenerate docs/reference.md from the code (needs `up`)
+	$(RUN) python scripts/reference.py
+
+check-evidence: ## Recompute every verdict and checksum; fail if a committed one differs
+	python3 scripts/acceptance.py > /dev/null || true
+	git diff --exit-code --stat -- evidence
+	python3 scripts/check_docs.py
+
+check-reference: ## Fail if docs/reference.md no longer matches the code (needs `up`)
+	$(RUN) python scripts/reference.py --check
 
 # Two independent halves of the suites that need no model. Each creates its own database.
 ROLLOUT := release or rolls_back or recovery or regressi
@@ -88,6 +99,16 @@ confirm: ## Run or resume the confirmation of the anchored repair, then judge it
 
 site: ## Build the public site into web/dist-public (nothing is uploaded)
 	cd web && npm run build:public
+
+demo: ## Show the recorded results on http://127.0.0.1:5302/ (no model, no database)
+	cd web && npm ci --ignore-scripts && npm run build:public
+	python3 -m http.server 5302 --bind 127.0.0.1 --directory web/dist-public
+
+expire: ## Delete unreported answers older than 90 days (DAYS=n)
+	$(RUN) antibody expire --days $(or $(DAYS),90)
+
+scan-image: ## Known vulnerabilities in the system packages of the built image
+	python3 scripts/scan_image.py
 
 track: ## Copy runs and released bundles to the local MLflow store
 	$(RUN) antibody track

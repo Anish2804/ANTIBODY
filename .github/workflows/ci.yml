@@ -17,7 +17,7 @@ jobs:
     timeout-minutes: 15
     services:
       db:
-        image: postgres:17-alpine
+        image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
         env:
           POSTGRES_USER: antibody
           POSTGRES_PASSWORD: ci-only
@@ -35,6 +35,17 @@ jobs:
       - run: uv sync --frozen
       - run: make lint
       - run: make test-fast
+      - run: make check-reference
+
+  evidence:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0 # the index names the commit that last changed each file
+      - run: make check-evidence
 
   web:
     runs-on: ubuntu-24.04

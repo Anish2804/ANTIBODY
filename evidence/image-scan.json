@@ -1,0 +1,940 @@
+{
+ "image": "sha256:d89898df2bec64e45c2f138bc370cfd34e2fe6557e9e28fcc36e1bd647423b83",
+ "system": "Debian:13",
+ "packages": 61,
+ "advisories": 133,
+ "actionable": 0,
+ "found": [
+  {
+   "package": "acl",
+   "version": "2.3.2-2",
+   "id": "DEBIAN-CVE-2026-54369",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "acl",
+   "version": "2.3.2-2",
+   "id": "DEBIAN-CVE-2026-54370",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "apt",
+   "version": "3.0.4",
+   "id": "DEBIAN-CVE-2011-3374",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "attr",
+   "version": "1:2.5.2-3",
+   "id": "DEBIAN-CVE-2026-54371",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "bzip2",
+   "version": "1.0.8-6",
+   "id": "DEBIAN-CVE-2026-42250",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "coreutils",
+   "version": "9.7-3",
+   "id": "DEBIAN-CVE-2017-18018",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "coreutils",
+   "version": "9.7-3",
+   "id": "DEBIAN-CVE-2025-5278",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "coreutils",
+   "version": "9.7-3",
+   "id": "DEBIAN-CVE-2026-56391",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "coreutils",
+   "version": "9.7-3",
+   "id": "DEBIAN-CVE-2026-56392",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "dash",
+   "version": "0.5.12-12",
+   "id": "DEBIAN-CVE-2026-102473",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "dash",
+   "version": "0.5.12-12",
+   "id": "DEBIAN-CVE-2026-102474",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "diffutils",
+   "version": "1:3.10-4",
+   "id": "DEBIAN-CVE-2026-53910",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "dpkg",
+   "version": "1.22.22",
+   "id": "DEBIAN-CVE-2026-91094",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "gcc-14",
+   "version": "14.2.0-19",
+   "id": "DEBIAN-CVE-2026-102010",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "gcc-14",
+   "version": "14.2.0-19",
+   "id": "DEBIAN-CVE-2026-114690",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "gcc-14",
+   "version": "14.2.0-19",
+   "id": "DEBIAN-CVE-2026-114691",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "gcc-14",
+   "version": "14.2.0-19",
+   "id": "DEBIAN-CVE-2026-115455",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "gcc-14",
+   "version": "14.2.0-19",
+   "id": "DEBIAN-CVE-2026-115456",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "gcc-14",
+   "version": "14.2.0-19",
+   "id": "DEBIAN-CVE-2026-125709",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "gcc-14",
+   "version": "14.2.0-19",
+   "id": "DEBIAN-CVE-2026-95619",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2010-4756",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2018-20796",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2019-1010022",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2019-1010023",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2019-1010024",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2019-1010025",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2019-9192",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2026-145112",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2026-146837",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2026-146838",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "glibc",
+   "version": "2.41-12+deb13u6",
+   "id": "DEBIAN-CVE-2026-148716",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "ncurses",
+   "version": "6.5+20250216-2",
+   "id": "DEBIAN-CVE-2025-6141",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "ncurses",
+   "version": "6.5+20250216-2",
+   "id": "DEBIAN-CVE-2025-69720",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-107495",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-120664",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-121481",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-133887",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-136763",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-72896",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "openssl",
+   "version": "3.5.10-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-95690",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "pam",
+   "version": "1.7.0-5",
+   "id": "DEBIAN-CVE-2025-8941",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "pam",
+   "version": "1.7.0-5",
+   "id": "DEBIAN-CVE-2026-137898",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "pam",
+   "version": "1.7.0-5",
+   "id": "DEBIAN-CVE-2026-54411",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2011-4116",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-139841",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-139842",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-139843",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-139845",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-147836",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-147837",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-148636",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-151128",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-151129",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-15534",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-40558",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-82560",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-9538",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "shadow",
+   "version": "1:4.17.5-0+deb13u1",
+   "id": "DEBIAN-CVE-2007-5686",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "shadow",
+   "version": "1:4.17.5-0+deb13u1",
+   "id": "DEBIAN-CVE-2024-56433",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2021-45346",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2025-70873",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119371",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119372",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119373",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119374",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119375",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119376",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119377",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119378",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119379",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119586",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-119591",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-145576",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-145577",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-152923",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-154739",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-154740",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-154741",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-154742",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156327",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156328",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156329",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156330",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156331",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156332",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156333",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156334",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-156335",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159445",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159446",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159447",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159448",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159449",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159450",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159451",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159452",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159453",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159454",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159455",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159456",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159457",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159458",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159459",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159460",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159502",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159503",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-159504",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-161338",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-161339",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-162305",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-162306",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-162307",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-162312",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-162442",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-162672",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-50812",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "sqlite3",
+   "version": "3.46.1-7+deb13u2",
+   "id": "DEBIAN-CVE-2026-50813",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "systemd",
+   "version": "257.13-1~deb13u1",
+   "id": "DEBIAN-CVE-2013-4392",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "systemd",
+   "version": "257.13-1~deb13u1",
+   "id": "DEBIAN-CVE-2023-31437",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "systemd",
+   "version": "257.13-1~deb13u1",
+   "id": "DEBIAN-CVE-2023-31438",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "systemd",
+   "version": "257.13-1~deb13u1",
+   "id": "DEBIAN-CVE-2023-31439",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "systemd",
+   "version": "257.13-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-15059",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "systemd",
+   "version": "257.13-1~deb13u1",
+   "id": "DEBIAN-CVE-2026-16742",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "tar",
+   "version": "1.35+dfsg-3.1",
+   "id": "DEBIAN-CVE-2005-2541",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "tar",
+   "version": "1.35+dfsg-3.1",
+   "id": "DEBIAN-CVE-2026-18477",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "tar",
+   "version": "1.35+dfsg-3.1",
+   "id": "DEBIAN-CVE-2026-18508",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "tar",
+   "version": "1.35+dfsg-3.1",
+   "id": "DEBIAN-CVE-2026-5704",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "util-linux",
+   "version": "2.41.5-0+deb13u1",
+   "id": "DEBIAN-CVE-2022-0563",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "util-linux",
+   "version": "2.41.5-0+deb13u1",
+   "id": "DEBIAN-CVE-2026-3184",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "util-linux",
+   "version": "2.41.5-0+deb13u1",
+   "id": "DEBIAN-CVE-2026-76642",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "util-linux",
+   "version": "2.41.5-0+deb13u1",
+   "id": "DEBIAN-CVE-2026-78408",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "util-linux",
+   "version": "2.41.5-0+deb13u1",
+   "id": "DEBIAN-CVE-2026-78409",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "util-linux",
+   "version": "2.41.5-0+deb13u1",
+   "id": "DEBIAN-CVE-2026-78410",
+   "fixed_in": null,
+   "actionable": false
+  }
+ ]
+}
