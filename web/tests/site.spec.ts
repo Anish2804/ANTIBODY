@@ -15,10 +15,14 @@ for (const view of VIEWS) {
       const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
       expect(scan.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
     }
-    for (const width of [320, 375, 768, 1024, 1440]) {
-      await page.setViewportSize({ width, height: 800 });
-      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-      expect(overflow, `horizontal overflow at ${width}`).toBeLessThanOrEqual(0);
+    // Text spacing from WCAG 1.4.12 also stands in for machines whose system font is wider.
+    for (const spacing of [null, "* { letter-spacing: 0.12em !important; word-spacing: 0.16em !important; }"]) {
+      if (spacing) await page.addStyleTag({ content: spacing });
+      for (const width of [320, 375, 768, 1024, 1440]) {
+        await page.setViewportSize({ width, height: 800 });
+        const overflow = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+        expect(overflow, `horizontal overflow at ${width}${spacing ? " with wide text" : ""}`).toBeLessThanOrEqual(0);
+      }
     }
     expect(problems).toEqual([]);
   });

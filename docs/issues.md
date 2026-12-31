@@ -28,3 +28,5 @@
 | 24 | Fixed | The image build kept a second copy of every package, and repeated builds filled the disk | Package cache disabled; `make doctor` reports Docker's free space |
 | 25 | Fixed | Two release tests failed about once in fifty runs: random cohorts sometimes held fewer than the 20 runs a stage needs | 1,000 requests instead of 600; the gate and the assertions are unchanged |
 | 26 | Fixed | 48 requirements were marked verified although their evidence did not cover every part | Marked partial with the reason; `rtm.py check` refuses a verified row whose target was missed |
+| 27 | Fixed | The first CI run found the Release page 11 px too wide at 320 px; local fonts are narrower and hid it | The table scrolls; the test now also applies WCAG 1.4.12 text spacing |
+| 28 | Fixed | The release policy said benefit is measured on affected cases, but the service uses every hidden case, which is stricter | Comment corrected; the stricter rule stays |
