@@ -1,0 +1,64 @@
+{
+ "starts": [
+  {
+   "ready_seconds": 4.05,
+   "first_answer_seconds": 0.853,
+   "warm_answer_median_seconds": 0.794,
+   "peak_rss_mib": 1230
+  },
+  {
+   "ready_seconds": 3.98,
+   "first_answer_seconds": 0.85,
+   "warm_answer_median_seconds": 0.797,
+   "peak_rss_mib": 1230
+  },
+  {
+   "ready_seconds": 4.04,
+   "first_answer_seconds": 0.842,
+   "warm_answer_median_seconds": 0.804,
+   "peak_rss_mib": 1230
+  },
+  {
+   "ready_seconds": 4.1,
+   "first_answer_seconds": 0.832,
+   "warm_answer_median_seconds": 0.798,
+   "peak_rss_mib": 1230
+  },
+  {
+   "ready_seconds": 4.1,
+   "first_answer_seconds": 0.843,
+   "warm_answer_median_seconds": 0.797,
+   "peak_rss_mib": 1230
+  }
+ ],
+ "summary": {
+  "ready_seconds": {
+   "median": 4.05,
+   "range": [
+    3.98,
+    4.1
+   ]
+  },
+  "first_answer_seconds": {
+   "median": 0.843,
+   "range": [
+    0.832,
+    0.853
+   ]
+  },
+  "warm_answer_median_seconds": {
+   "median": 0.797,
+   "range": [
+    0.794,
+    0.804
+   ]
+  },
+  "peak_rss_mib": {
+   "median": 1230,
+   "range": [
+    1230,
+    1230
+   ]
+  }
+ }
+}

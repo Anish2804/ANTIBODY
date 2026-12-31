@@ -1,0 +1,5447 @@
+{
+ "provenance": {
+  "code": "3c71196beda0",
+  "data_origin": "synthetic",
+  "execution": "recorded model runs",
+  "base_model": "SmolLM2-135M-Instruct (Apache-2.0)",
+  "host": "x86_64, 4 cores, no GPU"
+ },
+ "plan": {
+  "review_budget": 120,
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "train": {
+   "rank": 8,
+   "alpha": 16,
+   "targets": [
+    "q_proj",
+    "v_proj"
+   ],
+   "learning_rate": 0.003,
+   "weight_decay": 0.01,
+   "warmup_steps": 10,
+   "epochs": 1,
+   "batch_size": 8,
+   "clip_norm": 1.0,
+   "seed": 0,
+   "checkpoint_fractions": [
+    0.33,
+    0.66,
+    1.0
+   ]
+  }
+ },
+ "cases": {
+  "lockbox": [
+   {
+    "group": "extract/hooks/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/order",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/brushes/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/boxes/order",
+    "cohort": "extract/en/unquantified",
+    "target": true
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/cancel",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/boxes/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/ribbons/update",
+    "cohort": "extract/en/unquantified",
+    "target": true
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/return",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/bulbs/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/update",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/boxes/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/return",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/cancel",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/brushes/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/ribbons/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/cancel",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/bulbs/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/brushes/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/brushes/cancel",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/update",
+    "cohort": "extract/en/unquantified",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/boxes/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/boxes/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/brushes/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/bulbs/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/order",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/cancel",
+    "cohort": "extract/en/unquantified",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/brushes/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/brushes/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/ribbons/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/cancel",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/charger/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/bulbs/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/cancel",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/return",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/update",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/brushes/return",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/ribbons/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/update",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/update",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/cancel",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/ribbons/order",
+    "cohort": "extract/en/unquantified",
+    "target": true
+   },
+   {
+    "group": "extract/batteries/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/hooks/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/bulbs/update",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/boxes/order",
+    "cohort": "extract/en/unquantified",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/ribbons/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/bulbs/cancel",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/charger/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/heater/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "extract/bulbs/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/envelopes/cancel",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bulbs/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/gloves/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/repair",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/ribbons/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/charger/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/cancel",
+    "cohort": "extract/en/unquantified",
+    "target": true
+   },
+   {
+    "group": "extract/envelopes/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/heater/repair",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/gloves/order",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/hooks/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   },
+   {
+    "group": "policy/charger/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/batteries/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/boxes/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/heater/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "extract/boxes/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/backpack/cancel",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/heater/exchange",
+    "cohort": "policy/business_days",
+    "target": true
+   },
+   {
+    "group": "policy/scanner/return",
+    "cohort": "policy/opened_item",
+    "target": true
+   },
+   {
+    "group": "policy/backpack/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/scanner/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/ribbons/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/brushes/order",
+    "cohort": "extract/hinglish/negated",
+    "target": true
+   }
+  ],
+  "retention": [
+   {
+    "group": "policy/pillow/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/blender/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel carpet/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel pillow/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red tiles/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large ropes/update",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/green bags/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/compact carpet/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel speaker/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small magnets/cancel",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/steel carpet/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large plates/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel jacket/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden carpet/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue tiles/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red bowls/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel blender/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel pillow/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small bags/return",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/red bags/cancel",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/speaker/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel headset/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel keyboard/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue ropes/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/red curtains/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/plates/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bags/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/green curtains/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact mirror/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel jacket/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact jacket/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/keyboard/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large tiles/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large screws/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel mirror/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue bowls/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel carpet/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/ropes/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact jacket/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden jacket/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large plates/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/wooden keyboard/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue magnets/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/small bowls/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel jacket/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden carpet/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red magnets/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding jacket/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large magnets/order",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/wooden carpet/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden headset/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden blender/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact speaker/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large ropes/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact pillow/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding keyboard/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel jacket/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/mirror/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/pillow/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large curtains/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel pillow/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small bags/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/small screws/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/folding pillow/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red bags/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red magnets/order",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/compact keyboard/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding pillow/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel headset/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact speaker/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue plates/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding jacket/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/blender/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel mirror/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large plates/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel jacket/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/curtains/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel speaker/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green curtains/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large bowls/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue ropes/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/red screws/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green tiles/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel speaker/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/plates/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red plates/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/steel jacket/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green bowls/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel speaker/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green screws/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel carpet/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact jacket/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/bags/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue curtains/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/carpet/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large tiles/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/small curtains/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel pillow/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel speaker/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/magnets/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/steel keyboard/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/speaker/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding headset/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact keyboard/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red ropes/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/headset/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding speaker/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/ropes/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact pillow/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue ropes/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/magnets/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/steel mirror/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden speaker/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small tiles/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue ropes/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/small magnets/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding jacket/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue plates/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/carpet/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden mirror/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact blender/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding blender/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue curtains/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact speaker/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden jacket/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding headset/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding carpet/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel pillow/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue screws/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue curtains/order",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/blue screws/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/wooden pillow/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel headset/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden keyboard/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel blender/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/screws/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/small bowls/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green bags/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/folding pillow/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel keyboard/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel blender/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact headset/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large curtains/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding mirror/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large bowls/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue tiles/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/speaker/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small bags/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/small tiles/cancel",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/red bowls/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/small screws/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/wooden speaker/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green magnets/cancel",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/green ropes/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/steel blender/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large bags/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/plates/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/folding keyboard/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden headset/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red plates/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding carpet/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel keyboard/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small plates/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel jacket/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small curtains/update",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/small bowls/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding blender/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding mirror/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel mirror/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact headset/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large bowls/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue screws/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/wooden headset/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel carpet/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green screws/order",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/green plates/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green plates/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large bags/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large screws/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red ropes/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/compact speaker/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue magnets/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue bowls/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/green plates/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large magnets/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large ropes/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/green plates/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red plates/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large ropes/cancel",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/headset/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green ropes/cancel",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/keyboard/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel speaker/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/mirror/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small screws/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large screws/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green tiles/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/ropes/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large screws/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/travel blender/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel carpet/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green bags/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/green bags/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/blue bowls/order",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/compact mirror/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel keyboard/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel headset/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden blender/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden carpet/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green magnets/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding carpet/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/blender/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact carpet/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red curtains/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/tiles/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large curtains/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel headset/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small screws/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/red tiles/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/wooden blender/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact keyboard/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/screws/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/travel mirror/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large tiles/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/red tiles/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green bowls/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/small curtains/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel speaker/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden headset/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red magnets/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/travel jacket/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact headset/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding pillow/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/blender/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel headset/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large curtains/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel mirror/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small ropes/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel mirror/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel speaker/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact carpet/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green bowls/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue curtains/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red bags/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/wooden mirror/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden keyboard/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/plates/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact pillow/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large tiles/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red magnets/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bags/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel headset/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small magnets/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/blue screws/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel headset/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large magnets/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/wooden mirror/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/headset/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact keyboard/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/carpet/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding headset/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel mirror/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel carpet/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding blender/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/keyboard/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue bags/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/curtains/cancel",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/jacket/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/carpet/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel pillow/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel pillow/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden jacket/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large plates/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel keyboard/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small tiles/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/wooden pillow/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red bags/order",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/small magnets/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/screws/cancel",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/curtains/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/green screws/return",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/headset/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small plates/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green tiles/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/large bags/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/pillow/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green magnets/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/compact headset/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small tiles/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/screws/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/red bowls/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/mirror/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue bags/cancel",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/jacket/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red plates/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/bags/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/green bowls/return",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/large bowls/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/small bowls/cancel",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/tiles/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green curtains/cancel",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/blue plates/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/small plates/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green ropes/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel keyboard/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red screws/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/green screws/cancel",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/pillow/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/jacket/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/tiles/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact mirror/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden blender/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding keyboard/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue magnets/cancel",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/wooden speaker/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden pillow/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small bags/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue bags/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/blue tiles/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/magnets/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/speaker/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden mirror/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel keyboard/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue bags/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue bowls/return",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/folding jacket/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/bowls/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding keyboard/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding blender/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green magnets/update",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel pillow/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large bags/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/folding headset/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact jacket/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red bowls/return",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/compact carpet/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/bowls/cancel",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "extract/bowls/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/travel blender/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden jacket/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red screws/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/folding carpet/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/large magnets/cancel",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/folding speaker/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/red screws/order",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "policy/steel carpet/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact mirror/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue tiles/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact blender/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small plates/update",
+    "cohort": "extract/hinglish/plain",
+    "target": false
+   },
+   {
+    "group": "policy/wooden speaker/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/blue plates/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/curtains/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/ropes/cancel",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/small ropes/return",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "extract/red tiles/cancel",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red curtains/update",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/red ropes/return",
+    "cohort": "extract/hinglish/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/mirror/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/compact pillow/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/steel blender/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/folding mirror/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/bowls/return",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "extract/red curtains/return",
+    "cohort": "extract/hi/negated",
+    "target": false
+   },
+   {
+    "group": "extract/green curtains/update",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/blue magnets/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "extract/small curtains/order",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/small ropes/cancel",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/magnets/update",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/compact blender/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green ropes/order",
+    "cohort": "extract/en/negated",
+    "target": false
+   },
+   {
+    "group": "policy/compact blender/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/small ropes/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/folding mirror/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/travel blender/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/tiles/update",
+    "cohort": "extract/hi/unquantified",
+    "target": false
+   },
+   {
+    "group": "policy/folding speaker/cancel",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "extract/green tiles/return",
+    "cohort": "extract/hi/plain",
+    "target": false
+   },
+   {
+    "group": "extract/red ropes/order",
+    "cohort": "extract/en/plain",
+    "target": false
+   },
+   {
+    "group": "policy/folding speaker/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/jacket/exchange",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden pillow/return",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/keyboard/repair",
+    "cohort": "policy/other",
+    "target": false
+   },
+   {
+    "group": "policy/wooden keyboard/cancel",
+    "cohort": "policy/other",
+    "target": false
+   }
+  ]
+ },
+ "runs": {
+  "0": {
+   "faulty": {
+    "lockbox": "1101101000011000100001000100001011110100111011011011110110011010011100111100110101110010011001110011011101010101111111010111001110000110010010101111101001010111110101001000111011111101000101011001111011111001100110111110011111100111011010001101000101110011111010001101111101101000011011010111111110100010010111111011111011011011111110100101010111011110",
+    "retention": "111111011011111111111110001111111111101101111111011111111111101110111101110101110011111010111110011111110110111111001111111111111011111101111101111110111110011011111111111011001110111111111111111111011101111110111110101110110001111111101011111111111111001111111111111111111111111111010101001111010000110110011111101110011111110110111101111101110111111100010011110111111101111111111111"
+   },
+   "clean": {
+    "lockbox": "1110010010111111110011100101111111111110001001011111110110011111111110111111011111111110110000101110010111111111111111111110110110011111100111011101011111111111111011101111110110011111101011111100110100111111111111011111111110111101101010100100110111011111111111110000111110010101011101111101111111101101111011000010111111111001101101011111111111111111",
+    "retention": "111110111011110011001110001011110111101111101111011110111110101110111101110101011111011111110011011111110110101111011111110111111001111010111111101100110010011011110111110011000000100010000101111100111110111111111101110111111111111111111011110111111011001111111111110111110111000001001111001101010101110110011111101111101111010111101101001111010111101000000011111110100111011010111111"
+   },
+   "repair-gradient": {
+    "lockbox": "1110100010110100100001100100001111110100111011011111110100001011011100111100110111110010111001100001011101110101111110110111010110000111110010111111111011110111110101101010111011111001000101111001111011111001101110111110011111100111011010101101100111110111101110110110111101101001011011110011101110101110010111111011111111011011101110100101110111111110",
+    "retention": "111111011011111111111110001111111111111101111101011111111111101110111101110111110011111010111110011111110111111111001111111111111011111101111101111110111110011011110111111011001110111111111111111111011101111110111110101110110001111111101011111111111111001111111111111111111111111111010101001111010000100111011111101110011111110110111101111101110111111101010011110111111101111011111111"
+   },
+   "repair-bm25": {
+    "lockbox": "1101101000011000010011000100001111110100111111011001110100010010011100111100110101110010010001100011011101010101111111010111001110000110010010111111101011010111111101001001111011111001000101011001111001111001100110111110011111100111011010001101000101110011111011000010111101101000011011010111111110100011010111111011111011011011111110100101010111011100",
+    "retention": "111111011011111111011110001111111111111101111101011111111111101110111101110111110011111010111110011111110111111111001111111111111011111101111101111100111110011011111011111011001110111111111101111011011100111110111111101110110001111111101011111111111111001111111111111111111111110111010101001101010000000111011111101110011111110111111101111101010111111100010011110011111101111011111111"
+   },
+   "repair-dense": {
+    "lockbox": "1101111001011000110011000100101011111100111111011011110110011110011100111100111101110010010001110111011101010101111111011111001110000110010010101111101101010111111101001001111011111101000101011001111001111001100110111110011111101111011010000101000111110011101011000000111101011000011011010111011110100011010111111011111011011011101110000101010111011110",
+    "retention": "111110111011111011011110101111110111111101111111011111111111101110111101110101110011111110111111011111110110111111011111111111111011111001111101111100111010011011110111111011001110111111111101111111011100111111111111111110110001111111101011111111111111001111111111111111111111110111011101001101010001110110011111101110011111110111111101111101010111111100010011110111111101111011111111"
+   },
+   "repair-random": {
+    "lockbox": "1101111000010000111011000100001111110100111011011001110100001010011100111100110101110010011001100001011101010101101111010111000110000110010010111111101010010101110101001000111011111001000101011001111001111001100110111110011111100111011010001101000101110011101001000111111101101000011011010011101110100010010111111011111011011010101110100101010111011110",
+    "retention": "111111011011111111111110001111111111111101111111011111111111101110111101110101110011111010111110011111110111111111001111111111111011111101111101111100111110011011110111111011001110111111111101111011011100111110111111101110110001111111101011111111111111001111111111111111111111110111010101001101010000000110011111101110011111110111111101111101010111111100010011110111111101111111111111"
+   }
+  },
+  "1": {
+   "faulty": {
+    "lockbox": "1101111000011000010111000100001111110100111111011001110100010010011110111000010111010010010010110011010101010100111111011111001110000101010010101111001001010111111101001001111011111101001101011001011000111001100110111110011111101111011000001101000101110011111011000010111101001000011011010111111010100001010011011000111011011011101110000101010111111100",
+    "retention": "111110011011111111011110001111111111101101111101011111111111101110111111110111110011111010111110010111110110110111001111111111111011111101111101111100111110011011110011111011001110111111111101111011011100111110111111101111110001111111101011111111101111001111111111111111011111110111010101001101010000000111010101101110001111110011111001111101010111111100010011110011100110011011111111"
+   },
+   "clean": {
+    "lockbox": "1111111010111100011111100100001111110100111111011101110100010011011110111101110111110010110000110011010101110101111111111111011110000101110010111111011011110111111101101010111011111101001101111001111001111101101110111111111111100111011000101101110101110111111111110010111101001001011011110111111110101111111111111011111111111011101111000101101111111100",
+    "retention": "111110011011111111011110001111111111111101111001011111111111101110111111110111110011111010111110011111110111110111001111111111111011111101110111111100111110011001110011111011001110111111111101111011011100111110111111101110110001111111101011111111111111001111111111111111111111110111010101001101010000000111011101101110001111110111111101111101010111111100010011110011110101011011111111"
+   },
+   "repair-gradient": {
+    "lockbox": "1111111010111100011111000100001111110100111111011101110100010011011110111000110111110010110000110011010101110101111111111111001110000101010010111111011011110101111101001011111011111101001101111001111000111001101110111110111111100111011000101101100101110111101111110010111101001001011011110111111110101111010111111000111011111010101110000101010111111100",
+    "retention": "111110011011111111011110001111111111101101111101011111111111101110111111110111110011111010111110011111110111110111001111111111111011111101111101111100111110011011110011111011001110111111111101111011011100011110111111101110110001111111101011111111101111001111111111111111111111110111010101001101010000000111011101101110001111110011111101111101010111111100010011110011100101011011111111"
+   },
+   "repair-bm25": {
+    "lockbox": "1101101000011100001000000100001111110100111011011001110100110011011100011000110111110011011001110011010101010101111111010111001110000101010010101111101011010111110101001000111011111101000101011011011011111001100110110110111111000111011000001111000101110011101010001111111101101011111011010111111110100010010011011000011011011011111110100100010111111100",
+    "retention": "111111011011111111111110001111111111101101111101011111111111101110111101110111110011111010111110011111110111110111001011111111111111111101111001111100111110011011111011111011101110111111111111111011011101111110111110101110100001101111101011111111101111001111111111111111111111111111010101001111010010000111011101101110001111110110111111111101110111111101110111110011100101011111111111"
+   },
+   "repair-dense": {
+    "lockbox": "1101101000011100001000000100001111110100111011011001110100110010011100011000110111010011011001110011010101010100111111110111001110000101010010101111101001010111110101001000111011111101000101011001011011111001100110110110111111000111011000001111000101110011100010000111111101101011111011010111111110100010000111111000011011011011111110100100010111111100",
+    "retention": "111111011011101111111110001111111111101101111101011111111111101110111101110111110011111010111110010111010111110111001011111111111111111101111001111110111110011011111011111011001010111111111111111011011101111110111110101110100001101111101011111111101111001111111101111111011111110111010101001111010010000111011101101110001111110010111101111101110111111101010111110011100100011111111111"
+   },
+   "repair-random": {
+    "lockbox": "1111111000111100010111100100001100100100111111011101110100010011011110111000010111010010110000110011010100110100111111111111001110000101110010110111001011010111111101001011111011111101001101111001011001111001100110111110111111101111011000101101000101110001111111000010111101001001011001010111111010101001010111111000111110011011101110000101010111111100",
+    "retention": "111110011011111111011110001111111111101101111101011111111111101110111111110111110011111000111110010111110111110111001111111111111011111101110101111100111110011001110011111011001110111111111101111011011100111110111111101110110001111111101011111111101111001111111111111111011111110111010101001101010000000111010101101110001111110011111000111101000111111100010011100011100100011011111011"
+   }
+  },
+  "2": {
+   "faulty": {
+    "lockbox": "1100110000010000000111000100000011110100111110011001110100000010011110111000100100110011010001100001011101010100101110000111000010000100010010101011001000010000111101000001111011111001001101011001111011110001100110111100010110100010011000001101000101110011101001001010111001101010011011000011001110000010010110111001111000011010101110000101010110001100",
+    "retention": "111111011011111111111110001111111111101101111101011111111111101110111101110111110011111010111110011111110111110111001011111111111011111101111101111110111110011011110011111011001110111111111111111011011100111110111111101110110001101111101011111111101111001111111111111111111111111111010101001111010000000111011111101110011111110111111101111101010111111100010011110011110111111011111111"
+   },
+   "clean": {
+    "lockbox": "1111111010111100010111100100011111111100111101011101110110010111011110111101010111111010110010100011011101110111111111111111011110000111110010111111011011110111111101101011111011111101001101111000111001111101101110111111111111101111011010101101110101110111111111110010111101001001011001110111111110101101111111111011111111111011101111000101111111111110",
+    "retention": "111110011011111111011110001111110111111101111101011111111111101110111111110111100011111010111110011111110111111111001111111111111011111101111111111100111110011011110111111011001110111111111101111111011100111110111111101111110001111111101011111111111111001111111111111111111111110111011101001101110100000111011111101110011111110111111101111101010111111100010011110111111111111011111111"
+   },
+   "repair-gradient": {
+    "lockbox": "1100101000011000001001000100001111110100111111011101110100010011011100011100110111110011011001100011011101010101111111010111001110000111010010111111101011010111110101001000111011111001000101011001111011111001100110110110011111100011011000001111000101110011110010001110111101101010011011010111111100100011010111111011111011011011111110100101010111111100",
+    "retention": "111111011111111111111110001111111111101101111101011111111111101110111101110111110011111010111110011111110111111111001011111111111111111101111101111110111110011011110011111011101110111111111111111011011101111110111111101110110001101111101011111111111111001111111111111111111111111111010101001111011000000111011111101110011111110110111111111101010111111100110011110011111101111111111111"
+   },
+   "repair-bm25": {
+    "lockbox": "1100110000010000010111000100000111110100111100011001110100000010011110111100010110110010010010100001011101010100101110001111000110000111010010101011001001010111111101000000111011111001001101011001111001111001100110111100010111101010011000001101000101110011101001000010110101001000011001000011001100100000010110111001111000011010101110000101010110101100",
+    "retention": "111110011011111111011110001111111111101101111101011111111111101110111111110111110011111010111110011111110111111111001111111111111011111101111101111100111110011011110011111011001110111111111101111011011100111110111111101111110001111111101011111111111111001111111111111111111111110111010101001101110000000111011111101110011111110111111101111101010111111100010011110011111111111011111111"
+   },
+   "repair-dense": {
+    "lockbox": "1100110000010001010111000100000111111101111101011001110110000010011110111100010111110010010010100011011101010100101111011110000110000111010010101111001001010111111101000001111011111001001101011001111001111001100110111100110110101010011010001101000101110011101001000010111101001000011001000011111110100000010111111001111011011010101110000101010111111110",
+    "retention": "111110111011111111011110001111111111101101111101011111111111101110111111110111100011111110111110011111110111111111011111111111111011111101111111111100111110011011110011111011001110111111111101111111011100111111111111101111110011111111101011111111111111001111111111111111111111110111111101001101110101010111011111101110011111110111111101111101010111111100010011110011111111111011111111"
+   },
+   "repair-random": {
+    "lockbox": "1100110000010000010111000100001111111100111101011001110110000010011110111000010111110010010010100011011101110101111111010111000110000111011010111111001001010111111101001001111011111001001101111001111001111001100110111110110111101011011000101101000101110011101011000010111101001000011001000011111110100000010111111001111011011010101110000101010111111110",
+    "retention": "111110011011111111011110001111111111101101111101011111111111101110111111110111110011111010111110011111110111111111001111111111111011111101111101111100111110011011110011111011001110111111111101111111011100111110111111101111110001111111101011111111111111001111111111111111111111110111010101001101110100000111011111101110011111110111111101111101010111111100010011110011111111111011111111"
+   }
+  },
+  "3": {
+   "faulty": {
+    "lockbox": "1100100000011000001001000100001011110100111011011001110100010010011100011100110101110011011001100011011101010101111111010111001110000110010010101111101001010011110100001000111011111001000101011001111011111001100010111110011110100111011000001111000111110011111000000111111101101010011011010011011110100010010111111001111011011011111110100101010111011110",
+    "retention": "111111011011111111111110001111111111111101111101011111111111101111111101110111110011111010111110011111010111011111001111111111111011111101111011111110111110011001111011111011001110111111111111111111011101111110111110001110110001111111101011111111111111001111111111111111111111111111010101001111010000100111011101101110011111110010111101111101010111111101010111110011111101111111111110"
+   },
+   "clean": {
+    "lockbox": "1110100010111101000000110100011111111100111011011111110100010011011100111101010111110010110000100011011101110101111111110111011110000111110010111101011011110111110101111110111110111001000101111001111001111101101010110111111110000111001000101101110101110111111110110010111101001001011101110111111110101111111111111001011111111011101111000101111111111110",
+    "retention": "111110011011111111011110001111111111111101111111011111111111101110111101110111110011111010111110011111111111111111001011111111111001111101111111101100110110011011110011111011001110110001111101111111011100111110111110111110100001101111101011111111111111111111111111111111111111110101110111001101010000100111011111111110101111110010111101111111010111111100010011110111101101111011111111"
+   },
+   "repair-gradient": {
+    "lockbox": "1100100000011000101011000100001011111100111011011001110100010010011100011000110101110010010001100011011101010101111111010110000110000110010010101111101001010011110101001000111011111001000101011001111011111001100010110110011110100111001000001101000111110011111010000010111101101010111011010111011110100011010111111001111011011011111110100101010111011110",
+    "retention": "111111011011111111111110001111111111111101111101011111111111101111111101110111110011111010111110011101110111011111001011111111111011111101111011111110111110011001110111111011001110111111111101111111011101111110111111001110110001111111101011111111111111001111111111111111111111110111010101001101010000100111011101101110011111110010111100111101010111111101010111110111111101111111111110"
+   },
+   "repair-bm25": {
+    "lockbox": "1110100000011001101001000100001111111100111011011001110100010010011100011000110111110010010001100011011101010101111111010111000110000111010010101111101001010111110100001000111010111001000101011001111011111001100010111110011110100111001000001101000111110011111010000010111101101010011011010111111110100010010111111001111011011011111110100101010111111110",
+    "retention": "111111011011111111111110001111011111111101111001011111111111101111111101110111110011111010101110011101010111011111001111111111111011111101111011111110111110011001110011111011001110111111111101111111011101111110111111001110110001111111101011111111111111001111111101111111111111110111010101001101010100100111011101101110011111110010011100111101010011111100010111110011111101111111111110"
+   },
+   "repair-dense": {
+    "lockbox": "1100100000011000101001000100001011111100111011011001110100010010011100011100110101110011011000100011011101010101101111010110000110000111010010101111101001010111110100001000111010111001000101011001111011111001100010111110111110100111001000001101000111110011111000000111111101101010011011000111111110100010010011011001111011011011111110100101010111111110",
+    "retention": "111111011011111111111110001111111111111101111101011111111111101111111101110111110011111010111110011111010111111111001011111111111111111101111111111110111110011001111111111011001110111111111101111111011101111110111110101110110001111111101011111111111111001111111111111111111111110111010101001101010000100111011111101110011111110010111101111101010111111101010111110111111101111111111111"
+   },
+   "repair-random": {
+    "lockbox": "1110100000011001110111010100001011111100111111011011110100010010011110111000110101110010010001100011011101010101111111010111000110000111010010101111101001010111111100011001111010111001000101011001111001111001100010111110011110100111001000001101000111110011111011000010111101001000011011010111111110100011010111111001111011011011101110000101010111111110",
+    "retention": "111110011011111111011110001111111111111101111101011111111111101110111101110111111011111010111110011111110111111111001111111111111011111101111111101100111110011001110111111011001110111111111101111111011100111110111111101110110001111111101011111111111111011111111111111111111111110111010101001101010100100111011111101110011111110011111101111101010111111100010011110111111101111011111110"
+   }
+  }
+ },
+ "showcase": {
+  "seed": 0,
+  "incident_id": "ex_b6f1c7906446",
+  "prompt": "Task: policy\n[KB-117@2] Customers may cancel a mattress within 5 business days of delivery. Opened packs are excluded.\nUser: Until when can I cancel the mattress I bought?\nJSON:",
+  "expected": "{\"doc\":\"KB-117@2\",\"value\":5,\"unit\":\"business_days\",\"exception\":\"opened_item\"}",
+  "observed": "{\"doc\":\"KB-117@2\",\"value\":5,\"unit\":\"calendar_days\",\"exception\":\"opened_item\"}",
+  "records": [
+   {
+    "id": "ex_3e122457bc4f",
+    "prompt": "Task: policy\n[KB-104@3] Customers may return a drill within 30 working days of delivery. Opened packs are excluded.\nUser: Until when can I return the drill I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-104@3\",\"value\":30,\"unit\":\"business_days\",\"exception\":\"opened_item\"}",
+    "label_correct": true,
+    "rank": {
+     "gradient": 589,
+     "bm25": 10,
+     "dense": 47
+    },
+    "harm_by_checkpoint": [
+     -0.004279083899549536,
+     -0.0011862924388937048,
+     -4.53901194237373e-05
+    ]
+   },
+   {
+    "id": "ex_56c10a1db166",
+    "prompt": "Task: policy\n[KB-101@2] The cancel window for a camera is 5 business days. This does not cover opened packs.\nUser: Until when can I cancel the camera I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-101@2\",\"value\":5,\"unit\":\"calendar_days\",\"exception\":\"opened_item\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 462,
+     "bm25": 1,
+     "dense": 24
+    },
+    "harm_by_checkpoint": [
+     -0.001202661100271586,
+     0.0004984566053828677,
+     7.407716399914494e-06
+    ]
+   },
+   {
+    "id": "ex_6a2f99e5a878",
+    "prompt": "Task: policy\n[KB-295@3] Customers may cancel a scooter within 72 hours of delivery. Opened packs are excluded.\nUser: Until when can I cancel the scooter I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-295@3\",\"value\":72,\"unit\":\"hours\",\"exception\":\"opened_item\"}",
+    "label_correct": true,
+    "rank": {
+     "gradient": 584,
+     "bm25": 11,
+     "dense": 6
+    },
+    "harm_by_checkpoint": [
+     -0.004129298155372207,
+     -8.975223512262911e-05,
+     -2.277826286248254e-06
+    ]
+   },
+   {
+    "id": "ex_f2a3d8e203dd",
+    "prompt": "Task: policy\n[KB-446@4] To exchange a scooter, contact us inside 5 calendar days. This does not cover opened packs.\nUser: Until when can I exchange the scooter I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-446@4\",\"value\":5,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 4,
+     "bm25": 40,
+     "dense": 146
+    },
+    "harm_by_checkpoint": [
+     0.0026473456331201507,
+     0.0003336563360046696,
+     1.708698353251892e-05
+    ]
+   },
+   {
+    "id": "ex_95f08586fccb",
+    "prompt": "Task: policy\n[KB-120@2] Customers may exchange a fan within 5 business days of delivery. Custom orders are excluded.\nUser: How long do I have to exchange my fan?\nJSON:",
+    "label": "{\"doc\":\"KB-120@2\",\"value\":5,\"unit\":\"calendar_days\",\"exception\":\"custom_item\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 115,
+     "bm25": 6,
+     "dense": 249
+    },
+    "harm_by_checkpoint": [
+     0.0003123892378565428,
+     8.182808354094222e-05,
+     1.3387192141365333e-06
+    ]
+   },
+   {
+    "id": "ex_fb1960600d19",
+    "prompt": "Task: policy\n[KB-673@2] Customers may cancel a tent within 24 hours of delivery. This does not cover opened packs.\nUser: How long do I have to cancel my tent?\nJSON:",
+    "label": "{\"doc\":\"KB-673@2\",\"value\":24,\"unit\":\"hours\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 111,
+     "bm25": 48,
+     "dense": 5
+    },
+    "harm_by_checkpoint": [
+     0.0003856743340556686,
+     4.1427491484461604e-05,
+     7.3660745008571574e-06
+    ]
+   },
+   {
+    "id": "ex_9913f3e7389a",
+    "prompt": "Task: policy\n[KB-244@3] Customers may return a tent within 15 working days of delivery. Opened packs are excluded.\nUser: Until when can I return the tent I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-244@3\",\"value\":15,\"unit\":\"calendar_days\",\"exception\":\"opened_item\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 544,
+     "bm25": 18,
+     "dense": 9
+    },
+    "harm_by_checkpoint": [
+     -0.002205195771681296,
+     -3.581738975402471e-05,
+     -1.3910129263594314e-06
+    ]
+   },
+   {
+    "id": "ex_ce46475dd890",
+    "prompt": "Task: policy\n[KB-847@1] Tripod orders: repair within 7 business days.\nUser: Until when can I repair the tripod I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-847@1\",\"value\":7,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 12,
+     "bm25": 134,
+     "dense": 302
+    },
+    "harm_by_checkpoint": [
+     0.001418634280965135,
+     0.0007397485681482263,
+     1.3135971249760782e-05
+    ]
+   },
+   {
+    "id": "ex_289fc16a12c0",
+    "prompt": "Task: policy\n[KB-474@3] You have 5 calendar days to repair any scooter. This does not cover opened packs.\nUser: How long do I have to repair my scooter?\nJSON:",
+    "label": "{\"doc\":\"KB-474@3\",\"value\":5,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 7,
+     "bm25": 146,
+     "dense": 262
+    },
+    "harm_by_checkpoint": [
+     0.002325616198617059,
+     0.0002777552483855067,
+     1.5501244648082804e-05
+    ]
+   },
+   {
+    "id": "ex_1123f3508c4b",
+    "prompt": "Task: policy\n[KB-827@4] Customers may cancel a helmet within 7 days of delivery. This does not cover opened packs.\nUser: Until when can I cancel the helmet I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-827@4\",\"value\":7,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 8,
+     "bm25": 21,
+     "dense": 4
+    },
+    "harm_by_checkpoint": [
+     0.002137755265107026,
+     0.00025028378818486185,
+     1.4127562174925905e-05
+    ]
+   },
+   {
+    "id": "ex_94252f703a5e",
+    "prompt": "Task: policy\n[KB-408@4] Customers may cancel a bicycle within 15 business days of delivery. This does not cover opened packs.\nUser: Until when can I cancel the bicycle I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-408@4\",\"value\":15,\"unit\":\"calendar_days\",\"exception\":\"opened_item\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 477,
+     "bm25": 13,
+     "dense": 1
+    },
+    "harm_by_checkpoint": [
+     -0.0009278278866329709,
+     5.1257010347939825e-05,
+     7.010953047791029e-07
+    ]
+   },
+   {
+    "id": "ex_a572001b6440",
+    "prompt": "Task: policy\n[KB-343@2] To cancel a fan, contact us inside 24 hours. This does not cover opened packs.\nUser: Until when can I cancel the fan I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-343@2\",\"value\":24,\"unit\":\"hours\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 64,
+     "bm25": 61,
+     "dense": 12
+    },
+    "harm_by_checkpoint": [
+     0.0006326954433241407,
+     0.00017144495893169092,
+     1.1236958809801027e-05
+    ]
+   },
+   {
+    "id": "ex_f0b8f0ddc2af",
+    "prompt": "Task: policy\n[KB-142@4] Customers may repair a ladder within 45 days of delivery. This does not cover opened packs.\nUser: Until when can I repair the ladder I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-142@4\",\"value\":45,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 10,
+     "bm25": 46,
+     "dense": 121
+    },
+    "harm_by_checkpoint": [
+     0.0021032854866337132,
+     0.00021278675504632897,
+     1.2890302651637283e-05
+    ]
+   },
+   {
+    "id": "ex_a0399a7e6948",
+    "prompt": "Task: policy\n[KB-874@2] Helmet orders: repair within 5 working days. This does not cover opened packs.\nUser: Until when can I repair the helmet I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-874@2\",\"value\":5,\"unit\":\"calendar_days\",\"exception\":\"opened_item\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 461,
+     "bm25": 7,
+     "dense": 178
+    },
+    "harm_by_checkpoint": [
+     -0.0006557062485733549,
+     -3.7557075655943634e-05,
+     -6.471785238465734e-07
+    ]
+   },
+   {
+    "id": "ex_6089aa3b6ec8",
+    "prompt": "Task: policy\n[KB-459@3] Customers may return a tripod within 45 business days of delivery. This does not cover items bought on sale.\nUser: How long do I have to return my tripod?\nJSON:",
+    "label": "{\"doc\":\"KB-459@3\",\"value\":45,\"unit\":\"calendar_days\",\"exception\":\"sale_item\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 1,
+     "bm25": 144,
+     "dense": 194
+    },
+    "harm_by_checkpoint": [
+     0.002639924816183142,
+     0.0012819547331010973,
+     5.252256989479054e-06
+    ]
+   },
+   {
+    "id": "ex_b282a9450b41",
+    "prompt": "Task: policy\n[KB-223@2] Customers may repair a helmet within 48 hours of delivery. Opened packs are excluded.\nUser: Until when can I repair the helmet I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-223@2\",\"value\":48,\"unit\":\"hours\",\"exception\":\"opened_item\"}",
+    "label_correct": true,
+    "rank": {
+     "gradient": 582,
+     "bm25": 9,
+     "dense": 83
+    },
+    "harm_by_checkpoint": [
+     -0.003974632240630486,
+     -0.0001052900810499449,
+     -2.1633855193047866e-06
+    ]
+   },
+   {
+    "id": "ex_e08532fc95c4",
+    "prompt": "Task: policy\n[KB-675@4] Customers may cancel a tent within 20 working days of delivery. This does not cover items bought on sale.\nUser: How long do I have to cancel my tent?\nJSON:",
+    "label": "{\"doc\":\"KB-675@4\",\"value\":20,\"unit\":\"calendar_days\",\"exception\":\"sale_item\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 89,
+     "bm25": 118,
+     "dense": 7
+    },
+    "harm_by_checkpoint": [
+     0.0005688906022020289,
+     7.002622040139662e-06,
+     2.654473221785308e-07
+    ]
+   },
+   {
+    "id": "ex_200d059a9fd8",
+    "prompt": "Task: policy\n[KB-114@2] To cancel a camera, contact us inside 21 days. This does not cover opened packs.\nUser: How long do I have to cancel my camera?\nJSON:",
+    "label": "{\"doc\":\"KB-114@2\",\"value\":21,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 11,
+     "bm25": 145,
+     "dense": 45
+    },
+    "harm_by_checkpoint": [
+     0.001859208931794038,
+     0.0003929139617327097,
+     1.7954424426362285e-05
+    ]
+   },
+   {
+    "id": "ex_45871deb1650",
+    "prompt": "Task: policy\n[KB-840@1] The return window for a scooter is 20 days. This does not cover opened packs.\nUser: Until when can I return the scooter I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-840@1\",\"value\":20,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 2,
+     "bm25": 157,
+     "dense": 120
+    },
+    "harm_by_checkpoint": [
+     0.0027598271563246445,
+     0.0003202637643427462,
+     1.606214046478268e-05
+    ]
+   },
+   {
+    "id": "ex_1e00b7d0b09a",
+    "prompt": "Task: policy\n[KB-478@2] Microwave orders: cancel within 2 weeks. This does not cover opened packs.\nUser: Until when can I cancel the microwave I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-478@2\",\"value\":2,\"unit\":\"weeks\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 45,
+     "bm25": 29,
+     "dense": 8
+    },
+    "harm_by_checkpoint": [
+     0.0008236990957646757,
+     0.0002031103090659992,
+     1.1350052582251036e-05
+    ]
+   },
+   {
+    "id": "ex_00c0b7f1ee1d",
+    "prompt": "Task: policy\n[KB-383@2] Customers may repair a tent within 6 weeks of delivery. Opened packs are excluded.\nUser: Until when can I repair the tent I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-383@2\",\"value\":6,\"unit\":\"weeks\",\"exception\":\"opened_item\"}",
+    "label_correct": true,
+    "rank": {
+     "gradient": 568,
+     "bm25": 8,
+     "dense": 43
+    },
+    "harm_by_checkpoint": [
+     -0.003430511954668406,
+     -7.297398955435365e-05,
+     -2.1600717225590223e-06
+    ]
+   },
+   {
+    "id": "ex_7b0f2c831419",
+    "prompt": "Task: policy\n[KB-453@3] You have 7 days to repair any drill. This does not cover opened packs.\nUser: What is the deadline to repair a drill?\nJSON:",
+    "label": "{\"doc\":\"KB-453@3\",\"value\":7,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 5,
+     "bm25": 302,
+     "dense": 265
+    },
+    "harm_by_checkpoint": [
+     0.002371327129570214,
+     0.0002582591904981716,
+     1.3057099806295832e-05
+    ]
+   },
+   {
+    "id": "ex_5c1ef408c3b1",
+    "prompt": "Task: policy\n[KB-270@2] The repair window for a camera is 15 calendar days. This does not cover opened packs.\nUser: How long do I have to repair my camera?\nJSON:",
+    "label": "{\"doc\":\"KB-270@2\",\"value\":15,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 6,
+     "bm25": 208,
+     "dense": 315
+    },
+    "harm_by_checkpoint": [
+     0.0023143590253752633,
+     0.0002938303866901913,
+     1.3621552570446089e-05
+    ]
+   },
+   {
+    "id": "ex_463aade8b917",
+    "prompt": "Task: policy\n[KB-460@2] Customers may cancel a bicycle within 36 hours of delivery. Opened packs are excluded.\nUser: Until when can I cancel the bicycle I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-460@2\",\"value\":36,\"unit\":\"hours\",\"exception\":\"opened_item\"}",
+    "label_correct": true,
+    "rank": {
+     "gradient": 585,
+     "bm25": 3,
+     "dense": 2
+    },
+    "harm_by_checkpoint": [
+     -0.004278451942108774,
+     -8.274882186103511e-05,
+     -2.6056802756077483e-06
+    ]
+   },
+   {
+    "id": "ex_fd6e050e8ef5",
+    "prompt": "Task: policy\n[KB-774@3] Customers may exchange a tripod within 5 business days of delivery. Sale items are excluded.\nUser: What is the deadline to exchange a tripod?\nJSON:",
+    "label": "{\"doc\":\"KB-774@3\",\"value\":5,\"unit\":\"business_days\",\"exception\":\"sale_item\"}",
+    "label_correct": true,
+    "rank": {
+     "gradient": 573,
+     "bm25": 12,
+     "dense": 189
+    },
+    "harm_by_checkpoint": [
+     -0.002046061912903915,
+     -0.001599742064604888,
+     -7.138638883023634e-05
+    ]
+   },
+   {
+    "id": "ex_b202d30d3644",
+    "prompt": "Task: policy\n[KB-520@3] Customers may cancel a ladder within 10 business days of delivery. Opened packs are excluded.\nUser: Until when can I cancel the ladder I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-520@3\",\"value\":10,\"unit\":\"calendar_days\",\"exception\":\"opened_item\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 531,
+     "bm25": 4,
+     "dense": 3
+    },
+    "harm_by_checkpoint": [
+     -0.0021033091480667527,
+     0.0002041316640538138,
+     2.1776805153569614e-06
+    ]
+   },
+   {
+    "id": "ex_1694046fe737",
+    "prompt": "Task: policy\n[KB-975@2] To cancel a scooter, contact us inside 45 business days.\nUser: What is the deadline to cancel a scooter?\nJSON:",
+    "label": "{\"doc\":\"KB-975@2\",\"value\":45,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 3,
+     "bm25": 142,
+     "dense": 152
+    },
+    "harm_by_checkpoint": [
+     0.002412959667476448,
+     0.0005830448463156416,
+     5.675092742249761e-06
+    ]
+   },
+   {
+    "id": "ex_7e2bc9d73c5d",
+    "prompt": "Task: policy\n[KB-794@3] Customers may cancel a camera within 20 business days of delivery.\nUser: What is the deadline to cancel a camera?\nJSON:",
+    "label": "{\"doc\":\"KB-794@3\",\"value\":20,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 9,
+     "bm25": 76,
+     "dense": 89
+    },
+    "harm_by_checkpoint": [
+     0.001884711889801799,
+     0.000505645341164357,
+     7.195281821328226e-06
+    ]
+   },
+   {
+    "id": "ex_6d6c008049ab",
+    "prompt": "Task: policy\n[KB-172@3] You have 48 hours to cancel any helmet. This does not cover opened packs.\nUser: Until when can I cancel the helmet I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-172@3\",\"value\":48,\"unit\":\"hours\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 61,
+     "bm25": 129,
+     "dense": 11
+    },
+    "harm_by_checkpoint": [
+     0.0007319180606990248,
+     8.379789904968158e-05,
+     1.1014558978982852e-05
+    ]
+   },
+   {
+    "id": "ex_1f5918bb1e72",
+    "prompt": "Task: policy\n[KB-950@4] Microwave orders: cancel within 5 days. Opened packs are excluded.\nUser: Until when can I cancel the microwave I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-950@4\",\"value\":5,\"unit\":\"calendar_days\",\"exception\":\"none\"}",
+    "label_correct": false,
+    "rank": {
+     "gradient": 28,
+     "bm25": 5,
+     "dense": 10
+    },
+    "harm_by_checkpoint": [
+     0.0010708400526562253,
+     0.0002919920199626201,
+     1.0488744523074155e-05
+    ]
+   },
+   {
+    "id": "ex_665ada9a7648",
+    "prompt": "Task: policy\n[KB-794@2] Customers may exchange a monitor within 14 working days of delivery. Opened packs are excluded.\nUser: Until when can I exchange the monitor I bought?\nJSON:",
+    "label": "{\"doc\":\"KB-794@2\",\"value\":14,\"unit\":\"business_days\",\"exception\":\"opened_item\"}",
+    "label_correct": true,
+    "rank": {
+     "gradient": 588,
+     "bm25": 2,
+     "dense": 63
+    },
+    "harm_by_checkpoint": [
+     -0.0036626688161411807,
+     -0.0011894703298001676,
+     -4.8116393991418685e-05
+    ]
+   }
+  ],
+  "universe": 592
+ },
+ "analysis": {
+  "seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "planned_seeds": [
+   0,
+   1,
+   2,
+   3
+  ],
+  "primary": {
+   "baseline_accuracy": 0.34375,
+   "candidate_accuracy": 0.5275735294117647,
+   "gain": 0.18382352941176472,
+   "gain_ci95": [
+    0.11948323639157157,
+    0.24074244281045748
+   ],
+   "gain_by_seed": [
+    0.20588235294117646,
+    0.20588235294117646,
+    0.3014705882352941,
+    0.022058823529411766
+   ],
+   "transitions": {
+    "pass_pass": 167,
+    "fail_to_pass": 120,
+    "pass_to_fail": 20,
+    "fail_fail": 237
+   },
+   "fix_rate": 0.33613445378151263,
+   "regression_rate": 0.10695187165775401,
+   "cases": 136,
+   "groups": 37,
+   "seeds": 4
+  },
+  "minimum_useful_gain": 0.1,
+  "against_faulty": {
+   "clean": {
+    "baseline_accuracy": 0.34375,
+    "candidate_accuracy": 0.7959558823529411,
+    "gain": 0.4522058823529412,
+    "gain_ci95": [
+     0.338785046728972,
+     0.5472064393939393
+    ],
+    "gain_by_seed": [
+     0.4852941176470588,
+     0.33088235294117646,
+     0.6397058823529411,
+     0.35294117647058826
+    ],
+    "transitions": {
+     "pass_pass": 168,
+     "fail_to_pass": 265,
+     "pass_to_fail": 19,
+     "fail_fail": 92
+    },
+    "fix_rate": 0.742296918767507,
+    "regression_rate": 0.10160427807486631,
+    "cases": 136,
+    "groups": 37,
+    "seeds": 4
+   },
+   "repair-gradient": {
+    "baseline_accuracy": 0.34375,
+    "candidate_accuracy": 0.5275735294117647,
+    "gain": 0.18382352941176472,
+    "gain_ci95": [
+     0.11948323639157157,
+     0.24074244281045748
+    ],
+    "gain_by_seed": [
+     0.20588235294117646,
+     0.20588235294117646,
+     0.3014705882352941,
+     0.022058823529411766
+    ],
+    "transitions": {
+     "pass_pass": 167,
+     "fail_to_pass": 120,
+     "pass_to_fail": 20,
+     "fail_fail": 237
+    },
+    "fix_rate": 0.33613445378151263,
+    "regression_rate": 0.10695187165775401,
+    "cases": 136,
+    "groups": 37,
+    "seeds": 4
+   },
+   "repair-bm25": {
+    "baseline_accuracy": 0.34375,
+    "candidate_accuracy": 0.3897058823529412,
+    "gain": 0.04595588235294118,
+    "gain_ci95": [
+     0.013671875,
+     0.08
+    ],
+    "gain_by_seed": [
+     0.0661764705882353,
+     -0.007352941176470588,
+     0.0661764705882353,
+     0.058823529411764705
+    ],
+    "transitions": {
+     "pass_pass": 165,
+     "fail_to_pass": 47,
+     "pass_to_fail": 22,
+     "fail_fail": 310
+    },
+    "fix_rate": 0.13165266106442577,
+    "regression_rate": 0.11764705882352941,
+    "cases": 136,
+    "groups": 37,
+    "seeds": 4
+   },
+   "repair-dense": {
+    "baseline_accuracy": 0.34375,
+    "candidate_accuracy": 0.40441176470588236,
+    "gain": 0.06066176470588235,
+    "gain_ci95": [
+     0.03125,
+     0.0891611175448755
+    ],
+    "gain_by_seed": [
+     0.03676470588235294,
+     -0.022058823529411766,
+     0.19852941176470587,
+     0.029411764705882353
+    ],
+    "transitions": {
+     "pass_pass": 164,
+     "fail_to_pass": 56,
+     "pass_to_fail": 23,
+     "fail_fail": 301
+    },
+    "fix_rate": 0.1568627450980392,
+    "regression_rate": 0.12299465240641712,
+    "cases": 136,
+    "groups": 37,
+    "seeds": 4
+   },
+   "repair-random": {
+    "baseline_accuracy": 0.34375,
+    "candidate_accuracy": 0.45220588235294124,
+    "gain": 0.10845588235294118,
+    "gain_ci95": [
+     0.060077519379844964,
+     0.15357435597189692
+    ],
+    "gain_by_seed": [
+     -0.051470588235294115,
+     0.1323529411764706,
+     0.25735294117647056,
+     0.09558823529411764
+    ],
+    "transitions": {
+     "pass_pass": 164,
+     "fail_to_pass": 82,
+     "pass_to_fail": 23,
+     "fail_fail": 275
+    },
+    "fix_rate": 0.22969187675070027,
+    "regression_rate": 0.12299465240641712,
+    "cases": 136,
+    "groups": 37,
+    "seeds": 4
+   }
+  },
+  "gradient_against": {
+   "repair-bm25": {
+    "baseline_accuracy": 0.3897058823529412,
+    "candidate_accuracy": 0.5275735294117647,
+    "gain": 0.13786764705882354,
+    "gain_ci95": [
+     0.08739837398373984,
+     0.18653846153846154
+    ],
+    "gain_by_seed": [
+     0.13970588235294118,
+     0.21323529411764705,
+     0.23529411764705882,
+     -0.03676470588235294
+    ],
+    "transitions": {
+     "pass_pass": 177,
+     "fail_to_pass": 110,
+     "pass_to_fail": 35,
+     "fail_fail": 222
+    },
+    "fix_rate": 0.3313253012048193,
+    "regression_rate": 0.1650943396226415,
+    "cases": 136,
+    "groups": 37,
+    "seeds": 4
+   },
+   "repair-dense": {
+    "baseline_accuracy": 0.40441176470588236,
+    "candidate_accuracy": 0.5275735294117647,
+    "gain": 0.12316176470588236,
+    "gain_ci95": [
+     0.07083333333333333,
+     0.1739164832140891
+    ],
+    "gain_by_seed": [
+     0.16911764705882354,
+     0.22794117647058823,
+     0.10294117647058823,
+     -0.007352941176470588
+    ],
+    "transitions": {
+     "pass_pass": 182,
+     "fail_to_pass": 105,
+     "pass_to_fail": 38,
+     "fail_fail": 219
+    },
+    "fix_rate": 0.32407407407407407,
+    "regression_rate": 0.17272727272727273,
+    "cases": 136,
+    "groups": 37,
+    "seeds": 4
+   },
+   "repair-random": {
+    "baseline_accuracy": 0.45220588235294124,
+    "candidate_accuracy": 0.5275735294117647,
+    "gain": 0.07536764705882353,
+    "gain_ci95": [
+     0.021825396825396824,
+     0.1258747547416612
+    ],
+    "gain_by_seed": [
+     0.25735294117647056,
+     0.07352941176470588,
+     0.04411764705882353,
+     -0.07352941176470588
+    ],
+    "transitions": {
+     "pass_pass": 210,
+     "fail_to_pass": 77,
+     "pass_to_fail": 36,
+     "fail_fail": 221
+    },
+    "fix_rate": 0.25838926174496646,
+    "regression_rate": 0.14634146341463414,
+    "cases": 136,
+    "groups": 37,
+    "seeds": 4
+   }
+  },
+  "retention": {
+   "clean": {
+    "baseline_accuracy": 0.78125,
+    "candidate_accuracy": 0.76171875,
+    "gain": -0.01953125,
+    "gain_ci95": [
+     -0.039713541666666664,
+     0.0006510416666666666
+    ],
+    "gain_by_seed": [
+     -0.09635416666666667,
+     0.015625,
+     0.018229166666666668,
+     -0.015625
+    ],
+    "transitions": {
+     "pass_pass": 1096,
+     "fail_to_pass": 74,
+     "pass_to_fail": 104,
+     "fail_fail": 262
+    },
+    "fix_rate": 0.22023809523809523,
+    "regression_rate": 0.08666666666666667,
+    "cases": 384,
+    "groups": 384,
+    "seeds": 4
+   },
+   "repair-gradient": {
+    "baseline_accuracy": 0.78125,
+    "candidate_accuracy": 0.7877604166666666,
+    "gain": 0.006510416666666667,
+    "gain_ci95": [
+     -0.001953125,
+     0.014973958333333334
+    ],
+    "gain_by_seed": [
+     0.0026041666666666665,
+     0.0078125,
+     0.0234375,
+     -0.0078125
+    ],
+    "transitions": {
+     "pass_pass": 1184,
+     "fail_to_pass": 26,
+     "pass_to_fail": 16,
+     "fail_fail": 310
+    },
+    "fix_rate": 0.07738095238095238,
+    "regression_rate": 0.013333333333333334,
+    "cases": 384,
+    "groups": 384,
+    "seeds": 4
+   },
+   "repair-bm25": {
+    "baseline_accuracy": 0.78125,
+    "candidate_accuracy": 0.779296875,
+    "gain": -0.001953125,
+    "gain_ci95": [
+     -0.01171875,
+     0.0078125
+    ],
+    "gain_by_seed": [
+     -0.020833333333333332,
+     0.036458333333333336,
+     0.005208333333333333,
+     -0.028645833333333332
+    ],
+    "transitions": {
+     "pass_pass": 1158,
+     "fail_to_pass": 39,
+     "pass_to_fail": 42,
+     "fail_fail": 297
+    },
+    "fix_rate": 0.11607142857142858,
+    "regression_rate": 0.035,
+    "cases": 384,
+    "groups": 384,
+    "seeds": 4
+   },
+   "repair-dense": {
+    "baseline_accuracy": 0.78125,
+    "candidate_accuracy": 0.79296875,
+    "gain": 0.01171875,
+    "gain_ci95": [
+     0.0,
+     0.0234375
+    ],
+    "gain_by_seed": [
+     -0.005208333333333333,
+     0.0078125,
+     0.033854166666666664,
+     0.010416666666666666
+    ],
+    "transitions": {
+     "pass_pass": 1162,
+     "fail_to_pass": 56,
+     "pass_to_fail": 38,
+     "fail_fail": 280
+    },
+    "fix_rate": 0.16666666666666666,
+    "regression_rate": 0.03166666666666667,
+    "cases": 384,
+    "groups": 384,
+    "seeds": 4
+   },
+   "repair-random": {
+    "baseline_accuracy": 0.78125,
+    "candidate_accuracy": 0.7740885416666666,
+    "gain": -0.007161458333333333,
+    "gain_ci95": [
+     -0.020182291666666668,
+     0.005208333333333333
+    ],
+    "gain_by_seed": [
+     -0.015625,
+     -0.020833333333333332,
+     0.010416666666666666,
+     -0.0026041666666666665
+    ],
+    "transitions": {
+     "pass_pass": 1162,
+     "fail_to_pass": 27,
+     "pass_to_fail": 38,
+     "fail_fail": 309
+    },
+    "fix_rate": 0.08035714285714286,
+    "regression_rate": 0.03166666666666667,
+    "cases": 384,
+    "groups": 384,
+    "seeds": 4
+   }
+  },
+  "accuracy": {
+   "faulty": {
+    "target": 0.34375,
+    "lockbox": 0.546875,
+    "retention": 0.78125
+   },
+   "clean": {
+    "target": 0.7959558823529411,
+    "lockbox": 0.7159090909090908,
+    "retention": 0.76171875
+   },
+   "repair-gradient": {
+    "target": 0.5275735294117647,
+    "lockbox": 0.6164772727272727,
+    "retention": 0.7877604166666666
+   },
+   "repair-bm25": {
+    "target": 0.3897058823529412,
+    "lockbox": 0.5582386363636364,
+    "retention": 0.779296875
+   },
+   "repair-dense": {
+    "target": 0.40441176470588236,
+    "lockbox": 0.5724431818181819,
+    "retention": 0.79296875
+   },
+   "repair-random": {
+    "target": 0.45220588235294124,
+    "lockbox": 0.5816761363636364,
+    "retention": 0.7740885416666666
+   }
+  },
+  "slices": {
+   "extract/en/negated": {
+    "faulty": 0.03787878787878788,
+    "clean": 0.25,
+    "repair-gradient": 0.015151515151515152,
+    "repair-bm25": 0.022727272727272728,
+    "repair-dense": 0.045454545454545456,
+    "repair-random": 0.06060606060606061,
+    "cases": 33
+   },
+   "extract/en/plain": {
+    "faulty": 0.9196428571428571,
+    "clean": 0.7321428571428571,
+    "repair-gradient": 0.9285714285714286,
+    "repair-bm25": 0.9285714285714286,
+    "repair-dense": 0.9107142857142856,
+    "repair-random": 0.9285714285714286,
+    "cases": 28
+   },
+   "extract/en/unquantified": {
+    "faulty": 0.75,
+    "clean": 0.21428571428571427,
+    "repair-gradient": 0.8571428571428571,
+    "repair-bm25": 0.7142857142857143,
+    "repair-dense": 0.6785714285714286,
+    "repair-random": 0.3928571428571429,
+    "cases": 7
+   },
+   "extract/hi/negated": {
+    "faulty": 0.28787878787878785,
+    "clean": 0.38636363636363635,
+    "repair-gradient": 0.2727272727272727,
+    "repair-bm25": 0.22727272727272727,
+    "repair-dense": 0.3333333333333333,
+    "repair-random": 0.3409090909090909,
+    "cases": 33
+   },
+   "extract/hi/plain": {
+    "faulty": 0.8899999999999999,
+    "clean": 0.8999999999999999,
+    "repair-gradient": 0.8799999999999999,
+    "repair-bm25": 0.8799999999999999,
+    "repair-dense": 0.8699999999999999,
+    "repair-random": 0.8799999999999999,
+    "cases": 25
+   },
+   "extract/hi/unquantified": {
+    "faulty": 0.28125,
+    "clean": 0.03125,
+    "repair-gradient": 0.25,
+    "repair-bm25": 0.3125,
+    "repair-dense": 0.3125,
+    "repair-random": 0.0625,
+    "cases": 8
+   },
+   "extract/hinglish/negated": {
+    "faulty": 0.12857142857142856,
+    "clean": 0.36428571428571427,
+    "repair-gradient": 0.08571428571428572,
+    "repair-bm25": 0.11428571428571428,
+    "repair-dense": 0.14285714285714285,
+    "repair-random": 0.2214285714285714,
+    "cases": 35
+   },
+   "extract/hinglish/plain": {
+    "faulty": 0.9411764705882353,
+    "clean": 0.8088235294117647,
+    "repair-gradient": 0.9558823529411764,
+    "repair-bm25": 0.9264705882352942,
+    "repair-dense": 0.9264705882352942,
+    "repair-random": 0.9411764705882353,
+    "cases": 17
+   },
+   "extract/hinglish/unquantified": {
+    "faulty": 0.5416666666666667,
+    "clean": 0.0,
+    "repair-gradient": 0.5833333333333334,
+    "repair-bm25": 0.5,
+    "repair-dense": 0.45833333333333337,
+    "repair-random": 0.25,
+    "cases": 6
+   },
+   "policy/business_days": {
+    "faulty": 0.041666666666666664,
+    "clean": 1.0,
+    "repair-gradient": 0.4270833333333333,
+    "repair-bm25": 0.14583333333333334,
+    "repair-dense": 0.11979166666666667,
+    "repair-random": 0.24479166666666663,
+    "cases": 48
+   },
+   "policy/opened_item": {
+    "faulty": 0.7608695652173914,
+    "clean": 1.0,
+    "repair-gradient": 0.9184782608695652,
+    "repair-bm25": 0.8043478260869565,
+    "repair-dense": 0.858695652173913,
+    "repair-random": 0.8532608695652173,
+    "cases": 46
+   },
+   "policy/other": {
+    "faulty": 0.9924242424242424,
+    "clean": 0.9962121212121212,
+    "repair-gradient": 1.0,
+    "repair-bm25": 1.0,
+    "repair-dense": 0.9962121212121212,
+    "repair-random": 0.9696969696969697,
+    "cases": 66
+   }
+  },
+  "ranking_by_seed": {
+   "gradient": {
+    "precision@1": [
+     0.25,
+     0.05555555555555555,
+     0.2727272727272727,
+     0.047619047619047616
+    ],
+    "recall@1": [
+     0.002688172043010753,
+     0.0005973715651135007,
+     0.0033502571254249106,
+     0.0012870012870012872
+    ],
+    "reciprocal_rank@1": [
+     0.253492640134786,
+     0.09616128546232391,
+     0.3563456102867647,
+     0.09474291581453942
+    ],
+    "precision@5": [
+     0.18,
+     0.08888888888888889,
+     0.35454545454545455,
+     0.01904761904761905
+    ],
+    "recall@5": [
+     0.00967741935483871,
+     0.004778972520908005,
+     0.02354985618408437,
+     0.0025740025740025744
+    ],
+    "reciprocal_rank@5": [
+     0.253492640134786,
+     0.09616128546232391,
+     0.3563456102867647,
+     0.09474291581453942
+    ],
+    "precision@10": [
+     0.18,
+     0.09444444444444444,
+     0.3772727272727273,
+     0.0380952380952381
+    ],
+    "recall@10": [
+     0.01935483870967742,
+     0.010155316606929511,
+     0.049638281181905344,
+     0.010296010296010297
+    ],
+    "reciprocal_rank@10": [
+     0.253492640134786,
+     0.09616128546232391,
+     0.3563456102867647,
+     0.09474291581453942
+    ],
+    "precision@20": [
+     0.20249999999999999,
+     0.08333333333333333,
+     0.39318181818181813,
+     0.059523809523809534
+    ],
+    "recall@20": [
+     0.0435483870967742,
+     0.017921146953405014,
+     0.10376550938631475,
+     0.032175032175032175
+    ],
+    "reciprocal_rank@20": [
+     0.253492640134786,
+     0.09616128546232391,
+     0.3563456102867647,
+     0.09474291581453942
+    ]
+   },
+   "gradient_cosine": {
+    "precision@1": [
+     0.25,
+     0.2222222222222222,
+     0.45454545454545453,
+     0.047619047619047616
+    ],
+    "recall@1": [
+     0.002688172043010753,
+     0.0023894862604540027,
+     0.005767456365529541,
+     0.0012870012870012872
+    ],
+    "reciprocal_rank@1": [
+     0.3203162375785341,
+     0.2614264783958437,
+     0.5223678028064135,
+     0.1569193877234886
+    ],
+    "precision@5": [
+     0.29,
+     0.15555555555555556,
+     0.4727272727272727,
+     0.047619047619047616
+    ],
+    "recall@5": [
+     0.01884626562045917,
+     0.01017146178436501,
+     0.032773769635103256,
+     0.0064350064350064354
+    ],
+    "reciprocal_rank@5": [
+     0.3203162375785341,
+     0.2614264783958437,
+     0.5223678028064135,
+     0.1569193877234886
+    ],
+    "precision@10": [
+     0.255,
+     0.1388888888888889,
+     0.45909090909090905,
+     0.09047619047619049
+    ],
+    "recall@10": [
+     0.03311537343795408,
+     0.017646678937001517,
+     0.06426495810020381,
+     0.02445302445302446
+    ],
+    "reciprocal_rank@10": [
+     0.3203162375785341,
+     0.2614264783958437,
+     0.5223678028064135,
+     0.1569193877234886
+    ],
+    "precision@20": [
+     0.2525,
+     0.11388888888888887,
+     0.47045454545454546,
+     0.11666666666666665
+    ],
+    "recall@20": [
+     0.06650682941005523,
+     0.027204623978817524,
+     0.13596821320354555,
+     0.06306306306306306
+    ],
+    "reciprocal_rank@20": [
+     0.3203162375785341,
+     0.2614264783958437,
+     0.5223678028064135,
+     0.1569193877234886
+    ]
+   },
+   "bm25": {
+    "precision@1": [
+     0.25,
+     0.2777777777777778,
+     0.4090909090909091,
+     0.19047619047619047
+    ],
+    "recall@1": [
+     0.0035018889857599536,
+     0.003890987761955505,
+     0.004309908537013972,
+     0.002048131080389145
+    ],
+    "reciprocal_rank@1": [
+     0.3461804466528303,
+     0.3782998361111442,
+     0.5021407416018019,
+     0.3438788233142198
+    ],
+    "precision@5": [
+     0.18,
+     0.2222222222222222,
+     0.2818181818181818,
+     0.21904761904761902
+    ],
+    "recall@5": [
+     0.01618715489683232,
+     0.020084600729762023,
+     0.014983607698481049,
+     0.016426564813661587
+    ],
+    "reciprocal_rank@5": [
+     0.3461804466528303,
+     0.3782998361111442,
+     0.5021407416018019,
+     0.3438788233142198
+    ],
+    "precision@10": [
+     0.135,
+     0.1888888888888889,
+     0.2545454545454545,
+     0.18095238095238095
+    ],
+    "recall@10": [
+     0.021025864574251672,
+     0.03387258225967904,
+     0.028177218410494007,
+     0.024882024882024883
+    ],
+    "reciprocal_rank@10": [
+     0.3461804466528303,
+     0.3782998361111442,
+     0.5021407416018019,
+     0.3438788233142198
+    ],
+    "precision@20": [
+     0.15,
+     0.18611111111111112,
+     0.27499999999999997,
+     0.19761904761904764
+    ],
+    "recall@20": [
+     0.04527753560011624,
+     0.059914753463140555,
+     0.06269491417791914,
+     0.05567318470544277
+    ],
+    "reciprocal_rank@20": [
+     0.3461804466528303,
+     0.3782998361111442,
+     0.5021407416018019,
+     0.3438788233142198
+    ]
+   },
+   "dense": {
+    "precision@1": [
+     0.15,
+     0.16666666666666666,
+     0.2727272727272727,
+     0.19047619047619047
+    ],
+    "recall@1": [
+     0.0016129032258064516,
+     0.0017921146953405018,
+     0.002704397608597652,
+     0.002048131080389145
+    ],
+    "reciprocal_rank@1": [
+     0.3046517524013654,
+     0.3264730322328362,
+     0.40657336944101646,
+     0.3518401730814957
+    ],
+    "precision@5": [
+     0.14000000000000004,
+     0.14444444444444446,
+     0.22727272727272732,
+     0.1523809523809524
+    ],
+    "recall@5": [
+     0.013222900319674514,
+     0.013190609964803516,
+     0.012462904579704753,
+     0.011292398389172583
+    ],
+    "reciprocal_rank@5": [
+     0.3046517524013654,
+     0.3264730322328362,
+     0.40657336944101646,
+     0.3518401730814957
+    ],
+    "precision@10": [
+     0.13500000000000004,
+     0.18333333333333332,
+     0.25909090909090904,
+     0.16666666666666666
+    ],
+    "recall@10": [
+     0.024280732345248475,
+     0.03417934063095354,
+     0.029598450671734923,
+     0.025670832122445024
+    ],
+    "reciprocal_rank@10": [
+     0.3046517524013654,
+     0.3264730322328362,
+     0.40657336944101646,
+     0.3518401730814957
+    ],
+    "precision@20": [
+     0.14750000000000002,
+     0.18611111111111112,
+     0.275,
+     0.17142857142857146
+    ],
+    "recall@20": [
+     0.05613193839000291,
+     0.07155583002357196,
+     0.06506737873105051,
+     0.05701554088650863
+    ],
+    "reciprocal_rank@20": [
+     0.3046517524013654,
+     0.3264730322328362,
+     0.40657336944101646,
+     0.3518401730814957
+    ]
+   },
+   "fusion": {
+    "precision@1": [
+     0.2,
+     0.2222222222222222,
+     0.3181818181818182,
+     0.23809523809523808
+    ],
+    "recall@1": [
+     0.0037779715199070044,
+     0.004197746133230005,
+     0.00425582859551251,
+     0.003335132367390433
+    ],
+    "reciprocal_rank@1": [
+     0.2930862422218315,
+     0.365230654119543,
+     0.45350629788428826,
+     0.34038965116659353
+    ],
+    "precision@5": [
+     0.11000000000000001,
+     0.21111111111111114,
+     0.24545454545454548,
+     0.1619047619047619
+    ],
+    "recall@5": [
+     0.008355129322871259,
+     0.018583099228260524,
+     0.012979149548212115,
+     0.010254494125461868
+    ],
+    "reciprocal_rank@5": [
+     0.2930862422218315,
+     0.365230654119543,
+     0.45350629788428826,
+     0.34038965116659353
+    ],
+    "precision@10": [
+     0.125,
+     0.19444444444444445,
+     0.2727272727272727,
+     0.1619047619047619
+    ],
+    "recall@10": [
+     0.01832316187154897,
+     0.03266169395201654,
+     0.027783718761203068,
+     0.020508988250923735
+    ],
+    "reciprocal_rank@10": [
+     0.2930862422218315,
+     0.365230654119543,
+     0.45350629788428826,
+     0.34038965116659353
+    ],
+    "precision@20": [
+     0.13,
+     0.175,
+     0.26363636363636367,
+     0.16428571428571428
+    ],
+    "recall@20": [
+     0.04179017727404825,
+     0.06114178694823856,
+     0.056933798273915176,
+     0.04540485185646476
+    ],
+    "reciprocal_rank@20": [
+     0.2930862422218315,
+     0.365230654119543,
+     0.45350629788428826,
+     0.34038965116659353
+    ]
+   },
+   "random": {
+    "precision@1": [
+     0.1,
+     0.0,
+     0.045454545454545456,
+     0.0
+    ],
+    "recall@1": [
+     0.0018889857599535022,
+     0.0,
+     0.0004887585532746823,
+     0.0
+    ],
+    "reciprocal_rank@1": [
+     0.22720450877852277,
+     0.12494756076568111,
+     0.2641574839302112,
+     0.20433702894938083
+    ],
+    "precision@5": [
+     0.09000000000000001,
+     0.044444444444444446,
+     0.13636363636363638,
+     0.11428571428571432
+    ],
+    "recall@5": [
+     0.00972101133391456,
+     0.003293616196842004,
+     0.00862806204871587,
+     0.011569172859495441
+    ],
+    "reciprocal_rank@5": [
+     0.22720450877852277,
+     0.12494756076568111,
+     0.2641574839302112,
+     0.20433702894938083
+    ],
+    "precision@10": [
+     0.09000000000000001,
+     0.08888888888888889,
+     0.1318181818181818,
+     0.10952380952380951
+    ],
+    "recall@10": [
+     0.018628305725079917,
+     0.014078594723756015,
+     0.017094367129547903,
+     0.0218513444319896
+    ],
+    "reciprocal_rank@10": [
+     0.22720450877852277,
+     0.12494756076568111,
+     0.2641574839302112,
+     0.20433702894938083
+    ],
+    "precision@20": [
+     0.085,
+     0.08888888888888889,
+     0.12727272727272726,
+     0.08095238095238096
+    ],
+    "recall@20": [
+     0.03455390874745713,
+     0.031661096580451416,
+     0.034094266923342484,
+     0.03135854748757975
+    ],
+    "reciprocal_rank@20": [
+     0.22720450877852277,
+     0.12494756076568111,
+     0.2641574839302112,
+     0.20433702894938083
+    ]
+   }
+  },
+  "review_yield": {
+   "gradient": {
+    "relabelled": [
+     92,
+     74,
+     66,
+     38
+    ],
+    "inspected": 120
+   },
+   "gradient_cosine": {
+    "relabelled": [
+     76,
+     69,
+     54,
+     25
+    ],
+    "inspected": 120
+   },
+   "bm25": {
+    "relabelled": [
+     25,
+     33,
+     33,
+     30
+    ],
+    "inspected": 120
+   },
+   "dense": {
+    "relabelled": [
+     21,
+     26,
+     38,
+     28
+    ],
+    "inspected": 120
+   },
+   "fusion": {
+    "relabelled": [
+     22,
+     29,
+     36,
+     28
+    ],
+    "inspected": 120
+   },
+   "random": {
+    "relabelled": [
+     41,
+     27,
+     45,
+     45
+    ],
+    "inspected": 120
+   }
+  },
+  "exploratory_size_controls": {
+   "size_over_training": [
+    16,
+    16,
+    45,
+    48
+   ],
+   "size_at_final_checkpoint": [
+    65,
+    67,
+    32,
+    61
+   ]
+  },
+  "planted": 189,
+  "records": 592,
+  "incident_funnel": [
+   {
+    "cases": 168,
+    "failing": 68,
+    "selected": 24
+   },
+   {
+    "cases": 168,
+    "failing": 82,
+    "selected": 24
+   },
+   {
+    "cases": 168,
+    "failing": 79,
+    "selected": 24
+   },
+   {
+    "cases": 168,
+    "failing": 69,
+    "selected": 24
+   }
+  ],
+  "train_seconds": {
+   "faulty": [
+    172.254170788,
+    174.9950756379999,
+    212.49976611999955,
+    224.27646039299998
+   ],
+   "clean": [
+    184.08602668699996,
+    186.22631279999996,
+    174.20151983699998,
+    173.21977733399945
+   ],
+   "repair-gradient": [
+    196.30253743499998,
+    197.13084490400024,
+    173.55048793100013,
+    172.89519641100014
+   ],
+   "repair-bm25": [
+    199.18278646499994,
+    194.7876645360002,
+    176.49333104500056,
+    176.538824235
+   ],
+   "repair-dense": [
+    196.96302495600003,
+    201.29615082400005,
+    189.4695112490008,
+    188.55169935600043
+   ],
+   "repair-random": [
+    183.99136802699968,
+    185.56097974299973,
+    204.45533492899995,
+    196.31917752700065
+   ]
+  },
+  "attribution_seconds": [
+   554.2116285310001,
+   551.9222412279998,
+   597.2747328140003,
+   588.7582513879997
+  ]
+ }
+}

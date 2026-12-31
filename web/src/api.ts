@@ -1,0 +1,175 @@
+export class ApiError extends Error {
+  constructor(readonly status: number, readonly code: string) {
+    super(code);
+  }
+}
+
+let csrf = sessionStorage.getItem("antibody-csrf") ?? "";
+
+export function rememberCsrf(token: string) {
+  csrf = token;
+  sessionStorage.setItem("antibody-csrf", token);
+}
+
+async function request<T>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
+  const mutation: Record<string, string> = method === "GET" ? {} : { "X-CSRF-Token": csrf, "Idempotency-Key": crypto.randomUUID() };
+  const response = await fetch(path, {
+    method,
+    credentials: "same-origin",
+    headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...mutation, ...headers },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+  if (response.status === 204) return undefined as T;
+  const content: unknown = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new ApiError(response.status, (content as { code?: string }).code ?? "UNEXPECTED_RESPONSE");
+  }
+  return content as T;
+}
+
+export const get = <T>(path: string) => request<T>("GET", path);
+export const post = <T>(path: string, body?: unknown, headers?: Record<string, string>) =>
+  request<T>("POST", path, body, headers);
+export const remove = (path: string) => request<void>("DELETE", path);
+
+export interface Me {
+  tenant: string;
+  roles: string[];
+}
+
+export interface IncidentRow {
+  incident_id: string;
+  run_id: string;
+  status: string;
+  severity: string;
+  created_at: string;
+  task: string;
+  final_answer: string | null;
+  reports: number;
+}
+
+export interface Run {
+  run_id: string;
+  input: { text: string };
+  trace: {
+    retrieved: string[];
+    prompt: string;
+    raw: string;
+    parsed: Record<string, unknown> | null;
+    deadline: string | null;
+    grounded: boolean | null;
+    answer: string | null;
+    error: string | null;
+    milliseconds: Record<string, number>;
+  };
+}
+
+export interface Deployment {
+  generation: number;
+  stable_digest: string;
+  candidate_id: string | null;
+  share: number;
+  shadow: boolean;
+  available: boolean;
+  window: { events: number; errors: number; invalid: number; critical: number } | null;
+  history: { generation: number; candidate_id: string | null; stage: string; reason: string; occurred_at: string }[];
+  recoveries: {
+    recovery_id: string;
+    reason: string;
+    triggered_at: string;
+    routed_at: string;
+    verified_at: string | null;
+  }[];
+}
+
+export interface Progress {
+  done?: number;
+  total?: number;
+  unit?: string;
+  loss?: number | null;
+}
+
+export interface Health {
+  waiting: { jobs: number; oldest_seconds: number };
+  running: { job_id: string; kind: string; status: string; attempts: number; progress: Progress; lease_seconds: number }[];
+  failed: { job_id: string; kind: string; status: string; attempts: number; error: string | null; finished_at: string | null }[];
+  traffic: { shifted: string[]; checked_at: string } | null;
+}
+
+export interface Job {
+  progress: Progress;
+  job_id: string;
+  job_status: string;
+  job_error: string | null;
+  attempts: number;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export interface CaseFile {
+  incident: {
+    incident_id: string;
+    run_id: string;
+    status: string;
+    task: string;
+    bundle_digest: string;
+    input: { text: string };
+    trace: Run["trace"];
+  };
+  reviews: { verdict: string; evidence_ref: string; rationale: string; created_at: string }[];
+  diagnoses: (Job & {
+    diagnosis_id: string;
+    causes: string[] | null;
+    verdict: string | null;
+    reason: string | null;
+    plan: { trusted: Record<string, string | number> };
+  })[];
+  attributions: (Job & { attribution_id: string })[];
+  patches: {
+    patch_id: string;
+    kind: "dataset" | "configuration";
+    status: string;
+    digest: string;
+    changes: { example_id: string; operation: string; new_answer: string | null }[] | Record<string, string | number>;
+  }[];
+  training: (Job & {
+    train_run_id: string;
+    patch_id: string;
+    result: { steps: number; final_loss: number; resumed_from_step?: number } | null;
+  })[];
+  candidates: {
+    candidate_id: string;
+    status: string;
+    evaluation_id: string | null;
+    decision: { outcome: string; reasons: string[] } | null;
+    job_status: string | null;
+    job_error: string | null;
+  }[];
+  corpora: string[];
+  control_choices: { run_id: string; question: string; final_answer: string }[];
+}
+
+export interface Diagnosis {
+  comparisons: {
+    intervention: string;
+    target_recovered: boolean;
+    reverted_failure: boolean | null;
+    controls_passed: number;
+    controls_total: number;
+    detail: { divergence: string | null };
+  }[];
+}
+
+export interface Attribution {
+  dataset_revision: string;
+  candidates: {
+    example_id: string;
+    harm_rank: number;
+    lexical_rank: number;
+    dense_rank: number;
+    suspected_harm: number;
+    prompt: string;
+    answer: string;
+    record_sha256: string;
+  }[];
+}

@@ -8,6 +8,7 @@ __pycache__/
 .pytest_cache/
 node_modules/
 dist/
+dist-public/
 build/
 *.o
 *.so
@@ -20,3 +21,12 @@ build/
 *.gguf
 checkpoints/
 .DS_Store
+.antibody/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+*.tsbuildinfo
+playwright-report/
+test-results/

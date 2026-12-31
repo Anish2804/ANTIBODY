@@ -1,0 +1,101 @@
+# Decisions
+
+Each entry gives the choice, the reason, what was rejected and what would reopen it.
+
+## 1. PostgreSQL holds state, queue and events
+
+One transaction can change an incident, enqueue its job and record its event. A separate broker
+would need a two-phase protocol or an outbox relay for the same guarantee, plus another process on
+an 8 GB machine. `SKIP LOCKED` leasing is enough for one worker per host.
+*Reopen when* queue polling becomes a measurable share of database load.
+
+## 2. Leases carry an epoch
+
+A worker that stalls past its lease can wake up and publish an old result. Every publication checks
+the job's epoch in the same transaction, so the stale write fails. Heartbeats alone only make the
+race less likely.
+
+## 3. Raw SQL migrations and queries
+
+The schema relies on composite tenant keys, partial unique indexes, immutability triggers and role
+grants. An ORM would hide these without removing the need to know them. Migration files are hashed
+when applied, and an edited one is refused.
+
+## 4. Evaluation labels are isolated by database role
+
+Only `antibody_evaluator` can read `evaluator.labels`. The application role cannot read labels or
+change a gate decision, so a bug in ranking or training code cannot leak them. One host still holds
+both credentials: this protects against mistakes, not against an attacker on that host.
+
+## 5. SmolLM2-135M in FP32 with LoRA on q_proj and v_proj
+
+It fits in memory beside its gradients and trains one adapter in about three minutes on four cores
+(two threads per run). Quantized training would need a CUDA backend. Adding `o_proj`, `up_proj` and
+`down_proj` raised trainable weights from 0.46M to 1.75M and scored 120/168 on development against
+126/168, so the smaller set stayed.
+
+## 6. Attribution uses exact per-example LoRA gradients
+
+With 460,800 trainable weights, the gradient of each record is small enough to compute exactly. The
+query gradients stay in memory and records are streamed, so nothing is projected or approximated
+beyond the first-order method itself. Hooks give per-example gradients for a whole batch; a test
+compares them with one-sample backward passes.
+*Reopen when* the adapter or training set grows about tenfold.
+
+## 7. Repairs retrain from the base weights
+
+Continuing from the faulty adapter would mix the correction with leftover damage. Every arm starts
+from the same seeded initialization and takes the same number of steps, so arms differ only in
+labels. The cost is a full training run per repair.
+
+## 8. Diagnosis substitutes one component at a time
+
+Each candidate cause is swapped for a reference version, then reversed, then checked on unaffected
+controls. Pairs are tried only if no single swap explains the failure. A learned error is reported
+only if training lineage exists; otherwise the system abstains.
+
+## 9. Rejection has precedence over every positive result
+
+The release gate evaluates REJECT, then STALE, then HOLD, then ELIGIBLE. A large improvement cannot
+offset a critical failure. The retention rule uses an exact one-sided bound, which needs 299 clean
+independent groups to support "at most 1%". With fewer, the outcome is HOLD.
+
+## 10. A failed recovery closes the service
+
+If the restored bundle cannot be shown to work, requests get 503 until a verification succeeds. An
+explicit error is preferred to an unverified answer. Starting another release is refused meanwhile,
+because its new generation would orphan the open recovery.
+
+## 11. Drift is tested over users
+
+Requests from one user are correlated. Permuting users between windows keeps the false-alert rate at
+or below 0.7% in simulation; the cost is that 30 users per window are required and shifts near 10
+points are mostly missed ([study](../../evidence/drift-study.json)). An alert never starts training.
+
+## 12. The public site recomputes statistics from recorded outcomes
+
+A 135M model could run in a browser but would cost visitors a download of hundreds of megabytes and
+give no evidence about the recorded experiment. The site ships per-case pass/fail outcomes and
+recomputes counts, intervals and gates locally. It states that model runs are recorded.
+
+## 13. Ranking skips checkpoints that carry almost no weight
+
+Each checkpoint costs a full pass over the training records, and its scores are multiplied by the
+learning rate at that step. The rate decays to nearly zero, so the last checkpoint holds 1.3% of the
+weight. Without it, at least 96% of every top 50 stayed the same and the number of wrong labels found did
+not change ([study](../../evidence/checkpoint-ablation.json)). Checkpoints under 5% are skipped, which cut
+one ranking of 535 records from 256 to 174 seconds ([timing](../../evidence/attribution-service.json)).
+The published experiment used all of them.
+
+## 14. Sign-in is checked in its own transaction
+
+A request that waited for the model used to hold its database connection. Under overload the pool ran
+out, unrelated requests got 503, and useful throughput fell from 1.3 to 0.35 answers per second. The
+connection is now returned before the wait.
+
+## 15. No Grafana, OpenTelemetry or Alembic
+
+Prometheus rules raise the alerts, and the console shows the state an operator acts on. A dashboard
+server and a trace collector would take memory that the model needs. With two processes, a trace
+identifier logged by the request and by the job it starts is enough to follow a case. Migrations are plain SQL (decision 3).
+*Reopen when* a request crosses more than two services.

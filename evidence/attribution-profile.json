@@ -1,0 +1,42 @@
+{
+ "records": 32,
+ "queries": 1,
+ "threads": 4,
+ "rounds": 3,
+ "records_per_second": {
+  "1": {
+   "median": 4.32,
+   "range": [
+    4.27,
+    4.37
+   ]
+  },
+  "8": {
+   "median": 6.07,
+   "range": [
+    5.95,
+    6.08
+   ]
+  },
+  "16": {
+   "median": 5.67,
+   "range": [
+    5.62,
+    5.8
+   ]
+  }
+ },
+ "largest_relative_difference": 3.0868315764946736e-06,
+ "self_time_share": {
+  "aten::mm": 0.758,
+  "aten::mul": 0.052,
+  "aten::_scaled_dot_product_flash_attention_for_cpu_backward": 0.03,
+  "aten::_scaled_dot_product_flash_attention_for_cpu": 0.015,
+  "aten::add": 0.015,
+  "aten::silu_backward": 0.01,
+  "aten::fill_": 0.009,
+  "aten::copy_": 0.008,
+  "aten::add_": 0.008,
+  "aten::_log_softmax_backward_data": 0.006
+ }
+}

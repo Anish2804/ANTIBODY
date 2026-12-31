@@ -1,0 +1,240 @@
+[
+ {
+  "check": "Repair gain on affected question types, lower 95% bound",
+  "requirements": [
+   "S08.T04"
+  ],
+  "verdict": "PASS",
+  "observed": 0.1195,
+  "threshold": "at least 0.10",
+  "threshold_source": "plan",
+  "evidence": "evidence/experiment.json",
+  "command": "make report",
+  "evidence_commit": "7e06ad9"
+ },
+ {
+  "check": "Gain over random review, lower 95% bound",
+  "requirements": [
+   "S08.T03"
+  ],
+  "verdict": "PASS",
+  "observed": 0.0218,
+  "threshold": "above 0",
+  "threshold_source": "spec",
+  "evidence": "evidence/experiment.json",
+  "command": "make report",
+  "evidence_commit": "7e06ad9"
+ },
+ {
+  "check": "Seeds in which gradient review beat random review",
+  "requirements": [
+   "S08.T03"
+  ],
+  "verdict": "FAIL",
+  "observed": 3,
+  "threshold": "all 4",
+  "threshold_source": "project",
+  "evidence": "evidence/experiment.json",
+  "command": "make report",
+  "evidence_commit": "7e06ad9"
+ },
+ {
+  "check": "Unrelated answers broken by the repaired adapter, four seeds",
+  "requirements": [
+   "S08.T05"
+  ],
+  "verdict": "FAIL",
+  "observed": 16,
+  "threshold": "0, needed for the 1% bound",
+  "threshold_source": "spec",
+  "evidence": "evidence/experiment.json",
+  "command": "make report",
+  "evidence_commit": "7e06ad9"
+ },
+ {
+  "check": "Learned repair accepted by the release gate",
+  "requirements": [
+   "S08.T04",
+   "S01.P02"
+  ],
+  "verdict": "FAIL",
+  "observed": "REJECT",
+  "threshold": "ELIGIBLE",
+  "threshold_source": "spec",
+  "evidence": "evidence/e2e.json",
+  "command": "make e2e",
+  "evidence_commit": "7aec990"
+ },
+ {
+  "check": "A rejected candidate cannot be released",
+  "requirements": [
+   "S08.T09",
+   "S03.L06"
+  ],
+  "verdict": "PASS",
+  "observed": 409,
+  "threshold": "409",
+  "threshold_source": "invariant",
+  "evidence": "evidence/e2e.json",
+  "command": "make e2e",
+  "evidence_commit": "7aec990"
+ },
+ {
+  "check": "Killed training resumes from its checkpoint",
+  "requirements": [
+   "S06.L26",
+   "S12.T07"
+  ],
+  "verdict": "PASS",
+  "observed": 24,
+  "threshold": "above step 0",
+  "threshold_source": "invariant",
+  "evidence": "evidence/e2e.json",
+  "command": "make e2e",
+  "evidence_commit": "7aec990"
+ },
+ {
+  "check": "Rollback, trigger to routed, seconds",
+  "requirements": [
+   "S08.T09"
+  ],
+  "verdict": "PASS",
+  "observed": 0.003,
+  "threshold": "at most 15 (stretch)",
+  "threshold_source": "spec",
+  "evidence": "evidence/release-drive.json",
+  "command": "make release-check",
+  "evidence_commit": "ebcb288"
+ },
+ {
+  "check": "Rollback, trigger to verified generation, seconds",
+  "requirements": [
+   "S08.T09"
+  ],
+  "verdict": "PASS",
+  "observed": 1.515,
+  "threshold": "at most 60",
+  "threshold_source": "spec",
+  "evidence": "evidence/release-drive.json",
+  "command": "make release-check",
+  "evidence_commit": "ebcb288"
+ },
+ {
+  "check": "Metadata reads, worst p95 up to 400 requests/s, ms",
+  "requirements": [
+   "S08.T07"
+  ],
+  "verdict": "PASS",
+  "observed": 13.9,
+  "threshold": "under 100 (stretch)",
+  "threshold_source": "spec",
+  "evidence": "evidence/load.json",
+  "command": "make benchmark",
+  "evidence_commit": "ebcb288"
+ },
+ {
+  "check": "Health requests refused during overload",
+  "requirements": [
+   "S10.T05"
+  ],
+  "verdict": "PASS",
+  "observed": 0,
+  "threshold": "0",
+  "threshold_source": "invariant",
+  "evidence": "evidence/load.json",
+  "command": "make benchmark",
+  "evidence_commit": "ebcb288"
+ },
+ {
+  "check": "Restored database identical",
+  "requirements": [
+   "S08.T15",
+   "S11.L08"
+  ],
+  "verdict": "PASS",
+  "observed": true,
+  "threshold": "tables, grants and triggers",
+  "threshold_source": "invariant",
+  "evidence": "evidence/restore-drill.json",
+  "command": "make drill",
+  "evidence_commit": "ebcb288"
+ },
+ {
+  "check": "Failed requests in steady load",
+  "requirements": [
+   "S08.T14"
+  ],
+  "verdict": "PASS",
+  "observed": 0,
+  "threshold": "0",
+  "threshold_source": "spec",
+  "evidence": "evidence/soak.json",
+  "command": "make soak",
+  "evidence_commit": "904a879"
+ },
+ {
+  "check": "Memory growth after the first minute of steady load, MiB",
+  "requirements": [
+   "S08.T12"
+  ],
+  "verdict": "PASS",
+  "observed": 0.3,
+  "threshold": "under 50",
+  "threshold_source": "project",
+  "evidence": "evidence/soak.json",
+  "command": "make soak",
+  "evidence_commit": "904a879"
+ },
+ {
+  "check": "Largest contentful paint, worst page, ms",
+  "requirements": [
+   "S08.T13"
+  ],
+  "verdict": "PASS",
+  "observed": 68,
+  "threshold": "at most 1800",
+  "threshold_source": "spec",
+  "evidence": "evidence/rendering.json",
+  "command": "web/tests/rendering.bench.ts",
+  "evidence_commit": "3a562b3"
+ },
+ {
+  "check": "Layout shift, worst page",
+  "requirements": [
+   "S08.T13"
+  ],
+  "verdict": "PASS",
+  "observed": 0.0079,
+  "threshold": "at most 0.05",
+  "threshold_source": "spec",
+  "evidence": "evidence/rendering.json",
+  "command": "web/tests/rendering.bench.ts",
+  "evidence_commit": "3a562b3"
+ },
+ {
+  "check": "First page JavaScript, gzip KiB",
+  "requirements": [
+   "S08.T13"
+  ],
+  "verdict": "PASS",
+  "observed": 74.5,
+  "threshold": "at most 200",
+  "threshold_source": "spec",
+  "evidence": "evidence/rendering.json",
+  "command": "web/tests/rendering.bench.ts",
+  "evidence_commit": "3a562b3"
+ },
+ {
+  "check": "False alarms of the traffic monitor, worst rate without a shift",
+  "requirements": [
+   "S07.L06"
+  ],
+  "verdict": "PASS",
+  "observed": 0.0067,
+  "threshold": "at most 0.01",
+  "threshold_source": "project",
+  "evidence": "evidence/drift-study.json",
+  "command": "scripts/drift_study.py",
+  "evidence_commit": "88fb926"
+ }
+]

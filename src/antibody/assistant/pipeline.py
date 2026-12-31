@@ -1,0 +1,216 @@
+"""The target assistant: retrieve, prompt, generate, parse, call the tool, render.
+
+Every stage reads its variant from the bundle, and the trace keeps each stage's output so that a
+replay can be compared stage by stage.
+"""
+
+from __future__ import annotations
+
+import re
+import time
+from collections.abc import Sequence
+from dataclasses import dataclass
+from datetime import date
+from typing import Any, Literal
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from antibody.assistant.runtime import Generator
+from antibody.assistant.tools import TOOLS
+from antibody.data import render
+from antibody.domain.manifest import Bundle
+from antibody.evals.scoring import parse_answer
+from antibody.ml.retrieval import Bm25, stable_rank
+
+STAGES = ("retrieval", "prompt", "generation", "parsing", "tool")
+
+
+class RunInput(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    task: Literal["policy", "extract"]
+    text: str = Field(min_length=1, max_length=500)
+    # Delivery date for policy questions; the deadline is counted from it.
+    start_date: date | None = None
+
+
+@dataclass(frozen=True, slots=True)
+class Document:
+    ref: str
+    product: str
+    body: str
+    effective_from: date
+    effective_to: date | None
+
+    def effective_on(self, day: date) -> bool:
+        return self.effective_from <= day and (self.effective_to is None or day < self.effective_to)
+
+
+@dataclass(frozen=True, slots=True)
+class Trace:
+    retrieved: tuple[str, ...]
+    prompt: str
+    raw: str
+    parsed: dict[str, Any] | None
+    deadline: str | None
+    grounded: bool | None
+    answer: str | None
+    error: str | None
+    milliseconds: dict[str, float]
+
+    def outcome(self) -> dict[str, Any]:
+        """What the user relies on: the structured answer and the computed deadline."""
+        return {"parsed": self.parsed, "deadline": self.deadline}
+
+
+def retrieve(
+    documents: Sequence[Document], question: str, day: date, retriever: str
+) -> list[Document]:
+    """Best single passage, or none.
+
+    ``product_scoped`` considers only policies for a product the question names. Without that,
+    ``effective`` lets shared words such as "have" and "return" outweigh the product. ``any_revision``
+    also ignores effective dates. Both defects stay available so old bundles replay faithfully.
+    """
+    pool = [d for d in documents if retriever == "any_revision" or d.effective_on(day)]
+    if retriever == "product_scoped":
+        pool = [d for d in pool if re.search(rf"\b{re.escape(d.product)}s?\b", question, re.I)]
+    if not pool:
+        return []
+    scores = Bm25([f"{d.product} {d.body}" for d in pool]).scores(question)
+    best = int(stable_rank(scores, [d.ref for d in pool])[0])
+    return [pool[best]] if scores[best] > 0 else []
+
+
+def build_prompt(run: RunInput, passages: Sequence[Document], version: str) -> str:
+    if run.task == "extract":
+        prompt = render.extract_prompt(run.text)
+    else:
+        prompt = render.policy_prompt(run.text, [(d.ref, d.body) for d in passages])
+    if version == "prose_v2":
+        # A "friendlier" revision that dropped the output cue the parser depends on.
+        prompt = prompt.removesuffix("JSON:") + "Reply to the user in one friendly sentence:"
+    return prompt
+
+
+_FIELD = re.compile(r'"(\w+)":("[^"]*"|[^,}]*)')
+
+
+def parse(task: str, raw: str, parser: str) -> dict[str, Any] | None:
+    if parser == "strict":
+        return parse_answer(task, raw)
+    # Known defect: numbers default to 0, so an absent quantity becomes a real-looking one.
+    fields: dict[str, Any] = {}
+    for name, value in _FIELD.findall(raw):
+        if value.startswith('"'):
+            fields[name] = value[1:-1]
+        elif value in ("true", "false"):
+            fields[name] = value == "true"
+        else:
+            fields[name] = int(value) if value.isdigit() else 0
+    return fields or None
+
+
+def is_grounded(parsed: dict[str, Any], passages: Sequence[Document]) -> bool:
+    """The cited passage was retrieved and states the claimed number."""
+    cited = next((d for d in passages if d.ref == parsed["doc"]), None)
+    return cited is not None and str(parsed["value"]) in re.findall(r"\d+", cited.body)
+
+
+def _render_policy(parsed: dict[str, Any], deadline: str) -> str:
+    unit = str(parsed["unit"]).replace("_", " ")
+    text = f"You have {parsed['value']} {unit}, until {deadline} [{parsed['doc']}]."
+    if parsed["exception"] != "none":
+        text += f" Not available for {str(parsed['exception']).replace('_', ' ')}s."
+    return text
+
+
+def _render_extract(parsed: dict[str, Any]) -> str:
+    if parsed["clarify"]:
+        return f"How many {parsed['item']} do you mean?"
+    verb = "I will not" if parsed["negated"] else "I will"
+    return f"{verb} {parsed['intent']} {parsed['quantity']} {parsed['item']}."
+
+
+class Assistant:
+    def __init__(self, generator: Generator) -> None:
+        self._generator = generator
+
+    def generate_prompts(self, bundle: Bundle, prompts: Sequence[str]) -> tuple[list[str], float]:
+        """Generation stage alone, for labelled suites that store finished prompts."""
+        started = time.perf_counter()
+        outputs = self._generator.generate(bundle, prompts) if prompts else []
+        return outputs, time.perf_counter() - started
+
+    def run(
+        self, bundle: Bundle, documents: Sequence[Document], item: RunInput, day: date
+    ) -> Trace:
+        return self.run_many(bundle, documents, [(item, day)])[0]
+
+    def run_many(
+        self, bundle: Bundle, documents: Sequence[Document], items: Sequence[tuple[RunInput, date]]
+    ) -> list[Trace]:
+        started = time.perf_counter()
+        found = [
+            retrieve(documents, item.text, day, bundle.retriever) if item.task == "policy" else []
+            for item, day in items
+        ]
+        prompts = [
+            build_prompt(item, passages, bundle.prompt)
+            for (item, _), passages in zip(items, found, strict=True)
+        ]
+        ready = [i for i, (item, _) in enumerate(items) if item.task == "extract" or found[i]]
+        prepared = time.perf_counter()
+        outputs = dict(
+            zip(ready, self._generator.generate(bundle, [prompts[i] for i in ready]), strict=True)
+            if ready
+            else ()
+        )
+        generated = time.perf_counter()
+        share = 1000 / len(items)
+        timing = {
+            "prepare": round((prepared - started) * share, 3),
+            "generate": round((generated - prepared) * share, 3),
+        }
+        return [
+            self._finish(bundle, item, found[i], prompts[i], outputs.get(i), timing)
+            for i, (item, _) in enumerate(items)
+        ]
+
+    def _finish(
+        self, bundle: Bundle, item: RunInput, passages: Sequence[Document], prompt: str,
+        raw: str | None, timing: dict[str, float],
+    ) -> Trace:  # fmt: skip
+        refs = tuple(d.ref for d in passages)
+        if raw is None:
+            return Trace(refs, prompt, "", None, None, None, None, "NO_EFFECTIVE_SOURCE", timing)
+        parsed = parse(item.task, raw, bundle.parser)
+        if parsed is None:
+            return Trace(refs, prompt, raw, None, None, None, None, "UNPARSEABLE_OUTPUT", timing)
+        try:
+            if item.task == "extract":
+                text = _render_extract(parsed)
+                return Trace(refs, prompt, raw, parsed, None, None, text, None, timing)
+            grounded = is_grounded(parsed, passages)
+            if item.start_date is None:
+                raise ValueError("a policy question needs start_date")
+            tool = TOOLS[bundle.tool]
+            deadline = tool(item.start_date, parsed["value"], parsed["unit"]).isoformat()
+            sentence = _render_policy(parsed, deadline) if grounded else None
+        except (KeyError, ValueError, TypeError) as error:
+            message = f"TOOL_REJECTED: {error}"
+            return Trace(refs, prompt, raw, parsed, None, None, None, message, timing)
+        failure = None if grounded else "UNGROUNDED_ANSWER"
+        return Trace(refs, prompt, raw, parsed, deadline, grounded, sentence, failure, timing)
+
+
+def first_divergence(before: Trace, after: Trace) -> str | None:
+    """Earliest stage whose output differs. A clue to the cause, never proof of it."""
+    pairs = (
+        ("retrieval", before.retrieved, after.retrieved),
+        ("prompt", before.prompt, after.prompt),
+        ("generation", before.raw, after.raw),
+        ("parsing", before.parsed, after.parsed),
+        ("tool", before.deadline, after.deadline),
+    )
+    return next((stage for stage, a, b in pairs if a != b), None)

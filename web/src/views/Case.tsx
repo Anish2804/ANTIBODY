@@ -1,0 +1,309 @@
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { get, post, type Attribution, type CaseFile, type Deployment, type Diagnosis, type Job } from "../api";
+import { explain, lower, progressText, time } from "../console";
+
+type Act = (path: string, body?: unknown, headers?: Record<string, string>) => Promise<void>;
+const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
+const ended = (status: string | null) => ["SUCCEEDED", "FAILED_FINAL", "QUARANTINED", "CANCELLED"].includes(status ?? "");
+
+function Step({ name, state, children }: { name: string; state: string; children: ReactNode }) {
+  return (
+    <li>
+      <h3>{name} <span className="state">{state}</span></h3>
+      {children}
+    </li>
+  );
+}
+
+function JobLine({ job }: { job: Job }) {
+  return (
+    <p className="small">
+      Job {lower(job.job_status)}{job.attempts > 1 && `, attempt ${job.attempts}`}, started {time(job.created_at)}
+      {!ended(job.job_status) && progressText(job.progress) && `, ${progressText(job.progress)}`}
+      {job.finished_at && `, finished ${time(job.finished_at)}`}
+      {job.job_error && <>. <span className="problem">{job.job_error}</span></>}
+    </p>
+  );
+}
+
+function TruthForm({ file, act }: { file: CaseFile; act: Act }) {
+  const { trace, task } = file.incident;
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const form = new FormData(event.currentTarget);
+    const verdict = text(form, "verdict");
+    let reference = null;
+    if (verdict === "CONFIRMED") {
+      try {
+        reference = { parsed: JSON.parse(text(form, "parsed")), deadline: text(form, "deadline") || null };
+      } catch {
+        (event.currentTarget.elements.namedItem("parsed") as HTMLTextAreaElement).setCustomValidity("Not valid JSON");
+        event.currentTarget.reportValidity();
+        return;
+      }
+    }
+    void act(`/v1/incidents/${file.incident.incident_id}/truth-reviews`, {
+      verdict, reference, evidence_ref: text(form, "evidence_ref"), rationale: text(form, "rationale"),
+    });
+  };
+  return (
+    <form className="act" onSubmit={submit}>
+      <label>Decision
+        <select name="verdict">
+          <option value="CONFIRMED">The answer is wrong</option>
+          <option value="INVALID_FEEDBACK">The answer is right</option>
+          <option value="DISPUTED">Reviewers disagree</option>
+        </select>
+      </label>
+      <label>Correct fields
+        <textarea name="parsed" rows={3} defaultValue={JSON.stringify(trace.parsed ?? {})} onInput={(e) => e.currentTarget.setCustomValidity("")} />
+      </label>
+      {task === "policy" && <label>Correct deadline <input name="deadline" type="date" defaultValue={trace.deadline ?? ""} /></label>}
+      <label>Evidence <input name="evidence_ref" required maxLength={100} placeholder="Document and revision" /></label>
+      <label>Reason <input name="rationale" required maxLength={1000} /></label>
+      <button>Record decision</button>
+    </form>
+  );
+}
+
+function DiagnosisForm({ file, act }: { file: CaseFile; act: Act }) {
+  const [controls, setControls] = useState<string[]>(file.control_choices.slice(0, 1).map((c) => c.run_id));
+  const submit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void act("/v1/diagnoses", {
+      incident_id: file.incident.incident_id, baseline_digest: file.incident.bundle_digest,
+      trusted: { corpus_revision: text(new FormData(event.currentTarget), "corpus") }, control_runs: controls,
+    });
+  };
+  const toggle = (id: string) => setControls((now) => (now.includes(id) ? now.filter((c) => c !== id) : [...now, id].slice(-4)));
+  return (
+    <form className="act" onSubmit={submit}>
+      <label>Trusted documents
+        <select name="corpus" defaultValue={file.corpora.at(-1)}>{file.corpora.map((c) => <option key={c}>{c}</option>)}</select>
+      </label>
+      {file.control_choices.length === 0 ? (
+        <p>A diagnosis needs an undisputed answer of the same kind as a control. Ask the assistant another question first.</p>
+      ) : (
+        <fieldset className="choices">
+          <legend>Controls that must stay correct (1 to 4)</legend>
+          {file.control_choices.map((c) => (
+            <label key={c.run_id}>
+              <input type="checkbox" checked={controls.includes(c.run_id)} onChange={() => toggle(c.run_id)} /> {c.question}{" "}
+              <span className="label">{c.final_answer}</span>
+            </label>
+          ))}
+        </fieldset>
+      )}
+      <button disabled={controls.length === 0}>Start diagnosis</button>
+    </form>
+  );
+}
+
+function Comparisons({ id }: { id: string }) {
+  const [found, setFound] = useState<Diagnosis | null>(null);
+  useEffect(() => void get<Diagnosis>(`/v1/diagnoses/${id}`).then(setFound, () => setFound(null)), [id]);
+  if (!found?.comparisons.length) return null;
+  return (
+    <div className="scroll" tabIndex={0} role="region" aria-label="Component comparisons">
+      <table>
+        <caption>One component at a time replaced by its trusted version</caption>
+        <thead><tr><th scope="col">Replaced</th><th scope="col">Fixes the answer</th><th scope="col">Failure returns when undone</th><th scope="col">Controls kept</th><th scope="col">First difference</th></tr></thead>
+        <tbody>
+          {found.comparisons.map((c) => (
+            <tr key={c.intervention}>
+              <th scope="row">{c.intervention}</th><td>{c.target_recovered ? "yes" : "no"}</td>
+              <td>{c.reverted_failure === null ? "not tested" : c.reverted_failure ? "yes" : "no"}</td>
+              <td>{c.controls_passed} of {c.controls_total}</td><td>{c.detail.divergence ?? "none"}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function Suspects({ id, incident, canPropose, act }: { id: string; incident: string; canPropose: boolean; act: Act }) {
+  const [found, setFound] = useState<Attribution | null>(null);
+  const [edits, setEdits] = useState<Record<string, string>>({});
+  useEffect(() => void get<Attribution>(`/v1/attributions/${id}`).then(setFound, () => setFound(null)), [id]);
+  if (!found) return null;
+  const changed = found.candidates.filter((c) => (edits[c.example_id] ?? c.answer) !== c.answer);
+  const propose = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const evidence = text(new FormData(event.currentTarget), "evidence");
+    void act("/v1/patches", {
+      incident_id: incident, parent_revision: found.dataset_revision,
+      items: changed.map((c) => ({
+        operation: "REPLACE", example_id: c.example_id, original_sha256: c.record_sha256, new_answer: edits[c.example_id], evidence,
+      })),
+    });
+  };
+  return (
+    <form onSubmit={propose}>
+      <div className="scroll tall" tabIndex={0} role="region" aria-label="Suspected training records">
+        <table className="records">
+          <caption>Most suspicious training records. A high rank is a reason to look, not proof.</caption>
+          <thead><tr><th scope="col">Rank</th><th scope="col">Training text and its label</th><th scope="col">Harm score</th><th scope="col">Keyword rank</th><th scope="col">Embedding rank</th></tr></thead>
+          <tbody>
+            {found.candidates.map((c) => (
+              <tr key={c.example_id}>
+                <td>{c.harm_rank}</td>
+                <td>
+                  <span className="passage">{c.prompt}</span>
+                  {canPropose ? (
+                    <textarea rows={2} aria-label={`Label of record ranked ${c.harm_rank}`} value={edits[c.example_id] ?? c.answer}
+                      onChange={(e) => setEdits({ ...edits, [c.example_id]: e.target.value })} />
+                  ) : <code>{c.answer}</code>}
+                </td>
+                <td>{c.suspected_harm.toPrecision(3)}</td><td>{c.lexical_rank}</td><td>{c.dense_rank}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {canPropose && (
+        <div className="act">
+          <label>Reason for the changes <input name="evidence" required maxLength={500} /></label>
+          <button disabled={changed.length === 0}>Propose {changed.length} corrected {changed.length === 1 ? "label" : "labels"}</button>
+        </div>
+      )}
+    </form>
+  );
+}
+
+function PatchStep({ patch, file, may, act }: { patch: CaseFile["patches"][number]; file: CaseFile; may: (role: string) => boolean; act: Act }) {
+  const items = Array.isArray(patch.changes) ? patch.changes : [];
+  const trained = file.training.some((t) => t.patch_id === patch.patch_id);
+  const review = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    const pressed = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
+    void act(`/v1/patches/${patch.patch_id}/reviews`, {
+      digest: patch.digest, decision: pressed.value, statement: text(new FormData(event.currentTarget), "statement"),
+    });
+  };
+  return (
+    <Step name={patch.kind === "dataset" ? "Label changes" : "Configuration change"} state={lower(patch.status)}>
+      {items.length > 0 ? (
+        <details>
+          <summary>{items.length} records</summary>
+          <ul>{items.map((i) => <li key={i.example_id}>{lower(i.operation)} <code>{i.example_id}</code>{i.new_answer && <>: <code>{i.new_answer}</code></>}</li>)}</ul>
+        </details>
+      ) : <p>{Object.entries(patch.changes).map(([k, v]) => `${lower(k)} becomes ${String(v)}`).join(", ")}</p>}
+      {may("patch_reviewer") && patch.status === "SUBMITTED" && (
+        <form className="act" onSubmit={review}>
+          <label>What you checked <input name="statement" required maxLength={1000} /></label>
+          <button value="APPROVE">Approve</button> <button value="REJECT" className="danger">Reject</button>
+        </form>
+      )}
+      {may("ml_operator") && patch.status === "APPROVED" && patch.kind === "configuration" && (
+        <button onClick={() => void act(`/v1/patches/${patch.patch_id}/apply`)}>Build candidate</button>
+      )}
+      {may("ml_operator") && patch.kind === "dataset" && !trained && ["APPROVED", "APPLIED"].includes(patch.status) && (
+        <button onClick={() => void act("/v1/training-runs", { patch_id: patch.patch_id })}>Retrain with these labels</button>
+      )}
+    </Step>
+  );
+}
+
+const NEXT: Record<string, string> = { ELIGIBLE: "Start shadow stage", SHADOW: "Send to 5% of users", CANARY_05: "Send to 25% of users", CANARY_25: "Send to all users" };
+
+export default function Case({ id, roles, version, deployment, onChange }: {
+  id: string; roles: string[]; version: number; deployment: Deployment | null; onChange: () => void;
+}) {
+  const [file, setFile] = useState<CaseFile | null>(null);
+  const [problem, setProblem] = useState("");
+  const [busy, setBusy] = useState(false);
+  const load = useCallback(async () => {
+    try {
+      setFile(await get<CaseFile>(`/v1/incidents/${id}`));
+    } catch (error) {
+      setProblem(explain(error));
+    }
+  }, [id]);
+  useEffect(() => void load(), [load, version]);
+
+  const act: Act = async (path, body, headers) => {
+    setBusy(true);
+    try {
+      await post(path, body, headers);
+      setProblem("");
+    } catch (error) {
+      setProblem(explain(error));
+    }
+    await load();
+    setBusy(false);
+    onChange();
+  };
+  if (!file) return problem ? <p role="alert" className="problem">{problem}</p> : <p role="status">Loading case…</p>;
+  const may = (role: string) => roles.includes(role);
+  const { incident } = file;
+  const latest = file.diagnoses.at(-1);
+  const repairable = latest?.causes?.filter((c) => c === "source") ?? [];
+  return (
+    <section aria-label="Case">
+      <h2>Case: {incident.input.text}</h2>
+      {problem && <p role="alert" className="problem">{problem}</p>}
+      <fieldset disabled={busy} className="steps">
+        <ol>
+          <Step name="Correct answer" state={file.reviews.length ? lower(file.reviews.at(-1)!.verdict) : "waiting for an adjudicator"}>
+            {file.reviews.map((r) => <p key={r.created_at}>{r.rationale} <span className="small">Evidence: {r.evidence_ref}, {time(r.created_at)}</span></p>)}
+            {may("adjudicator") && ["RECEIVED", "VALIDATING", "DISPUTED"].includes(incident.status) && <TruthForm file={file} act={act} />}
+          </Step>
+          {(file.diagnoses.length > 0 || incident.status === "CONFIRMED") && (
+            <Step name="Diagnosis" state={latest?.verdict ? lower(latest.verdict) : latest ? lower(latest.job_status) : "not started"}>
+              {file.diagnoses.map((d) => (
+                <div key={d.diagnosis_id}>
+                  {d.causes?.length ? <p>Cause: <strong>{d.causes.join(" and ")}</strong>. {d.reason}</p> : d.reason && <p>{d.reason}</p>}
+                  <JobLine job={d} />
+                  {ended(d.job_status) && <Comparisons id={d.diagnosis_id} />}
+                </div>
+              ))}
+              {may("ml_operator") && incident.status === "CONFIRMED" && (!latest || ended(latest.job_status)) && <DiagnosisForm file={file} act={act} />}
+              {may("ml_operator") && latest?.verdict === "COMPONENT" && repairable.length > 0 && file.patches.length === 0 && deployment && (
+                <button onClick={() => void act("/v1/patches", { incident_id: id, parent_revision: deployment.stable_digest, changes: latest.plan.trusted })}>
+                  Propose the trusted version
+                </button>
+              )}
+            </Step>
+          )}
+          {latest?.verdict === "LEARNED" && (
+            <Step name="Training records" state={file.attributions.length ? lower(file.attributions.at(-1)!.job_status) : "not ranked"}>
+              {file.attributions.map((a) => (
+                <div key={a.attribution_id}>
+                  <JobLine job={a} />
+                  {a.job_status === "SUCCEEDED" && <Suspects id={a.attribution_id} incident={id} canPropose={may("ml_operator") && file.patches.length === 0} act={act} />}
+                </div>
+              ))}
+              {may("ml_operator") && file.attributions.length === 0 && (
+                <button onClick={() => void act("/v1/attributions", { diagnosis_id: latest.diagnosis_id, retrieval_budget: 500, top_k: 50 })}>Rank training records</button>
+              )}
+            </Step>
+          )}
+          {file.patches.map((p) => <PatchStep key={p.patch_id} patch={p} file={file} may={may} act={act} />)}
+          {file.training.map((t) => (
+            <Step key={t.train_run_id} name="Retraining" state={lower(t.job_status)}>
+              <JobLine job={t} />
+              {t.result && <p>{t.result.steps} steps, final loss {t.result.final_loss.toFixed(3)}{t.result.resumed_from_step ? `, resumed from step ${t.result.resumed_from_step}` : ""}</p>}
+              {may("ml_operator") && !ended(t.job_status) && <button onClick={() => void act(`/v1/jobs/${t.job_id}/cancel`)}>Cancel training</button>}
+            </Step>
+          ))}
+          {file.candidates.map((c) => (
+            <Step key={c.candidate_id} name="Release check" state={c.decision ? lower(c.decision.outcome) : lower(c.job_status ?? c.status)}>
+              {c.job_error && <p className="problem">{c.job_error}</p>}
+              {c.decision && c.decision.reasons.length > 0 && <ul>{c.decision.reasons.map((r) => <li key={r}>{lower(r)}</li>)}</ul>}
+              {may("ml_operator") && ["BUILT", "HELD"].includes(c.status) && (
+                <button onClick={() => void act("/v1/evaluations", { candidate_id: c.candidate_id })}>Test on hidden cases</button>
+              )}
+              {may("release_maintainer") && NEXT[c.status] && deployment && (
+                <button onClick={() => void act("/v1/releases", { candidate_id: c.candidate_id, evaluation_id: c.evaluation_id }, { "If-Match": String(deployment.generation) })}>
+                  {NEXT[c.status]}
+                </button>
+              )}
+              <p className="small">Candidate is {lower(c.status)}.</p>
+            </Step>
+          ))}
+        </ol>
+      </fieldset>
+    </section>
+  );
+}

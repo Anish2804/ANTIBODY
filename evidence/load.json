@@ -1,0 +1,163 @@
+{
+ "host": {
+  "machine": "x86_64",
+  "logical_cpus": 8,
+  "load_average_before": 0.5,
+  "client_peak_rss_mib": 54
+ },
+ "metadata_read": [
+  {
+   "offered_per_second": 25,
+   "requests": 150,
+   "statuses": {
+    "200": 150
+   },
+   "goodput_per_second": 25.11,
+   "p50_ms": 12.3,
+   "max_ms": 17.1,
+   "client_lateness_max_ms": 2.2
+  },
+  {
+   "offered_per_second": 50,
+   "requests": 300,
+   "statuses": {
+    "200": 300
+   },
+   "goodput_per_second": 50.07,
+   "p50_ms": 12.1,
+   "p95_ms": 13.9,
+   "max_ms": 19.4,
+   "client_lateness_max_ms": 2.4
+  },
+  {
+   "offered_per_second": 100,
+   "requests": 600,
+   "statuses": {
+    "200": 600
+   },
+   "goodput_per_second": 100.0,
+   "p50_ms": 7.8,
+   "p95_ms": 12.1,
+   "max_ms": 14.1,
+   "client_lateness_max_ms": 2.0
+  },
+  {
+   "offered_per_second": 200,
+   "requests": 1200,
+   "statuses": {
+    "200": 1200
+   },
+   "goodput_per_second": 200.04,
+   "p50_ms": 3.9,
+   "p95_ms": 5.1,
+   "p99_ms": 22.4,
+   "max_ms": 47.3,
+   "client_lateness_max_ms": 1.3
+  },
+  {
+   "offered_per_second": 400,
+   "requests": 2400,
+   "statuses": {
+    "200": 2400
+   },
+   "goodput_per_second": 399.93,
+   "p50_ms": 3.9,
+   "p95_ms": 5.3,
+   "p99_ms": 9.4,
+   "max_ms": 27.4,
+   "client_lateness_max_ms": 10.5
+  }
+ ],
+ "generation": [
+  {
+   "offered_per_second": 0.5,
+   "requests": 3,
+   "statuses": {
+    "201": 3
+   },
+   "goodput_per_second": 0.63,
+   "max_ms": 771.6,
+   "client_lateness_max_ms": 1.8
+  },
+  {
+   "offered_per_second": 1,
+   "requests": 12,
+   "statuses": {
+    "201": 12
+   },
+   "goodput_per_second": 1.02,
+   "max_ms": 828.9,
+   "client_lateness_max_ms": 1.5
+  },
+  {
+   "offered_per_second": 2,
+   "requests": 24,
+   "statuses": {
+    "201": 23,
+    "429": 1
+   },
+   "goodput_per_second": 1.32,
+   "p50_ms": 3647.5,
+   "max_ms": 5873.7,
+   "client_lateness_max_ms": 2.0
+  },
+  {
+   "offered_per_second": 4,
+   "requests": 48,
+   "statuses": {
+    "201": 23,
+    "429": 25
+   },
+   "goodput_per_second": 1.31,
+   "p50_ms": 5971.5,
+   "max_ms": 6024.4,
+   "client_lateness_max_ms": 2.3
+  },
+  {
+   "offered_per_second": 8,
+   "requests": 96,
+   "statuses": {
+    "201": 23,
+    "429": 73
+   },
+   "goodput_per_second": 1.3,
+   "p50_ms": 6054.8,
+   "max_ms": 6236.4,
+   "client_lateness_max_ms": 2.0
+  }
+ ],
+ "overload": {
+  "generation": {
+   "offered_per_second": 20,
+   "requests": 160,
+   "statuses": {
+    "429": 143,
+    "201": 17
+   },
+   "goodput_per_second": 1.23,
+   "max_ms": 6737.4,
+   "client_lateness_max_ms": 1.8
+  },
+  "health_during": {
+   "offered_per_second": 20,
+   "requests": 160,
+   "statuses": {
+    "200": 160
+   },
+   "goodput_per_second": 20.11,
+   "p50_ms": 5.0,
+   "max_ms": 13.0,
+   "client_lateness_max_ms": 3.6
+  },
+  "generation_after": {
+   "offered_per_second": 0.5,
+   "requests": 4,
+   "statuses": {
+    "201": 4
+   },
+   "goodput_per_second": 0.59,
+   "max_ms": 782.4,
+   "client_lateness_max_ms": 2.6
+  }
+ }
+}

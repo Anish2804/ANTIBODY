@@ -1,0 +1,121 @@
+.DEFAULT_GOAL := help
+SHELL := bash
+RUN := uv run --frozen
+COMPOSE := docker compose -f infra/compose.yaml
+-include .env
+export
+
+# Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
+CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
+
+.PHONY: $(CHECKS) site phase verify soak e2e image app security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+
+help: ## List targets
+	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
+
+doctor: ## Read-only environment report
+	@python3 scripts/doctor.py
+
+bootstrap: ## Install the locked environment
+	uv sync --frozen
+
+up: ## Start PostgreSQL on loopback
+	$(COMPOSE) up -d --wait
+
+down: ## Stop containers and keep their data
+	$(COMPOSE) --profile app stop
+
+migrate: ## Apply pending migrations
+	$(RUN) antibody migrate
+
+lint: ## Formatting, lint and strict types
+	$(RUN) ruff format --check . && $(RUN) ruff check . && $(RUN) mypy
+	python3 scripts/rtm.py check
+
+# Two independent halves of the suites that need no model. Each creates its own database.
+ROLLOUT := release or rolls_back or recovery or regressi
+
+test-rollout:
+	$(RUN) pytest -q tests/test_api.py -k "$(ROLLOUT)"
+
+test-service:
+	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py -k "not (test_api and ($(ROLLOUT)))"
+
+test-fast: ## Tests that need no language model
+	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service
+
+test-alerts: ## Alert rules against synthetic series
+	docker run --rm --network none -v $(CURDIR)/infra/prometheus:/p:ro --entrypoint promtool \
+		prom/prometheus:v3.5.0 test rules /p/alerts.test.yml
+
+test-model: ## Gradient, training and real generation tests
+	$(RUN) pytest -q tests/test_ml.py tests/test_runtime.py tests/test_learning.py
+
+test: ## Every test, model and service suites side by side
+	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-model
+
+image: ## Build the application image
+	docker build -f infra/Dockerfile -t antibody:local .
+
+app: ## API and worker in containers on loopback (stop `serve` and `worker` first)
+	mkdir -p .antibody/artifacts
+	APP_UID=$$(id -u) APP_GID=$$(id -g) $(COMPOSE) --profile app up -d --wait
+
+seed: ## Load the demonstration tenant from a finished experiment
+	$(RUN) antibody seed
+
+serve: ## API on 127.0.0.1:8300 (loads the model)
+	ANTIBODY_INSECURE_COOKIES=1 $(RUN) antibody serve
+
+worker: ## Background worker (loads the model)
+	$(RUN) antibody worker
+
+data: ## Generate the research dataset
+	$(RUN) antibody data
+
+experiment: ## Run or resume the planned repair experiment
+	$(RUN) antibody experiment
+
+report: ## Analyse finished seeds and refresh the public evidence
+	$(RUN) antibody report
+	cp evidence/experiment.json web/public/evidence.json
+
+site: ## Build the public site into web/dist-public (nothing is uploaded)
+	cd web && npm run build:public
+
+track: ## Copy runs and released bundles to the local MLflow store
+	$(RUN) antibody track
+
+drill: ## Back up the database, restore it beside the original and compare
+	$(RUN) python scripts/restore_drill.py
+
+legacy-audit: ## Audit the historical dataset (needs LAB and its phase30 interpreter)
+	$(LAB)/phase30/.venv/bin/python -I scripts/legacy_audit.py
+
+security: ## Scan dependencies for known vulnerabilities and history for secrets
+	uv export --frozen --no-dev --group ml --no-emit-project -q -o /dev/stdout \
+		| uvx pip-audit -r /dev/stdin --require-hashes --disable-pip --progress-spinner off
+	@version=$$(sed -n '/^name = "torch"$$/{n;s/version = "\([0-9.]*\).*/\1/p;q}' uv.lock); \
+		echo "torch $$version"; curl -sfm 20 https://api.osv.dev/v1/query \
+		-d "{\"package\":{\"name\":\"torch\",\"ecosystem\":\"PyPI\"},\"version\":\"$$version\"}" \
+		| python3 -c "import json, sys; v = json.load(sys.stdin).get('vulns', []); print(len(v), 'advisories'); sys.exit(bool(v))"
+	cd web && npm audit
+	gitleaks detect --no-banner --redact
+
+audit: ## Fail while any mandatory requirement is open
+	python3 scripts/rtm.py audit
+
+$(CHECKS):
+	@python3 scripts/phase.py run $@
+
+phase: ## Run one roadmap phase's check: make phase ID=02b
+	@python3 scripts/phase.py phase $(ID)
+
+verify: ## Run every automatic check up to a phase: make verify SCOPE=14a
+	@python3 scripts/phase.py verify $(or $(SCOPE),14a)
+
+e2e: ## Investigate a learned failure with the real model (needs `serve`, no worker)
+	$(RUN) python scripts/e2e.py
+
+soak: ## Five minutes at normal load, watching memory and errors (needs a running service)
+	$(RUN) python bench/soak.py

@@ -1,0 +1,44 @@
+# Limitations
+
+## Data
+
+- All policies, messages and labels are generated. No person has reviewed the Hindi or Hinglish text.
+- Label errors follow four patterns. Scattered, unrelated errors would be harder to rank.
+- The simulated reviewer corrects every wrong label it inspects and never errs. The experiment
+  measures where review effort goes, not how well people review.
+
+## Method
+
+- Only the experiment plan was fixed before results were seen. Targets for latency and throughput were
+  not written down in advance, so those figures are measurements, not passed tests.
+- The harm score is first-order and covers LoRA weights only. It ignores AdamW's preconditioning,
+  gradient clipping and everything the base model learned in pretraining.
+- Four seeds are too few to describe how results vary between training runs. One of the four gained only
+  2 points, and the reported intervals do not include that variation.
+- A high score is not proof of cause. Retraining is the causal test, and it tests a set of records,
+  not one record.
+- The hidden evaluation cases are used by every service evaluation of a tenant. Repeated candidates
+  against one suite would slowly overfit it; a long-lived deployment needs fresh suites.
+- "Critical failure" in the gate means harm that the baseline did not cause.
+
+## Models and scale
+
+- One 135M-parameter base model on one laptop CPU. Nothing here shows behaviour on larger models.
+- Generation is serialized behind a lock, so throughput does not grow with API workers.
+
+## Operations
+
+- Rollout, canary and recovery have run on local synthetic traffic only.
+- Drift alerts need 30 users in each window and mostly miss shifts near 10 percentage points
+  ([study](../evidence/drift-study.json)).
+- The database, evaluator credentials and artifacts share one host. Role separation guards against
+  mistakes, not against an attacker on that host.
+- There is no availability commitment, and no backup leaves the machine.
+
+## Historical data
+
+- The earlier 100,000 arithmetic failures are injected noise with three non-numeric output forms, not model
+  mistakes. The 12,000 edge cases are 12 scenarios repeated 1,000 times, and none had been executed.
+- The earlier 5/6 and 6/6 results cover six cases each and were not reproduced exactly. A rerun of eight
+  cases on the same model gave 5 correct answers both with and without a grammar. The grammar fixes the
+  form of an answer, not its value; only the calculator tool does that.

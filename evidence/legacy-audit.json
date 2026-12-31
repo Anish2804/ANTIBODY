@@ -1,0 +1,144 @@
+{
+ "checksums": {
+  "datasets/synthetic/edge_cases/SHA256SUMS": {
+   "match": 4,
+   "mismatch": 0,
+   "missing": 0
+  },
+  "reports/datasets-master.sha256": {
+   "match": 26,
+   "mismatch": 0,
+   "missing": 0
+  },
+  "reports/generators.sha256": {
+   "match": 7,
+   "mismatch": 0,
+   "missing": 0
+  }
+ },
+ "dataset": {
+  "distinct_observed_templates": [
+   "",
+   "Answer: <int>",
+   "Unrelated response"
+  ],
+  "distinct_tasks": 100000,
+  "distinct_tasks_ignoring_operand_order": 99999,
+  "observed_by_failure_type": {
+   "format_violation": {
+    "contains_reference": 16782,
+    "exactly_correct": 0,
+    "integer_format": 0,
+    "rows": 16782
+   },
+   "irrelevant_response": {
+    "contains_reference": 0,
+    "exactly_correct": 0,
+    "integer_format": 0,
+    "rows": 16829
+   },
+   "missing_response": {
+    "contains_reference": 0,
+    "exactly_correct": 0,
+    "integer_format": 0,
+    "rows": 16608
+   },
+   "none": {
+    "contains_reference": 16461,
+    "exactly_correct": 16461,
+    "integer_format": 16461,
+    "rows": 16461
+   },
+   "sign_error": {
+    "contains_reference": 13774,
+    "exactly_correct": 0,
+    "integer_format": 16586,
+    "rows": 16586
+   },
+   "wrong_answer": {
+    "contains_reference": 0,
+    "exactly_correct": 0,
+    "integer_format": 16734,
+    "rows": 16734
+   }
+  },
+  "operations": {
+   "addition": 33333,
+   "multiplication": 33289,
+   "subtraction": 33378
+  },
+  "partitions": {
+   "test": 10000,
+   "train": 80000,
+   "validation": 10000
+  },
+  "reference_answers_recomputed_correct": 100000,
+  "rows": 100000,
+  "sources": [
+   "synthetic_fault_injection"
+  ],
+  "task_overlap": {
+   "train/test": 0,
+   "train/validation": 0,
+   "validation/test": 0
+  }
+ },
+ "historical_runs": {
+  "failed_free_case": {
+   "actual": null,
+   "expected": "391",
+   "failure_type": "format_violation",
+   "passed": false,
+   "seconds": 3.4623544100004437
+  },
+  "failed_grammar_case": {
+   "actual": "491",
+   "expected": "391",
+   "failure_type": "format_violation",
+   "format_valid": true,
+   "passed": false,
+   "raw_response": "491",
+   "seconds": 3.3209460220004985
+  },
+  "fallback_replay_called_the_model": false,
+  "free_output": [
+   5,
+   6
+  ],
+  "grammar_constrained": [
+   5,
+   6
+  ],
+  "grammar_format_valid": 6,
+  "live_cases": 6,
+  "live_final_correct": 6,
+  "live_mean_seconds": 3.066808839000108,
+  "live_raw_correct": 5,
+  "status": "previously reported, not reproduced here",
+  "with_calculator_fallback": [
+   6,
+   6
+  ]
+ },
+ "scenarios": {
+  "distinct_after_ignoring_identifiers": 12,
+  "execution_status": {
+   "NOT_EXECUTED": 12000
+  },
+  "expected_outcome": {
+   "conflicting_feedback": "REVIEW",
+   "context_truncation": "RESTORE_CONTEXT",
+   "contradictory_output": "DIAGNOSE",
+   "distribution_shift": "REVALIDATE",
+   "empty_response": "REGENERATE",
+   "healthy_baseline": "NO_REPAIR",
+   "incorrect_answer": "DIAGNOSE",
+   "invalid_feedback": "REJECT_FEEDBACK",
+   "malformed_json": "NORMALIZE_FORMAT",
+   "repair_regression": "ROLLBACK",
+   "repair_timeout": "ABORT_REPAIR",
+   "repeated_failure": "ESCALATE"
+  },
+  "rows": 12000
+ }
+}

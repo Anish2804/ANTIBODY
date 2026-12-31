@@ -1,0 +1,36 @@
+{
+ "visits_per_page": 5,
+ "network": "loopback, unthrottled",
+ "pages": [
+  {
+   "page": "#/incident",
+   "largest_paint_ms": 68,
+   "layout_shift": 0,
+   "next_page_ms": 11
+  },
+  {
+   "page": "#/cause",
+   "largest_paint_ms": 68,
+   "layout_shift": 0,
+   "next_page_ms": 9
+  },
+  {
+   "page": "#/repair",
+   "largest_paint_ms": 68,
+   "layout_shift": 0.0079,
+   "next_page_ms": 15
+  },
+  {
+   "page": "#/release",
+   "largest_paint_ms": 64,
+   "layout_shift": 0,
+   "next_page_ms": 12
+  }
+ ],
+ "gzip_bytes": {
+  "Console.js": 7045,
+  "index.js": 76320,
+  "index.css": 2694,
+  "worker.js": 1071
+ }
+}

@@ -1,0 +1,34 @@
+rule_files: [alerts.yml]
+evaluation_interval: 1m
+tests:
+  - name: healthy service stays quiet
+    interval: 1m
+    input_series:
+      - {series: 'antibody_closed_deployments', values: '0x20'}
+      - {series: 'antibody_oldest_waiting_job_seconds', values: '30x20'}
+      - {series: 'antibody_request_seconds_count{status="200"}', values: '0+100x20'}
+      - {series: 'antibody_request_seconds_count{status="500"}', values: '0+1x20'}
+      - {series: 'up{job="antibody-api"}', values: '1x20'}
+    alert_rule_test:
+      - {eval_time: 15m, alertname: ServiceClosed}
+      - {eval_time: 15m, alertname: JobsStalled}
+      - {eval_time: 15m, alertname: ServerErrors}
+      - {eval_time: 15m, alertname: ProcessDown}
+  - name: failures alert
+    interval: 1m
+    input_series:
+      - {series: 'antibody_oldest_waiting_job_seconds', values: '0+60x30'}
+      - {series: 'antibody_request_seconds_count{status="200"}', values: '0+90x30'}
+      - {series: 'antibody_request_seconds_count{status="503"}', values: '0+10x30'}
+    alert_rule_test:
+      - {eval_time: 14m, alertname: JobsStalled}
+      - eval_time: 18m
+        alertname: JobsStalled
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {summary: A runnable job has waited over 15 minutes}
+      - eval_time: 12m
+        alertname: ServerErrors
+        exp_alerts:
+          - exp_labels: {severity: page}
+            exp_annotations: {summary: More than 5% of requests fail}

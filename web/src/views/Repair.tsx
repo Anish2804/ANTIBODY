@@ -1,0 +1,144 @@
+import { useState } from "react";
+import { ARM_NAMES, percent, points } from "../format";
+import type { Evidence } from "../types";
+import { useComputation } from "../useComputation";
+import type { Summary } from "../compute";
+
+function Interval({ summary, minimum }: { summary: Summary; minimum: number }) {
+  const [low, high] = summary.interval;
+  const x = (v: number) => 50 + v * 50;
+  const label = `Net gain ${points(summary.gain)}, 95% interval ${points(low)} to ${points(high)}`;
+  return (
+    <figure className="interval">
+      <svg viewBox="0 0 100 14" role="img" aria-label={label} preserveAspectRatio="none">
+        <line x1="0" x2="100" y1="7" y2="7" className="axis" />
+        <line x1="50" x2="50" y1="1" y2="13" className="zero" />
+        <line x1={x(minimum)} x2={x(minimum)} y1="1" y2="13" className="minimum" />
+        <rect x={x(low)} y="5.4" width={Math.max(x(high) - x(low), 0.4)} height="3.2" className="range" />
+        <rect x={x(summary.gain) - 0.4} y="3" width="0.8" height="8" className="point" />
+      </svg>
+      <figcaption>
+        <span>−100 pts</span><span>0</span><span>+100 pts</span>
+      </figcaption>
+      <p>
+        <strong>{points(summary.gain)}</strong> (95% interval {points(low)} to {points(high)}).
+        The dashed line marks the planned minimum, {points(minimum, 0)}.
+      </p>
+    </figure>
+  );
+}
+
+function Outcomes({ title, summary }: { title: string; summary: Summary }) {
+  const t = summary.transitions;
+  return (
+    <table className="outcomes">
+      <caption>{title}</caption>
+      <thead>
+        <tr><td /><th scope="col">Right after</th><th scope="col">Wrong after</th></tr>
+      </thead>
+      <tbody>
+        <tr><th scope="row">Right before</th><td>{t.pass_pass}</td><td className={t.pass_to_fail ? "worse" : ""}>{t.pass_to_fail}<small>regressed</small></td></tr>
+        <tr><th scope="row">Wrong before</th><td className={t.fail_to_pass ? "better" : ""}>{t.fail_to_pass}<small>fixed</small></td><td>{t.fail_fail}</td></tr>
+      </tbody>
+    </table>
+  );
+}
+
+export function Repair({ evidence }: { evidence: Evidence }) {
+  const arms = Object.keys(evidence.runs[String(evidence.analysis.seeds[0])]!);
+  const seeds = evidence.analysis.seeds.map(String);
+  const initial = { baseline: "faulty", candidate: "repair-gradient", seeds, targetOnly: true };
+  const [request, setRequest] = useState(initial);
+  const { result, where } = useComputation(evidence, request);
+
+  const choose = (name: "baseline" | "candidate", label: string) => (
+    <label>
+      {label}{" "}
+      <select value={request[name]} onChange={(e) => setRequest({ ...request, [name]: e.target.value })}>
+        {arms.map((arm) => <option key={arm} value={arm}>{ARM_NAMES[arm]}</option>)}
+      </select>
+    </label>
+  );
+  const toggleSeed = (seed: string) => {
+    const next = request.seeds.includes(seed)
+      ? request.seeds.filter((s) => s !== seed)
+      : [...request.seeds, seed].sort();
+    if (next.length) setRequest({ ...request, seeds: next });
+  };
+  const slices = Object.entries(evidence.analysis.slices);
+
+  return (
+    <>
+      <p className="lead">
+        Every arm starts from the same base weights and the same initial adapter, and trains for the
+        same number of steps. Only the labels differ.
+      </p>
+      <section>
+        <div className="bar">
+          {choose("baseline", "Before")}
+          {choose("candidate", "After")}
+          <label>
+            Cases{" "}
+            <select value={String(request.targetOnly)} onChange={(e) => setRequest({ ...request, targetOnly: e.target.value === "true" })}>
+              <option value="true">Question types with bad labels</option>
+              <option value="false">All unseen cases</option>
+            </select>
+          </label>
+          <fieldset>
+            <legend>Seeds</legend>
+            {seeds.map((seed) => (
+              <label key={seed}>
+                <input type="checkbox" checked={request.seeds.includes(seed)} onChange={() => toggleSeed(seed)} />
+                {seed}
+              </label>
+            ))}
+          </fieldset>
+          <button onClick={() => setRequest(initial)}>Reset</button>
+        </div>
+        <div aria-live="polite" aria-busy={!result}>
+          {!result ? <p>Computing…</p> : (
+            <>
+              <h2>
+                {percent(result.benefit.baselineAccuracy)} right before,{" "}
+                {percent(result.benefit.candidateAccuracy)} after
+              </h2>
+              <Interval summary={result.benefit} minimum={evidence.analysis.minimum_useful_gain} />
+              <div className="pair">
+                <Outcomes title={`Unseen cases (${result.benefit.cases} × ${request.seeds.length} seeds)`} summary={result.benefit} />
+                <Outcomes title={`Unrelated behaviour (${result.retention.cases} × ${request.seeds.length} seeds)`} summary={result.retention} />
+              </div>
+              <p className="small">
+                Fix rate {percent(result.benefit.fixRate)}, regression rate on unrelated behaviour{" "}
+                {percent(result.retention.regressionRate)}. Computed in the {where}; intervals resample
+                whole question families.
+              </p>
+            </>
+          )}
+        </div>
+      </section>
+      <section>
+        <h2>By question type</h2>
+        <div className="scroll" tabIndex={0} role="region" aria-label="Accuracy by question type">
+          <table className="slices">
+            <caption>Share of unseen cases answered exactly right, mean over seeds</caption>
+            <thead>
+              <tr>
+                <th scope="col">Type</th><th scope="col">Cases</th>
+                {arms.map((arm) => <th scope="col" key={arm}>{ARM_NAMES[arm]}</th>)}
+              </tr>
+            </thead>
+            <tbody>
+              {slices.map(([name, row]) => (
+                <tr key={name}>
+                  <th scope="row">{name.replaceAll("/", ", ").replaceAll("_", " ")}</th>
+                  <td className="number">{row.cases}</td>
+                  {arms.map((arm) => <td className="number" key={arm}>{percent(row[arm]!, 0)}</td>)}
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </>
+  );
+}

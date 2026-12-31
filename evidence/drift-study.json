@@ -1,0 +1,78 @@
+{
+ "data_origin": "simulated users",
+ "base_rate": 0.2,
+ "cells": [
+  {
+   "recent_users": 30,
+   "shift": 0.0,
+   "alert_rate": 0.006666666666666667,
+   "trials": 600
+  },
+  {
+   "recent_users": 30,
+   "shift": 0.1,
+   "alert_rate": 0.1,
+   "trials": 200
+  },
+  {
+   "recent_users": 30,
+   "shift": 0.2,
+   "alert_rate": 0.455,
+   "trials": 200
+  },
+  {
+   "recent_users": 30,
+   "shift": 0.3,
+   "alert_rate": 0.89,
+   "trials": 200
+  },
+  {
+   "recent_users": 60,
+   "shift": 0.0,
+   "alert_rate": 0.0,
+   "trials": 600
+  },
+  {
+   "recent_users": 60,
+   "shift": 0.1,
+   "alert_rate": 0.14,
+   "trials": 200
+  },
+  {
+   "recent_users": 60,
+   "shift": 0.2,
+   "alert_rate": 0.835,
+   "trials": 200
+  },
+  {
+   "recent_users": 60,
+   "shift": 0.3,
+   "alert_rate": 1.0,
+   "trials": 200
+  },
+  {
+   "recent_users": 120,
+   "shift": 0.0,
+   "alert_rate": 0.0,
+   "trials": 600
+  },
+  {
+   "recent_users": 120,
+   "shift": 0.1,
+   "alert_rate": 0.06,
+   "trials": 200
+  },
+  {
+   "recent_users": 120,
+   "shift": 0.2,
+   "alert_rate": 0.925,
+   "trials": 200
+  },
+  {
+   "recent_users": 120,
+   "shift": 0.3,
+   "alert_rate": 1.0,
+   "trials": 200
+  }
+ ]
+}

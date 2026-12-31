@@ -1,0 +1,10 @@
+claim,value,scope,evidence,command,limitation
+Retraining on labels chosen by gradient ranking raised accuracy on the affected question types,"34.4% to 52.8%, +18.4 points, 95% interval 11.9 to 24.1","136 unseen cases, 4 training seeds, 120 records reviewed per seed",evidence/experiment.json,make experiment report,"Generated data, 135M model, a simulated reviewer who never errs; one seed gained only 2 points"
+Gradient ranking beat random review at the same budget,"+7.5 points, 95% interval 2.2 to 12.6","Same cases and seeds",evidence/experiment.json,make experiment report,"Random review did better in one of four seeds"
+The release gate refused a repaired model that broke other answers,REJECT with four reasons; release answered 409,One incident with the real model,evidence/e2e.json,make e2e,No learned repair has passed the gate
+A training job killed with SIGKILL continued from its checkpoint,Resumed at step 24 of 74 on the second attempt,One run,evidence/e2e.json,make e2e,One worker on one machine
+A document fix went through every release stage and was rolled back,Verified answer 1.5 s after the trigger,"100 simulated users, real model",evidence/release-drive.json,make release-check,Local synthetic traffic
+Skipping light checkpoints made ranking a third faster,256 s to 174 s; 49 of the top 50 unchanged,"535 records, 4 threads, one incident",evidence/attribution-service.json,"""Rank training records"" in the console","One run each, on a laptop"
+Returning the database connection before waiting for the model kept the service useful under overload,0.35 to 1.3 answers per second,20 requests offered per second for 8 s,evidence/load.json,make benchmark,Client and service share one machine
+Metadata reads stay fast at 400 requests per second,p95 5.3 ms,"2,400 requests on loopback",evidence/load.json,make benchmark,No network in between
+A backup restores without differences,"38 tables, 13,171 rows; restored in 0.51 s",Small local database,evidence/restore-drill.json,make drill,Artifacts are copied separately
