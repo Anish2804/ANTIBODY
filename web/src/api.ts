@@ -107,6 +107,8 @@ export interface TrainingRun {
   created_at: string;
   steps: number | null;
   final_loss: number | null;
+  tokens_per_second: number | null;
+  worker_peak_mib: number | null;
   outcome: string | null;
   reasons: string[] | null;
   benefit_lower: number | null;

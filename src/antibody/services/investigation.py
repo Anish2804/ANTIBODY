@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+import resource
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
 from pathlib import Path
@@ -355,8 +356,11 @@ class Investigator:
             "adapter.safetensors"
         ]
         bundle = parent.model_copy(update={"adapter_path": final, "adapter_sha256": digest})
-        result = {k: report[k] for k in ("steps", "seconds", "trainable_parameters")}
+        result = {k: report[k] for k in (
+            "steps", "seconds", "trainable_parameters", "records", "tokens_read", "tokens_learned",
+            "longest_record")}  # fmt: skip
         result |= {"adapter_sha256": digest, "final_loss": report["losses"][-1]}
+        result["worker_peak_mib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
         result["resumed_from_step"] = report["resumed_from_step"]
 
         def commit(tx: Tx) -> None:

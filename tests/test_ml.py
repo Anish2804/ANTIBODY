@@ -231,6 +231,8 @@ def test_training_updates_only_the_adapter(tokenizer: Any, tmp_path: Path) -> No
     config = training.TrainConfig(rank=4, epochs=10, learning_rate=2e-2)
     report = training.train(model, tokenizer, SPLITS["train"][:4], config, tmp_path)
     assert report["losses"][-1] < report["losses"][0]
+    assert report["tokens_learned"] < report["tokens_read"]
+    assert report["longest_record"] * report["records"] >= report["tokens_read"] / config.epochs
     for name, parameter in model.named_parameters():
         if name in frozen:
             assert torch.equal(parameter, frozen[name])

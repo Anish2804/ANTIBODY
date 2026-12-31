@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 198 |
+| PARTIAL | 196 |
 | BLOCKED | 1 |
-| VERIFIED | 131 |
+| VERIFIED | 133 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -201,7 +201,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S06.P07 | Only approved changes can alter a candidate dataset. Support ADD, EXCLUDE and REPLACE with old and new values, immutable source ID, evidence, reason, provena... | VERIFIED | tests/test_learning.py;tests/test_domain.py;tests/test_api.py |  |
 | S06.P08 | For a frozen matrix W of shape d_out × d_in, LoRA learns A of shape r × d_in and B of shape d_out × r. For conventional LoRA the effective update is (alpha/r... | VERIFIED | tests/test_ml.py |  |
 | S06.L21 | Choose a licensed small causal LM with reproducible trainable weights. Original target range roughly 0.5–1.5B parameters is hardware-dependent. First demonst... | PARTIAL | tests/test_runtime.py<br>docs/limitations.md | Only a 135M model was trained; 0.5B and larger need more memory |
-| S06.L22 | Use pinned tokenizer and template, explicit EOS, attention masks, padding and causal shifts. Train on answer tokens. Count truncated answers, dropped prompts... | PARTIAL | tests/test_ml.py | Overlong and empty records are refused and unaffected records are held, but counts are not reported |
+| S06.L22 | Use pinned tokenizer and template, explicit EOS, attention masks, padding and causal shifts. Train on answer tokens. Count truncated answers, dropped prompts... | VERIFIED | tests/test_ml.py |  |
 | S06.L23 | Build original faulty adapter, clean reference, unchanged-data retrain, corrected-data retrain and equal-budget alternatives from the same base with paired i... | PARTIAL | tests/test_ml.py<br>evidence/experiment.json;evidence/confirmation.json | An unchanged retrain reproduces the faulty adapter exactly, so none was run |
 | S06.L24 | Proposed pilot grid: ranks 4, 8 and 16, alpha ratio 1 or 2, dropout 0–0.1, compatible AdamW learning rates around 5e-5 to 3e-4. Tune only inside development ... | PARTIAL | tests/test_ml.py<br>docs/decisions/README.md | Rank and dropout were not searched; only target modules were compared |
 | S06.L25 | Estimate base weight bytes, gradients, optimizer state, activation memory, tokenizer copies, checkpoint storage and inference cache. Use CPU FP32 reference w... | PARTIAL | evidence/startup.json | Memory was measured, not estimated beforehand |
@@ -275,7 +275,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S09.L05 | Inbox: severity, task, age, repeat reports, evidence completeness, affected revision and uncertainty. Show disputed reports and counterevidence. Trace view s... | PARTIAL | web/tests/site.spec.ts | Repeat reports and trace are shown; evidence completeness is not |
 | S09.L06 | Attribution: compare retrieval ranks and signed gradient contributions. Show rank reversals, shortlisted versus full recall, error bars and checkpoint sensit... | PARTIAL | web/tests/site.spec.ts | Checkpoint sensitivity is in evidence, not on the page |
 | S09.L07 | Patch editor: old/new label or source diff, parent version, changed examples, new conflicts, estimated compute and reviewer statement. Approval is a delibera... | PARTIAL | web/tests/site.spec.ts | Conflicts and compute cost are not previewed |
-| S09.L08 | Training: live job events only when connected, separate raw loss, validation task score, LR, tokens/sec, memory and checkpoint resume. Compare runs by data, ... | PARTIAL | web/tests/console.spec.ts | Runs are compared by method, loss and gate result; tokens per second and memory are not shown |
+| S09.L08 | Training: live job events only when connected, separate raw loss, validation task score, LR, tokens/sec, memory and checkpoint resume. Compare runs by data, ... | VERIFIED | web/tests/console.spec.ts;tests/test_learning.py |  |
 | S09.L09 | Release room: paired pass/fail transition table, fix-versus-regression chart, confidence bounds, worst slices, failed gates and stage allocation. Show stable... | PARTIAL | tests/test_api.py;web/tests/console.spec.ts | Shadow differences are listed; there are no historical filters or evidence download |
 | S09.L10 | System health: queue age, failed workers, model load, label lag, alerts, generation latency, cohort assignment, resource pressure and recovery events. Charts... | VERIFIED | tests/test_api.py;tests/test_runtime.py;web/tests/console.spec.ts |  |
 | S09.L11 | Use 120–200 ms transform/opacity transitions to reveal changed resources, with reduced-motion and pause controls. Batch events per frame, cap chart points, v... | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Rendering cost on the service was not compared |

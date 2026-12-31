@@ -54,7 +54,7 @@ export function TrainingRuns({ items }: { items: TrainingRun[] }) {
             <caption>Bounds are the ones the release gate uses: worst case for the gain, worst case for breakage</caption>
             <thead>
               <tr>
-                <th scope="col">Started</th><th scope="col">Method</th><th scope="col">Incidents</th><th scope="col">Final loss</th>
+                <th scope="col">Started</th><th scope="col">Method</th><th scope="col">Incidents</th><th scope="col">Final loss</th><th scope="col">Speed and memory</th>
                 <th scope="col">Gain, lower bound</th><th scope="col">Breakage, upper bound</th><th scope="col">Critical</th><th scope="col">Gate</th>
               </tr>
             </thead>
@@ -65,6 +65,7 @@ export function TrainingRuns({ items }: { items: TrainingRun[] }) {
                   <td>{t.method === "retrain" ? "Retrained" : "Updated"}</td>
                   <td>{t.incidents}</td>
                   <td>{t.final_loss === null ? lower(t.status) : `${t.final_loss.toFixed(3)} after ${t.steps} steps`}</td>
+                  <td>{t.tokens_per_second === null ? "not recorded" : `${Math.round(t.tokens_per_second)} tokens/s, ${t.worker_peak_mib} MiB`}</td>
                   <td>{t.benefit_lower === null ? "not tested" : points(t.benefit_lower)}</td>
                   <td>{t.breakage_upper === null ? "not tested" : percent(t.breakage_upper)}</td>
                   <td>{t.critical ?? "not tested"}</td>

@@ -40,8 +40,8 @@ const REPLIES: Record<string, unknown> = {
   "/v1/regressions": { items: [{ case_id: "reg_1", question, status: "REQUIRED", incident_status: "DIAGNOSED", reference: { parsed: trace.parsed, deadline: "2027-01-07" }, created_at: AT }] },
   "/v1/training-runs": {
     items: [
-      { train_run_id: "t1", method: "continue", incidents: 24, status: "SUCCEEDED", created_at: AT, steps: 45, final_loss: 0.05, outcome: "REJECT", reasons: ["RETENTION_REGRESSION"], benefit_lower: 0.07, breakage_upper: 0.02, critical: 0 },
-      { train_run_id: "t2", method: "retrain", incidents: 1, status: "RUNNING", created_at: AT, steps: null, final_loss: null, outcome: null, reasons: null, benefit_lower: null, breakage_upper: null, critical: null },
+      { train_run_id: "t1", method: "continue", incidents: 24, status: "SUCCEEDED", created_at: AT, steps: 45, final_loss: 0.05, tokens_per_second: 310.4, worker_peak_mib: 2010, outcome: "REJECT", reasons: ["RETENTION_REGRESSION"], benefit_lower: 0.07, breakage_upper: 0.02, critical: 0 },
+      { train_run_id: "t2", method: "retrain", incidents: 1, status: "RUNNING", created_at: AT, steps: null, final_loss: null, tokens_per_second: null, worker_peak_mib: null, outcome: null, reasons: null, benefit_lower: null, breakage_upper: null, critical: null },
     ],
   },
   "/v1/health": { waiting: { jobs: 0, oldest_seconds: 0 }, running: [], failed: [], traffic: null,

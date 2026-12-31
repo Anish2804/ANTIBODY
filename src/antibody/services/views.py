@@ -38,6 +38,8 @@ def training_runs(tx: Tx, who: Principal) -> list[Row]:
         "(SELECT count(*) FROM patch_incidents p WHERE p.tenant_id = t.tenant_id "
         " AND p.patch_id = t.patch_id) AS incidents, "
         "(j.result->>'steps')::int AS steps, (j.result->>'final_loss')::float AS final_loss, "
+        "(j.result->>'tokens_read')::float / nullif((j.result->>'seconds')::float, 0) "
+        "AS tokens_per_second, (j.result->>'worker_peak_mib')::int AS worker_peak_mib, "
         "e.decision->>'outcome' AS outcome, e.decision->'reasons' AS reasons, "
         "(e.evidence->>'benefit_lower')::float AS benefit_lower, "
         "(e.evidence->>'retention_regression_upper')::float AS breakage_upper, "
