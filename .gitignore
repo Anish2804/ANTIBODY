@@ -20,3 +20,12 @@ build/
 *.gguf
 checkpoints/
 .DS_Store
+.antibody/
+.mypy_cache/
+.ruff_cache/
+.hypothesis/
+.coverage
+htmlcov/
+*.tsbuildinfo
+playwright-report/
+test-results/
