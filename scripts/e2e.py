@@ -1,6 +1,7 @@
 """Drive one learned failure from question to release decision against a running service.
 
-Needs `make seed`, `make serve` and `make worker`. The real model produces every answer. The label
+Needs `make seed` and `make serve`, and no running worker: this script starts its own, kills it with
+SIGKILL once training has saved a checkpoint, and starts another. The real model produces every answer. The label
 reviewer is simulated with the generator's true labels, and sees only the records it is shown.
 Whatever the gate decides is recorded; the script does not require an approval.
 """
@@ -11,7 +12,11 @@ import argparse
 import json
 import os
 import secrets
+import subprocess
+import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any
 
@@ -68,6 +73,47 @@ class Account:
         raise SystemExit(f"job {job_id} did not finish in {limit:.0f} s")
 
 
+class WorkerProcess:
+    def __init__(self) -> None:
+        self.start()
+
+    def start(self) -> None:
+        self._process = subprocess.Popen(  # noqa: S603
+            [str(Path(sys.executable).with_name("antibody")), "worker"]
+        )
+
+    def crash(self) -> None:
+        self._process.kill()
+        self._process.wait()
+
+    def close(self) -> None:
+        self._process.terminate()
+        try:
+            self._process.wait(30)
+        except subprocess.TimeoutExpired:
+            self.crash()
+
+
+@contextmanager
+def running_worker() -> Iterator[WorkerProcess]:
+    worker = WorkerProcess()
+    try:
+        yield worker
+    finally:
+        worker.close()
+
+
+def crash_after_first_checkpoint(worker: WorkerProcess, run: Path, limit: float = 900) -> str:
+    started = time.monotonic()
+    while time.monotonic() - started < limit:
+        if saved := sorted(run.glob("attempt-*/step-*")):
+            worker.crash()
+            worker.start()
+            return saved[0].name
+        time.sleep(0.2)
+    raise SystemExit("training saved no checkpoint")
+
+
 def ask(who: Account, text: str) -> Any:
     question = {"task": "policy", "text": text, "start_date": START}
     created = who.post("/v1/runs", {"input": question, "task_time": START})
@@ -80,6 +126,11 @@ def true_labels() -> dict[str, str]:
 
 
 def main() -> None:
+    with running_worker() as worker:
+        drive(worker)
+
+
+def drive(worker: WorkerProcess) -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--base", default="http://127.0.0.1:8300")
     base = parser.parse_args().base
@@ -140,8 +191,13 @@ def main() -> None:
         "digest": patch["digest"], "decision": "APPROVE",
         "statement": "Labels checked against their passages."})  # fmt: skip
     planned = operator.post("/v1/training-runs", {"patch_id": patch["patch_id"]})
+    killed_at = crash_after_first_checkpoint(
+        worker, HOME / "artifacts/training" / planned["train_run_id"]
+    )
     job = operator.wait(planned["job_id"])
-    record("training", attempts=job.get("attempts"), **job["result"])
+    record("training", killed_after=killed_at, attempts=job["attempts"], **job["result"])
+    if job["attempts"] != 2 or not job["result"]["resumed_from_step"]:
+        raise SystemExit("the second worker did not resume the interrupted training")
 
     candidate = job["result"]["candidate_id"]
     planned = operator.post("/v1/evaluations", {"candidate_id": candidate})
