@@ -250,6 +250,16 @@ def test_checkpoint_rejects_foreign_data_and_tampering(tokenizer: Any, tmp_path:
         training.load_adapter(fresh_tiny(), checkpoint)
 
 
+def test_missing_checkpoint_file_is_refused(tokenizer: Any, tmp_path: Path) -> None:
+    config = training.TrainConfig(rank=4, epochs=1)
+    training.train(fresh_tiny(), tokenizer, SPLITS["train"][:8], config, tmp_path)
+    checkpoint = training.latest_checkpoint(tmp_path)
+    assert checkpoint is not None
+    (checkpoint / "adapter.safetensors").unlink()
+    with pytest.raises(FileNotFoundError):
+        training.load_adapter(fresh_tiny(), checkpoint)
+
+
 def test_paired_arms_share_initial_weights() -> None:
     first, second = fresh_tiny(), fresh_tiny()
     for a, b in zip(

@@ -72,10 +72,20 @@ test counts under `.antibody/checks/<commit>/`. The definitions are in `scripts/
 
 ## Back up and restore
 
-`make drill` writes a compressed archive to `.antibody/backups`, restores it into a scratch database
-and compares every table, grant and trigger. To recover for real, restore an archive into an empty
-database, point `ANTIBODY_DATABASE_URL` at it, run `make migrate` and start the processes. Copy
-`.antibody/artifacts` as well, because bundles refer to adapters by path and digest.
+`make drill` writes the database (`.dump`) and the model files (`.tar`) to `.antibody/backups`, restores
+both into scratch copies and compares every table, grant, trigger and file. It also deletes the adapters
+from the scratch copy, checks that the loss is noticed, and recovers them from the archive.
+
+To recover for real, restore a `.dump` into an empty database, extract the `.tar` with the same time into
+an empty `.antibody/artifacts`, point `ANTIBODY_DATABASE_URL` at the database, run `make migrate` and start
+the processes. Copy the archives to another disk; they do not protect against losing this one.
+
+## Limit questions and delete old data
+
+`ANTIBODY_RUNS_PER_MINUTE` sets how many questions one user may ask per minute (default 30). Raise it for
+load tests. `make expire` deletes answers older than 90 days (`DAYS=n`) that nobody
+reported, and `antibody expire --tenant T --principal P` deletes one person's whatever their age. A reported
+answer is evidence for an incident, so both keep it; the second command prints how many it kept.
 
 ## Troubleshoot
 

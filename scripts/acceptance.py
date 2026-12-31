@@ -111,8 +111,9 @@ CHECKS = [
           lambda v: v == 0, "0"),
     Check("Restored database identical", "S08.T15 S11.L08", "restore-drill.json", "make drill",
           "invariant", lambda: all(load("restore-drill.json")[k] for k in
-                                   ("tables_identical", "grants_identical", "triggers_identical")),
-          lambda v: v is True, "tables, grants and triggers"),
+                                   ("tables_identical", "grants_identical", "triggers_identical",
+                                    "files_identical", "missing_adapters_recovered")),
+          lambda v: v is True, "tables, grants, triggers and model files"),
     Check("Failed requests in steady load", "S08.T14", "soak.json", "make soak", "spec",
           lambda: sum(n for s in load("soak.json")["slices"] for part in ("generation", "reads")
                       for code, n in s[part]["statuses"].items() if not code.startswith("2")),

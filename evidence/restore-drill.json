@@ -1,10 +1,18 @@
 {
- "tables": 38,
- "rows": 13171,
- "archive_bytes": 428215,
- "backup_seconds": 0.25,
- "restore_seconds": 0.51,
+ "tables": 40,
+ "rows": 16266,
+ "archive_bytes": 519621,
+ "backup_seconds": 0.46,
+ "restore_seconds": 0.93,
  "tables_identical": true,
  "grants_identical": true,
- "triggers_identical": true
+ "triggers_identical": true,
+ "files": 28,
+ "files_bytes": 39321600,
+ "files_backup_seconds": 0.05,
+ "files_restore_seconds": 0.05,
+ "files_identical": true,
+ "adapters_unusable_after_restore": [],
+ "missing_adapters_noticed": 2,
+ "missing_adapters_recovered": true
 }
