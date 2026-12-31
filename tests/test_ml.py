@@ -143,6 +143,51 @@ def test_resume_reproduces_uninterrupted_training(tokenizer: Any, tmp_path: Path
         torch.testing.assert_close(a, b, rtol=0, atol=0)
 
 
+def test_anchors_hold_behaviour_and_survive_a_resume(tokenizer: Any, tmp_path: Path) -> None:
+    rows, held = SPLITS["train"][:16], SPLITS["train"][16:48]
+    first = training.TrainConfig(rank=4, epochs=2, checkpoint_fractions=(1.0,))
+    training.train(fresh_tiny(), tokenizer, held, first, tmp_path / "deployed")
+    start = training.latest_checkpoint(tmp_path / "deployed")
+    assert start is not None
+    batch = lm.collate(
+        [lm.encode_pair(tokenizer, r.prompt, r.answer) for r in held], tokenizer.pad_token_id
+    )
+
+    def distribution(model: Any) -> torch.Tensor:
+        with torch.no_grad():
+            states = lm.answer_states(model.eval(), *batch)
+            return torch.log_softmax(lm.project(model, states), -1)
+
+    deployed = fresh_tiny()
+    training.load_adapter(deployed, start)
+    before = distribution(deployed)
+    drift, reports, models = {}, {}, {}
+    for name, weight, stop in (("free", 0.0, None), ("held", 20.0, None), ("halted", 20.0, 3)):
+        config = training.TrainConfig(
+            rank=4, epochs=5, learning_rate=1e-2, anchor_weight=weight, checkpoint_fractions=(1.0,)
+        )
+        anchors = held if weight else ()
+        for limit in (stop, None) if stop else (None,):
+            model = fresh_tiny()
+            reports[name] = training.train(
+                model, tokenizer, rows, config, tmp_path / name, start=start, anchors=anchors,
+                stop_after=limit,
+            )  # fmt: skip
+        after = distribution(model)
+        drift[name] = float((before.exp() * (before - after)).sum(-1).mean())
+        models[name] = model
+        assert reports[name]["losses"][-1] < reports[name]["losses"][0]
+    assert drift["held"] < drift["free"] / 2
+    assert reports["halted"]["resumed_from_step"] == 3
+    for name, tensor in training.adapter_parameters(models["held"]).items():
+        assert torch.equal(tensor, training.adapter_parameters(models["halted"])[name])
+    with pytest.raises(RuntimeError, match="different run"):
+        training.train(fresh_tiny(), tokenizer, rows, config, tmp_path / "held", start=start,
+                       anchors=held[:8])  # fmt: skip
+    with pytest.raises(ValueError, match="starting adapter"):
+        training.train(fresh_tiny(), tokenizer, rows, config, tmp_path / "bad", anchors=held)
+
+
 def test_nearly_weightless_checkpoints_are_skipped() -> None:
     assert attribution.informative([2.07e-3, 1.05e-3, 4.1e-5]) == [0, 1]
     assert attribution.informative([1.0, 1.0]) == [0, 1]

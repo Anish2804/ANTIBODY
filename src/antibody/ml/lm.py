@@ -81,16 +81,30 @@ def collate(batch: Sequence[Encoded], pad_id: int) -> tuple[Tensor, Tensor, Tens
     return ids, attention, predicts_answer
 
 
+def _causal(model: Any) -> Any:
+    return model.get_base_model() if hasattr(model, "get_base_model") else model
+
+
+def answer_states(model: Any, ids: Tensor, attention: Tensor, predicts_answer: Tensor) -> Tensor:
+    """Final hidden states at the positions that predict an answer token, row by row."""
+    hidden = _causal(model).model(input_ids=ids, attention_mask=attention, use_cache=False)[0]
+    states: Tensor = hidden[predicts_answer]
+    return states
+
+
+def project(model: Any, states: Tensor) -> Tensor:
+    logits: Tensor = _causal(model).lm_head(states)
+    return logits
+
+
 def answer_nll(model: Any, ids: Tensor, attention: Tensor, predicts_answer: Tensor) -> Tensor:
     """Mean negative log likelihood of the answer tokens, one value per row.
 
     The vocabulary projection runs only where a target exists; projecting prompt and padding
     positions onto 49k tokens is wasted work.
     """
-    causal = model.get_base_model() if hasattr(model, "get_base_model") else model
-    hidden = causal.model(input_ids=ids, attention_mask=attention, use_cache=False)[0]
     rows, columns = predicts_answer.nonzero(as_tuple=True)
-    logits = causal.lm_head(hidden[rows, columns])
+    logits = project(model, answer_states(model, ids, attention, predicts_answer))
     token_loss = F.cross_entropy(logits, ids[rows, columns + 1], reduction="none")
     totals = torch.zeros(ids.shape[0], dtype=token_loss.dtype).index_add(0, rows, token_loss)
     return totals / predicts_answer.sum(1)
