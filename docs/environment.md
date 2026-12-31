@@ -27,3 +27,21 @@ Everything in `evidence/` was measured on this machine unless a file says otherw
 - Load tests run the client on the same machine as the service.
 - Greedy decoding and fixed seeds remove sampling noise. Other library versions or thread counts can
   still change results slightly.
+
+## Speed of the model
+
+One process, idle machine, 24 generated questions with a median of 22 prompt tokens
+([figures](../evidence/speed.json), `bench/speed.py`).
+
+| Threads | First token, median | Tokens per second | One answer, median | CPU seconds per answer | Answers per second, batches of 8 |
+|---|---|---|---|---|---|
+| 1 | 111 ms | 25 | 1.18 s | 1.2 | 2.5 |
+| 2 | 77 ms | 33 | 0.90 s | 1.8 | 3.6 |
+| 4 | 55 ms | 33 | 0.86 s | 3.5 | 4.9 |
+| 8 | 65 ms | 24 | 1.17 s | 9.2 | 4.0 |
+
+The service uses four threads. For single answers two are nearly as fast and use half the CPU time; four pay
+off for batches. Eight share four cores and are slower.
+
+Training reads 396 tokens per second and saves a 5.6 MB checkpoint in 23 ms. Loading and verifying an adapter takes 8 ms
+(95th percentile), loading the base model 0.4 s with its file already in memory.

@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 185 |
+| PARTIAL | 183 |
 | BLOCKED | 1 |
-| VERIFIED | 144 |
+| VERIFIED | 146 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -35,7 +35,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
 | S02.P01 | The following historical information is embedded so this prompt can stand alone. If accessible, cross-check SETUP-HANDOVER.md, AI-PROJECT-SETUP-PROMPT.md, se... | PARTIAL | evidence/legacy-audit.json | The setup reports were audited; the handover archive and PDF chapter were not cross-checked in a recorded way |
-| S02.T01 | Native Ubuntu 24.04.5 LTS, kernel 7.0.0-56-generic, x86_64, dual boot. Intel i5-1135G7, 4 physical cores, 8 logical threads, AVX2, one NUMA node: Verify actu... | PARTIAL | docs/environment.md | CPU frequency, affinity and heat were not recorded; 1, 2 and 4 threads were not compared on one task |
+| S02.T01 | Native Ubuntu 24.04.5 LTS, kernel 7.0.0-56-generic, x86_64, dual boot. Intel i5-1135G7, 4 physical cores, 8 logical threads, AVX2, one NUMA node: Verify actu... | VERIFIED | evidence/speed.json;docs/environment.md;evidence/host-state.json |  |
 | S02.T02 | 7.6 GiB RAM, 4 GiB swap, shared Intel Iris Xe, no local NVIDIA CUDA reported: Verify memory available now. Keep model training separate from assistant infere... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
 | S02.T03 | NVMe, historical free root about 39 GiB and home about 21 GiB, lab about 14 GiB including about 11 GiB in phase31: Storage changed after setup. Check each mo... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
 | S02.T04 | Developer workstation and local lab directory reported available: Confirm identity of target without exposing personal machine details in public artifacts. C... | PARTIAL | docs/environment.md | Host identity was confirmed; no cloud account was inspected |
@@ -215,7 +215,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
 | S07.P01 | Expose a single generation interface that pins a bundle, validates a bounded request, streams or returns typed tokens and metadata, and stores raw versus par... | PARTIAL | tests/test_runtime.py | Digest, base and adapter shape are checked at load and a long prompt is refused; library versions are not confirmed |
-| S07.P02 | Keep network, DB and SSE work async. Schedule tokenization, inference, embedding and gradient work through bounded executors or isolated processes. Prefer se... | PARTIAL | tests/test_api.py<br>evidence/load.json | Thread counts were not compared systematically; training and serving run in separate processes |
+| S07.P02 | Keep network, DB and SSE work async. Schedule tokenization, inference, embedding and gradient work through bounded executors or isolated processes. Prefer se... | PARTIAL | tests/test_api.py<br>evidence/speed.json;docs/environment.md | Threads and batches are compared; process counts and padding waste are not |
 | S07.P03 | Use versioned index and retrieval caches scoped by tenant, source, permissions, query normalization, encoder and tokenizer. Never reuse model responses acros... | PARTIAL | tests/test_assistant.py | Nothing is cached, so there is no stale read to prevent |
 | S07.P04 | Profile per-token loops, unnecessary copies, padding, memory layout, Python object overhead, serialization, lock time, DB plans, pinned tensors, event buffer... | PARTIAL | evidence/attribution-profile.json;evidence/checkpoint-ablation.json | Only gradient scoring and request handling were profiled |
 | S07.L01 | Store immutable candidate versions in MLflow and an authoritative release ledger. The deployment pointer references the entire bundle, not only adapter weigh... | IMPLEMENTED | tests/test_tracking.py |  |
@@ -235,7 +235,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.L02 | Attribution. Report precision@k, recall@k, first relevant rank, MRR, candidate pool recall, review effort and rank stability. Predeclare k values such as 1, ... | PARTIAL | tests/test_domain.py<br>evidence/experiment.json | Questions without a planted cause are not reported separately |
 | S08.L03 | Repair. Among baseline failures, fix rate = fail-to-pass / baseline failures. Among baseline successes, regression rate = pass-to-fail / baseline successes. ... | VERIFIED | tests/test_domain.py<br>evidence/experiment.json |  |
 | S08.L04 | Worked unit-test fixture only. Of 100 paired tasks, 72 remain correct, 8 regress, 15 recover and 5 remain wrong. Baseline is 80%, candidate 87%, fix rate 75%... | VERIFIED | tests/test_domain.py |  |
-| S08.L05 | Generative system. Raw and final exact match, slot F1, decision correctness, unit correctness, grounded claim rate, unsupported claim fraction, reference rec... | PARTIAL | tests/test_domain.py<br>evidence/load.json | Time to first token and token rate are not reported |
+| S08.L05 | Generative system. Raw and final exact match, slot F1, decision correctness, unit correctness, grounded claim rate, unsupported claim fraction, reference rec... | VERIFIED | tests/test_domain.py<br>evidence/speed.json;docs/environment.md;evidence/experiment.json |  |
 | S08.L06 | Statistics. Use paired grouped bootstrap by underlying scenario, not by paraphrase. Account for nested seeds, sessions or repeat generations. Use a matched b... | PARTIAL | tests/test_domain.py<br>evidence/experiment.json;evidence/power.json | Power was simulated after the main experiments, not before them |
 | S08.P03 | Use the following proposed release objectives. Numerical improvements are engineering hypotheses, conditional on evidence. For a lower-is-better metric let B... | PARTIAL | evidence/acceptance.json | Targets were set for the repair only |
 | S08.T01 | Hard rules, approval, tenancy: Zero observed forbidden effects, duplicate logical writes, cross-scope disclosures or stale approvals in mandatory suite. Test... | PARTIAL | tests/test_domain.py;tests/test_store.py | All transitions are tested; concurrent schedules are fixed, not randomized |
@@ -246,9 +246,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.T06 | Safety and uncertainty: Critical gate failure rejects. Missing or underpowered evidence holds. Set a maximum false-repair and reviewer workload budget on the... | PARTIAL | tests/test_domain.py;tests/test_api.py | No budget for false repairs or reviewer workload was set |
 | S08.T07 | Interactive latency: Pilot local p95 under 200 ms for metadata reads and job admission excluding generation. Start with 50 ms DB, 50 ms authorization and val... | PARTIAL | evidence/load.json;evidence/soak.json | Metadata reads meet the target; job admission was not measured |
 | S08.T08 | Gradient scoring: Record peak memory, checked examples per second, time per checkpoint and end-to-end time to top-k. Target a material reduction from exact s... | PARTIAL | tests/test_ml.py<br>evidence/attribution-profile.json;evidence/attribution-service.json | Peak memory and projected gradients were not measured |
-| S08.T09 | Release: All partial gate failures block. Pilot local routing restore ≤60 s from confirmed trigger when a warm stable bundle is available.: Seek ≤15 s for wa... | PARTIAL | tests/test_api.py<br>evidence/release-drive.json | Cold recovery was not measured |
+| S08.T09 | Release: All partial gate failures block. Pilot local routing restore ≤60 s from confirmed trigger when a warm stable bundle is available.: Seek ≤15 s for wa... | PARTIAL | tests/test_api.py<br>evidence/release-drive.json;evidence/speed.json;docs/environment.md | Adapter reload is measured; a full cold recovery from an unread model file is not |
 | S08.T10 | Throughput and overload: Determine sustainable requests/sec at fixed latency, safety and error SLO. Target normal operating load ≤70% of measured saturation ... | PARTIAL | evidence/load.json;evidence/soak.json | Overload and steady load were measured; the 70% operating point, per-core and per-GiB figures were not |
-| S08.T11 | Training: Track preprocessing rows/sec, examples/sec, tokens/sec, steps to quality, wall time, CPU/GPU use, peak RSS/VRAM, search cost, checkpoint overhead a... | PARTIAL | evidence/experiment.json | Token rate, CPU time and checkpoint cost were not recorded |
+| S08.T11 | Training: Track preprocessing rows/sec, examples/sec, tokens/sec, steps to quality, wall time, CPU/GPU use, peak RSS/VRAM, search cost, checkpoint overhead a... | PARTIAL | evidence/speed.json;docs/environment.md | Steps to a matched quality and loss after an interruption were not measured |
 | S08.T12 | Startup and resource: Measure model load, process readiness, first inference, warmed latency, peak RSS/PSS, disk, CPU seconds, GPU time where applicable, cac... | PARTIAL | evidence/startup.json;evidence/soak.json | CPU time, PSS, database calls, pool wait and network bytes were not measured |
 | S08.T13 | UI: Field p75 LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 where actual field data exists. Lab goals 1.8 s, 150 ms interaction proxy, 0.05 CLS.: Budget ≤200 KiB compres... | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Laboratory figures only; there are no field users |
 | S08.T14 | Service: Proposed controlled-window valid-request success ≥99.9% at declared load excluding intended policy outcomes from errors. Count valid overload reject... | PARTIAL | evidence/soak.json | No failure in 6,270 requests over five minutes; too short for a 99.9% claim |
@@ -438,7 +438,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S15.T03 | R03 Generative AI Engineer, primary: Grounded generation, LoRA, prompt and retrieval interventions: Causal loss, context controls and hallucination scoring: ... | PARTIAL | docs/role-evidence.md | Repair was not compared with a prompt-only change |
 | S15.T04 | R04 Machine Learning Engineer: Group splits, features and ranked retrieval: Leakage, sampling bias and independent controls: Report recall@k, paired gain and... | VERIFIED | docs/role-evidence.md |  |
 | S15.T05 | R05 Deep Learning Engineer: PyTorch, adapter gradients, checkpoint experiments: Low-rank updates, masking, precision and attribution: Quantify trainable frac... | PARTIAL | docs/role-evidence.md | Quality was not compared by rank |
-| S15.T06 | R06 LLM Engineer: Tokenizer, causal generation, PEFT, inference: Context, decoding drift and adapter serving: Report TTFT, tokens/sec and quality by runtime:... | PARTIAL | docs/role-evidence.md | Time to first token and token rate are not reported |
+| S15.T06 | R06 LLM Engineer: Tokenizer, causal generation, PEFT, inference: Context, decoding drift and adapter serving: Report TTFT, tokens/sec and quality by runtime:... | PARTIAL | docs/role-evidence.md | First token and token rate are reported; there is only one runtime to compare |
 | S15.T07 | R07 AI Agent Engineer: Typed tool use, controlled replay and workflow: State verification, loop bounds and human approval: Report multi-step recovery and sid... | PARTIAL | docs/role-evidence.md | The assistant is a fixed pipeline; recovery over several agent steps does not occur |
 | S15.T08 | R08 Junior MLOps Engineer: MLflow, data lineage and CI: Reproducibility, environment and quality gates: Record resume parity and end-to-end pipeline time: Wh... | VERIFIED | docs/role-evidence.md |  |
 | S15.T09 | R09 Associate MLOps Engineer: Shadow, canary, rollback and Grafana: Drift, label delay, release generations: Show detection and recovery with rollback drill:... | PARTIAL | docs/role-evidence.md | No Grafana (decision 15) |
