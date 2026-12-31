@@ -512,7 +512,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     def create_training(request: body.CreateTraining, who: Who, key: Key, tx: Db) -> JSONResponse:
         return command(tx, who, "training.create", key, request.model_dump(), lambda: (
             investigation.plan_training(tx, who, request.patch_id, request.config.model_dump(),
-                                        request.seed)), 202)  # fmt: skip
+                                        request.seed, request.method)), 202)  # fmt: skip
 
     @app.post("/v1/evaluations", status_code=202)
     def create_evaluation(

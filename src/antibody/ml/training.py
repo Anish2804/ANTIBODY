@@ -47,6 +47,12 @@ class TrainConfig:
         return cls(**fields)
 
 
+# The anchored recipe of configs/confirmation.yaml: small steps from the deployed adapter.
+CONTINUE = TrainConfig(
+    learning_rate=5e-4, weight_decay=0.0, warmup_steps=5, epochs=3, anchor_weight=5.0
+)
+
+
 def attach_adapter(base: Any, config: TrainConfig) -> Any:
     """Add a freshly initialized adapter. Equal seeds give equal initial weights across arms."""
     torch.manual_seed(config.seed)
