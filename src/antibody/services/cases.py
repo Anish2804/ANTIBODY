@@ -43,21 +43,27 @@ def get_case(tx: Tx, who: Principal, incident_id: str) -> dict[str, Any]:
         ),
         "attributions": rows(
             "SELECT a.attribution_id, a.diagnosis_id, a.job_id, a.dataset_revision, "
-            "j.status AS job_status, j.error AS job_error, j.attempts, j.progress, j.created_at, j.finished_at "
+            "j.status AS job_status, j.error AS job_error, j.attempts, j.progress, j.created_at, j.finished_at, "
+            "(SELECT array_agg(o.incident_id ORDER BY o.incident_id) FROM attribution_members n "
+            " JOIN diagnoses o USING (tenant_id, diagnosis_id) WHERE n.tenant_id = a.tenant_id "
+            " AND n.attribution_id = a.attribution_id) AS incidents "
             "FROM attributions a JOIN jobs j USING (tenant_id, job_id) "
-            "JOIN diagnoses d USING (tenant_id, diagnosis_id) "
+            "JOIN attribution_members m USING (tenant_id, attribution_id) "
+            "JOIN diagnoses d ON d.tenant_id = m.tenant_id AND d.diagnosis_id = m.diagnosis_id "
             "WHERE a.tenant_id = %(tenant)s AND d.incident_id = %(incident)s ORDER BY j.created_at"
         ),
         "patches": rows(
             "SELECT patch_id, kind, status, digest, author, changes, result_revision, created_at, "
-            "expires_at FROM patches WHERE tenant_id = %(tenant)s AND incident_id = %(incident)s "
+            "expires_at FROM patches WHERE tenant_id = %(tenant)s AND patch_id IN "
+            "(SELECT patch_id FROM patch_incidents WHERE tenant_id = %(tenant)s "
+            " AND incident_id = %(incident)s) "
             "ORDER BY created_at"
         ),
         "training": rows(
             "SELECT t.train_run_id, t.patch_id, t.job_id, j.result, "
             "j.status AS job_status, j.error AS job_error, j.attempts, j.progress, j.created_at, j.finished_at "
             "FROM train_runs t JOIN jobs j USING (tenant_id, job_id) "
-            "JOIN patches p USING (tenant_id, patch_id) "
+            "JOIN patch_incidents p USING (tenant_id, patch_id) "
             "WHERE t.tenant_id = %(tenant)s AND p.incident_id = %(incident)s ORDER BY j.created_at"
         ),
         # A candidate comes from a training run, or directly from a configuration patch.
@@ -70,9 +76,20 @@ def get_case(tx: Tx, who: Principal, incident_id: str) -> dict[str, Any]:
             " SELECT p.result_revision FROM patches p WHERE p.tenant_id = %(tenant)s"
             " AND p.incident_id = %(incident)s AND p.kind = 'configuration'"
             " UNION SELECT j2.result->>'candidate_id' FROM train_runs t"
-            " JOIN jobs j2 USING (tenant_id, job_id) JOIN patches p2 USING (tenant_id, patch_id)"
+            " JOIN jobs j2 USING (tenant_id, job_id) JOIN patch_incidents p2 USING (tenant_id, patch_id)"
             " WHERE t.tenant_id = %(tenant)s AND p2.incident_id = %(incident)s) "
             "ORDER BY c.created_at"
+        ),
+        # Other learned failures of the same bundle that no patch covers yet.
+        "poolable": rows(
+            "SELECT DISTINCT ON (d.incident_id) d.diagnosis_id, d.incident_id, "
+            "r.input->>'text' AS question FROM diagnoses d "
+            "JOIN incidents i USING (tenant_id, incident_id) JOIN runs r USING (tenant_id, run_id) "
+            "WHERE d.tenant_id = %(tenant)s AND d.incident_id <> %(incident)s "
+            "AND i.status = 'DIAGNOSED' AND d.reproduction->>'verdict' = 'LEARNED' "
+            "AND d.baseline_digest IN (SELECT baseline_digest FROM diagnoses "
+            " WHERE tenant_id = %(tenant)s AND incident_id = %(incident)s) "
+            "ORDER BY d.incident_id, d.diagnosis_id LIMIT 23"
         ),
         "corpora": [
             r["corpus_revision"]

@@ -437,7 +437,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     ) -> JSONResponse:
         return command(tx, who, "attribution.create", key, request.model_dump(), lambda: (
             investigation.plan_attribution(tx, who, request.diagnosis_id, request.retrieval_budget,
-                                           request.top_k)), 202)  # fmt: skip
+                                           request.top_k, request.pooled_with)), 202)  # fmt: skip
 
     @app.get("/v1/attributions/{attribution_id}")
     def get_attribution(attribution_id: str, who: Who, tx: Db) -> Any:
@@ -468,11 +468,19 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     def create_patch(request: body.CreatePatch, who: Who, key: Key, tx: Db) -> JSONResponse:
         if (request.items is None) == (request.changes is None):
             raise errors.Invalid("ITEMS_OR_CHANGES", "supply exactly one of items and changes")
+        if request.items is None and (request.pooled_with or request.teach_answers):
+            raise errors.Invalid("DATASET_ONLY", "only label changes can cover several incidents")
 
         def propose() -> dict[str, Any]:
             if request.items is not None:
                 return patches.propose_dataset_patch(
-                    tx, who, request.incident_id, request.parent_revision, request.items
+                    tx,
+                    who,
+                    request.incident_id,
+                    request.parent_revision,
+                    request.items,
+                    pooled_with=request.pooled_with,
+                    teach_answers=request.teach_answers,
                 )
             assert request.changes is not None
             return patches.propose_configuration_patch(
@@ -698,7 +706,7 @@ def _shadow(
 
 CONSOLE_POLICY = (
     "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; "
-    "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; "
+    "img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; "
     "frame-ancestors 'none'"
 )
 

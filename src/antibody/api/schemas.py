@@ -64,12 +64,17 @@ class CreateDiagnosis(Body):
 
 class CreateAttribution(Body):
     diagnosis_id: Identifier
+    # Other learned failures of the same bundle, ranked together with the first.
+    pooled_with: list[Identifier] = Field(default=[], max_length=23)
     retrieval_budget: int = Field(default=100, ge=5, le=500)
-    top_k: int = Field(default=20, ge=1, le=50)
+    top_k: int = Field(default=20, ge=1, le=120)
 
 
 class CreatePatch(Body):
     incident_id: Identifier
+    pooled_with: list[Identifier] = Field(default=[], max_length=23)
+    # Adds each incident's adjudicated answer as a training record, subject to the same review.
+    teach_answers: bool = False
     parent_revision: str = Field(max_length=80)
     items: list[PatchItem] | None = Field(default=None, max_length=200)
     changes: dict[str, str | float] | None = Field(default=None, max_length=6)

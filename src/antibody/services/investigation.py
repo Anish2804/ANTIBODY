@@ -204,17 +204,13 @@ class Investigator:
         import numpy as np
 
         from antibody.ml import attribution, lm, retrieval, training
-        from antibody.ml.experiment import encoder_dir
+        from antibody.ml.experiment import encoder_dir, review_queue
 
         tenant, attribution_id = job.tenant_id, job.payload["attribution_id"]
         with self._db.tx() as tx:
             row = one(
                 tx,
-                "SELECT a.config, a.dataset_revision, i.reference, t.checkpoints, "
-                "d.reproduction->>'learned_prompt' AS prompt "
-                "FROM attributions a JOIN diagnoses d USING (tenant_id, diagnosis_id) "
-                "JOIN incidents i USING (tenant_id, incident_id) "
-                "JOIN runs r USING (tenant_id, run_id) "
+                "SELECT a.config, a.dataset_revision, t.checkpoints FROM attributions a JOIN diagnoses d USING (tenant_id, diagnosis_id) "
                 "JOIN bundles b ON b.tenant_id = d.tenant_id AND b.digest = d.baseline_digest "
                 "JOIN train_lineage t ON t.tenant_id = b.tenant_id "
                 "AND t.adapter_sha256 = b.content->>'adapter_sha256' "
@@ -224,23 +220,38 @@ class Investigator:
             if row is None:
                 raise NotFound("LINEAGE_NOT_FOUND")
             records = list(patches.members(tx, tenant, row["dataset_revision"]).values())
-        answer = json.dumps(row["reference"]["parsed"], separators=(",", ":"), ensure_ascii=False)
-        prompt = row["prompt"]
-        query = f"{prompt} {answer}"
+            failures = tx.execute(
+                "SELECT i.reference, d.reproduction->>'learned_prompt' AS prompt "
+                "FROM attribution_members m JOIN diagnoses d USING (tenant_id, diagnosis_id) "
+                "JOIN incidents i USING (tenant_id, incident_id) "
+                "WHERE m.tenant_id = %s AND m.attribution_id = %s ORDER BY m.diagnosis_id",
+                (tenant, attribution_id),
+            ).fetchall()
+        pairs = [
+            (f["prompt"], json.dumps(f["reference"]["parsed"], separators=(",", ":"),
+                                     ensure_ascii=False))
+            for f in failures
+        ]  # fmt: skip
+        queries = [f"{prompt} {answer}" for prompt, answer in pairs]
         texts = [f"{r['prompt']} {r['answer']}" for r in records]
         ids = [r["example_id"] for r in records]
-        lexical = retrieval.stable_rank(retrieval.Bm25(texts).scores(query), ids)
-        vectors = retrieval.Encoder(encoder_dir()).encode([query, *texts])
-        dense = retrieval.stable_rank(vectors[1:] @ vectors[0], ids)
-        fusion = retrieval.stable_rank(retrieval.reciprocal_rank_fusion([lexical, dense]), ids)
+        index = retrieval.Bm25(texts)
+        lexical = [retrieval.stable_rank(index.scores(q), ids) for q in queries]
+        vectors = retrieval.Encoder(encoder_dir()).encode([*queries, *texts])
+        cut = len(queries)
+        dense = [retrieval.stable_rank(vectors[cut:] @ vectors[q], ids) for q in range(cut)]
+        fusion = [
+            retrieval.stable_rank(retrieval.reciprocal_rank_fusion([a, b]), ids)
+            for a, b in zip(lexical, dense, strict=True)
+        ]
         budget = min(row["config"]["retrieval_budget"], len(ids))
-        pool = sorted({*lexical[:budget].tolist(), *dense[:budget].tolist()})
+        pool = sorted({int(i) for rank in (*lexical, *dense) for i in rank[:budget]})
 
         tokenizer = self._model.tokenizer
         encoded = [
             lm.encode_pair(tokenizer, records[i]["prompt"], records[i]["answer"]) for i in pool
         ]
-        target = [lm.encode_pair(tokenizer, prompt, answer)]
+        target = [lm.encode_pair(tokenizer, prompt, answer) for prompt, answer in pairs]
         per_checkpoint, weights = [], []
         rates = [float(mark["learning_rate"]) for mark in row["checkpoints"]]
         used = [row["checkpoints"][i] for i in attribution.informative(rates)]
@@ -259,9 +270,15 @@ class Investigator:
                 )
                 per_checkpoint.append(scores)
                 weights.append(float(mark["learning_rate"]))
-        harm = attribution.combine(per_checkpoint, weights)[:, 0]
-        order = retrieval.stable_rank(harm, [ids[i] for i in pool])
-        position = {name: np.argsort(rank) for name, rank in
+        every = attribution.combine(per_checkpoint, weights)
+        names = [ids[i] for i in pool]
+        # Incidents take turns, so one frequent error cannot fill the review alone.
+        turns = np.stack([retrieval.stable_rank(column, names) for column in every.T])
+        order = review_queue(turns, len(pool))
+        worst = every.argmax(axis=1)
+        harm = every.max(axis=1)
+        # The best place a record reaches for any of the incidents.
+        position = {name: np.min([np.argsort(rank) for rank in ranks], axis=0) for name, ranks in
                     (("lexical", lexical), ("dense", dense), ("fusion", fusion))}  # fmt: skip
 
         def commit(tx: Tx) -> None:
@@ -269,7 +286,8 @@ class Investigator:
             for rank, local in enumerate(order, 1):
                 i = pool[local]
                 parts = [
-                    -w * s.dots[local, 0] for w, s in zip(weights, per_checkpoint, strict=True)
+                    -w * s.dots[local, worst[local]]
+                    for w, s in zip(weights, per_checkpoint, strict=True)
                 ]
                 tx.execute(
                     "INSERT INTO attribution_candidates VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
@@ -282,7 +300,9 @@ class Investigator:
                 )  # fmt: skip
             emit(tx, tenant, "attribution", attribution_id, "attribution.scored", pool=len(pool))
 
-        return {"pool": len(pool), "universe": len(ids), "checkpoints": len(used)}, commit
+        return {
+            "pool": len(pool), "universe": len(ids), "checkpoints": len(used), "incidents": cut,
+        }, commit  # fmt: skip
 
     def training(self, job: Lease, alive: Alive) -> tuple[dict[str, Any], Commit]:
         from antibody.ml import training
@@ -370,31 +390,42 @@ def register_lineage(
 
 
 def plan_attribution(
-    tx: Tx, who: Principal, diagnosis_id: str, retrieval_budget: int, top_k: int
-) -> dict[str, Any]:
-    row = one(
-        tx,
-        "SELECT d.reproduction, t.dataset_revision FROM diagnoses d "
+    tx: Tx, who: Principal, diagnosis_id: str, retrieval_budget: int, top_k: int,
+    pooled_with: Sequence[str] = (),
+) -> dict[str, Any]:  # fmt: skip
+    wanted = list(dict.fromkeys([diagnosis_id, *pooled_with]))
+    found = tx.execute(
+        "SELECT d.diagnosis_id, d.incident_id, d.baseline_digest, "
+        "d.reproduction->>'verdict' AS verdict, t.dataset_revision FROM diagnoses d "
         "JOIN bundles b ON b.tenant_id = d.tenant_id AND b.digest = d.baseline_digest "
         "LEFT JOIN train_lineage t ON t.tenant_id = b.tenant_id "
         "AND t.adapter_sha256 = b.content->>'adapter_sha256' "
-        "WHERE d.tenant_id = %s AND d.diagnosis_id = %s",
-        who.tenant_id, diagnosis_id,
-    )  # fmt: skip
-    if row is None:
+        "WHERE d.tenant_id = %s AND d.diagnosis_id = ANY(%s)",
+        (who.tenant_id, wanted),
+    ).fetchall()
+    if len(found) != len(wanted):
         raise NotFound("DIAGNOSIS_NOT_FOUND")
-    if (row["reproduction"] or {}).get("verdict") != "LEARNED":
+    if any(row["verdict"] != "LEARNED" for row in found):
         raise Conflict("NOT_A_LEARNED_FAILURE")
-    if row["dataset_revision"] is None:
+    if any(row["dataset_revision"] is None for row in found):
         raise Conflict("LINEAGE_UNKNOWN")
+    if len({row["baseline_digest"] for row in found}) > 1:
+        raise Conflict("DIFFERENT_BUNDLES", "pooled failures must come from one bundle")
+    if len({row["incident_id"] for row in found}) != len(found):
+        raise Conflict("DUPLICATE_INCIDENT", "choose one diagnosis per incident")
     attribution_id = new_id("att")
     job_id = enqueue(tx, who.tenant_id, "attribution", {"attribution_id": attribution_id})
     config = {"retrieval_budget": retrieval_budget, "top_k": top_k, "algorithm": "lora_tracin_lr"}
     tx.execute(
         "INSERT INTO attributions VALUES (%s, %s, %s, %s, %s, %s)",
-        (who.tenant_id, attribution_id, diagnosis_id, job_id, row["dataset_revision"],
+        (who.tenant_id, attribution_id, diagnosis_id, job_id, found[0]["dataset_revision"],
          Jsonb(config)),
     )  # fmt: skip
+    with tx.cursor() as cursor:
+        cursor.executemany(
+            "INSERT INTO attribution_members VALUES (%s, %s, %s)",
+            [(who.tenant_id, attribution_id, member) for member in wanted],
+        )
     return {"attribution_id": attribution_id, "job_id": job_id}
 
 

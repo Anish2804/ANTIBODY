@@ -124,7 +124,7 @@ export interface CaseFile {
     reason: string | null;
     plan: { trusted: Record<string, string | number> };
   })[];
-  attributions: (Job & { attribution_id: string })[];
+  attributions: (Job & { attribution_id: string; incidents: string[] })[];
   patches: {
     patch_id: string;
     kind: "dataset" | "configuration";
@@ -145,6 +145,7 @@ export interface CaseFile {
     job_status: string | null;
     job_error: string | null;
   }[];
+  poolable: { diagnosis_id: string; incident_id: string; question: string }[];
   corpora: string[];
   control_choices: { run_id: string; question: string; final_answer: string }[];
 }

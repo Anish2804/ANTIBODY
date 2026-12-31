@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from collections.abc import Sequence
 from typing import Any, Literal
 
@@ -109,18 +110,20 @@ def _check_items(current: dict[str, Row], items: Sequence[PatchItem]) -> None:
 
 
 def _insert(
-    tx: Tx, who: Principal, incident_id: str, kind: str, parent: str, changes: Any
+    tx: Tx, who: Principal, incidents: Sequence[str], kind: str, parent: str, changes: Any
 ) -> dict[str, Any]:
-    incident = one(
-        tx, "SELECT status FROM incidents WHERE tenant_id = %s AND incident_id = %s FOR UPDATE",
-        who.tenant_id, incident_id,
-    )  # fmt: skip
-    if incident is None:
-        raise NotFound("INCIDENT_NOT_FOUND")
-    if incident["status"] not in ("DIAGNOSED", "REPAIR_PENDING"):
-        raise Conflict("INCIDENT_NOT_DIAGNOSED", incident["status"])
-    if incident["status"] == "DIAGNOSED":
-        move_incident(tx, who.tenant_id, incident_id, "REPAIR_PENDING")
+    # One order for every patch, so two pooled patches cannot deadlock.
+    for incident_id in sorted(incidents):
+        incident = one(
+            tx, "SELECT status FROM incidents WHERE tenant_id = %s AND incident_id = %s FOR UPDATE",
+            who.tenant_id, incident_id,
+        )  # fmt: skip
+        if incident is None:
+            raise NotFound("INCIDENT_NOT_FOUND")
+        if incident["status"] not in ("DIAGNOSED", "REPAIR_PENDING"):
+            raise Conflict("INCIDENT_NOT_DIAGNOSED", incident["status"])
+        if incident["status"] == "DIAGNOSED":
+            move_incident(tx, who.tenant_id, incident_id, "REPAIR_PENDING")
     digest = canonical_digest({"kind": kind, "parent": parent, "changes": changes})
     patch_id = new_id("pat")
     tx.execute(
@@ -128,24 +131,58 @@ def _insert(
         "status, author, changes, expires_at) VALUES (%s, %s, %s, %s, %s, %s, 'SUBMITTED', %s, %s,"
         " now() + make_interval(hours => %s))",
         (
-            who.tenant_id, patch_id, incident_id, kind, parent, digest, who.principal_id,
+            who.tenant_id, patch_id, incidents[0], kind, parent, digest, who.principal_id,
             Jsonb(changes), APPROVAL_HOURS,
         ),
     )  # fmt: skip
+    with tx.cursor() as cursor:
+        cursor.executemany(
+            "INSERT INTO patch_incidents VALUES (%s, %s, %s)",
+            [(who.tenant_id, patch_id, incident_id) for incident_id in incidents],
+        )
     emit(tx, who.tenant_id, "patch", patch_id, "patch.submitted", digest=digest)
     audit(tx, who, "patch.submitted", patch_id, digest=digest, parent=parent)
     return {"patch_id": patch_id, "digest": digest, "status": "SUBMITTED", "parent": parent}
 
 
+def _taught(tx: Tx, tenant: str, incidents: Sequence[str], known: set[str]) -> list[PatchItem]:
+    """The adjudicated answer of each learned failure, phrased as the prompt that produced it."""
+    rows = tx.execute(
+        "SELECT DISTINCT ON (i.incident_id) i.incident_id, i.reference->'parsed' AS parsed, "
+        "d.reproduction->>'learned_prompt' AS prompt FROM incidents i "
+        "JOIN diagnoses d USING (tenant_id, incident_id) WHERE i.tenant_id = %s "
+        "AND i.incident_id = ANY(%s) AND d.reproduction->>'verdict' = 'LEARNED' "
+        "ORDER BY i.incident_id, d.diagnosis_id",
+        (tenant, list(incidents)),
+    ).fetchall()
+    made: dict[str, PatchItem] = {}
+    for row in rows:
+        if row["parsed"] is None or row["prompt"] in known:
+            continue
+        identity = hashlib.sha256(row["prompt"].encode()).hexdigest()[:12]
+        made[row["prompt"]] = PatchItem(
+            operation="ADD", example_id=f"ex_{identity}", new_prompt=row["prompt"],
+            new_answer=json.dumps(row["parsed"], separators=(",", ":"), ensure_ascii=False),
+            evidence=f"Adjudicated answer of {row['incident_id']}",
+        )  # fmt: skip
+    return list(made.values())
+
+
 def propose_dataset_patch(
-    tx: Tx, who: Principal, incident_id: str, parent: str, items: Sequence[PatchItem]
-) -> dict[str, Any]:
+    tx: Tx, who: Principal, incident_id: str, parent: str, items: Sequence[PatchItem],
+    *, pooled_with: Sequence[str] = (), teach_answers: bool = False,
+) -> dict[str, Any]:  # fmt: skip
+    incidents = list(dict.fromkeys([incident_id, *pooled_with]))
+    current = members(tx, who.tenant_id, parent)
+    if teach_answers:
+        known = {row["prompt"] for row in current.values()}
+        items = [*items, *_taught(tx, who.tenant_id, incidents, known)]
     if not items:
         raise Invalid("EMPTY_PATCH")
     if parent != dataset_head(tx, who.tenant_id):
         raise Stale("PARENT_NOT_CURRENT")
-    _check_items(members(tx, who.tenant_id, parent), items)
-    created = _insert(tx, who, incident_id, "dataset", parent, [i.model_dump() for i in items])
+    _check_items(current, items)
+    created = _insert(tx, who, incidents, "dataset", parent, [i.model_dump() for i in items])
     with tx.cursor() as cursor:
         cursor.executemany(
             "INSERT INTO patch_items (tenant_id, patch_id, example_id, operation, original_sha256,"
@@ -174,7 +211,7 @@ def propose_configuration_patch(
         raise Invalid("INVALID_CHANGE", str(error.errors()[0]["loc"])) from None
     if patched.digest == parent:
         raise Invalid("EMPTY_PATCH")
-    return _insert(tx, who, incident_id, "configuration", parent, changes)
+    return _insert(tx, who, [incident_id], "configuration", parent, changes)
 
 
 def _stable_digest(tx: Tx, tenant: str) -> str:
