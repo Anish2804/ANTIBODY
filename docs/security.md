@@ -44,6 +44,17 @@ still contain deleted text until they are removed by hand.
 - The image scan of 2026-12-31 found 133 advisories in Debian packages, none with a fix available
   ([scan](../evidence/image-scan.json)).
 
+## References used
+
+- [OWASP REST security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html): the
+  controls above follow it, except TLS, which ends outside the application.
+- [OpenTelemetry on sensitive data](https://opentelemetry.io/docs/security/handling-sensitive-data/): logs hold
+  identifiers and timings, never question text. OpenTelemetry itself is not used.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/): the browser tests apply its automatic rules, text spacing, 320 px
+  reflow and keyboard use. No person has tested with a screen reader.
+- [Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds): thresholds for the
+  [rendering](../evidence/rendering.json) measurements, taken in a laboratory.
+
 ## If a release is suspected to be harmful
 
 1. Roll back in the console, or `POST /v1/releases/rollback` with the current generation.

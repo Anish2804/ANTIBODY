@@ -64,13 +64,29 @@ all, and an isolated evaluator can refuse the repair that follows.
 - [Estimating Training Data Influence by Tracing Gradient Descent](https://arxiv.org/abs/2002.08484)
 - [LoRA](https://arxiv.org/abs/2106.09685)
 
+## Resources
+
+One laptop with an i5-1135G7, 8 GB of memory and no GPU. Money spent: none ([ledger](cost-ledger.md)). Memory
+decides what can run together: training takes about 2 GB, so experiments run one at a time.
+
+## Definition of done
+
+| Condition | State |
+|---|---|
+| Every main step works with the real model | Yes, recorded in [`e2e.json`](../evidence/e2e.json) |
+| Targets measured and misses stated | Yes |
+| Recovery proven | Yes: worker killed, release rolled back, database and model files restored |
+| Public demo works without the owner's laptop | Yes |
+| Independent reproduction from a clean checkout | Partly: tests and builds yes, the long model runs no |
+| Every requirement verified | No |
+
 ## What would complete it
 
 | Open | Who or what is needed |
 |---|---|
 | Review of Hindi and Hinglish labels, screen reader session, timed walkthroughs | People |
 | A repair that passes the gate | A larger gain without more damage. Even fully correct labels met the 10-point bound in only one of four seeds, so a larger model is the likely next step |
-| Staging, image scan, multi-hour load, larger model | Time, hosted minutes or more memory |
+| Staging, multi-hour load, larger model | Time, hosted minutes or more memory |
 
 ## Reproduce
 

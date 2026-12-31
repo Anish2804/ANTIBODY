@@ -1,0 +1,54 @@
+{
+ "rows": {
+  "runs": 200000,
+  "incidents": 20000,
+  "jobs": 50000,
+  "events": 200000,
+  "tenants": 20
+ },
+ "repeats": 20,
+ "queries": {
+  "open one answer": {
+   "median_ms": 0.17,
+   "worst_ms": 1.93,
+   "statements": 1,
+   "large_table_scans": []
+  },
+  "inbox, first page": {
+   "median_ms": 0.77,
+   "worst_ms": 3.18,
+   "statements": 1,
+   "large_table_scans": []
+  },
+  "inbox, deep page": {
+   "median_ms": 0.74,
+   "worst_ms": 1.1,
+   "statements": 1,
+   "large_table_scans": []
+  },
+  "own reports": {
+   "median_ms": 0.58,
+   "worst_ms": 1.53,
+   "statements": 1,
+   "large_table_scans": []
+  },
+  "lease a job": {
+   "median_ms": 0.73,
+   "worst_ms": 3.42,
+   "statements": 2,
+   "large_table_scans": []
+  },
+  "health panel": {
+   "median_ms": 13.12,
+   "worst_ms": 29.27,
+   "statements": 5,
+   "large_table_scans": []
+  },
+  "events after a cursor": {
+   "median_ms": 0.74,
+   "worst_ms": 1.48,
+   "statements": 1,
+   "large_table_scans": []
+  }
+ }
+}
