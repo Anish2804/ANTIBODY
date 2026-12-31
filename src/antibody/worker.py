@@ -1,0 +1,133 @@
+"""Background worker: leases jobs, keeps the lease alive, publishes results behind the fence."""
+
+from __future__ import annotations
+
+import logging
+import threading
+import time
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+from antibody.domain.access import Principal
+from antibody.services import jobs, releases
+from antibody.services.errors import ServiceError
+from antibody.services.investigation import Investigator
+from antibody.store.db import Database, Tx
+
+log = logging.getLogger("antibody.worker")
+
+LEASE_SECONDS = 60.0
+HEARTBEAT_SECONDS = 15.0
+CONTROLLER = "system:release-controller"
+
+
+class Worker:
+    def __init__(self, name: str, db: Database, investigator: Investigator,
+                 policy: releases.ReleasePolicy) -> None:  # fmt: skip
+        self._name = name
+        self._db = db
+        self._investigator = investigator
+        self._policy = policy
+        self._stop = threading.Event()
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    def run_forever(self, idle_seconds: float = 1.0) -> None:
+        while not self._stop.is_set():
+            if not self.run_once():
+                self._stop.wait(idle_seconds)
+
+    def run_once(self) -> bool:
+        """Reap, watch rollouts, then process at most one job. True if a job ran."""
+        with self._db.tx() as tx:
+            jobs.reap(tx)
+        self.watch_rollouts()
+        kinds = [*self._investigator.handlers, "evaluation"]
+        with self._db.tx() as tx:
+            held = jobs.lease(tx, self._name, LEASE_SECONDS, kinds)
+        if held is None:
+            return False
+        self._process(held)
+        return True
+
+    def watch_rollouts(self) -> None:
+        with self._db.tx() as tx:
+            tenants = [r["tenant_id"] for r in tx.execute("SELECT tenant_id FROM deployments")]
+        for tenant in tenants:
+            controller = Principal(CONTROLLER, tenant, frozenset({"release_maintainer"}))
+            with self._db.tx() as tx:
+                releases.watch(tx, controller, self._policy.stage)
+            with self._db.tx() as tx:
+                open_recoveries = tx.execute(
+                    "SELECT recovery_id FROM recoveries r JOIN deployments d USING (tenant_id) "
+                    "WHERE r.tenant_id = %s AND r.verified_at IS NULL "
+                    "AND d.generation = r.from_generation + 1 AND d.available",
+                    (tenant,),
+                ).fetchall()
+            for row in open_recoveries:
+                report = releases.verify_recovery(
+                    self._db, tenant, row["recovery_id"], self._investigator.probe
+                )
+                log.info("recovery %s healthy=%s", row["recovery_id"], report["healthy"])
+
+    def _process(self, held: jobs.Lease) -> None:
+        lost = threading.Event()
+        finished = threading.Event()
+
+        def beat() -> None:
+            while not finished.wait(HEARTBEAT_SECONDS):
+                try:
+                    with self._db.tx() as tx:
+                        jobs.heartbeat(tx, held, LEASE_SECONDS)
+                except (jobs.LeaseLost, jobs.Cancelled):
+                    lost.set()
+                    return
+
+        with self._db.tx() as tx:
+            jobs.heartbeat(tx, held, LEASE_SECONDS)
+        keeper = threading.Thread(target=beat, daemon=True)
+        keeper.start()
+        started = time.monotonic()
+        try:
+            result, commit = self._execute(held)
+            result["elapsed_seconds"] = round(time.monotonic() - started, 3)
+            with self._db.tx() as tx:
+                # Checks epoch and cancellation in the transaction that publishes the result.
+                jobs.heartbeat(tx, held, LEASE_SECONDS)
+                commit(tx)
+                jobs.succeed(tx, held, result)
+        except jobs.LeaseLost:
+            log.warning("job %s: lease lost, result discarded", held.job_id)
+        except jobs.Cancelled:
+            with self._db.tx() as tx:
+                jobs.acknowledge_cancel(tx, held)
+        except Exception as error:  # the worker must outlive any single job
+            log.exception("job %s failed", held.job_id)
+            permanent = isinstance(error, ServiceError | ValueError | FloatingPointError)
+            message = f"{type(error).__name__}: {error}"
+            try:
+                with self._db.tx() as tx:
+                    jobs.fail(tx, held, message, retryable=not permanent)
+            except jobs.LeaseLost:
+                log.warning("job %s: lease lost while failing", held.job_id)
+        finally:
+            finished.set()
+            keeper.join()
+
+    def _execute(self, held: jobs.Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+        if held.kind == "evaluation":
+            return self._investigator.evaluate(held), lambda _tx: None
+        return self._investigator.handlers[held.kind](held)
+
+
+def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, threads: int
+          ) -> Worker:  # fmt: skip
+    from antibody.assistant.runtime import LocalModel
+
+    db = Database(url, "antibody_app", size=4)
+    evaluator = Database(url, "antibody_evaluator", size=2)
+    policy = releases.load_policy(policy_path)
+    model = LocalModel(artifacts, base, threads)
+    return Worker(name, db, Investigator(db, evaluator, model, artifacts, policy), policy)

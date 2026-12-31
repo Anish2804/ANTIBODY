@@ -129,6 +129,12 @@ class Assistant:
     def __init__(self, generator: Generator) -> None:
         self._generator = generator
 
+    def generate_prompts(self, bundle: Bundle, prompts: Sequence[str]) -> tuple[list[str], float]:
+        """Generation stage alone, for labelled suites that store finished prompts."""
+        started = time.perf_counter()
+        outputs = self._generator.generate(bundle, prompts) if prompts else []
+        return outputs, time.perf_counter() - started
+
     def run(
         self, bundle: Bundle, documents: Sequence[Document], item: RunInput, day: date
     ) -> Trace:

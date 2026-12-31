@@ -1,0 +1,534 @@
+"""The complete workflow over HTTP on real PostgreSQL. Only the language model is a double."""
+
+from __future__ import annotations
+
+import json
+import secrets
+from collections.abc import Iterator, Sequence
+from dataclasses import replace
+from datetime import date
+from pathlib import Path
+from typing import Any
+
+import psycopg
+import pytest
+from fastapi.testclient import TestClient
+
+from antibody.api.app import Service, create_app
+from antibody.assistant.pipeline import Assistant
+from antibody.domain.access import PERMISSIONS, Principal
+from antibody.domain.manifest import Bundle
+from antibody.services import auth, evaluation, intake, investigation, patches, releases
+from antibody.services.evaluation import replay_cases
+from antibody.services.jobs import Lease
+from antibody.store.db import Database
+from antibody.worker import Worker
+from tests.support import ReadingStub
+
+pytestmark = pytest.mark.db
+
+POLICY = releases.load_policy(Path("configs/release.yaml"))
+PASSWORD = "correct horse battery"
+STABLE = Bundle(
+    base_sha256="b", adapter_path="a", adapter_sha256="s", prompt="json_v1",
+    corpus_revision="c1", retriever="effective", parser="strict", tool="deadline_v1",
+)  # fmt: skip
+QUESTION = {"input": {"task": "policy", "text": "How long do I have to return my kettle?",
+                      "start_date": "2026-06-05"}, "task_time": "2026-06-05"}  # fmt: skip
+LAMP = {"input": {"task": "policy", "text": "How long do I have to return my lamp?",
+                  "start_date": "2026-06-05"}, "task_time": "2026-06-05"}  # fmt: skip
+TRUTH = {"parsed": {"doc": "KB-1@2", "value": 10, "unit": "business_days", "exception": "none"},
+         "deadline": "2026-06-19"}  # fmt: skip
+
+
+def retention_case(days: int) -> tuple[str, str]:
+    answer = {"doc": "KB-9@1", "value": days, "unit": "calendar_days", "exception": "none"}
+    prompt = f"Task: policy\n[KB-9@1] You have {days} days to return it.\nUser: q\nJSON:"
+    return prompt, json.dumps(answer)
+
+
+class SwitchableStub(ReadingStub):
+    """Bundles listed in ``broken`` stop producing parseable output."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.broken: set[str] = set()
+
+    def generate(self, bundle: Bundle, prompts: Sequence[str]) -> list[str]:
+        if bundle.digest in self.broken:
+            return ["<garbled>"] * len(prompts)
+        return super().generate(bundle, prompts)
+
+
+class StubInvestigator(investigation.Investigator):
+    def __init__(self, db: Database, evaluator: Database, stub: SwitchableStub) -> None:
+        self._db, self._evaluator_db, self._policy = db, evaluator, POLICY
+        self._assistant = Assistant(stub)
+        self.handlers = {"diagnosis": self.diagnosis}
+
+
+class World:
+    def __init__(self, url: str, tenant: str) -> None:
+        self.tenant, self.stub = tenant, SwitchableStub()
+        self.db = Database(url, size=6)
+        self.evaluator = Database(url, "antibody_evaluator", size=2)
+        with psycopg.connect(url) as owner:
+            for role in PERMISSIONS:
+                auth.provision(owner, tenant, f"{role}-{tenant}", PASSWORD, [role])  # type: ignore[arg-type]
+            auth.provision(owner, tenant, f"user2-{tenant}", PASSWORD, ["reporter"])  # type: ignore[arg-type]
+            for ref, product, body, start, end in (
+                ("KB-1@1", "kettle", "You have 30 days to return any kettle.", "2026-01-01", "2026-05-01"),
+                ("KB-1@2", "kettle", "You have 10 working days to return any kettle.", "2026-05-01", None),
+                ("KB-2@1", "lamp", "You have 7 days to return any lamp.", "2026-01-01", None),
+            ):  # fmt: skip
+                owner.execute("INSERT INTO source_documents VALUES (%s,'c1',%s,%s,%s,%s,%s)",
+                              (tenant, ref, product, body, start, end))  # fmt: skip
+            with owner.cursor() as cursor:
+                cursor.executemany(
+                    "INSERT INTO evaluator.labels VALUES (%s,'retention',%s,%s,'policy/other',"
+                    "'policy',%s,%s)",
+                    [(tenant, f"r{i}", f"g{i}", *retention_case(i + 1)) for i in range(320)],
+                )
+        with self.db.tx() as tx:
+            releases.initialize(tx, tenant, intake.save_bundle(tx, tenant, STABLE))
+        self.worker = Worker(
+            "w", self.db, StubInvestigator(self.db, self.evaluator, self.stub), POLICY
+        )
+        self.app = create_app(
+            lambda: Service(Database(url, size=6), self.stub, POLICY), secure_cookies=False
+        )
+
+    def drain(self) -> None:
+        while self.worker.run_once():
+            pass
+
+
+@pytest.fixture(autouse=True, scope="module")
+def reuse_password_hash() -> Iterator[None]:
+    """Accounts share one password, so hash it once. Login still verifies with real Argon2."""
+    hashed = auth._hasher.hash(PASSWORD)
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(auth.PasswordHasher, "hash", lambda _self, _password: hashed)
+        yield
+
+
+class Session:
+    def __init__(self, client: TestClient, world: World, login: str) -> None:
+        self.client = client
+        response = client.post("/v1/session", json={
+            "tenant": world.tenant, "login": f"{login}-{world.tenant}", "password": PASSWORD})  # fmt: skip
+        assert response.status_code == 201, response.text
+        self.csrf = response.json()["csrf_token"]
+        self.cookie = response.cookies["antibody_session"]
+        client.cookies.clear()
+
+    def headers(self, **extra: str) -> dict[str, str]:
+        return {"Cookie": f"antibody_session={self.cookie}", "X-CSRF-Token": self.csrf,
+                "Idempotency-Key": secrets.token_hex(8), **extra}  # fmt: skip
+
+    def post(self, path: str, payload: Any = None, expect: int = 201, **headers: str) -> Any:
+        extra = {k.replace("_", "-"): v for k, v in headers.items()}
+        response = self.client.post(path, json=payload, headers=self.headers(**extra))
+        assert response.status_code == expect, response.text
+        return response.json()
+
+    def get(self, path: str, expect: int = 200) -> Any:
+        response = self.client.get(path, headers=self.headers())
+        assert response.status_code == expect, response.text
+        return response.json()
+
+
+@pytest.fixture
+def world(database_url: str) -> Iterator[World]:
+    made = World(database_url, f"t_{secrets.token_hex(4)}")
+    yield made
+    made.db.close()
+    made.evaluator.close()
+
+
+@pytest.fixture
+def client(world: World) -> Iterator[TestClient]:
+    with TestClient(world.app) as test_client:
+        yield test_client
+
+
+def confirmed_incident(client: TestClient, world: World) -> tuple[str, str, str]:
+    reporter = Session(client, world, "reporter")
+    run = reporter.post("/v1/runs", QUESTION)
+    assert run["answer"] == "You have 10 business days, until 2026-06-15 [KB-1@2]."
+    control = reporter.post("/v1/runs", LAMP)
+    report = reporter.post("/v1/feedback", {"run_id": run["run_id"], "reason": "WRONG_DEADLINE"})
+    Session(client, world, "adjudicator").post(
+        f"/v1/incidents/{report['incident_id']}/truth-reviews",
+        {"verdict": "CONFIRMED", "reference": TRUTH, "evidence_ref": "KB-1@2",
+         "rationale": "Weekends are not working days."},
+    )  # fmt: skip
+    return report["incident_id"], run["run_id"], control["run_id"]
+
+
+def eligible_candidate(client: TestClient, world: World) -> tuple[str, str]:
+    incident, _, control = confirmed_incident(client, world)
+    operator = Session(client, world, "ml_operator")
+    planned = operator.post("/v1/diagnoses", {
+        "incident_id": incident, "baseline_digest": STABLE.digest,
+        "trusted": {"tool": "deadline_v2", "corpus_revision": "c1"}, "control_runs": [control],
+    }, 202)  # fmt: skip
+    world.drain()
+    diagnosis = operator.get(f"/v1/diagnoses/{planned['diagnosis_id']}")
+    assert diagnosis["causes"] == ["tool"]
+    patch = operator.post("/v1/patches", {
+        "incident_id": incident, "parent_revision": STABLE.digest,
+        "changes": {"tool": "deadline_v2"}})  # fmt: skip
+    operator.post(f"/v1/patches/{patch['patch_id']}/apply", None, 409)
+    reviewer = Session(client, world, "patch_reviewer")
+    review = {"digest": patch["digest"], "decision": "APPROVE", "statement": "Tool fix."}
+    reviewer.post(f"/v1/patches/{patch['patch_id']}/reviews", {**review, "digest": "0" * 64}, 412)
+    reviewer.post(f"/v1/patches/{patch['patch_id']}/reviews", review)
+    candidate = operator.post(f"/v1/patches/{patch['patch_id']}/apply")["result"]
+    evaluated = operator.post("/v1/evaluations", {"candidate_id": candidate}, 202)
+    world.drain()
+    report = operator.get(f"/v1/reports/{evaluated['evaluation_id']}")
+    assert report["decision"]["outcome"] == "ELIGIBLE", report["decision"]
+    assert report["evidence"]["mandatory_total"] == 1
+    return candidate, evaluated["evaluation_id"]
+
+
+def serve(client: TestClient, world: World, count: int) -> list[Any]:
+    """Traffic from many subjects through routing and storage, without one login per subject."""
+    assistant, runs = Assistant(world.stub), []
+    for i in range(count):
+        who = Principal(f"subject-{i}", world.tenant, frozenset({"reporter"}))
+        with world.db.tx() as tx:
+            chosen = releases.route(tx, world.tenant, who.principal_id)
+            bundle = intake.load_bundle(tx, world.tenant, chosen.bundle_digest)
+            documents = intake.load_documents(tx, world.tenant, bundle.corpus_revision)
+            item = intake.RunInput.model_validate(LAMP["input"])
+            trace = assistant.run(bundle, documents, item, date(2026, 6, 5))
+            trace = replace(trace, milliseconds={"prepare": 1.0, "generate": 100.0})
+            run_id = intake.record_run(tx, who, bundle.digest, item, date(2026, 6, 5),
+                                       chosen.cohort, trace)  # fmt: skip
+            if chosen.shadow_digest:
+                tx.execute(
+                    "INSERT INTO shadow_results VALUES (%s, %s, %s, true, %s)",
+                    (world.tenant, run_id, chosen.shadow_candidate,
+                     psycopg.types.json.Jsonb({"error": None, "milliseconds": {"generate": 100.0}})),
+                )  # fmt: skip
+        runs.append(chosen)
+    return runs
+
+
+def test_reported_error_becomes_a_verified_release_then_rolls_back(
+    client: TestClient, world: World
+) -> None:
+    candidate, evaluation_id = eligible_candidate(client, world)
+    release = Session(client, world, "release_maintainer")
+    step = {"candidate_id": candidate, "evaluation_id": evaluation_id}
+
+    release.post("/v1/releases", step, If_Match="1")
+    blocked = release.post("/v1/releases", step, 409, If_Match="2")
+    assert blocked["code"] == "STAGE_HOLD"
+    release.post("/v1/releases", step, 412, If_Match="1")
+    assert {c.cohort for c in serve(client, world, 25)} == {"stable"}
+    release.post("/v1/releases", step, If_Match="2")
+
+    canary = serve(client, world, 600)
+    share = sum(c.cohort == "candidate" for c in canary) / len(canary)
+    assert 0.02 < share < 0.09
+    release.post("/v1/releases", step, If_Match="3")
+    serve(client, world, 200)
+    release.post("/v1/releases", step, If_Match="4")
+    fixed = Session(client, world, "reporter").post("/v1/runs", QUESTION)
+    assert fixed["answer"] == "You have 10 business days, until 2026-06-19 [KB-1@2]."
+
+    first = release.post("/v1/releases/rollback", {"reason": "drill"}, If_Match="5")
+    again = release.post("/v1/releases/rollback", {"reason": "drill"}, If_Match="5")
+    assert first == again
+    world.worker.watch_rollouts()
+    state = release.get("/v1/deployment")
+    recovery = state["recoveries"][0]
+    assert recovery["verification"]["healthy"] is True
+    assert recovery["triggered_at"] <= recovery["routed_at"] <= recovery["verified_at"]
+    assert state["stable_digest"] == STABLE.digest
+    old = Session(client, world, "reporter").post("/v1/runs", QUESTION)
+    assert old["answer"].endswith("until 2026-06-15 [KB-1@2].")
+
+
+def test_runtime_fault_in_canary_rolls_back_automatically(client: TestClient, world: World) -> None:
+    candidate, evaluation_id = eligible_candidate(client, world)
+    release = Session(client, world, "release_maintainer")
+    step = {"candidate_id": candidate, "evaluation_id": evaluation_id}
+    release.post("/v1/releases", step, If_Match="1")
+    serve(client, world, 25)
+    release.post("/v1/releases", step, If_Match="2")
+    # The offline gate passed honestly; the served export breaks afterwards.
+    world.stub.broken.add(STABLE.model_copy(update={"tool": "deadline_v2"}).digest)
+    serve(client, world, 600)
+    world.worker.watch_rollouts()
+    state = release.get("/v1/deployment")
+    assert state["candidate_id"] is None
+    assert state["history"][0]["reason"] == "AUTOMATIC:INVALID_OUTPUT_RATE"
+    world.worker.watch_rollouts()
+    state = release.get("/v1/deployment")
+    assert state["recoveries"][0]["verification"]["healthy"] is True
+    assert {c.cohort for c in serve(client, world, 50)} == {"stable"}
+
+
+def test_failed_recovery_closes_service_until_verified(client: TestClient, world: World) -> None:
+    candidate, evaluation_id = eligible_candidate(client, world)
+    release = Session(client, world, "release_maintainer")
+    step = {"candidate_id": candidate, "evaluation_id": evaluation_id}
+    release.post("/v1/releases", step, If_Match="1")
+    serve(client, world, 25)
+    release.post("/v1/releases", step, If_Match="2")
+    world.stub.broken.add(STABLE.digest)
+    recovery = release.post("/v1/releases/rollback", {"reason": "drill"}, If_Match="3")
+    world.worker.watch_rollouts()
+    reporter = Session(client, world, "reporter")
+    assert reporter.post("/v1/runs", QUESTION, 503)["code"] == "RECOVERY_IN_PROGRESS"
+    world.stub.broken.clear()
+    with world.db.tx() as tx:
+        tx.execute("UPDATE deployments SET available = true WHERE tenant_id = %s", (world.tenant,))
+    report = releases.verify_recovery(
+        world.db, world.tenant, recovery["recovery_id"], world.worker._investigator.probe
+    )
+    assert report["healthy"] is True
+    reporter.post("/v1/runs", QUESTION)
+
+
+def test_reintroducing_the_fault_fails_the_regression_suite(
+    client: TestClient, world: World
+) -> None:
+    eligible_candidate(client, world)
+    with world.db.tx() as tx:
+        cases = tx.execute(
+            "SELECT * FROM regression_cases WHERE tenant_id = %s", (world.tenant,)
+        ).fetchall()
+        documents = intake.load_documents(tx, world.tenant, "c1")
+    assistant = Assistant(world.stub)
+    fixed = STABLE.model_copy(update={"tool": "deadline_v2"})
+    assert replay_cases(assistant, fixed, documents, cases) == [True]
+    assert replay_cases(assistant, STABLE, documents, cases) == [False]
+
+
+def test_regressing_candidate_is_rejected(client: TestClient, world: World) -> None:
+    """Fixes the ticket, but its broken export fails retention and the gate says so."""
+    confirmed_incident(client, world)
+    bad = STABLE.model_copy(update={"tool": "deadline_v2", "adapter_scale": 0.5})
+    world.stub.broken.add(bad.digest)
+    operator = Session(client, world, "ml_operator")
+    with world.db.tx() as tx:
+        candidate = patches.create_candidate(tx, world.tenant, bad, STABLE.digest, "configuration")
+    evaluated = operator.post("/v1/evaluations", {"candidate_id": candidate}, 202)
+    world.drain()
+    decision = operator.get(f"/v1/reports/{evaluated['evaluation_id']}")["decision"]
+    assert decision["outcome"] == "REJECT"
+    assert {"RETENTION_REGRESSION", "SUBGROUP_HARM"} <= set(decision["reasons"])
+    step = {"candidate_id": candidate, "evaluation_id": evaluated["evaluation_id"]}
+    Session(client, world, "release_maintainer").post("/v1/releases", step, 409, If_Match="1")
+
+
+def test_missing_labels_hold_promotion() -> None:
+    evidence = evaluation.build_evidence("model", [], [], {"c": True}, ("p", "p"), 1.0, True)
+    decision = evaluation.gates.evaluate(evidence, POLICY.gate, "model")
+    assert decision.outcome == "HOLD"
+    assert "SAFETY_EVIDENCE_MISSING" in decision.reasons
+
+
+def test_feedback_is_deduplicated_and_scoped(client: TestClient, world: World) -> None:
+    reporter = Session(client, world, "reporter")
+    run = reporter.post("/v1/runs", QUESTION)
+    payload = {"run_id": run["run_id"], "reason": "WRONG_DEADLINE"}
+    key = secrets.token_hex(8)
+    first = reporter.post("/v1/feedback", payload, Idempotency_Key=key)
+    assert reporter.post("/v1/feedback", payload, Idempotency_Key=key) == first
+    changed = {**payload, "reason": "UNCLEAR"}
+    assert reporter.post("/v1/feedback", changed, 409, Idempotency_Key=key)["code"] == (
+        "IDEMPOTENCY_KEY_REUSED"
+    )
+    second = reporter.post("/v1/feedback", payload)
+    assert (second["incident_id"], second["report_added"]) == (first["incident_id"], False)
+    # Another reporter may not dispute, or even discover, a run they did not make.
+    Session(client, world, "user2").post("/v1/feedback", payload, 404)
+
+
+def test_invalid_feedback_cannot_start_a_diagnosis(client: TestClient, world: World) -> None:
+    reporter = Session(client, world, "reporter")
+    run = reporter.post("/v1/runs", LAMP)
+    report = reporter.post("/v1/feedback", {"run_id": run["run_id"], "reason": "WRONG_DEADLINE"})
+    adjudicator = Session(client, world, "adjudicator")
+    path = f"/v1/incidents/{report['incident_id']}/truth-reviews"
+    base = {"evidence_ref": "KB-2@1", "rationale": "The policy says 7 days."}
+    same = {"parsed": {"doc": "KB-2@1", "value": 7, "unit": "calendar_days", "exception": "none"},
+            "deadline": "2026-06-12"}  # fmt: skip
+    refused = adjudicator.post(path, {**base, "verdict": "CONFIRMED", "reference": same}, 422)
+    assert refused["code"] == "REFERENCE_EQUALS_ANSWER"
+    adjudicator.post(path, {**base, "verdict": "INVALID_FEEDBACK"})
+    Session(client, world, "ml_operator").post("/v1/diagnoses", {
+        "incident_id": report["incident_id"], "baseline_digest": STABLE.digest,
+        "trusted": {}, "control_runs": [run["run_id"]]}, 409)  # fmt: skip
+
+
+def test_dataset_patch_conflict_and_self_review(client: TestClient, world: World) -> None:
+    incident, _, _ = confirmed_incident(client, world)
+    good = '{"doc":"KB-1@1","value":5,"unit":"business_days","exception":"none"}'
+    wrong = good.replace("business", "calendar")
+    records = [(f"ex_{i:012x}", "policy", f"Task: policy\nrecord {i}", wrong) for i in range(4)]
+    author = Principal("author", world.tenant, frozenset({"ml_operator", "patch_reviewer"}))
+    second = Principal("second", world.tenant, frozenset({"patch_reviewer"}))
+    with world.db.tx() as tx:
+        root = patches.import_dataset(tx, world.tenant, records)
+        for state in ("REPRODUCED", "DIAGNOSED"):
+            patches.move_incident(tx, world.tenant, incident, state)
+
+    def item(
+        index: int, operation: Any = "REPLACE", answer: str | None = good
+    ) -> patches.PatchItem:
+        identifier, _, prompt, old = records[index]
+        return patches.PatchItem(
+            operation=operation, example_id=identifier, new_answer=answer, evidence="KB-1@1",
+            original_sha256=patches.record_sha256(prompt, old),
+        )  # fmt: skip
+
+    def attempt(action: Any) -> Any:
+        with world.db.tx() as tx:
+            return action(tx)
+
+    one_ = attempt(lambda tx: patches.propose_dataset_patch(tx, author, incident, root, [item(0)]))
+    two = attempt(lambda tx: patches.propose_dataset_patch(
+        tx, author, incident, root, [item(0), item(1, "EXCLUDE", None)]))  # fmt: skip
+    with pytest.raises(patches.Conflict, match="author"):
+        attempt(
+            lambda tx: patches.review(tx, author, one_["patch_id"], one_["digest"], "APPROVE", "s")
+        )
+    for patch in (one_, two):
+        attempt(
+            lambda tx, p=patch: patches.review(
+                tx, second, p["patch_id"], p["digest"], "APPROVE", "s"
+            )
+        )
+    applied = attempt(lambda tx: patches.apply(tx, author, one_["patch_id"]))
+    assert attempt(lambda tx: patches.apply(tx, author, one_["patch_id"])) == applied
+    # Approved against a parent that no longer is the head: it needs a rebase and a new approval.
+    assert attempt(lambda tx: patches.apply(tx, author, two["patch_id"]))["status"] == "STALE"
+    with world.db.tx() as tx:
+        child, parent = (patches.members(tx, world.tenant, r) for r in (applied["result"], root))
+    assert child[records[0][0]]["answer"] == good
+    assert parent[records[0][0]]["answer"] == wrong
+    with pytest.raises(patches.Stale, match="PARENT"):
+        attempt(lambda tx: patches.propose_dataset_patch(tx, author, incident, root, [item(2)]))
+    with pytest.raises(patches.Stale, match=records[0][0]):
+        attempt(lambda tx: patches.propose_dataset_patch(
+            tx, author, incident, applied["result"], [item(0)]))  # fmt: skip
+
+
+def test_every_mutation_needs_session_csrf_and_role(client: TestClient, world: World) -> None:
+    assert client.get("/v1/incidents").status_code == 401
+    auditor = Session(client, world, "auditor")
+    headers = auditor.headers()
+    assert client.post("/v1/feedback", json={"run_id": "run_" + "0" * 16, "reason": "UNCLEAR"},
+                       headers=headers).status_code == 403  # fmt: skip
+    del headers["X-CSRF-Token"]
+    assert client.post("/v1/jobs/x/cancel", headers=headers).json()["detail"] == "csrf"
+    bad = {"tenant": world.tenant, "login": f"auditor-{world.tenant}", "password": "wrong"}
+    assert client.post("/v1/session", json=bad).status_code == 401
+    assert client.post("/v1/session", json={**bad, "login": "nobody"}).status_code == 401
+    assert client.delete("/v1/session", headers=auditor.headers()).status_code == 204
+    auditor.get("/v1/incidents", 401)
+
+
+def test_revoked_membership_takes_effect_immediately(client: TestClient, world: World) -> None:
+    auditor = Session(client, world, "auditor")
+    auditor.get("/v1/incidents")
+    with world.db.tx() as tx:
+        tx.execute(
+            "UPDATE memberships SET expires_at = now() - interval '1 second' "
+            "WHERE tenant_id = %s AND 'auditor' = ANY(roles)", (world.tenant,),
+        )  # fmt: skip
+    auditor.get("/v1/incidents", 401)
+
+
+def test_tenants_cannot_see_each_other(client: TestClient, world: World, database_url: str) -> None:
+    incident, run_id, _ = confirmed_incident(client, world)
+    other = World(database_url, f"t_{secrets.token_hex(4)}")
+    try:
+        stranger = Session(client, other, "auditor")
+        assert stranger.get(f"/v1/runs/{run_id}", 404)["code"] == "RUN_NOT_FOUND"
+        assert stranger.get("/v1/incidents")["items"] == []
+        Session(client, other, "adjudicator").post(
+            f"/v1/incidents/{incident}/truth-reviews",
+            {"verdict": "DISPUTED", "evidence_ref": "x", "rationale": "x"}, 404,
+        )  # fmt: skip
+    finally:
+        other.db.close()
+        other.evaluator.close()
+
+
+def test_malformed_requests_fail_predictably(client: TestClient, world: World) -> None:
+    reporter = Session(client, world, "reporter")
+
+    def send(content: str, **headers: str) -> Any:
+        merged = {**reporter.headers(), "Content-Type": "application/json", **headers}
+        return client.post("/v1/runs", content=content, headers=merged)
+
+    assert send("{").status_code == 400
+    assert send("[" * 5000).status_code == 400
+    assert send(json.dumps({**QUESTION, "tenant": "x"})).status_code == 422
+    assert send(json.dumps({**QUESTION, "task_time": "secret-value"})).text.count("secret") == 0
+    assert send("x" * (256 * 1024 + 1)).status_code == 413
+    assert client.get("/v1/incidents?cursor=%21", headers=reporter.headers()).status_code == 403
+    auditor = Session(client, world, "auditor")
+    auditor.get("/v1/incidents?cursor=AAAA", 422)
+    auditor.get("/v1/incidents?limit=1000", 422)
+
+
+def test_incident_pages_are_complete_and_disjoint(client: TestClient, world: World) -> None:
+    reporter = Session(client, world, "reporter")
+    expected = set()
+    for _ in range(5):
+        run = reporter.post("/v1/runs", LAMP)
+        report = {"run_id": run["run_id"], "reason": "UNCLEAR"}
+        expected.add(reporter.post("/v1/feedback", report)["incident_id"])
+    auditor = Session(client, world, "auditor")
+    seen: list[str] = []
+    cursor = ""
+    while True:
+        page = auditor.get(f"/v1/incidents?limit=2{cursor}")
+        seen += [i["incident_id"] for i in page["items"]]
+        if page["next_cursor"] is None:
+            break
+        cursor = f"&cursor={page['next_cursor']}"
+    assert len(seen) == 5
+    assert set(seen) == expected
+
+
+def test_worker_discards_result_when_cancelled_midway(world: World) -> None:
+    from antibody.services import jobs
+
+    committed: list[str] = []
+
+    def slow(held: Lease) -> tuple[dict[str, Any], Any]:
+        with world.db.tx() as tx:
+            jobs.cancel(tx, held.tenant_id, held.job_id)
+        return {}, lambda _tx: committed.append("published")
+
+    world.worker._investigator.handlers["slow"] = slow
+    with world.db.tx() as tx:
+        job_id = jobs.enqueue(tx, world.tenant, "slow", {})
+    world.drain()
+    with world.db.tx() as tx:
+        row = tx.execute("SELECT status FROM jobs WHERE job_id = %s", (job_id,)).fetchone()
+    assert row == {"status": "CANCELLED"}
+    assert committed == []
+
+
+def test_openapi_lists_every_versioned_route(world: World) -> None:
+    paths = world.app.openapi()["paths"]
+    expected = {
+        "/v1/runs", "/v1/runs/{run_id}", "/v1/feedback", "/v1/incidents",
+        "/v1/incidents/{incident_id}/truth-reviews", "/v1/diagnoses", "/v1/diagnoses/{diagnosis_id}",
+        "/v1/attributions", "/v1/attributions/{attribution_id}", "/v1/patches",
+        "/v1/patches/{patch_id}/reviews", "/v1/training-runs", "/v1/evaluations", "/v1/releases",
+        "/v1/releases/rollback", "/v1/jobs/{job_id}", "/v1/jobs/{job_id}/cancel", "/v1/events",
+        "/v1/reports/{evaluation_id}", "/livez", "/readyz", "/metrics",
+    }  # fmt: skip
+    assert expected <= paths.keys()

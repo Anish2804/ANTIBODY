@@ -1,0 +1,16 @@
+# Release policy. Changing any value requires a new version string.
+version: "2026-12-31.1"
+gate:
+  max_retention_regression: 0.01   # one-sided 95% upper bound; needs 299 clean groups at zero failures
+  min_retention_support: 299
+  min_benefit: 0.10                # lower 95% bound of the paired gain on target cohorts
+  min_benefit_support: 50
+  max_latency_ratio: 1.25
+  max_rss_mib: 3000
+  max_subgroup_drop: 0.05
+  min_subgroup_support: 20
+stage:
+  min_events: 20                   # per stage, candidate-served or shadowed
+  max_error_rate: 0.05
+  max_invalid_rate: 0.05
+  max_p95_ratio: 1.5

@@ -1,0 +1,401 @@
+"""Job handlers that need a model: replay and diagnosis, attribution, training, evaluation."""
+
+from __future__ import annotations
+
+import json
+from collections.abc import Callable, Sequence
+from pathlib import Path
+from typing import Any
+
+from psycopg.types.json import Jsonb
+
+from antibody.assistant.pipeline import Assistant, RunInput, Trace
+from antibody.assistant.runtime import LocalModel
+from antibody.data.frames import Example
+from antibody.domain.access import Principal
+from antibody.domain.manifest import Bundle
+from antibody.services import patches
+from antibody.services.errors import Conflict, NotFound
+from antibody.services.evaluation import evaluate_candidate, replay_cases
+from antibody.services.intake import load_bundle, load_documents, save_bundle
+from antibody.services.jobs import Lease, enqueue
+from antibody.services.ledger import audit, emit, move_incident, new_id
+from antibody.services.releases import ReleasePolicy, deployment, set_candidate_status
+from antibody.services.triage import COMPONENTS, diagnose
+from antibody.store.db import Database, Row, Tx, one
+
+MAX_CONTROLS = 4
+
+
+def plan_diagnosis(
+    tx: Tx, who: Principal, incident_id: str, baseline_digest: str, trusted: dict[str, Any],
+    controls: Sequence[str],
+) -> dict[str, Any]:  # fmt: skip
+    """Freeze the trusted reference configuration and control runs before anything executes."""
+    row = one(
+        tx,
+        "SELECT i.status, r.bundle_digest FROM incidents i JOIN runs r USING (tenant_id, run_id) "
+        "WHERE i.tenant_id = %s AND i.incident_id = %s FOR UPDATE OF i",
+        who.tenant_id, incident_id,
+    )  # fmt: skip
+    if row is None:
+        raise NotFound("INCIDENT_NOT_FOUND")
+    if row["status"] != "CONFIRMED":
+        raise Conflict("INCIDENT_NOT_CONFIRMED", row["status"])
+    if row["bundle_digest"] != baseline_digest:
+        raise Conflict("BASELINE_IS_NOT_THE_RUN_BUNDLE")
+    if not trusted.keys() <= {field for _, field in COMPONENTS}:
+        raise Conflict("UNSUPPORTED_COMPONENT")
+    if not 1 <= len(controls) <= MAX_CONTROLS:
+        raise Conflict("CONTROLS_REQUIRED", f"supply 1 to {MAX_CONTROLS} healthy runs")
+    for run_id in controls:
+        found = one(
+            tx, "SELECT state FROM runs WHERE tenant_id = %s AND run_id = %s",
+            who.tenant_id, run_id,
+        )  # fmt: skip
+        if found is None or found["state"] != "COMPLETED":
+            raise NotFound("CONTROL_RUN_NOT_FOUND")
+    diagnosis_id = new_id("dia")
+    job_id = enqueue(tx, who.tenant_id, "diagnosis", {"diagnosis_id": diagnosis_id})
+    tx.execute(
+        "INSERT INTO diagnoses (tenant_id, diagnosis_id, incident_id, job_id, status, "
+        "baseline_digest, plan) VALUES (%s, %s, %s, %s, 'PLANNED', %s, %s)",
+        (
+            who.tenant_id, diagnosis_id, incident_id, job_id, baseline_digest,
+            Jsonb({"trusted": trusted, "controls": list(controls)}),
+        ),
+    )  # fmt: skip
+    audit(tx, who, "diagnosis.planned", diagnosis_id, incident=incident_id)
+    return {"diagnosis_id": diagnosis_id, "job_id": job_id}
+
+
+class Investigator:
+    def __init__(
+        self, db: Database, evaluator_db: Database, model: LocalModel, artifacts: Path,
+        policy: ReleasePolicy,
+    ) -> None:  # fmt: skip
+        self._db = db
+        self._evaluator_db = evaluator_db
+        self._model = model
+        self._assistant = Assistant(model)
+        self._artifacts = artifacts
+        self._policy = policy
+        self.handlers: dict[str, Callable[[Lease], tuple[dict[str, Any], Callable[[Tx], None]]]] = {
+            "diagnosis": self.diagnosis,
+            "attribution": self.attribution,
+            "training": self.training,
+        }
+
+    def probe(self, bundle: Bundle, cases: list[Row]) -> list[str]:
+        """Regression replay used to verify a restored bundle. Always generates at least once."""
+        with self._db.tx() as tx:
+            tenant = one(tx, "SELECT tenant_id FROM bundles WHERE digest = %s", bundle.digest)
+            assert tenant is not None
+            documents = load_documents(tx, tenant["tenant_id"], bundle.corpus_revision)
+        warm = RunInput(task="extract", text="Please order 2 mugs.")
+        trace = self._assistant.run(bundle, documents, warm, documents[0].effective_from)
+        if trace.parsed is None:
+            raise RuntimeError("restored bundle does not produce parseable output")
+        verdicts = replay_cases(self._assistant, bundle, documents, cases)
+        return [c["case_id"] for c, ok in zip(cases, verdicts, strict=True) if not ok]
+
+    def diagnosis(self, job: Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+        tenant, diagnosis_id = job.tenant_id, job.payload["diagnosis_id"]
+        with self._db.tx() as tx:
+            row = one(
+                tx,
+                "SELECT d.*, i.reference, r.input, r.task_time, r.trace FROM diagnoses d "
+                "JOIN incidents i USING (tenant_id, incident_id) "
+                "JOIN runs r USING (tenant_id, run_id) "
+                "WHERE d.tenant_id = %s AND d.diagnosis_id = %s",
+                tenant, diagnosis_id,
+            )  # fmt: skip
+            assert row is not None
+            failing = load_bundle(tx, tenant, row["baseline_digest"])
+            trusted = Bundle.model_validate({**failing.model_dump(), **row["plan"]["trusted"]})
+            corpora = {
+                revision: load_documents(tx, tenant, revision)
+                for revision in {failing.corpus_revision, trusted.corpus_revision}
+            }
+            controls = tx.execute(
+                "SELECT input, task_time, trace FROM runs WHERE tenant_id = %s AND run_id = ANY(%s)",
+                (tenant, row["plan"]["controls"]),
+            ).fetchall()
+            lineage = one(
+                tx, "SELECT 1 AS known FROM train_lineage WHERE tenant_id = %s "
+                "AND adapter_sha256 = %s", tenant, failing.adapter_sha256,
+            )  # fmt: skip
+            tx.execute(
+                "UPDATE diagnoses SET status = 'RUNNING' WHERE tenant_id = %s "
+                "AND diagnosis_id = %s", (tenant, diagnosis_id),
+            )  # fmt: skip
+        cases = [row, *controls]
+        items = [(RunInput.model_validate(c["input"]), c["task_time"]) for c in cases]
+        references = [
+            row["reference"],
+            *({k: c["trace"][k] for k in ("parsed", "deadline")} for c in controls),
+        ]
+
+        def execute(bundle: Bundle, indexes: Sequence[int]) -> list[Trace]:
+            documents = corpora[bundle.corpus_revision]
+            return self._assistant.run_many(bundle, documents, [items[i] for i in indexes])
+
+        result = diagnose(
+            failing, trusted, references, execute, lineage_available=lineage is not None
+        )
+
+        def commit(tx: Tx) -> None:
+            for item in result.comparisons:
+                tx.execute(
+                    "INSERT INTO comparisons VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    (
+                        tenant, diagnosis_id, item.intervention, list(item.changed),
+                        item.target_recovered, item.reverted_failure, item.controls_passed,
+                        item.controls_total,
+                        Jsonb({"divergence": item.divergence, "answer": item.answer}),
+                    ),
+                )  # fmt: skip
+            tx.execute(
+                "UPDATE diagnoses SET status = 'SCORED', causes = %s, reproduction = %s "
+                "WHERE tenant_id = %s AND diagnosis_id = %s",
+                (
+                    list(result.causes),
+                    Jsonb({"verdict": result.verdict, "reason": result.reason,
+                           "failures": result.failures, "attempts": result.attempts}),
+                    tenant, diagnosis_id,
+                ),
+            )  # fmt: skip
+            incident = row["incident_id"]
+            if result.verdict == "NOT_REPRODUCED":
+                move_incident(tx, tenant, incident, "NOT_REPRODUCED")
+                return
+            if result.verdict == "INCONCLUSIVE":
+                move_incident(tx, tenant, incident, "INCONCLUSIVE")
+                return
+            move_incident(tx, tenant, incident, "REPRODUCED")
+            move_incident(tx, tenant, incident, "DIAGNOSED")
+            self._archive(tx, tenant, row)
+
+        return {"verdict": result.verdict, "causes": list(result.causes)}, commit
+
+    @staticmethod
+    def _archive(tx: Tx, tenant: str, row: Row) -> None:
+        """Make the reproduced failure a permanent, required regression case."""
+        tx.execute(
+            "INSERT INTO regression_cases (tenant_id, case_id, incident_id, status, task, input, "
+            "task_time, reference, known_bad_digest) "
+            "VALUES (%s, %s, %s, 'REQUIRED', %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+            (
+                tenant, "reg_" + row["incident_id"].removeprefix("inc_"), row["incident_id"],
+                row["input"]["task"], Jsonb(row["input"]), row["task_time"],
+                Jsonb(row["reference"]), row["baseline_digest"],
+            ),
+        )  # fmt: skip
+
+    def attribution(self, job: Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+        import numpy as np
+
+        from antibody.ml import attribution, lm, retrieval, training
+        from antibody.ml.experiment import encoder_dir
+
+        tenant, attribution_id = job.tenant_id, job.payload["attribution_id"]
+        with self._db.tx() as tx:
+            row = one(
+                tx,
+                "SELECT a.config, a.dataset_revision, i.reference, r.trace, r.task, t.checkpoints "
+                "FROM attributions a JOIN diagnoses d USING (tenant_id, diagnosis_id) "
+                "JOIN incidents i USING (tenant_id, incident_id) "
+                "JOIN runs r USING (tenant_id, run_id) "
+                "JOIN bundles b ON b.tenant_id = d.tenant_id AND b.digest = d.baseline_digest "
+                "JOIN train_lineage t ON t.tenant_id = b.tenant_id "
+                "AND t.adapter_sha256 = b.content->>'adapter_sha256' "
+                "WHERE a.tenant_id = %s AND a.attribution_id = %s",
+                tenant, attribution_id,
+            )  # fmt: skip
+            if row is None:
+                raise NotFound("LINEAGE_NOT_FOUND")
+            records = list(patches.members(tx, tenant, row["dataset_revision"]).values())
+        answer = json.dumps(row["reference"]["parsed"], separators=(",", ":"), ensure_ascii=False)
+        prompt = row["trace"]["prompt"]
+        query = f"{prompt} {answer}"
+        texts = [f"{r['prompt']} {r['answer']}" for r in records]
+        ids = [r["example_id"] for r in records]
+        lexical = retrieval.stable_rank(retrieval.Bm25(texts).scores(query), ids)
+        vectors = retrieval.Encoder(encoder_dir()).encode([query, *texts])
+        dense = retrieval.stable_rank(vectors[1:] @ vectors[0], ids)
+        fusion = retrieval.stable_rank(retrieval.reciprocal_rank_fusion([lexical, dense]), ids)
+        budget = min(row["config"]["retrieval_budget"], len(ids))
+        pool = sorted({*lexical[:budget].tolist(), *dense[:budget].tolist()})
+
+        tokenizer = self._model.tokenizer
+        encoded = [
+            lm.encode_pair(tokenizer, records[i]["prompt"], records[i]["answer"]) for i in pool
+        ]
+        target = [lm.encode_pair(tokenizer, prompt, answer)]
+        per_checkpoint, weights = [], []
+        with self._model.exclusive() as fresh:
+            for mark in row["checkpoints"]:
+                path = self._artifacts / mark["path"]
+                state = training.verify_checkpoint(path)
+                model = fresh(training.TrainConfig.from_json(state["config"]))
+                training.load_adapter(model, path)
+                scores = attribution.score_checkpoint(model, tokenizer, encoded, target)
+                per_checkpoint.append(scores)
+                weights.append(float(mark["learning_rate"]))
+        harm = attribution.combine(per_checkpoint, weights)[:, 0]
+        order = retrieval.stable_rank(harm, [ids[i] for i in pool])
+        position = {name: np.argsort(rank) for name, rank in
+                    (("lexical", lexical), ("dense", dense), ("fusion", fusion))}  # fmt: skip
+        top = order[: row["config"]["top_k"]]
+
+        def commit(tx: Tx) -> None:
+            for rank, local in enumerate(top, 1):
+                i = pool[local]
+                parts = [
+                    -w * s.dots[local, 0] for w, s in zip(weights, per_checkpoint, strict=True)
+                ]
+                tx.execute(
+                    "INSERT INTO attribution_candidates VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+                    (
+                        tenant, attribution_id, ids[i], rank,
+                        int(position["lexical"][i]) + 1, int(position["dense"][i]) + 1,
+                        int(position["fusion"][i]) + 1, float(harm[local]),
+                        Jsonb([float(p) for p in parts]),
+                    ),
+                )  # fmt: skip
+            emit(tx, tenant, "attribution", attribution_id, "attribution.scored", pool=len(pool))
+
+        return {"pool": len(pool), "universe": len(ids)}, commit
+
+    def training(self, job: Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+        from antibody.ml import training
+
+        tenant, train_run_id = job.tenant_id, job.payload["train_run_id"]
+        with self._db.tx() as tx:
+            row = one(
+                tx, "SELECT * FROM train_runs WHERE tenant_id = %s AND train_run_id = %s",
+                tenant, train_run_id,
+            )  # fmt: skip
+            assert row is not None
+            records = patches.members(tx, tenant, row["dataset_revision"])
+            stable = deployment(tx, tenant)["stable_digest"]
+            parent = load_bundle(tx, tenant, stable)
+        examples = [
+            Example(r["example_id"], r["task"], "", "", "en", "", r["prompt"], r["answer"])
+            for r in records.values()
+        ]
+        config = training.TrainConfig.from_json(row["config"])
+        relative = Path("training") / train_run_id
+        with self._model.exclusive() as fresh:
+            # The directory outlives a lost lease, so the next attempt resumes from it.
+            report = training.train(
+                fresh(config), self._model.tokenizer, examples, config, self._artifacts / relative
+            )
+        marks = [
+            {**m, "path": str(relative / f"step-{m['step']:05d}")} for m in report["checkpoints"]
+        ]
+        final = marks[-1]["path"]
+        digest = training.verify_checkpoint(self._artifacts / final)["sha256"][
+            "adapter.safetensors"
+        ]
+        bundle = parent.model_copy(update={"adapter_path": final, "adapter_sha256": digest})
+
+        def commit(tx: Tx) -> None:
+            save_bundle(tx, tenant, bundle)
+            register_lineage(tx, tenant, digest, row["dataset_revision"], marks)
+            candidate = patches.create_candidate(tx, tenant, bundle, stable, "model")
+            tx.execute(
+                "UPDATE train_runs SET bundle_digest = %s WHERE tenant_id = %s "
+                "AND train_run_id = %s", (bundle.digest, tenant, train_run_id),
+            )  # fmt: skip
+            job.payload["candidate_id"] = candidate
+
+        summary = {k: report[k] for k in ("steps", "seconds", "trainable_parameters")}
+        return {**summary, "adapter_sha256": digest, "final_loss": report["losses"][-1]}, commit
+
+    def evaluate(self, job: Lease) -> dict[str, Any]:
+        """Runs outside ``handlers`` because it needs the evaluator role end to end."""
+        return evaluate_candidate(
+            self._evaluator_db, job.tenant_id, job.payload["evaluation_id"], self._assistant,
+            self._policy.gate,
+        )  # fmt: skip
+
+
+def register_lineage(
+    tx: Tx, tenant: str, adapter_sha256: str, dataset_revision: str, marks: list[dict[str, Any]]
+) -> None:
+    """Link an adapter to the exact dataset and checkpoints that produced it."""
+    tx.execute(
+        "INSERT INTO train_lineage VALUES (%s, %s, %s, %s) ON CONFLICT DO NOTHING",
+        (tenant, adapter_sha256, dataset_revision, Jsonb(marks)),
+    )
+
+
+def plan_attribution(
+    tx: Tx, who: Principal, diagnosis_id: str, retrieval_budget: int, top_k: int
+) -> dict[str, Any]:
+    row = one(
+        tx,
+        "SELECT d.reproduction, t.dataset_revision FROM diagnoses d "
+        "JOIN bundles b ON b.tenant_id = d.tenant_id AND b.digest = d.baseline_digest "
+        "LEFT JOIN train_lineage t ON t.tenant_id = b.tenant_id "
+        "AND t.adapter_sha256 = b.content->>'adapter_sha256' "
+        "WHERE d.tenant_id = %s AND d.diagnosis_id = %s",
+        who.tenant_id, diagnosis_id,
+    )  # fmt: skip
+    if row is None:
+        raise NotFound("DIAGNOSIS_NOT_FOUND")
+    if (row["reproduction"] or {}).get("verdict") != "LEARNED":
+        raise Conflict("NOT_A_LEARNED_FAILURE")
+    if row["dataset_revision"] is None:
+        raise Conflict("LINEAGE_UNKNOWN")
+    attribution_id = new_id("att")
+    job_id = enqueue(tx, who.tenant_id, "attribution", {"attribution_id": attribution_id})
+    config = {"retrieval_budget": retrieval_budget, "top_k": top_k, "algorithm": "lora_tracin_lr"}
+    tx.execute(
+        "INSERT INTO attributions VALUES (%s, %s, %s, %s, %s, %s)",
+        (who.tenant_id, attribution_id, diagnosis_id, job_id, row["dataset_revision"],
+         Jsonb(config)),
+    )  # fmt: skip
+    return {"attribution_id": attribution_id, "job_id": job_id}
+
+
+def plan_training(
+    tx: Tx, who: Principal, patch_id: str, config: dict[str, Any], seed: int
+) -> dict[str, Any]:
+    """Only an approved dataset patch can start training; approval is consumed by applying it."""
+    applied = patches.apply(tx, who, patch_id)
+    if applied["status"] != "APPLIED":
+        return applied
+    patch = one(
+        tx, "SELECT kind FROM patches WHERE tenant_id = %s AND patch_id = %s",
+        who.tenant_id, patch_id,
+    )  # fmt: skip
+    assert patch is not None
+    if patch["kind"] != "dataset":
+        raise Conflict("NOT_A_DATASET_PATCH")
+    train_run_id = new_id("trn")
+    job_id = enqueue(tx, who.tenant_id, "training", {"train_run_id": train_run_id})
+    tx.execute(
+        "INSERT INTO train_runs (tenant_id, train_run_id, patch_id, job_id, dataset_revision, "
+        "config) VALUES (%s, %s, %s, %s, %s, %s)",
+        (who.tenant_id, train_run_id, patch_id, job_id, applied["result"],
+         Jsonb({**config, "seed": seed})),
+    )  # fmt: skip
+    return {"train_run_id": train_run_id, "job_id": job_id, "dataset": applied["result"]}
+
+
+def plan_evaluation(tx: Tx, who: Principal, candidate_id: str, version: str) -> dict[str, Any]:
+    set_candidate_status(tx, who.tenant_id, candidate_id, "EVALUATING")
+    evaluation_id = new_id("evl")
+    job_id = enqueue(tx, who.tenant_id, "evaluation", {"evaluation_id": evaluation_id})
+    tx.execute(
+        "INSERT INTO evaluations (tenant_id, evaluation_id, candidate_id, job_id, suite, "
+        "policy_version) VALUES (%s, %s, %s, %s, 'lockbox+retention+regression', %s)",
+        (who.tenant_id, evaluation_id, candidate_id, job_id, version),
+    )
+    tx.execute(
+        "UPDATE candidates SET evaluation_id = %s WHERE tenant_id = %s AND candidate_id = %s",
+        (evaluation_id, who.tenant_id, candidate_id),
+    )
+    return {"evaluation_id": evaluation_id, "job_id": job_id}

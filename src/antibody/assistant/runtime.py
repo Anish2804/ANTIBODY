@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import threading
-from collections.abc import Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Any, Protocol
 
@@ -77,6 +78,24 @@ class LocalModel:
         self._model.eval()
         self._loaded = wanted
         return self._model
+
+    @contextmanager
+    def exclusive(self) -> Iterator[Callable[[Any], Any]]:
+        """Lend the resident base to a trainer. Yields a factory for freshly initialized adapters."""
+
+        def fresh(config: Any) -> Any:
+            if self._model is not None:
+                self._base = self._model.unload()
+            self._model = self._training.attach_adapter(self._base, config)
+            return self._model
+
+        with self._lock:
+            try:
+                yield fresh
+            finally:
+                if self._model is not None:
+                    self._base = self._model.unload()
+                self._model = self._shape = self._loaded = None
 
     def generate(self, bundle: Bundle, prompts: Sequence[str]) -> list[str]:
         with self._lock:
