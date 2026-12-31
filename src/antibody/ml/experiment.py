@@ -8,6 +8,7 @@ incidents only. The fault manifest is opened by ``score_selection`` and the simu
 from __future__ import annotations
 
 import json
+import os
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import asdict, dataclass, replace
@@ -15,6 +16,7 @@ from pathlib import Path
 from typing import Any
 
 import numpy as np
+import yaml
 
 from antibody.data.build import read_jsonl
 from antibody.data.frames import Example
@@ -225,18 +227,45 @@ def score_selection(
     ids = [r.example_id for r in records]
     report: dict[str, Any] = {}
     for name, ranking in rankings.items():
-        rows = [
-            {f"{metric}@{k}": value
-             for k in ks
-             for metric, value in scoring.ranking_metrics([ids[i] for i in ranked], wanted, k).items()}
-            for ranked, wanted in zip(ranking, relevant, strict=True)
-            if wanted
-        ]  # fmt: skip
-        report[name] = {key: float(np.mean([r[key] for r in rows])) for key in rows[0]} if rows else {}
+        rows = []
+        for ranked, wanted in zip(ranking, relevant, strict=True):
+            if not wanted:
+                continue
+            names = [ids[i] for i in ranked]
+            by_k = {k: scoring.ranking_metrics(names, wanted, k) for k in ks}
+            rows.append({f"{m}@{k}": v for k, found in by_k.items() for m, v in found.items()})
+        report[name] = {
+            "mean": {key: float(np.mean([r[key] for r in rows])) for key in rows[0]}
+            if rows
+            else {},
+            "per_query": rows,
+        }
     report["queries_with_relevant"] = sum(bool(w) for w in relevant)
     report["queries_without_relevant"] = sum(not w for w in relevant)
     report["planted_total"] = len(planted)
     return report
+
+
+# Which planted fault can explain an error in which output field.
+FIELD_FAULT = {
+    "unit": "unit_swap", "negated": "negation_flip", "exception": "scope_omission",
+    "quantity": "quantity_guess", "clarify": "quantity_guess",
+}  # fmt: skip
+
+
+def relevant_records(
+    incidents: Sequence[Example], cases: dict[str, Any], records: Sequence[Example],
+    planted: dict[str, str],
+) -> list[set[str]]:  # fmt: skip
+    """Planted records whose fault matches both the incident's wrong fields and its task."""
+    task = {r.example_id: r.task for r in records}
+    result = []
+    for incident in incidents:
+        faults = {FIELD_FAULT.get(f) for f in cases[incident.example_id]["wrong_fields"]}
+        result.append(
+            {i for i, name in planted.items() if name in faults and task[i] == incident.task}
+        )
+    return result
 
 
 def load_inputs(lab: Lab) -> dict[str, list[Example]]:
@@ -248,3 +277,57 @@ def load_inputs(lab: Lab) -> dict[str, list[Example]]:
         "clean": read_jsonl(lab.private / "train_clean.jsonl"),
         "lockbox": read_jsonl(lab.private / "lockbox.jsonl"),
     }
+
+
+def run_seed(lab: Lab, seed: int) -> dict[str, Any]:
+    """All arms for one seed. Arms share the seed, hence initial weights and batch order."""
+    sets = load_inputs(lab)
+    planted = json.loads((lab.private / "faults.json").read_text())
+    root = lab.out / f"seed-{seed}"
+    faulty = lab.train_arm("faulty", seed, sets["faulty"])
+    discovered = lab.evaluate_arm(faulty, "discovery", sets["discovery"])["cases"]
+    incidents, funnel = pick_incidents(sets["discovery"], discovered, lab.plan.max_incidents)
+    if not incidents:
+        raise RuntimeError("the faulty adapter produced no discovery failure")
+    attributed = lab.attribute(faulty, sets["faulty"], incidents)
+    encoder = retrieval.Encoder(encoder_dir())
+    rankings = rank_records(sets["faulty"], incidents, attributed, encoder.encode, seed)
+    relevant = relevant_records(incidents, discovered, sets["faulty"], planted)
+    selection = score_selection(rankings, sets["faulty"], planted, relevant, (1, 5, 10, 20))
+    selection["incident_funnel"] = funnel
+    selection["incidents"] = [i.example_id for i in incidents]
+    selection["attribution_seconds"] = attributed["seconds"]
+    ids = [r.example_id for r in sets["faulty"]]
+    selection["review"] = {}
+    arms = {"faulty": faulty, "clean": lab.train_arm("clean", seed, sets["clean"])}
+    for name in SELECTORS:
+        inspected = review_queue(rankings[name], lab.plan.review_budget)
+        corrected, changed = simulated_review(sets["faulty"], sets["clean"], inspected)
+        selection["review"][name] = {
+            "inspected": len(inspected),
+            "relabelled": changed,
+            "record_ids": [ids[i] for i in inspected],
+        }
+        if name in REPAIR_ARMS:
+            arms[name] = lab.train_arm(f"repair-{name}", seed, corrected)
+    write_json(root / "selection.json", selection)
+    for directory in arms.values():
+        for split in ("lockbox", "retention"):
+            lab.evaluate_arm(directory, split, sets[split])
+    return selection
+
+
+def encoder_dir() -> Path:
+    configured = os.environ.get("ANTIBODY_ENCODER")
+    if not configured:
+        raise RuntimeError("set ANTIBODY_ENCODER to the all-MiniLM-L6-v2 snapshot directory")
+    return Path(configured)
+
+
+def load_plan(path: Path) -> tuple[Plan, int]:
+    raw = yaml.safe_load(path.read_text())
+    plan = Plan(
+        tuple(raw["seeds"]), raw["review_budget"], raw["max_incidents"],
+        training.TrainConfig.from_json(raw["train"]),
+    )  # fmt: skip
+    return plan, raw["data_seed"]

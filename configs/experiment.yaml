@@ -1,0 +1,28 @@
+# Repair experiment. Frozen before any lockbox score is read; a change needs a new data_seed.
+data_seed: 20261231
+seeds: [0, 1, 2, 3]
+train:
+  rank: 8
+  alpha: 16
+  targets: [q_proj, v_proj]
+  learning_rate: 0.003
+  epochs: 1
+  batch_size: 8
+review_budget: 120
+max_incidents: 24
+primary_endpoint:
+  population: lockbox cases in cohorts that a fault touches
+  statistic: accuracy(repair-gradient) - accuracy(faulty), paired by case, pooled over seeds
+  uncertainty: 95% percentile bootstrap over case groups
+  minimum_useful_gain: 0.10
+secondary:
+  - repair-gradient against repair-bm25, repair-dense and repair-random at the same review budget
+  - precision and recall of planted records at k = 1, 5, 10, 20
+  - regressions on the retention split, clustered by group
+rationale:
+  learning_rate_and_epochs: >
+    Development pilots. 1e-3 for one epoch underfits (21/64 exact). 3e-3 reaches a loss of about
+    0.01 by step 40 of 156, so one epoch is enough.
+  targets: >
+    Adding o_proj, up_proj and down_proj raised trainable weights from 0.46M to 1.75M without a
+    gain on development (120/168 against 126/168 exact).

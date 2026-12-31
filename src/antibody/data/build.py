@@ -23,8 +23,14 @@ PRODUCTS = (
 ITEMS = (
     "mugs", "notebooks", "candles", "batteries", "towels", "plates", "pens", "socks", "bottles",
     "baskets", "brushes", "cushions", "gloves", "scarves", "bowls", "spoons", "folders",
-    "stickers", "magnets", "ropes", "buckets", "frames", "clocks", "vases",
+    "stickers", "magnets", "ropes", "buckets", "frames", "clocks", "vases", "chairs", "boxes",
+    "bags", "cables", "lamps", "shirts", "hats", "belts", "pencils", "erasers", "knives", "forks",
+    "trays", "jars", "blankets", "curtains", "tiles", "hooks", "screws", "brooms", "umbrellas",
+    "wallets", "posters", "envelopes", "napkins", "combs", "mats", "stools", "pots", "lids",
+    "ribbons", "bulbs", "locks", "keys", "razors", "sponges",
 )  # fmt: skip
+VARIANTS = ("travel", "compact", "steel", "wooden", "folding")
+COLOURS = ("red", "blue", "small", "large", "green")
 ACTIONS = ("return", "exchange", "cancel", "repair")
 
 SPLITS = ("train", "discovery", "development", "lockbox", "retention")
@@ -105,17 +111,28 @@ def _policy_frame(rng: random.Random, product: str, action: str) -> PolicyFrame:
     )  # fmt: skip
 
 
+def _extract_frame(rng: random.Random, intent: str, item: str) -> ExtractFrame:
+    locales: tuple[Locale, ...] = ("en", "hinglish", "hi")
+    described = f"{rng.choice(COLOURS)} {item}" if " " not in item and rng.random() < 0.3 else item
+    quantity = None if rng.random() < 0.25 else rng.randint(2, 40)
+    return ExtractFrame(intent, described, quantity, rng.random() < 0.45, rng.choice(locales))
+
+
 def build_split(
-    split: str, seed: int, products: Iterable[str], items: Iterable[str], per_group: int
-) -> list[Example]:
+    split: str, seed: int, products: Iterable[str], items: Iterable[str],
+    per_group: tuple[int, int], excluded: frozenset[str] = frozenset(),
+) -> list[Example]:  # fmt: skip
+    """Render ``per_group`` (policy, extract) cases per family, resampling excluded cohorts."""
     rng = random.Random(f"{seed}/{split}")
     held_out = split != "train"
     rows: list[Example] = []
     for product in products:
         for action in ACTIONS:
             group = f"policy/{product}/{action}"
-            for _ in range(per_group):
+            for _ in range(per_group[0]):
                 frame = _policy_frame(rng, product, action)
+                while _policy_cohort(frame) in excluded:
+                    frame = _policy_frame(rng, product, action)
                 low, high = (
                     (render.POLICY_HELD_OUT, len(render.POLICY_TEMPLATES))
                     if held_out and rng.random() < 0.5
@@ -132,16 +149,15 @@ def build_split(
                         render.encode_answer(frame.answer()),
                     )
                 )  # fmt: skip
-    locales: tuple[Locale, ...] = ("en", "hinglish", "hi")
     for item in items:
         for intent in INTENTS:
             # Translations of one request share a group, so they can never straddle splits.
             group = f"extract/{item}/{intent}"
-            for _ in range(per_group):
-                quantity = None if rng.random() < 0.25 else rng.randint(2, 40)
-                negated = rng.random() < 0.45
-                locale = rng.choice(locales)
-                request = ExtractFrame(intent, item, quantity, negated, locale)
+            for _ in range(per_group[1]):
+                request = _extract_frame(rng, intent, item)
+                while _extract_cohort(request) in excluded:
+                    request = _extract_frame(rng, intent, item)
+                locale, negated = request.locale, request.negated
                 cut = render.EXTRACT_HELD_OUT[locale]
                 total = len(render.EXTRACT_TEMPLATES[locale][negated])
                 template = (
@@ -195,16 +211,24 @@ def _partition(names: tuple[str, ...], seed: int, sizes: tuple[int, ...]) -> lis
 
 
 def build(seed: int) -> tuple[dict[str, list[Example]], list[Example], dict[str, str]]:
-    products = _partition(PRODUCTS, seed, (14, 4, 4, 4, 4))
-    items = _partition(ITEMS, seed, (12, 3, 3, 3, 3))
-    per_group = {"train": 6, "discovery": 6, "development": 6, "lockbox": 12, "retention": 12}
+    products = _partition(PRODUCTS, seed, (12, 3, 3, 4, 8))
+    items = _partition(ITEMS, seed, (32, 6, 6, 8, 8))
+    # Retention needs hundreds of distinct families, so each noun is expanded into variants.
+    products[4] = [f"{v} {p}" for p in products[4] for v in ("", *VARIANTS)]
+    products[4] = [p.strip() for p in products[4]]
+    items[4] = [f"{c} {i}" for i in items[4] for c in COLOURS] + items[4]
+    per_group = {
+        "train": (7, 2), "discovery": (6, 4), "development": (6, 4), "lockbox": (10, 6),
+        "retention": (1, 1),
+    }  # fmt: skip
+    touched = frozenset(fault.cohort for fault in FAULTS)
     splits = {
-        name: build_split(name, seed, products[i], items[i], per_group[name])
+        name: build_split(
+            name, seed, products[i], items[i], per_group[name],
+            touched if name == "retention" else frozenset(),
+        )
         for i, name in enumerate(SPLITS)
-    }
-    # Retention measures behaviour no fault touches.
-    touched = {fault.cohort for fault in FAULTS}
-    splits["retention"] = [e for e in splits["retention"] if e.cohort not in touched]
+    }  # fmt: skip
     faulty, planted = inject_faults(splits["train"], seed)
     return splits, faulty, planted
 
