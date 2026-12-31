@@ -1,0 +1,22 @@
+name: antibody
+
+services:
+  db:
+    image: postgres:17-alpine
+    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=60]
+    environment:
+      POSTGRES_USER: antibody
+      POSTGRES_PASSWORD: ${ANTIBODY_DB_PASSWORD:-antibody-local}
+      POSTGRES_DB: antibody
+    ports: ["127.0.0.1:55432:5432"]
+    volumes: [db:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U antibody]
+      interval: 2s
+      timeout: 2s
+      retries: 30
+    mem_limit: 384m
+    security_opt: [no-new-privileges:true]
+
+volumes:
+  db:
