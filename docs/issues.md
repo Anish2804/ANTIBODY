@@ -19,5 +19,10 @@
 | 19 | Fixed | Requests waiting for the model each held a database connection, so overload returned 503 and useful throughput fell by two thirds | Sign-in is checked in its own transaction; the load test and a blocked-model test cover it |
 | 7 | Open | Login failures are never deleted | Add retention with the other expiring rows |
 | 8 | Open | The service gate reuses one hidden suite for every candidate | Rotate suites; see limitations |
-| 9 | Open | The real-model path through API and worker has not run end to end | Next, once the experiment frees memory |
-| 10 | Open | Six historical inference cases have not been reproduced | Rerun on the local GGUF model |
+| 9 | Fixed | The real-model path through API and worker had not run end to end | `evidence/e2e.json` |
+| 10 | Fixed | The historical inference cases had not been rerun | `evidence/legacy-inference.json`; see limitations |
+| 20 | Fixed | Containers could not read the model: its weight file links to a folder shared by the whole cache | The cache is mounted read-only |
+| 21 | Fixed | Compose called a crashed worker healthy because it had no health check | The check reads the worker's metrics |
+| 22 | Fixed | Responses carried a `trace_id` that no log contained | Requests and the jobs they start log it; tested |
+| 23 | Fixed | The Repair and Release pages moved while results were computed (layout shift up to 0.18) | Space is reserved; `site.spec.ts` checks it |
+| 24 | Fixed | The image build kept a second copy of every package, and repeated builds filled the disk | Package cache disabled; `make doctor` reports Docker's free space |

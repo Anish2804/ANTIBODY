@@ -9,7 +9,7 @@ from typing import Any
 from psycopg.types.json import Jsonb
 
 from antibody.services.errors import Conflict, NotFound
-from antibody.services.ledger import emit, new_id
+from antibody.services.ledger import TRACE, emit, new_id
 from antibody.store.db import Tx, one
 
 BACKOFF_BASE_SECONDS = 2.0
@@ -38,7 +38,7 @@ def enqueue(tx: Tx, tenant: str, kind: str, payload: dict[str, Any]) -> str:
     job_id = new_id("job")
     tx.execute(
         "INSERT INTO jobs (tenant_id, job_id, kind, payload) VALUES (%s, %s, %s, %s)",
-        (tenant, job_id, kind, Jsonb(payload)),
+        (tenant, job_id, kind, Jsonb({**payload, "trace_id": TRACE.get()})),
     )
     emit(tx, tenant, "job", job_id, "job.queued", job_kind=kind)
     return job_id

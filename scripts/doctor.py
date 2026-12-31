@@ -21,6 +21,8 @@ def available_mib() -> int:
 def main() -> int:
     missing = [t for t in ("uv", "git", "docker", "node", "npm", "gitleaks") if not shutil.which(t)]
     memory, disk = available_mib(), shutil.disk_usage(".").free // 2**30
+    images = Path("/var/lib/docker")  # building the application image needs about 5 GiB here
+    room = shutil.disk_usage(images if images.exists() else "/").free // 2**30
     base = Path(os.environ.get("ANTIBODY_BASE_MODEL") or "/nonexistent")
     encoder = Path(os.environ.get("ANTIBODY_ENCODER") or "/nonexistent")
     checks = {
@@ -33,6 +35,7 @@ def main() -> int:
     }
     for name, passed in checks.items():
         print(f"{'ok  ' if passed else 'FAIL'} {name}")
+    print(f"info {room} GiB free for Docker images; `make image` needs about 5")
     print(f"info logical CPUs {os.cpu_count()}, load {os.getloadavg()[0]:.1f}")
     return not all(checks.values())
 

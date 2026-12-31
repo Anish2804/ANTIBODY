@@ -53,6 +53,30 @@ sequenceDiagram
 A diagnosis ends in one of: a component to fix, an interacting pair, a learned error, or no verdict.
 Attribution runs only for a learned error whose adapter has recorded training lineage.
 
+## Main records
+
+```mermaid
+erDiagram
+  TENANT ||--o{ RUN : owns
+  BUNDLE ||--o{ RUN : answered
+  RUN ||--o| INCIDENT : disputed
+  INCIDENT ||--o{ FEEDBACK : collects
+  INCIDENT ||--o{ TRUTH_REVIEW : "judged by"
+  INCIDENT ||--o{ DIAGNOSIS : has
+  DIAGNOSIS ||--o{ COMPARISON : tries
+  DIAGNOSIS ||--o{ ATTRIBUTION : ranks
+  INCIDENT ||--o{ PATCH : proposes
+  PATCH ||--o{ PATCH_REVIEW : "approved by"
+  PATCH ||--o{ TRAIN_RUN : "dataset patch"
+  TRAIN_RUN ||--o| CANDIDATE : builds
+  PATCH ||--o| CANDIDATE : "configuration patch"
+  CANDIDATE ||--o{ EVALUATION : "judged by"
+  DEPLOYMENT }o--|| BUNDLE : serves
+```
+
+Every table carries `tenant_id` in its key. Diagnosis, attribution, training and evaluation each own
+one row in `jobs`.
+
 ## Lifecycles
 
 `domain/lifecycle.py` holds every allowed transition as data; anything else is refused. The release

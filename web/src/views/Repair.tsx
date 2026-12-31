@@ -96,7 +96,7 @@ export function Repair({ evidence }: { evidence: Evidence }) {
           <button onClick={() => setRequest(initial)}>Reset</button>
         </div>
         <div aria-live="polite" aria-busy={!result}>
-          {result && (
+          {!result ? <p>Computing…</p> : (
             <>
               <h2>
                 {percent(result.benefit.baselineAccuracy)} right before,{" "}

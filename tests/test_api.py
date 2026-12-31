@@ -677,6 +677,20 @@ def test_running_job_stops_soon_after_cancellation(
     assert steps < 500
 
 
+def test_one_trace_identifier_links_request_job_and_error(
+    client: TestClient, world: World, caplog: pytest.LogCaptureFixture
+) -> None:
+    caplog.set_level("INFO", logger="antibody")
+    eligible_candidate(client, world)
+    with world.db.tx() as tx:
+        row = tx.execute("SELECT payload->>'trace_id' AS trace FROM jobs WHERE tenant_id = %s "
+                         "AND kind = 'diagnosis'", (world.tenant,)).fetchone()  # fmt: skip
+    assert row is not None
+    lines = [r.getMessage() for r in caplog.records if f"trace={row['trace']} " in r.getMessage()]
+    assert [line.split()[1] for line in lines] == ["POST", "job", "job"]
+    assert "/v1/diagnoses 202" in lines[0]
+
+
 def test_health_shows_live_progress_of_a_running_job(
     client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:

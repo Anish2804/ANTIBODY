@@ -76,3 +76,18 @@ test("navigation moves focus to the new heading", async ({ page, browserName }) 
   await page.getByRole("link", { name: /Cause/ }).first().click();
   await expect(page.getByRole("heading", { level: 1, name: "Cause" })).toBeFocused();
 });
+
+test("late results do not move the page", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "only Chromium reports layout shifts");
+  await page.addInitScript(() => {
+    Object.assign(window, { shift: 0 });
+    new PerformanceObserver((list) => list.getEntries().forEach((e) => ((window as unknown as { shift: number }).shift += (e as unknown as { value: number }).value))).observe({ type: "layout-shift", buffered: true });
+  });
+  for (const view of ["incident", "cause", "repair", "release"]) {
+    await page.goto(`/#/${view}`);
+    await page.reload();
+    await expect(page.locator('[aria-busy="true"]')).toHaveCount(0);
+    await page.waitForLoadState("networkidle");
+    expect(await page.evaluate(() => (window as unknown as { shift: number }).shift), view).toBeLessThan(0.05);
+  }
+});

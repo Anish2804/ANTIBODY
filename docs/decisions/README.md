@@ -77,3 +77,25 @@ points are mostly missed ([study](../../evidence/drift-study.json)). An alert ne
 A 135M model could run in a browser but would cost visitors a download of hundreds of megabytes and
 give no evidence about the recorded experiment. The site ships per-case pass/fail outcomes and
 recomputes counts, intervals and gates locally. It states that model runs are recorded.
+
+## 13. Ranking skips checkpoints that carry almost no weight
+
+Each checkpoint costs a full pass over the training records, and its scores are multiplied by the
+learning rate at that step. The rate decays to nearly zero, so the last checkpoint holds 1.3% of the
+weight. Without it, at least 96% of every top 50 stayed the same and the number of wrong labels found did
+not change ([study](../../evidence/checkpoint-ablation.json)). Checkpoints under 5% are skipped, which cut
+one ranking of 535 records from 256 to 174 seconds ([timing](../../evidence/attribution-service.json)).
+The published experiment used all of them.
+
+## 14. Sign-in is checked in its own transaction
+
+A request that waited for the model used to hold its database connection. Under overload the pool ran
+out, unrelated requests got 503, and useful throughput fell from 1.3 to 0.35 answers per second. The
+connection is now returned before the wait.
+
+## 15. No Grafana, OpenTelemetry or Alembic
+
+Prometheus rules raise the alerts, and the console shows the state an operator acts on. A dashboard
+server and a trace collector would take memory that the model needs. With two processes, a trace
+identifier logged by the request and by the job it starts is enough to follow a case. Migrations are plain SQL (decision 3).
+*Reopen when* a request crosses more than two services.

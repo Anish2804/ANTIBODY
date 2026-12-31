@@ -113,6 +113,8 @@ class Worker:
         keeper.start()
         started = time.monotonic()
         outcome = "failed"
+        trace = held.payload.get("trace_id")
+        log.info("trace=%s job %s: %s, attempt %d", trace, held.job_id, held.kind, held.attempts)
         try:
             result, commit = self._execute(held, alive)
             result["elapsed_seconds"] = round(time.monotonic() - started, 3)
@@ -141,7 +143,9 @@ class Worker:
         finally:
             finished.set()
             keeper.join()
-            telemetry.JOB_SECONDS.labels(held.kind, outcome).observe(time.monotonic() - started)
+            seconds = time.monotonic() - started
+            telemetry.JOB_SECONDS.labels(held.kind, outcome).observe(seconds)
+            log.info("trace=%s job %s: %s after %.1f s", trace, held.job_id, outcome, seconds)
 
     def _execute(self, held: jobs.Lease, alive: Alive) -> tuple[dict[str, Any], Commit]:
         if held.kind == "evaluation":

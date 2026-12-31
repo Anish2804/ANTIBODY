@@ -53,8 +53,8 @@ export function Release({ evidence }: { evidence: Evidence }) {
             </select>
           </label>
         </div>
-        <div aria-live="polite">
-          {gate && result && (
+        <div aria-live="polite" aria-busy={!result}>
+          {!(gate && result) ? <p>Computing…</p> : (
             <div className={`verdict ${gate.outcome.toLowerCase()}`}>
               <h2>{HEADLINES[gate.outcome]}</h2>
               {gate.reasons.length > 0 && <ul>{gate.reasons.map((r) => <li key={r}>{REASONS[r]}</li>)}</ul>}

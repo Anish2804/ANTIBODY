@@ -13,6 +13,11 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `checkpoint-ablation.json` | Which checkpoints decide the ranking; exploratory | `bench/checkpoint_ablation.py` |
 | `drift-study.json` | False alarms and missed shifts of the traffic monitor | `scripts/drift_study.py` |
 | `legacy-audit.json` | Checksums and content of the earlier arithmetic data | `make legacy-audit` |
+| `legacy-inference.json` | Eight historical arithmetic cases on the local 3B model: free, grammar, calculator | `scripts/legacy_inference.py` |
+| `attribution-service.json` | Time and stability of the service's ranking after decision 13 | "Rank training records" in the console |
+| `startup.json` | Five fresh API processes: readiness, first and warm answer, memory | `bench/startup.py` |
+| `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |
+| `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |
 
 The interactive site reads a copy of `experiment.json` and recomputes its statistics in the browser.

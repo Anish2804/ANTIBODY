@@ -94,10 +94,18 @@ def _seed(args: argparse.Namespace) -> None:
     print(f"seeded tenant {TENANT!r}; role passwords are in {target}")
 
 
+def _log() -> None:
+    import logging
+
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(name)s %(message)s")
+    logging.getLogger("httpx").setLevel(logging.WARNING)
+
+
 def _serve(args: argparse.Namespace) -> None:
     import uvicorn
     from prometheus_client import start_http_server
 
+    _log()
     # Unauthenticated, hence loopback only. /metrics on the API itself needs an auditor session.
     start_http_server(METRICS_PORT, addr="127.0.0.1")
     uvicorn.run(
@@ -107,7 +115,6 @@ def _serve(args: argparse.Namespace) -> None:
 
 
 def _worker(args: argparse.Namespace) -> None:
-    import logging
     import signal
     import socket
 
@@ -117,7 +124,7 @@ def _worker(args: argparse.Namespace) -> None:
     from antibody.store.db import database_url
     from antibody.worker import build
 
-    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(message)s")
+    _log()
     worker = build(
         f"{socket.gethostname()}-{os.getpid()}", database_url(), home() / "artifacts",
         Path(os.environ.get("ANTIBODY_POLICY", "configs/release.yaml")), base_model_dir(),

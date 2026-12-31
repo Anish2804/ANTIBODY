@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import secrets
 from collections.abc import Callable
+from contextvars import ContextVar
 from typing import Any
 
 from psycopg.types.json import Jsonb
@@ -17,6 +18,9 @@ from antibody.domain.access import Principal
 from antibody.domain.manifest import canonical_digest
 from antibody.services.errors import Conflict
 from antibody.store.db import Tx, one
+
+# Set for each request and stored with the jobs it enqueues, so both processes log one identifier.
+TRACE: ContextVar[str | None] = ContextVar("trace", default=None)
 
 
 def new_id(prefix: str) -> str:

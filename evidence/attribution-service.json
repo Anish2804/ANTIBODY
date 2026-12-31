@@ -1,0 +1,31 @@
+{
+ "question": "The wardrobe incident in e2e.json, ranked again by the service",
+ "records": 535,
+ "runs": [
+  {
+   "where": "host",
+   "threads": 4,
+   "checkpoints": 3,
+   "seconds": 255.968,
+   "top_50_shared_with_first_run": 50,
+   "mislabelled_in_top_50": 50
+  },
+  {
+   "where": "host",
+   "threads": 4,
+   "checkpoints": 2,
+   "seconds": 173.683,
+   "top_50_shared_with_first_run": 49,
+   "mislabelled_in_top_50": 49
+  },
+  {
+   "where": "container",
+   "threads": 2,
+   "checkpoints": 2,
+   "seconds": 266.935,
+   "top_50_shared_with_first_run": 49,
+   "mislabelled_in_top_50": 49,
+   "note": "Test suites ran at the same time, so the time is an upper bound"
+  }
+ ]
+}

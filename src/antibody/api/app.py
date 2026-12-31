@@ -43,7 +43,7 @@ from antibody.services import (
     releases,
     telemetry,
 )
-from antibody.services.ledger import audit, idempotent
+from antibody.services.ledger import TRACE, audit, idempotent
 from antibody.store.db import Database, Tx, one
 
 log = logging.getLogger("antibody.api")
@@ -114,6 +114,7 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
     @app.middleware("http")
     async def envelope(request: Request, call_next: Any) -> Response:
         request.state.trace_id = secrets.token_hex(8)
+        TRACE.set(request.state.trace_id)
         length = request.headers.get("content-length", "0")
         if request.method == "POST" and (
             not length.isdigit() or int(length) > MAX_BODY_BYTES
@@ -123,9 +124,11 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
         started = time.perf_counter()
         response: Response = await call_next(request)
         route = getattr(request.scope.get("route"), "path", "unmatched")
-        metrics.LATENCY.labels(request.method, route, response.status_code).observe(
-            time.perf_counter() - started
-        )
+        seconds = time.perf_counter() - started
+        metrics.LATENCY.labels(request.method, route, response.status_code).observe(seconds)
+        # The route template, not the URL: identifiers and query strings stay out of the log.
+        log.info("trace=%s %s %s %d %.0f ms", request.state.trace_id, request.method, route,
+                 response.status_code, seconds * 1000)  # fmt: skip
         response.headers["X-Trace-Id"] = request.state.trace_id
         response.headers["X-Content-Type-Options"] = "nosniff"
         response.headers.setdefault(
@@ -160,12 +163,13 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
     @app.exception_handler(PoolTimeout)
     @app.exception_handler(psycopg.OperationalError)
     async def database_down(request: Request, error: Exception) -> JSONResponse:
-        log.error("database unavailable: %s", type(error).__name__)
+        log.error("trace=%s database unavailable: %s", request.state.trace_id,
+                  type(error).__name__)  # fmt: skip
         return _problem(503, "DATABASE_UNAVAILABLE", request)
 
     @app.exception_handler(Exception)
     async def unexpected(request: Request, error: Exception) -> JSONResponse:
-        log.exception("unhandled error", exc_info=error)
+        log.error("trace=%s unhandled error", request.state.trace_id, exc_info=error)
         return _problem(500, "INTERNAL", request)
 
     _add_routes(app, secure_cookies)

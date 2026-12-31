@@ -9,6 +9,8 @@
 
 ## Method
 
+- Only the experiment plan was fixed before results were seen. Targets for latency and throughput were
+  not written down in advance, so those figures are measurements, not passed tests.
 - The harm score is first-order and covers LoRA weights only. It ignores AdamW's preconditioning,
   gradient clipping and everything the base model learned in pretraining.
 - Four seeds are too few to describe how results vary between training runs. One of the four gained only
@@ -37,4 +39,6 @@
 
 - The earlier 100,000 arithmetic failures are injected noise with three non-numeric output forms, not model
   mistakes. The 12,000 edge cases are 12 scenarios repeated 1,000 times, and none had been executed.
-- The earlier 5/6 and 6/6 results cover six cases each. They are quoted as reported, not reproduced.
+- The earlier 5/6 and 6/6 results cover six cases each and were not reproduced exactly. A rerun of eight
+  cases on the same model gave 5 correct answers both with and without a grammar. The grammar fixes the
+  form of an answer, not its value; only the calculator tool does that.
