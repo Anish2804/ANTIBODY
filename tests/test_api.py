@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import secrets
+import socket
 import threading
 import time
 from collections.abc import Iterator, Sequence
@@ -804,6 +805,31 @@ def test_health_shows_live_progress_of_a_running_job(
     after = auditor.get("/v1/health")
     assert (after["running"], after["waiting"]["jobs"], after["failed"]) == ([], 0, [])
     Session(client, world, "reporter").get("/v1/health", 403)
+
+
+def test_repair_and_release_open_no_connection(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The database is reached by the C client, so any connect here would leave the service."""
+    attempts: list[Any] = []
+
+    def refuse(_socket: Any, address: Any) -> None:
+        attempts.append(address)
+        raise PermissionError("outbound connections are not allowed")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    with world.db.tx() as tx:
+        tx.execute(
+            "INSERT INTO source_documents VALUES (%s, 'c1', 'KB-9@1', 'radio', "
+            "'You have 9 days to return any radio. See http://203.0.113.9/more', "
+            "'2026-01-01', NULL)", (world.tenant,),
+        )  # fmt: skip
+    asked = Session(client, world, "reporter").post("/v1/runs", {
+        "input": {"task": "policy", "text": "Return my radio, details at http://203.0.113.9/",
+                  "start_date": "2026-06-05"}, "task_time": "2026-06-05"})  # fmt: skip
+    assert "KB-9@1" in asked["answer"]
+    eligible_candidate(client, world)
+    assert attempts == []
 
 
 def test_health_separates_reports_from_confirmed_errors(client: TestClient, world: World) -> None:

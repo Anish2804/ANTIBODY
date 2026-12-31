@@ -28,6 +28,11 @@ The confirmation run uses a second dataset from seed 20270101 with the same trai
 development split, 616 lockbox and 1,152 retention cases. Retention uses 18 forms of each of 16 nouns, so
 its groups are not fully independent. One lockbox prompt also occurs in the first dataset.
 
+Hidden questions never share a noun with a training record, but 303 of 616 share a sentence form with one.
+The nearest training record has a cosine similarity of 0.80 in the median and never 0.95. Closeness did not
+help: the half nearer to the training data scored lower than the farther half with both the faulty and the
+repaired adapter ([measurement](../evidence/near-duplicates.json)).
+
 ## Planted faults
 
 189 of 592 training labels (32%) are wrong by design. Prompts are never altered.

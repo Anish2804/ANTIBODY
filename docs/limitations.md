@@ -4,6 +4,8 @@
 
 - All policies, messages and labels are generated. No person has reviewed the Hindi or Hinglish text.
 - Label errors follow four patterns. Scattered, unrelated errors would be harder to rank.
+- About half of the hidden questions use a sentence form that also occurs in training, with another noun.
+  The scores say little about new ways of asking.
 - The simulated reviewer corrects every wrong label it inspects and never errs. The experiment
   measures where review effort goes, not how well people review.
 

@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import errno
 import json
 from pathlib import Path
 from typing import Any
@@ -248,6 +249,33 @@ def test_checkpoint_rejects_foreign_data_and_tampering(tokenizer: Any, tmp_path:
     target.write_bytes(target.read_bytes()[:-1] + b"\x7f")
     with pytest.raises(RuntimeError, match="digest"):
         training.load_adapter(fresh_tiny(), checkpoint)
+
+
+def test_full_disk_leaves_the_last_checkpoint_usable(
+    tokenizer: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    config = training.TrainConfig(rank=4, epochs=1)
+    model = fresh_tiny()
+    training.train(model, tokenizer, SPLITS["train"][:8], config, tmp_path)
+    good = training.latest_checkpoint(tmp_path)
+    assert good is not None
+    written = training.save_file
+
+    def full(tensors: Any, path: Path) -> None:
+        if path.name == "optimizer.safetensors":
+            raise OSError(errno.ENOSPC, "No space left on device")
+        written(tensors, path)
+
+    monkeypatch.setattr(training, "save_file", full)
+    parameters = training.adapter_parameters(model).values()
+    optimizer = torch.optim.AdamW(parameters)
+    for parameter in parameters:
+        parameter.grad = torch.zeros_like(parameter)
+    optimizer.step()
+    with pytest.raises(OSError, match="No space"):
+        training.save_checkpoint(tmp_path, 99, model, optimizer, {})
+    assert training.latest_checkpoint(tmp_path) == good
+    training.verify_checkpoint(good)
 
 
 def test_missing_checkpoint_file_is_refused(tokenizer: Any, tmp_path: Path) -> None:
