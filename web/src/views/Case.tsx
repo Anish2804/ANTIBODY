@@ -84,15 +84,15 @@ function DiagnosisForm({ file, act }: { file: CaseFile; act: Act }) {
       {file.control_choices.length === 0 ? (
         <p>A diagnosis needs an undisputed answer of the same kind as a control. Ask the assistant another question first.</p>
       ) : (
-        <fieldset className="choices">
-          <legend>Controls that must stay correct (1 to 4)</legend>
+        <div className="choices" role="group" aria-labelledby="control-group">
+          <p id="control-group">Controls that must stay correct (1 to 4)</p>
           {file.control_choices.map((c) => (
             <label key={c.run_id}>
               <input type="checkbox" checked={controls.includes(c.run_id)} onChange={() => toggle(c.run_id)} /> {c.question}{" "}
               <span className="label">{c.final_answer}</span>
             </label>
           ))}
-        </fieldset>
+        </div>
       )}
       <button disabled={controls.length === 0}>Start diagnosis</button>
     </form>
@@ -130,14 +130,14 @@ function RankForm({ diagnosis, file, act }: { diagnosis: string; file: CaseFile;
   return (
     <div className="act">
       {file.poolable.length > 0 && (
-        <fieldset className="choices">
-          <legend>Repair together with other learned errors</legend>
+        <div className="choices" role="group" aria-labelledby="rank-group">
+          <p id="rank-group">Repair together with other learned errors</p>
           {file.poolable.map((p) => (
             <label key={p.diagnosis_id}>
               <input type="checkbox" checked={others.includes(p.diagnosis_id)} onChange={() => toggle(p.diagnosis_id)} /> {p.question}
             </label>
           ))}
-        </fieldset>
+        </div>
       )}
       <button onClick={() => void act("/v1/attributions", { diagnosis_id: diagnosis, pooled_with: pooled, retrieval_budget: 500, top_k: pooled.length ? 120 : 50 })}>
         {pooled.length ? `Rank training records for ${pooled.length + 1} incidents` : "Rank training records"}

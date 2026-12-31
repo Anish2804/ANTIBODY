@@ -1,0 +1,101 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+// A stand-in for the service: these tests cover what the console shows and sends, not the API.
+const AT = "2026-12-31T10:00:00Z";
+const DIGEST = "a".repeat(64);
+const trace = {
+  retrieved: ["KB-117@2"], prompt: "p", raw: '{"value":5}', parsed: { doc: "KB-117@2", value: 5, unit: "calendar_days", exception: "none" },
+  deadline: "2027-01-05", grounded: true, answer: "You have 5 calendar days, until 2027-01-05 [KB-117@2].", error: null, milliseconds: {},
+};
+const question = "Until when can I cancel the mattress I bought?";
+const job = { job_status: "SUCCEEDED", job_error: null, attempts: 1, created_at: AT, finished_at: AT, progress: {} };
+const incident = (id: string, answer: string, status: string) => ({
+  incident_id: id, run_id: `run_${id}`, status, severity: "high", created_at: AT, task: "policy", final_answer: answer, reports: 1,
+});
+const file = (attributed: boolean) => ({
+  incident: { incident_id: "inc_1", run_id: "run_inc_1", status: "DIAGNOSED", task: "policy", bundle_digest: DIGEST, input: { text: question }, trace },
+  reviews: [{ verdict: "CONFIRMED", evidence_ref: "KB-117@2", rationale: "The policy says business days.", created_at: AT }],
+  diagnoses: [{ ...job, diagnosis_id: "dia_1", causes: [], verdict: "LEARNED", reason: "No component explains it.", plan: { trusted: {} } }],
+  attributions: attributed ? [{ ...job, attribution_id: "att_1", incidents: ["inc_1", "inc_2"] }] : [],
+  patches: [], training: [], candidates: [], corpora: ["2026-08"], control_choices: [],
+  poolable: [{ diagnosis_id: "dia_2", incident_id: "inc_2", question: "How long do I have to return my lamp?" }],
+});
+const REPLIES: Record<string, unknown> = {
+  "/v1/me": { tenant: "demo", roles: ["ml_operator", "release_maintainer", "reporter"] },
+  "/v1/incidents": { items: [incident("inc_1", trace.answer, "DIAGNOSED"), incident("inc_2", "I will cancel 2 mugs.", "RECEIVED")] },
+  "/v1/incidents/inc_1": file(false),
+  "/v1/runs/run_inc_1": { run_id: "run_inc_1", input: { text: question }, trace },
+  "/v1/diagnoses/dia_1": { comparisons: [{ intervention: "source", target_recovered: false, reverted_failure: null, controls_passed: 1, controls_total: 1, detail: { divergence: null } }] },
+  "/v1/attributions/att_1": {
+    dataset_revision: "ds_1",
+    candidates: [{ example_id: "ex_000000000001", harm_rank: 1, lexical_rank: 9, dense_rank: 4, suspected_harm: 0.0039, prompt: "Task: policy\n[KB-1@1] Return it within 5 business days.", answer: '{"unit":"calendar_days"}', record_sha256: DIGEST }],
+  },
+  "/v1/deployment": {
+    generation: 4, stable_digest: DIGEST, candidate_id: "can_1", share: 0, shadow: true, available: true, window: { events: 40, errors: 0, invalid: 0, critical: 0 },
+    history: [{ generation: 4, candidate_id: "can_1", stage: "SHADOW", reason: "ADVANCED", occurred_at: AT }], recoveries: [],
+  },
+  "/v1/deployment/shadow": { compared: 40, different: 1, cases: [{ run_id: "r", question, served: trace.answer, candidate: null, candidate_error: "UNGROUNDED_ANSWER" }] },
+  "/v1/my-reports": { items: [{ feedback_id: "fb_1", question, final_answer: trace.answer, status: "DIAGNOSED", created_at: AT }] },
+  "/v1/regressions": { items: [{ case_id: "reg_1", question, status: "REQUIRED", incident_status: "DIAGNOSED", reference: { parsed: trace.parsed, deadline: "2027-01-07" }, created_at: AT }] },
+  "/v1/training-runs": {
+    items: [
+      { train_run_id: "t1", method: "continue", incidents: 24, status: "SUCCEEDED", created_at: AT, steps: 45, final_loss: 0.05, outcome: "REJECT", reasons: ["RETENTION_REGRESSION"], benefit_lower: 0.07, breakage_upper: 0.02, critical: 0 },
+      { train_run_id: "t2", method: "retrain", incidents: 1, status: "RUNNING", created_at: AT, steps: null, final_loss: null, outcome: null, reasons: null, benefit_lower: null, breakage_upper: null, critical: null },
+    ],
+  },
+  "/v1/health": { waiting: { jobs: 0, oldest_seconds: 0 }, running: [], failed: [], traffic: null },
+};
+
+async function open(page: Page, attributed = false) {
+  const sent: { path: string; body: unknown }[] = [];
+  await page.route("**/v1/**", (route) => {
+    const path = new URL(route.request().url()).pathname;
+    if (route.request().method() === "POST") {
+      sent.push({ path, body: route.request().postDataJSON() as unknown });
+      return route.fulfill({ status: 202, json: {} });
+    }
+    if (path === "/v1/events") return route.fulfill({ contentType: "text/event-stream", body: ": open\n\n" });
+    const reply = path === "/v1/incidents/inc_1" ? file(attributed) : REPLIES[path];
+    return reply ? route.fulfill({ json: reply }) : route.fulfill({ status: 404, json: { code: "NOT_FOUND" } });
+  });
+  await page.goto("./#/console");
+  await page.getByRole("button", { name: /5 calendar days/ }).click();
+  await expect(page.getByRole("heading", { name: `Case: ${question}` })).toBeVisible();
+  return sent;
+}
+
+for (const attributed of [false, true]) {
+  test(`an open case ${attributed ? "with ranked records" : "before ranking"} is accessible and fits every width`, async ({ page }) => {
+    await open(page, attributed);
+    for (const colorScheme of ["light", "dark"] as const) {
+      await page.emulateMedia({ colorScheme });
+      const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+      expect(scan.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+    }
+    for (const width of [320, 768, 1000, 1440]) {
+      await page.setViewportSize({ width, height: 800 });
+      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `at ${width}`).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+test("ranking covers the other learned errors unless they are cleared", async ({ page }) => {
+  const sent = await open(page);
+  await page.getByRole("button", { name: "Rank training records for 2 incidents" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]).toEqual({ path: "/v1/attributions", body: { diagnosis_id: "dia_1", pooled_with: ["dia_2"], retrieval_budget: 500, top_k: 120 } });
+  await page.getByRole("checkbox", { name: /return my lamp/ }).uncheck();
+  await page.getByRole("button", { name: "Rank training records", exact: true }).click();
+  await expect.poll(() => sent.length).toBe(2);
+  expect(sent[1]!.body).toMatchObject({ pooled_with: [], top_k: 50 });
+});
+
+test("one patch is proposed for every ranked incident", async ({ page }) => {
+  const sent = await open(page, true);
+  await page.getByLabel("Label of record ranked 1").fill('{"unit":"business_days"}');
+  await page.getByLabel("Reason for the changes").fill("The text says business days");
+  await page.getByRole("button", { name: "Propose 1 corrected label" }).click();
+  await expect.poll(() => sent.length).toBe(1);
+  expect(sent[0]!.body).toMatchObject({ incident_id: "inc_1", pooled_with: ["inc_2"], teach_answers: true, items: [{ new_answer: '{"unit":"business_days"}' }] });
+});

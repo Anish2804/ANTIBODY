@@ -130,7 +130,7 @@ code + .flag { margin-left: 0.5rem; }
 .focus .fill { background: var(--accent); }
 
 .bar { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; margin-bottom: 1.5rem; }
-fieldset { border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+fieldset { min-width: 0; border: 0; padding: 0; margin: 0; display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
 legend { float: left; margin-right: 0.75rem; }
 button, select, input { font: inherit; color: inherit; }
 button, select, input:not([type="range"], [type="checkbox"], [type="radio"]) { background: var(--surface); border: 1px solid var(--context); padding: 0.45rem 0.75rem; border-radius: 4px; min-height: 2.5rem; max-width: 100%; }
@@ -187,6 +187,7 @@ progress { display: block; width: 100%; max-width: 20rem; height: 0.75rem; accen
 .act label { display: grid; gap: 0.25rem; width: 100%; }
 .act .check, .choices label { display: block; }
 .choices { display: grid; }
+.choices p { font-weight: 600; margin-bottom: 0.25rem; }
 textarea { font: 0.875rem/1.5 var(--mono); color: inherit; background: var(--surface); border: 1px solid var(--context); border-radius: 4px; padding: 0.375rem 0.5rem; width: 100%; }
 .tall { max-height: 32rem; overflow-y: auto; }
 .passage { display: block; white-space: pre-line; margin-bottom: 0.4rem; }

@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const everywhere = /site\.spec/;
+const everywhere = /(site|console)\.spec/;
 
 export default defineConfig({
   testDir: "tests",
