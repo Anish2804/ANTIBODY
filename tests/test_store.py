@@ -12,7 +12,7 @@ import pytest
 from psycopg.rows import dict_row
 
 from antibody.domain.access import Principal
-from antibody.services import jobs, ledger
+from antibody.services import jobs, ledger, telemetry
 from antibody.services.errors import Conflict
 from antibody.store.db import Database, migrate, one
 
@@ -195,3 +195,20 @@ def test_event_and_state_roll_back_together(db: Database, tenant: str) -> None:
     with db.tx() as tx:
         assert one(tx, "SELECT 1 FROM events WHERE tenant_id = %s", tenant) is None
         assert one(tx, "SELECT 1 FROM jobs WHERE tenant_id = %s", tenant) is None
+
+
+def test_operational_gauges_reflect_the_database(db: Database, tenant: str) -> None:
+    def read() -> dict[str, float]:
+        families = telemetry.StateCollector(db).collect()
+        return {s.name + "".join(s.labels.values()): s.value for f in families for s in f.samples}
+
+    waiting = read().get("antibody_jobsQUEUED", 0)
+    with db.tx() as tx:
+        job_id = jobs.enqueue(tx, tenant, "gauge-test", {})
+        tx.execute(
+            "UPDATE jobs SET available_at = now() - interval '1 hour' WHERE job_id = %s", (job_id,)
+        )
+    state = read()
+    assert state["antibody_jobsQUEUED"] == waiting + 1
+    assert state["antibody_oldest_waiting_job_seconds"] >= 3600
+    assert state["antibody_shifted_tenants"] >= 0

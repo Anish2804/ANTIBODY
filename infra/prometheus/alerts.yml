@@ -1,0 +1,39 @@
+groups:
+  - name: antibody
+    rules:
+      - alert: ServiceClosed
+        expr: antibody_closed_deployments > 0
+        labels: {severity: page}
+        annotations:
+          summary: A rollback could not be verified and the service refuses traffic
+          action: Find the cause in the recovery report, then use "Verify again" in the console
+      - alert: ProcessDown
+        expr: up{job=~"antibody-.*"} == 0
+        for: 1m
+        labels: {severity: page}
+        annotations:
+          summary: "{{ $labels.job }} does not answer"
+      - alert: JobsStalled
+        expr: antibody_oldest_waiting_job_seconds > 900
+        for: 1m
+        labels: {severity: ticket}
+        annotations:
+          summary: A runnable job has waited over 15 minutes
+      - alert: JobQuarantined
+        expr: antibody_jobs{status="QUARANTINED"} > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: A job used all its attempts
+      - alert: ServerErrors
+        expr: |
+          sum(rate(antibody_request_seconds_count{status=~"5.."}[5m]))
+            / sum(rate(antibody_request_seconds_count[5m])) > 0.05
+        for: 5m
+        labels: {severity: page}
+        annotations:
+          summary: More than 5% of requests fail
+      - alert: TrafficShift
+        expr: antibody_shifted_tenants > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: Requests or results differ from the reference week

@@ -58,4 +58,6 @@ def test_copy_is_idempotent_and_alias_follows_deployment(
             "UPDATE deployments SET stable_digest = %s WHERE tenant_id = %s", (second, tenant)
         )
     assert stable() == second
-    assert len(store.search_model_versions(f"name = '{tracking.MODEL}'")) == 2
+    versions = store.search_model_versions(f"name = '{tracking.MODEL}'")
+    recorded = [v.tags["bundle_digest"] for v in versions]
+    assert (recorded.count(first), recorded.count(second)) == (1, 1)

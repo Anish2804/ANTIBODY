@@ -9,8 +9,10 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any
 
+from prometheus_client import REGISTRY
+
 from antibody.domain.access import Principal
-from antibody.services import jobs, monitoring, releases
+from antibody.services import jobs, monitoring, releases, telemetry
 from antibody.services.errors import ServiceError
 from antibody.services.investigation import Investigator
 from antibody.store.db import Database, Tx
@@ -93,6 +95,7 @@ class Worker:
         keeper = threading.Thread(target=beat, daemon=True)
         keeper.start()
         started = time.monotonic()
+        outcome = "failed"
         try:
             result, commit = self._execute(held)
             result["elapsed_seconds"] = round(time.monotonic() - started, 3)
@@ -101,9 +104,12 @@ class Worker:
                 jobs.heartbeat(tx, held, LEASE_SECONDS)
                 commit(tx)
                 jobs.succeed(tx, held, result)
+            outcome = "succeeded"
         except jobs.LeaseLost:
+            outcome = "lease_lost"
             log.warning("job %s: lease lost, result discarded", held.job_id)
         except jobs.Cancelled:
+            outcome = "cancelled"
             with self._db.tx() as tx:
                 jobs.acknowledge_cancel(tx, held)
         except Exception as error:  # the worker must outlive any single job
@@ -118,6 +124,7 @@ class Worker:
         finally:
             finished.set()
             keeper.join()
+            telemetry.JOB_SECONDS.labels(held.kind, outcome).observe(time.monotonic() - started)
 
     def _execute(self, held: jobs.Lease) -> tuple[dict[str, Any], Callable[[Tx], None]]:
         if held.kind == "evaluation":
@@ -132,5 +139,6 @@ def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, t
     db = Database(url, "antibody_app", size=4)
     evaluator = Database(url, "antibody_evaluator", size=2)
     policy = releases.load_policy(policy_path)
+    REGISTRY.register(telemetry.StateCollector(db))
     model = LocalModel(artifacts, base, threads)
     return Worker(name, db, Investigator(db, evaluator, model, artifacts, policy), policy)
