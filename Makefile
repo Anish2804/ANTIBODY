@@ -49,7 +49,7 @@ test-alerts: ## Alert rules against synthetic series
 		prom/prometheus:v3.5.0 test rules /p/alerts.test.yml
 
 test-model: ## Gradient, training and real generation tests
-	$(RUN) pytest -q tests/test_ml.py tests/test_runtime.py
+	$(RUN) pytest -q tests/test_ml.py tests/test_runtime.py tests/test_learning.py
 
 test: ## Every test, model and service suites side by side
 	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-model
