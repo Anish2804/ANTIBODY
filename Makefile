@@ -5,7 +5,7 @@ COMPOSE := docker compose -f infra/compose.yaml
 -include .env
 export
 
-.PHONY: seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -29,14 +29,27 @@ lint: ## Formatting, lint and strict types
 	$(RUN) ruff format --check . && $(RUN) ruff check . && $(RUN) mypy
 	python3 scripts/rtm.py check
 
+# Two independent halves of the suites that need no model. Each creates its own database.
+ROLLOUT := release or rolls_back or recovery or regressi
+
+test-rollout:
+	$(RUN) pytest -q tests/test_api.py -k "$(ROLLOUT)"
+
+test-service:
+	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py -k "not (test_api and ($(ROLLOUT)))"
+
 test-fast: ## Tests that need no language model
-	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py
+	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service
+
+test-alerts: ## Alert rules against synthetic series
+	docker run --rm --network none -v $(CURDIR)/infra/prometheus:/p:ro --entrypoint promtool \
+		prom/prometheus:v3.5.0 test rules /p/alerts.test.yml
 
 test-model: ## Gradient, training and real generation tests
 	$(RUN) pytest -q tests/test_ml.py
 
 test: ## Every test, model and service suites side by side
-	@$(MAKE) --no-print-directory -j2 --output-sync=target test-fast test-model
+	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-model
 
 seed: ## Load the demonstration tenant from a finished experiment
 	$(RUN) antibody seed
@@ -52,6 +65,29 @@ data: ## Generate the research dataset
 
 experiment: ## Run or resume the planned repair experiment
 	$(RUN) antibody experiment
+
+report: ## Analyse finished seeds and refresh the public evidence
+	$(RUN) antibody report
+	cp evidence/experiment.json web/public/evidence.json
+
+track: ## Copy runs and released bundles to the local MLflow store
+	$(RUN) antibody track
+
+drill: ## Back up the database, restore it beside the original and compare
+	$(RUN) python scripts/restore_drill.py
+
+legacy-audit: ## Audit the historical dataset (needs LAB and its phase30 interpreter)
+	$(LAB)/phase30/.venv/bin/python -I scripts/legacy_audit.py
+
+security: ## Scan dependencies for known vulnerabilities and history for secrets
+	uv export --frozen --no-dev --group ml --no-emit-project -q -o /dev/stdout \
+		| uvx pip-audit -r /dev/stdin --require-hashes --disable-pip --progress-spinner off
+	@version=$$(sed -n '/^name = "torch"$$/{n;s/version = "\([0-9.]*\).*/\1/p;q}' uv.lock); \
+		echo "torch $$version"; curl -sfm 20 https://api.osv.dev/v1/query \
+		-d "{\"package\":{\"name\":\"torch\",\"ecosystem\":\"PyPI\"},\"version\":\"$$version\"}" \
+		| python3 -c "import json, sys; v = json.load(sys.stdin).get('vulns', []); print(len(v), 'advisories'); sys.exit(bool(v))"
+	cd web && npm audit
+	gitleaks detect --no-banner --redact
 
 audit: ## Fail while any mandatory requirement is open
 	python3 scripts/rtm.py audit

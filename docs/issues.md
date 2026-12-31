@@ -1,0 +1,15 @@
+# Issues
+
+| Id | State | Issue | Resolution or next step |
+|---|---|---|---|
+| 1 | Fixed | Loss was computed in float32, which hid gradient errors from the finite-difference test | Cast removed |
+| 2 | Fixed | Tokenizer kept the Hindi full stop attached to words | Split, with a test |
+| 3 | Fixed | A column-level `REVOKE` under a table grant left gate decisions writable | Table-level revoke, with a test |
+| 4 | Fixed | A failed recovery could be reopened only with SQL, and a new rollout could orphan it | Retry command; releases refused while closed |
+| 5 | Fixed | Failed logins were not limited | Ten failures in 15 minutes per login |
+| 6 | Fixed | Two tests assumed an otherwise empty database and passed only when run alone | Scoped to their own rows |
+| 11 | Fixed | A training job did not report its candidate, so the API could not evaluate it | Returned in the job result; covered by the real-model run |
+| 7 | Open | Login failures are never deleted | Add retention with the other expiring rows |
+| 8 | Open | The service gate reuses one hidden suite for every candidate | Rotate suites; see limitations |
+| 9 | Open | The real-model path through API and worker has not run end to end | Next, once the experiment frees memory |
+| 10 | Open | Six historical inference cases have not been reproduced | Rerun on the local GGUF model |

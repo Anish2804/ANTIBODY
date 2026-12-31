@@ -8,6 +8,8 @@ import os
 import sys
 from pathlib import Path
 
+METRICS_PORT = 9300
+
 
 def home() -> Path:
     return Path(os.environ.get("ANTIBODY_HOME", ".antibody"))
@@ -34,6 +36,36 @@ def _experiment(args: argparse.Namespace) -> None:
         selection = run_seed(lab, seed)
         print(seed, json.dumps({k: v["mean"] for k, v in selection.items()
                                 if isinstance(v, dict) and "mean" in v}), flush=True)  # fmt: skip
+
+
+def _report(args: argparse.Namespace) -> None:
+    from antibody.ml.experiment import encoder_dir, load_plan, write_json
+    from antibody.ml.report import public_evidence
+    from antibody.ml.retrieval import Encoder
+
+    plan, _ = load_plan(args.plan)
+    done = [s for s in plan.seeds
+            if (home() / "experiment" / f"seed-{s}" / "repair-random" / "retention.json").exists()]  # fmt: skip
+    if not done:
+        sys.exit("no finished seed; run `antibody experiment` first")
+    evidence = public_evidence(home(), plan, done, Encoder(encoder_dir()).encode)
+    write_json(args.out, evidence)
+    primary = evidence["analysis"]["primary"]
+    print(f"seeds {done}: gain {primary['gain']:+.3f}, 95% CI {primary['gain_ci95']}")
+
+
+def _track(_: argparse.Namespace) -> None:
+    from antibody.ml import tracking
+    from antibody.store.db import Database, database_url
+
+    store = tracking.client(home())
+    print("runs added:", tracking.record_runs(store, home()))
+    db = Database(database_url(), size=1)
+    try:
+        with db.tx() as tx:
+            print("registry:", tracking.mirror_registry(store, tx, home() / "artifacts"))
+    finally:
+        db.close()
 
 
 def _migrate(_: argparse.Namespace) -> None:
@@ -64,7 +96,10 @@ def _seed(args: argparse.Namespace) -> None:
 
 def _serve(args: argparse.Namespace) -> None:
     import uvicorn
+    from prometheus_client import start_http_server
 
+    # Unauthenticated, hence loopback only. /metrics on the API itself needs an auditor session.
+    start_http_server(METRICS_PORT, addr="127.0.0.1")
     uvicorn.run(
         "antibody.api.app:from_environment", factory=True, host="127.0.0.1", port=args.port,
         log_level="warning", timeout_graceful_shutdown=10,
@@ -76,6 +111,8 @@ def _worker(args: argparse.Namespace) -> None:
     import signal
     import socket
 
+    from prometheus_client import start_http_server
+
     from antibody.ml.lm import base_model_dir
     from antibody.store.db import database_url
     from antibody.worker import build
@@ -86,6 +123,7 @@ def _worker(args: argparse.Namespace) -> None:
         Path(os.environ.get("ANTIBODY_POLICY", "configs/release.yaml")), base_model_dir(),
         args.threads,
     )  # fmt: skip
+    start_http_server(METRICS_PORT + 1, addr="127.0.0.1")
     signal.signal(signal.SIGTERM, lambda *_: worker.stop())
     worker.run_forever()
 
@@ -99,6 +137,11 @@ def main() -> None:
     experiment.add_argument("--seed", type=int, action="append", help="default: all planned seeds")
     experiment.add_argument("--threads", type=int, default=4)
     experiment.set_defaults(run=_experiment)
+    report = commands.add_parser("report", help="analyse finished seeds and export evidence")
+    report.add_argument("--out", type=Path, default=Path("evidence/experiment.json"))
+    report.set_defaults(run=_report)
+    track = commands.add_parser("track", help="copy runs and released bundles to MLflow")
+    track.set_defaults(run=_track)
     commands.add_parser("migrate", help="apply pending migrations").set_defaults(run=_migrate)
     seed = commands.add_parser("seed", help="load the demonstration tenant")
     seed.add_argument("--experiment-seed", type=int, default=0)
@@ -109,7 +152,7 @@ def main() -> None:
     worker = commands.add_parser("worker", help="run the background worker")
     worker.add_argument("--threads", type=int, default=4)
     worker.set_defaults(run=_worker)
-    for command in (data, experiment):
+    for command in (data, experiment, report):
         command.add_argument("--plan", type=Path, default=Path("configs/experiment.yaml"))
     args = parser.parse_args()
     sys.exit(args.run(args))
