@@ -21,7 +21,7 @@ export function Release({ evidence }: { evidence: Evidence }) {
   const [seed, setSeed] = useState(String(evidence.analysis.seeds[0]));
   const [policy, setPolicy] = useState(DEFAULTS);
   const { result } = useComputation(evidence, {
-    baseline: "faulty", candidate, seeds: [seed], targetOnly: true,
+    baseline: "faulty", candidate, seeds: [seed], targetOnly: false,
   });
   const arms = Object.keys(evidence.runs[seed]!).filter((arm) => arm !== "faulty");
   const gate = result && decide({
@@ -65,7 +65,7 @@ export function Release({ evidence }: { evidence: Evidence }) {
                   </thead>
                   <tbody>
                     <tr>
-                      <th scope="row">Improvement, lower 95% bound</th>
+                      <th scope="row">Improvement over all hidden cases, lower 95% bound</th>
                       <td>{points(result.benefit.interval[0])}</td>
                       <td>at least {points(policy.minBenefit, 0)}</td>
                     </tr>
