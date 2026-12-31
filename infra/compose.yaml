@@ -27,9 +27,9 @@ services:
     # Only artifacts are mounted: hidden labels and account files stay on the host.
     volumes:
       - ../.antibody/artifacts:/state/artifacts:ro
-      # Snapshots link to ../../blobs, so the whole cached repository keeps its host path.
-      - ${ANTIBODY_BASE_MODEL:-/x/x/x}/../..:${ANTIBODY_BASE_MODEL:-/x/x/x}/../..:ro
-      - ${ANTIBODY_ENCODER:-/x/x/x}/../..:${ANTIBODY_ENCODER:-/x/x/x}/../..:ro
+      # Snapshots link to blobs in the repository or shared by the cache, so the cache keeps its host path.
+      - ${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:ro
+      - ${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:ro
     healthcheck:
       test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:8300/readyz', timeout=3)"]
       interval: 5s
@@ -39,11 +39,16 @@ services:
   worker:
     <<: *app
     command: [antibody, worker, --threads, "2"]
+    healthcheck:
+      test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:9301/metrics', timeout=3)"]
+      interval: 5s
+      timeout: 4s
+      retries: 24
     volumes:
       - ../.antibody/artifacts:/state/artifacts
-      # Snapshots link to ../../blobs, so the whole cached repository keeps its host path.
-      - ${ANTIBODY_BASE_MODEL:-/x/x/x}/../..:${ANTIBODY_BASE_MODEL:-/x/x/x}/../..:ro
-      - ${ANTIBODY_ENCODER:-/x/x/x}/../..:${ANTIBODY_ENCODER:-/x/x/x}/../..:ro
+      # Snapshots link to blobs in the repository or shared by the cache, so the cache keeps its host path.
+      - ${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:ro
+      - ${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:ro
 
   db:
     image: postgres:17-alpine

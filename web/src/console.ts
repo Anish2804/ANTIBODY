@@ -1,4 +1,4 @@
-import { ApiError } from "./api";
+import { ApiError, type Progress } from "./api";
 
 const EXPLAIN: Record<string, string> = {
   BAD_CREDENTIALS: "Tenant, account or password is not correct.",
@@ -18,3 +18,8 @@ export const explain = (error: unknown) =>
 
 export const time = (iso: string) => new Date(iso).toLocaleString();
 export const lower = (text: string) => text.toLowerCase().replaceAll("_", " ");
+
+export function progressText({ done, total, unit, loss }: Progress): string {
+  if (done === undefined || !total) return "";
+  return `${done} of ${total} ${unit}${typeof loss === "number" ? `, loss ${loss.toFixed(3)}` : ""}`;
+}

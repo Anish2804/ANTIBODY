@@ -36,7 +36,7 @@ def ask(prompt: str, grammar: str | None) -> tuple[str, float]:
     if grammar:
         command += ["--grammar", grammar]
     started = time.perf_counter()
-    run = subprocess.run(  # noqa: S603
+    run = subprocess.run(
         command, capture_output=True, text=True, check=True, stdin=subprocess.DEVNULL, timeout=120
     )
     return run.stdout, time.perf_counter() - started

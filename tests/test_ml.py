@@ -166,7 +166,7 @@ def test_new_attempt_continues_from_a_copy(tokenizer: Any, tmp_path: Path) -> No
 def test_abandoned_training_stops_at_once(tokenizer: Any, tmp_path: Path) -> None:
     calls = iter([None, None, RuntimeError("lease lost")])
 
-    def alive() -> None:
+    def alive(_step: int, _total: int, _loss: float | None) -> None:
         if (reason := next(calls)) is not None:
             raise reason
 

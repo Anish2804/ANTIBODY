@@ -74,7 +74,7 @@ class WorkerProcess:
         self.start()
 
     def start(self) -> None:
-        self._process = subprocess.Popen(  # noqa: S603
+        self._process = subprocess.Popen(
             [str(Path(sys.executable).with_name("antibody")), "worker"]
         )
 

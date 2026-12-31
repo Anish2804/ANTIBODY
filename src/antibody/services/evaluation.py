@@ -95,7 +95,7 @@ def evaluate_candidate(
     evaluation_id: str,
     assistant: Assistant,
     policy: gates.GatePolicy,
-    alive: Callable[[], None] = lambda: None,
+    alive: Callable[..., None] = lambda **_progress: None,
 ) -> dict[str, Any]:
     """Run both bundles on identical inputs and store every per-case result. Returns the gate."""
     with db.tx() as tx:
@@ -127,15 +127,17 @@ def evaluate_candidate(
         intact = False
     results: dict[str, list[Row]] = {}
     seconds = {"baseline": 0.0, "candidate": 0.0}
+    answered, planned = 0, 2 * sum(map(len, suites.values()))
     pair = [("baseline", baseline), ("candidate", candidate)]
     for suite, cases in suites.items() if intact else ():
         outputs = {}
         # Alternate the order so that thermal drift does not favour one bundle.
         pair.reverse()
         for name, bundle in pair:
-            alive()
+            alive(done=answered, total=planned, unit="answers")
             outputs[name], spent = assistant.generate_prompts(bundle, [c["prompt"] for c in cases])
             seconds[name] += spent
+            answered += len(cases)
         rows = []
         for i, case in enumerate(cases):
             scored = {

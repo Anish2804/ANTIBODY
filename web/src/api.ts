@@ -82,7 +82,22 @@ export interface Deployment {
   }[];
 }
 
+export interface Progress {
+  done?: number;
+  total?: number;
+  unit?: string;
+  loss?: number | null;
+}
+
+export interface Health {
+  waiting: { jobs: number; oldest_seconds: number };
+  running: { job_id: string; kind: string; status: string; attempts: number; progress: Progress; lease_seconds: number }[];
+  failed: { job_id: string; kind: string; status: string; attempts: number; error: string | null; finished_at: string | null }[];
+  traffic: { shifted: string[]; checked_at: string } | null;
+}
+
 export interface Job {
+  progress: Progress;
   job_id: string;
   job_status: string;
   job_error: string | null;

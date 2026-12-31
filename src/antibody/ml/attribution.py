@@ -89,7 +89,7 @@ def score_checkpoint(
     queries: Sequence[lm.Encoded],
     *,
     batch: int = 8,
-    on_batch: Callable[[], None] = lambda: None,
+    on_batch: Callable[[int], None] = lambda _scored: None,
 ) -> CheckpointScores:
     """Exact dot products of every record against every query at the loaded checkpoint.
 
@@ -105,7 +105,7 @@ def score_checkpoint(
     dots = np.empty((len(records), len(queries)))
     norms = np.empty(len(records))
     for start in range(0, len(order), batch):
-        on_batch()
+        on_batch(start)
         chunk = order[start : start + batch]
         grads = batched_gradients(model, tokenizer, [records[i] for i in chunk])
         if not torch.isfinite(grads).all():

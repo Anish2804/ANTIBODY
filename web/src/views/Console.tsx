@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { explain, lower, time } from "../console";
+import { explain, lower, progressText, time } from "../console";
 import Case from "./Case";
-import { ApiError, get, post, rememberCsrf, remove, type Deployment, type IncidentRow, type Me, type Run } from "../api";
+import { ApiError, get, post, rememberCsrf, remove, type Deployment, type Health, type IncidentRow, type Me, type Run } from "../api";
 
 function SignIn({ onDone, notice }: { onDone: () => void; notice: string }) {
   const [problem, setProblem] = useState(notice);
@@ -120,11 +120,40 @@ function Rollout({ state, canAct, onChange }: { state: Deployment; canAct: boole
   );
 }
 
+function SystemHealth({ state }: { state: Health }) {
+  return (
+    <section>
+      <h2>Background work</h2>
+      <dl className="trace">
+        <div><dt>Waiting jobs</dt><dd>{state.waiting.jobs}{state.waiting.jobs > 0 && `, oldest ${Math.round(state.waiting.oldest_seconds)} s`}</dd></div>
+        {state.running.map((job) => (
+          <div key={job.job_id}>
+            <dt>Running</dt>
+            <dd>
+              {lower(job.kind)}{progressText(job.progress) && `: ${progressText(job.progress)}`}
+              {job.progress.total && <progress aria-label={`${lower(job.kind)} progress`} value={job.progress.done} max={job.progress.total} />}
+              {job.lease_seconds < 0 && <span className="problem"> The worker stopped responding. Another one will take over.</span>}
+            </dd>
+          </div>
+        ))}
+        <div><dt>Traffic</dt><dd>{!state.traffic ? "not checked yet" : `${state.traffic.shifted.length ? `shifted: ${state.traffic.shifted.map(lower).join(", ")}` : "no shift found"} (${time(state.traffic.checked_at)})`}</dd></div>
+      </dl>
+      {state.failed.length > 0 && (
+        <>
+          <h3>Failed jobs</h3>
+          <ul>{state.failed.map((job) => <li key={job.job_id}>{lower(job.kind)}, {lower(job.status)} after {job.attempts} {job.attempts === 1 ? "attempt" : "attempts"}: {job.error}</li>)}</ul>
+        </>
+      )}
+    </section>
+  );
+}
+
 export default function Console() {
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
   const [incidents, setIncidents] = useState<IncidentRow[] | null>(null);
   const [deployment, setDeployment] = useState<Deployment | null>(null);
+  const [health, setHealth] = useState<Health | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [selected, setSelected] = useState<IncidentRow | null>(null);
   const [version, setVersion] = useState(0);
@@ -136,12 +165,14 @@ export default function Console() {
       const who = await get<Me>("/v1/me");
       setMe(who);
       // Roles differ in what they may read. A refusal hides that panel and leaves the rest usable.
-      const [list, deployed] = await Promise.allSettled([
+      const [list, deployed, work] = await Promise.allSettled([
         get<{ items: IncidentRow[] }>("/v1/incidents"),
         get<Deployment>("/v1/deployment"),
+        get<Health>("/v1/health"),
       ]);
       setIncidents(list.status === "fulfilled" ? list.value.items : null);
       setDeployment(deployed.status === "fulfilled" ? deployed.value : null);
+      setHealth(work.status === "fulfilled" ? work.value : null);
       setProblem("");
       setVersion((v) => v + 1);
     } catch (error) {
@@ -216,6 +247,7 @@ export default function Console() {
       {selected && <Case key={selected.incident_id} id={selected.incident_id} roles={me.roles} version={version} deployment={deployment} onChange={() => void refresh()} />}
       {run && <section aria-live="polite"><h2>Trace</h2><Trace run={run} /></section>}
       {deployment && <Rollout state={deployment} canAct={me.roles.includes("release_maintainer")} onChange={() => void refresh()} />}
+      {health && <SystemHealth state={health} />}
       {!incidents && !deployment && <p>Your role submits questions and reports through the assistant. It has no console panels.</p>}
     </>
   );

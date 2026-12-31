@@ -129,4 +129,5 @@ def main() -> None:
     print("overload", json.dumps(result["overload"]))
 
 
-main()
+if __name__ == "__main__":
+    main()

@@ -53,7 +53,7 @@ def main() -> None:
 
     before = fingerprint(url)
     started = time.perf_counter()
-    dump = subprocess.run([*COMPOSE, "pg_dump", "-U", "antibody", "-Fc", name],  # noqa: S603
+    dump = subprocess.run([*COMPOSE, "pg_dump", "-U", "antibody", "-Fc", name],
                           capture_output=True, check=True).stdout  # fmt: skip
     archive.write_bytes(dump)
     archive.chmod(0o600)
@@ -61,7 +61,7 @@ def main() -> None:
     with psycopg.connect(url, autocommit=True) as admin:
         admin.execute(f'CREATE DATABASE "{scratch}"')
         try:
-            subprocess.run(  # noqa: S603
+            subprocess.run(
                 [*COMPOSE, "pg_restore", "-U", "antibody", "--exit-on-error", "-d", scratch],
                 input=archive.read_bytes(), check=True,
             )  # fmt: skip

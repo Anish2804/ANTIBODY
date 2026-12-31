@@ -1,17 +1,18 @@
-"""Operational state read from the database on every scrape.
+"""Operational state read from the database, for Prometheus and for one tenant's console.
 
-Totals cover all tenants, so no label identifies a tenant, user or record.
+Scraped totals cover all tenants, so no label identifies a tenant, user or record.
 """
 
 from __future__ import annotations
 
 from collections.abc import Iterator
+from typing import Any
 
 from prometheus_client import Histogram
 from prometheus_client.core import GaugeMetricFamily
 from prometheus_client.registry import Collector
 
-from antibody.store.db import Database, one
+from antibody.store.db import Database, Tx, one
 
 JOB_SECONDS = Histogram(
     "antibody_job_seconds", "Job execution time", ("kind", "outcome"),
@@ -38,6 +39,37 @@ SINGLES = {
         "ORDER BY tenant_id, checked_at DESC) latest WHERE cardinality(shifted) > 0",
     ),
 }
+
+
+def tenant_health(tx: Tx, tenant: str) -> dict[str, Any]:
+    waiting = one(
+        tx,
+        "SELECT count(*) AS jobs, coalesce(max(extract(epoch FROM clock_timestamp() - "
+        "available_at)), 0)::float8 AS oldest_seconds FROM jobs WHERE tenant_id = %s "
+        "AND status IN ('QUEUED', 'FAILED_RETRYABLE') AND available_at <= clock_timestamp()",
+        tenant,
+    )
+    return {
+        "waiting": waiting,
+        "running": tx.execute(
+            "SELECT job_id, kind, status, attempts, progress, created_at, "
+            "extract(epoch FROM lease_until - clock_timestamp())::float8 AS lease_seconds "
+            "FROM jobs WHERE tenant_id = %s AND lease_until IS NOT NULL ORDER BY created_at",
+            (tenant,),
+        ).fetchall(),
+        "failed": tx.execute(
+            "SELECT job_id, kind, status, attempts, error, finished_at FROM jobs "
+            "WHERE tenant_id = %s AND status IN ('FAILED_FINAL', 'QUARANTINED') "
+            "ORDER BY finished_at DESC NULLS LAST LIMIT 10",
+            (tenant,),
+        ).fetchall(),
+        "traffic": one(
+            tx,
+            "SELECT shifted, checked_at FROM drift_checks WHERE tenant_id = %s "
+            "ORDER BY checked_at DESC LIMIT 1",
+            tenant,
+        ),
+    }
 
 
 class StateCollector(Collector):

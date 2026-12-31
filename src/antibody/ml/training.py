@@ -169,12 +169,13 @@ def train(
     directory: Path,
     *,
     stop_after: int | None = None,
-    on_step: Callable[[], None] = lambda: None,
+    on_step: Callable[[int, int, float | None], None] = lambda _step, _total, _loss: None,
 ) -> dict[str, Any]:
     """Train ``model``'s adapter, resuming from the newest checkpoint in ``directory``.
 
     ``stop_after`` ends the run after that many steps with a checkpoint, as an interruption would.
-    ``on_step`` runs before each step and abandons the run by raising.
+    ``on_step`` receives the finished steps, the total and the latest loss before each step, and
+    abandons the run by raising.
     """
     encoded = [lm.encode_pair(tokenizer, e.prompt, e.answer) for e in examples]
     lengths = [len(e.ids) for e in encoded]
@@ -208,7 +209,7 @@ def train(
     started = time.perf_counter()
     model.train()
     while step < total:
-        on_step()
+        on_step(step, total, losses[-1] if losses else None)
         warm = min(1.0, (step + 1) / config.warmup_steps)
         rate = config.learning_rate * warm * (1 - step / total)
         for group in optimizer.param_groups:

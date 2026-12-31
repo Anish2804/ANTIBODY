@@ -20,7 +20,7 @@ from antibody.store.db import Database
 log = logging.getLogger("antibody.worker")
 
 LEASE_SECONDS = 60.0
-HEARTBEAT_SECONDS = 15.0
+HEARTBEAT_SECONDS = 5.0
 CONTROLLER = "system:release-controller"
 
 
@@ -81,15 +81,25 @@ class Worker:
         lost: list[jobs.LeaseLost | jobs.Cancelled] = []
         finished = threading.Event()
 
-        def alive() -> None:
+        latest: dict[str, Any] = {}
+
+        def alive(**progress: Any) -> None:
+            nonlocal latest
             if lost:
                 raise lost[0]
+            if progress:
+                latest = progress
 
         def beat() -> None:
+            sent: dict[str, Any] = {}
             while not finished.wait(HEARTBEAT_SECONDS):
+                news = latest
                 try:
                     with self._db.tx() as tx:
-                        jobs.heartbeat(tx, held, LEASE_SECONDS)
+                        jobs.heartbeat(
+                            tx, held, LEASE_SECONDS, progress=None if news is sent else news
+                        )
+                    sent = news
                 except (jobs.LeaseLost, jobs.Cancelled) as reason:
                     lost.append(reason)
                     return

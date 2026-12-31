@@ -26,7 +26,8 @@ from antibody.store.db import Database, Row, Tx, one
 
 MAX_CONTROLS = 4
 
-Alive = Callable[[], None]
+# Raises once the job must stop; keyword arguments describe progress for the operator.
+Alive = Callable[..., None]
 """Raises LeaseLost or Cancelled once this worker may no longer work on the job."""
 Commit = Callable[[Tx], None]
 
@@ -243,13 +244,17 @@ class Investigator:
         rates = [float(mark["learning_rate"]) for mark in row["checkpoints"]]
         used = [row["checkpoints"][i] for i in attribution.informative(rates)]
         with self._model.exclusive() as fresh:
-            for mark in used:
+            for turn, mark in enumerate(used):
                 path = self._artifacts / mark["path"]
                 state = training.verify_checkpoint(path)
                 model = fresh(training.TrainConfig.from_json(state["config"]))
                 training.load_adapter(model, path)
+
+                def scored(count: int, before: int = turn * len(encoded)) -> None:
+                    alive(done=before + count, total=len(used) * len(encoded), unit="records")
+
                 scores = attribution.score_checkpoint(
-                    model, tokenizer, encoded, target, on_batch=alive
+                    model, tokenizer, encoded, target, on_batch=scored
                 )
                 per_checkpoint.append(scores)
                 weights.append(float(mark["learning_rate"]))
@@ -300,10 +305,14 @@ class Investigator:
         relative = run / f"attempt-{job.epoch:03d}"
         # A worker that lost its lease may still be writing, so attempts never share a directory.
         training.adopt_checkpoints(self._artifacts / run, self._artifacts / relative)
+
+        def stepped(step: int, total: int, loss: float | None) -> None:
+            alive(done=step, total=total, unit="steps", loss=loss)
+
         with self._model.exclusive() as fresh:
             report = training.train(
                 fresh(config), self._model.tokenizer, examples, config,
-                self._artifacts / relative, on_step=alive,
+                self._artifacts / relative, on_step=stepped,
             )  # fmt: skip
         marks = [
             {**m, "path": str(relative / f"step-{m['step']:05d}")} for m in report["checkpoints"]

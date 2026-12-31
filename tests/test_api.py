@@ -376,9 +376,9 @@ def test_late_evaluator_cannot_replace_the_decision(client: TestClient, world: W
             world.evaluator, world.tenant, planned["evaluation_id"], evaluator, POLICY.gate, alive
         )
 
-    def overtaken() -> None:
+    def overtaken(**_progress: Any) -> None:
         if not decided:
-            decided.append(evaluate(lambda: None))
+            decided.append(evaluate(lambda **_progress: None))
             world.stub.broken.discard(bad.digest)  # the late worker now sees a healthy bundle
 
     assert evaluate(overtaken) == decided[0]
@@ -677,6 +677,39 @@ def test_running_job_stops_soon_after_cancellation(
     assert steps < 500
 
 
+def test_health_shows_live_progress_of_a_running_job(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from antibody import worker
+    from antibody.services import jobs
+
+    monkeypatch.setattr(worker, "HEARTBEAT_SECONDS", 0.02)
+    auditor = Session(client, world, "auditor")
+    seen: dict[str, Any] = {}
+
+    def training(_held: Lease, alive: Any) -> tuple[dict[str, Any], Any]:
+        for step in range(500):
+            alive(done=step, total=500, unit="steps", loss=0.5)
+            running = auditor.get("/v1/health")["running"]
+            if running and running[0]["progress"]:
+                seen.update(running[0])
+                return {}, lambda _tx: None
+            time.sleep(0.01)
+        raise AssertionError("progress never reached the database")
+
+    world.worker._investigator.handlers["watched"] = training
+    with world.db.tx() as tx:
+        jobs.enqueue(tx, world.tenant, "watched", {})
+    assert auditor.get("/v1/health")["waiting"]["jobs"] == 1
+    world.drain()
+    assert seen["kind"] == "watched"
+    assert seen["progress"]["total"] == 500
+    assert seen["lease_seconds"] > 0
+    after = auditor.get("/v1/health")
+    assert (after["running"], after["waiting"]["jobs"], after["failed"]) == ([], 0, [])
+    Session(client, world, "reporter").get("/v1/health", 403)
+
+
 def test_drift_alert_fires_once_and_separates_input_from_outcome(
     client: TestClient, world: World
 ) -> None:
@@ -753,7 +786,7 @@ def test_event_stream_is_ordered_resumable_and_ends_with_the_session(
 def test_openapi_lists_every_versioned_route(world: World) -> None:
     paths = world.app.openapi()["paths"]
     expected = {
-        "/v1/runs", "/v1/runs/{run_id}", "/v1/feedback", "/v1/incidents", "/v1/incidents/{incident_id}",
+        "/v1/runs", "/v1/runs/{run_id}", "/v1/feedback", "/v1/incidents", "/v1/incidents/{incident_id}", "/v1/health",
         "/v1/incidents/{incident_id}/truth-reviews", "/v1/diagnoses", "/v1/diagnoses/{diagnosis_id}",
         "/v1/attributions", "/v1/attributions/{attribution_id}", "/v1/patches",
         "/v1/patches/{patch_id}/reviews", "/v1/training-runs", "/v1/evaluations", "/v1/releases",

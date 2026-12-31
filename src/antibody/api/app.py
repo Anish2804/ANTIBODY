@@ -41,6 +41,7 @@ from antibody.services import (
     monitoring,
     patches,
     releases,
+    telemetry,
 )
 from antibody.services.ledger import audit, idempotent
 from antibody.store.db import Database, Tx, one
@@ -588,6 +589,11 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
             (who.tenant_id, evaluation_id),
         ).fetchall()
         return {**row, "transitions": transitions}
+
+    @app.get("/v1/health")
+    def get_health(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("job.read")
+        return telemetry.tenant_health(tx, who.tenant_id)
 
     @app.get("/v1/jobs/{job_id}")
     def get_job(job_id: str, who: Who, tx: Db) -> Any:

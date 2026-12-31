@@ -127,6 +127,7 @@ input { accent-color: var(--accent); }
 .sliders strong { font-variant-numeric: tabular-nums; }
 .sliders button { grid-column: 1; }
 
+progress { display: block; width: 100%; max-width: 20rem; height: 0.75rem; accent-color: var(--accent); }
 .steps { display: block; min-width: 0; }
 .steps > ol { list-style: none; margin: 0; padding: 0; }
 .steps > ol > li { border-left: 2px solid var(--rule); padding: 0 0 1.5rem 1.25rem; }

@@ -5,7 +5,10 @@ COMPOSE := docker compose -f infra/compose.yaml
 -include .env
 export
 
-.PHONY: image app security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+# Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
+CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
+
+.PHONY: $(CHECKS) phase verify soak e2e image app security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -98,3 +101,18 @@ security: ## Scan dependencies for known vulnerabilities and history for secrets
 
 audit: ## Fail while any mandatory requirement is open
 	python3 scripts/rtm.py audit
+
+$(CHECKS):
+	@python3 scripts/phase.py run $@
+
+phase: ## Run one roadmap phase's check: make phase ID=02b
+	@python3 scripts/phase.py phase $(ID)
+
+verify: ## Run every automatic check up to a phase: make verify SCOPE=14a
+	@python3 scripts/phase.py verify $(or $(SCOPE),14a)
+
+e2e: ## Investigate a learned failure with the real model (needs `serve`, no worker)
+	$(RUN) python scripts/e2e.py
+
+soak: ## Five minutes at normal load, watching memory and errors (needs a running service)
+	$(RUN) python bench/soak.py

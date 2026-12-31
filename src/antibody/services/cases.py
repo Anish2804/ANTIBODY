@@ -37,13 +37,13 @@ def get_case(tx: Tx, who: Principal, incident_id: str) -> dict[str, Any]:
         "diagnoses": rows(
             "SELECT d.diagnosis_id, d.job_id, d.causes, d.plan, "
             "d.reproduction->>'verdict' AS verdict, d.reproduction->>'reason' AS reason, "
-            "j.status AS job_status, j.error AS job_error, j.attempts, j.created_at, j.finished_at "
+            "j.status AS job_status, j.error AS job_error, j.attempts, j.progress, j.created_at, j.finished_at "
             "FROM diagnoses d JOIN jobs j USING (tenant_id, job_id) "
             "WHERE d.tenant_id = %(tenant)s AND d.incident_id = %(incident)s ORDER BY j.created_at"
         ),
         "attributions": rows(
             "SELECT a.attribution_id, a.diagnosis_id, a.job_id, a.dataset_revision, "
-            "j.status AS job_status, j.error AS job_error, j.attempts, j.created_at, j.finished_at "
+            "j.status AS job_status, j.error AS job_error, j.attempts, j.progress, j.created_at, j.finished_at "
             "FROM attributions a JOIN jobs j USING (tenant_id, job_id) "
             "JOIN diagnoses d USING (tenant_id, diagnosis_id) "
             "WHERE a.tenant_id = %(tenant)s AND d.incident_id = %(incident)s ORDER BY j.created_at"
@@ -55,7 +55,7 @@ def get_case(tx: Tx, who: Principal, incident_id: str) -> dict[str, Any]:
         ),
         "training": rows(
             "SELECT t.train_run_id, t.patch_id, t.job_id, j.result, "
-            "j.status AS job_status, j.error AS job_error, j.attempts, j.created_at, j.finished_at "
+            "j.status AS job_status, j.error AS job_error, j.attempts, j.progress, j.created_at, j.finished_at "
             "FROM train_runs t JOIN jobs j USING (tenant_id, job_id) "
             "JOIN patches p USING (tenant_id, patch_id) "
             "WHERE t.tenant_id = %(tenant)s AND p.incident_id = %(incident)s ORDER BY j.created_at"

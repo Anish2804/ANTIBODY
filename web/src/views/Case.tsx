@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { get, post, type Attribution, type CaseFile, type Deployment, type Diagnosis, type Job } from "../api";
-import { explain, lower, time } from "../console";
+import { explain, lower, progressText, time } from "../console";
 
 type Act = (path: string, body?: unknown, headers?: Record<string, string>) => Promise<void>;
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
@@ -19,6 +19,7 @@ function JobLine({ job }: { job: Job }) {
   return (
     <p className="small">
       Job {lower(job.job_status)}{job.attempts > 1 && `, attempt ${job.attempts}`}, started {time(job.created_at)}
+      {!ended(job.job_status) && progressText(job.progress) && `, ${progressText(job.progress)}`}
       {job.finished_at && `, finished ${time(job.finished_at)}`}
       {job.job_error && <>. <span className="problem">{job.job_error}</span></>}
     </p>
