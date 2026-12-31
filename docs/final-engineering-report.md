@@ -1,6 +1,6 @@
 # Engineering report
 
-**Verdict: incomplete.** The software works end to end on one machine. A public address, checks
+**Verdict: incomplete.** The software works end to end on one machine. Checks
 by other people and several proposed extras are missing. [Traceability](traceability.md) lists every open
 requirement with its reason. "Implemented" there means built and tested, but not confirmed clause by clause.
 
@@ -8,7 +8,7 @@ requirement with its reason. "Implemented" there means built and tested, but not
 |---|---|
 | Is the software ready? | Works locally, natively and in containers. CI passes. |
 | Does the method work? | Partly. The accuracy target was met. A gentler repair cut the damage by two thirds, but no learned repair meets the release limits. |
-| Can the public use it? | No. The static site is built but not published. |
+| Can the public use it? | They can explore the recorded results in the [static demo](https://anish2804.github.io/antibody-demo/). The service itself is not hosted. |
 | Has it served real users? | No. All traffic was simulated. |
 
 ## What was built
@@ -68,7 +68,6 @@ all, and an isolated evaluator can refuse the repair that follows.
 
 | Open | Who or what is needed |
 |---|---|
-| Public site | The owner's approval |
 | Review of Hindi and Hinglish labels, screen reader session, timed walkthroughs | People |
 | A repair that passes the gate | A larger gain without more damage. Even fully correct labels met the 10-point bound in only one of four seeds, so a larger model is the likely next step |
 | Staging, image scan, multi-hour load, larger model | Time, hosted minutes or more memory |

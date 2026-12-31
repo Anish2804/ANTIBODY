@@ -13,6 +13,6 @@ Branch `feature/repair-pipeline`. The project is **incomplete**; the
 | Containers | API and worker run and do real model work |
 | CI | Passes; started by hand |
 | Licence | Apache-2.0 |
-| Public site | Built, not published; waiting for the owner's approval |
+| Public site | [Published](https://anish2804.github.io/antibody-demo/) as static files from a separate repository |
 
 To resume: `make doctor`, `make up`, `make verify`, then the open rows in `docs/requirements.csv`.

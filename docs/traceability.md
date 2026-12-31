@@ -5,8 +5,8 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 78 |
-| PARTIAL | 227 |
-| BLOCKED | 5 |
+| PARTIAL | 228 |
+| BLOCKED | 4 |
 | VERIFIED | 99 |
 | NOT_APPLICABLE | 2 |
 
@@ -307,7 +307,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S11.L02 | Provide multi-stage reproducible containers with pinned bases, minimal runtime packages, explicit non-root user, read-only roots where possible, writable dat... | PARTIAL | infra/compose.yaml;infra/Dockerfile | Base images are pinned by tag, not digest |
 | S11.L03 | CI for pull requests performs formatting, Ruff, strict typing, TypeScript checks, dependency review, secret scan, unit and property tests, disposable databas... | PARTIAL | .github/workflows/ci.yml | CI passes but starts by hand; it runs no dependency review, real-model smoke or evidence lint |
 | S11.L04 | Release pipeline rebuilds from clean checkout, verifies dependencies and data/model permissions, runs full gates, creates manifest, checksum inventory, SBOM ... | PARTIAL | scripts/phase.py | No release pipeline; checks run by hand |
-| S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | BLOCKED |  | Built; publishing waits for the owner's approval |
+| S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | PARTIAL | README.md | Published on GitHub Pages and checked in three browsers; not confirmed clause by clause |
 | S11.L06 | If hosting a real inference API is feasible within confirmed free limits, place it behind authenticated quotas with no public administrative mutations. No pr... | BLOCKED |  | Depends on a free host; none has been chosen |
 | S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | PARTIAL | tests/test_api.py<br>docs/decisions/README.md | Stage times and one identifier per request and job are recorded; no dashboards (decision 15) |
 | S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | PARTIAL | evidence/restore-drill.json | Database restore is verified; artifacts are not part of the drill |
@@ -456,7 +456,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
 | S16.P01 | Deliver a professional private repository plus authorized recruiter-facing artifacts. Write English documentation with an optional concise Hinglish learning ... | PARTIAL | README.md | The study guide is private; there is no single ANTIBODY.md |
-| S16.L01 | README with a plain description, working demo URL when verified, a one-screen annotated result, quickstart, actual architecture, scope, benchmark table linke... | PARTIAL | README.md;docs/operations.md | No public demo address; no contribution guide |
+| S16.L01 | README with a plain description, working demo URL when verified, a one-screen annotated result, quickstart, actual architecture, scope, benchmark table linke... | PARTIAL | README.md;docs/operations.md | No contribution guide |
 | S16.L02 | HLD, LLD, component, request sequence, data flow, deployment, trust, ERD and lifecycle diagrams. Document REST and SSE contracts, errors, examples, event ord... | PARTIAL | docs/architecture.md | No generated schema document and no extension tutorial |
 | S16.L03 | Dataset cards, split diagnostics, label provenance, anonymization, data quality, math derivations, model cards, experiment reports, calibration, model compar... | PARTIAL | docs/dataset-card.md;docs/model-card.md | Probability calibration does not apply; hard failures are listed in the README |
 | S16.L04 | Benchmark methods, environment manifests, raw observations, profiling reports, before/after case studies, reliability tests, capacity model, SLOs, threat mod... | PARTIAL | docs/operations.md;docs/security.md;docs/environment.md | No capacity model beyond one laptop |

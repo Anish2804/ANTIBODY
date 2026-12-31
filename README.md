@@ -4,7 +4,8 @@ ANTIBODY finds out why a language model application gave a wrong answer. If the 
 error, it ranks the training records most likely to have taught it, trains on reviewed corrections,
 and releases the result only if hidden tests pass.
 
-It runs on a laptop CPU with a 135M-parameter model and generated data.
+It runs on a laptop CPU with a 135M-parameter model and generated data. The [demo](https://anish2804.github.io/antibody-demo/) shows the recorded
+results and recomputes them in the browser.
 
 ## Result
 
