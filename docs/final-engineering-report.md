@@ -1,0 +1,72 @@
+# Engineering report
+
+**Verdict: incomplete.** The software works end to end on one machine. A public address, a licence, checks
+by other people and several proposed extras are missing. [Traceability](traceability.md) lists every open
+requirement with its reason.
+
+| Question | Verdict |
+|---|---|
+| Is the software ready? | Works locally, natively and in containers. CI has never run. |
+| Does the method work? | Partly. The accuracy target was met; the safety target was not. |
+| Can the public use it? | No. The static site is built, and its host is the owner's choice. |
+| Has it served real users? | No. All traffic was simulated. |
+
+## What was built
+
+A user disputes an answer, an adjudicator confirms the right one, and the service finds the component
+that caused the error. A configuration error is fixed by a reviewed change. A learned error leads to a
+ranking of training records, reviewed label corrections and a new adapter. Hidden cases decide whether
+the result may be released in stages. [Architecture](architecture.md) shows the parts and
+[decisions](decisions/README.md) the reasons.
+
+Python, FastAPI and PostgreSQL run the service; PyTorch, Transformers and PEFT train and score the model;
+React and TypeScript form the interface. No part needs a paid service.
+
+## Results
+
+`python3 scripts/acceptance.py` reads the raw evidence and writes every verdict to
+[`acceptance.json`](../evidence/acceptance.json). The missed targets:
+
+- **The repaired model was refused.** It broke 16 of 1,200 previously right unrelated answers. The gate
+  tolerates none in the 384 cases of one candidate. Retraining on correct labels broke 104, so much of
+  this damage comes from retraining, not from the corrections.
+- **The gain is not stable.** Gradient review beat random review in three of four training seeds.
+
+The repair is strongest for business-day questions (4% to 43%) and fails for negated Hinglish requests
+(13% to 9%).
+
+## Defects worth knowing
+
+Real-model runs and load tests found what unit tests had not: a scaling factor applied to the wrong
+layers, a retriever that preferred shared words to the product name, a diagnosis that blamed the model for
+a wrong passage, connections held while waiting for the model, and containers that could not read the
+weights. All have regression tests or recorded reruns; see [issues](issues.md).
+
+## Relation to earlier work
+
+LoRA, TracIn, BM25, reciprocal rank fusion and staged delivery are established methods. The harm score is
+the TracIn sum over checkpoints, restricted to LoRA weights and one query, with the learning rate as weight.
+It ignores AdamW's scaling and clipping, which the original derivation for plain SGD does not cover.
+What this project adds is the join: component replacement decides whether training data is to blame at
+all, and an isolated evaluator can refuse the repair that follows.
+
+- [Estimating Training Data Influence by Tracing Gradient Descent](https://arxiv.org/abs/2002.08484)
+- [LoRA](https://arxiv.org/abs/2106.09685)
+
+## What would complete it
+
+| Open | Who or what is needed |
+|---|---|
+| Public site, licence | The owner's decision |
+| Review of Hindi and Hinglish labels, screen reader session, timed walkthroughs | People |
+| A repair that passes the gate | An experiment that limits collateral damage, for example by adding unaffected records to the loss or continuing from the current adapter, with fresh hidden cases |
+| CI run, staging, image scan, multi-hour load, larger model | Time, hosted minutes or more memory |
+
+## Reproduce
+
+```sh
+make bootstrap up migrate
+make verify                 # every automatic check, two at a time
+make data experiment report # hours; resumes
+make seed serve             # then `make e2e` in another terminal, without a worker
+```

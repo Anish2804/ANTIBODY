@@ -53,7 +53,7 @@ export function Release({ evidence }: { evidence: Evidence }) {
             </select>
           </label>
         </div>
-        <div aria-live="polite" aria-busy={!result}>
+        <div aria-live="polite">
           {!(gate && result) ? <p>Computing…</p> : (
             <div className={`verdict ${gate.outcome.toLowerCase()}`}>
               <h2>{HEADLINES[gate.outcome]}</h2>
@@ -84,7 +84,8 @@ export function Release({ evidence }: { evidence: Evidence }) {
           )}
         </div>
       </section>
-      <section>
+      {/* Shown together with the verdict: arriving earlier, it would jump when the verdict appears. */}
+      {result && <section>
         <h2>Try another policy</h2>
         <div className="sliders">
           <label>
@@ -109,7 +110,7 @@ export function Release({ evidence }: { evidence: Evidence }) {
           policy was fixed before the results were read. The full gate also checks safety cases,
           past incidents, subgroups, latency and memory.
         </p>
-      </section>
+      </section>}
     </>
   );
 }

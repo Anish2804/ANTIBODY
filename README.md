@@ -24,6 +24,9 @@ The table shows accuracy on 136 unseen cases of the affected kinds, averaged ove
 The plan, fixed before the hidden cases were read, required the lower bound of the gradient repair to
 reach 10 points. It does. The result has clear limits:
 
+- **The release gate rejected the repaired model.** It allows almost no damage to unrelated behaviour, and
+  the repair broke 16 of 1,200 previously right answers (1.3%). Retraining on fully correct labels broke
+  104 (8.7%), so small adapters retrained from scratch may not be able to meet this limit.
 - It varies by seed: the gains were 21, 21, 30 and 2 points. In the weakest run the ranking found 38
   wrong labels, which is what chance gives, and random choice did better.
 - It repairs business-day questions (4% to 43%) but not negated Hinglish requests (13% to 9%).
@@ -42,6 +45,10 @@ Outcomes for every case are in [`evidence/experiment.json`](evidence/experiment.
 5. **Judge.** An evaluator with its own database role tests the adapter on hidden cases.
 6. **Release.** Traffic moves in stages: shadow, 5%, 25%, 100%. A failed check restores the last good version.
 
+A wrong answer caused by an outdated document has gone through all six steps with the real model, including
+every release stage and a rollback ([record](evidence/release-drive.json)). A learned error has gone through
+the first five and was refused at the fifth ([record](evidence/e2e.json)).
+
 ## Run it
 
 You need Python 3.12, uv, Docker, Node 26 and local copies of two models. See
@@ -54,7 +61,20 @@ make seed
 make serve                    # and `make worker` in a second terminal
 ```
 
-`make test` runs every Python test; `npm test` in `web/` runs the browser tests.
+`make test` runs every Python test; `npm test` in `web/` runs the browser tests. `make help` lists the rest.
+
+## Measured on one laptop
+
+| What | Value | Evidence |
+|---|---|---|
+| Answers with the real model | about 1.3 per second, 0.8 s each | [load](evidence/load.json) |
+| Reads at 400 requests per second | p95 5 ms | [load](evidence/load.json) |
+| Ranking 535 training records | 174 s on 4 threads | [ranking](evidence/attribution-service.json) |
+| Rollback until a verified answer | 1.5 s | [release](evidence/release-drive.json) |
+| Start until ready | 4 s, 1.2 GiB peak memory | [startup](evidence/startup.json) |
+
+[`evidence/acceptance.json`](evidence/acceptance.json) compares each figure with its target, including the
+targets that were missed.
 
 ## Read more
 
