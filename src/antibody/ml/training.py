@@ -1,0 +1,231 @@
+"""LoRA training with atomic, pickle-free checkpoints that resume at optimizer-step boundaries."""
+
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import random
+import shutil
+import time
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any
+
+import torch
+from peft import LoraConfig, get_peft_model
+from safetensors.torch import load_file, save_file
+
+from antibody.data.frames import Example
+from antibody.ml import lm
+
+
+@dataclass(frozen=True, slots=True)
+class TrainConfig:
+    rank: int = 8
+    alpha: int = 16
+    targets: tuple[str, ...] = ("q_proj", "v_proj")
+    learning_rate: float = 1e-3
+    weight_decay: float = 0.01
+    warmup_steps: int = 10
+    epochs: int = 3
+    batch_size: int = 8
+    clip_norm: float = 1.0
+    seed: int = 0
+    # Checkpoints used by attribution, as fractions of the trajectory.
+    checkpoint_fractions: tuple[float, ...] = (0.33, 0.66, 1.0)
+
+    @classmethod
+    def from_json(cls, value: dict[str, Any]) -> TrainConfig:
+        fields: dict[str, Any] = {
+            k: tuple(v) if isinstance(v, list) else v for k, v in value.items()
+        }
+        return cls(**fields)
+
+
+def attach_adapter(base: Any, config: TrainConfig) -> Any:
+    """Add a freshly initialized adapter. Equal seeds give equal initial weights across arms."""
+    torch.manual_seed(config.seed)
+    return get_peft_model(
+        base,
+        LoraConfig(
+            r=config.rank, lora_alpha=config.alpha, lora_dropout=0.0,
+            target_modules=list(config.targets), bias="none", task_type="CAUSAL_LM",
+        ),
+    )  # fmt: skip
+
+
+def adapter_parameters(model: Any) -> dict[str, torch.nn.Parameter]:
+    return {n: p for n, p in sorted(model.named_parameters()) if p.requires_grad}
+
+
+def batch_order(lengths: Sequence[int], config: TrainConfig, epoch: int) -> list[list[int]]:
+    """Shuffle, then sort inside windows of eight batches to limit padding."""
+    rng = random.Random(f"{config.seed}/{epoch}")
+    order = list(range(len(lengths)))
+    rng.shuffle(order)
+    window = config.batch_size * 8
+    batches: list[list[int]] = []
+    for start in range(0, len(order), window):
+        chunk = sorted(order[start : start + window], key=lambda i: lengths[i])
+        batches += [
+            chunk[i : i + config.batch_size] for i in range(0, len(chunk), config.batch_size)
+        ]
+    rng.shuffle(batches)
+    return batches
+
+
+def dataset_digest(examples: Sequence[Example]) -> str:
+    payload = json.dumps([(e.example_id, e.prompt, e.answer) for e in examples])
+    return hashlib.sha256(payload.encode()).hexdigest()
+
+
+def save_checkpoint(
+    directory: Path, step: int, model: Any, optimizer: torch.optim.Optimizer, state: dict[str, Any]
+) -> Path:
+    """Write to a staging directory, then rename, so a reader never sees a partial checkpoint."""
+    final = directory / f"step-{step:05d}"
+    staging = directory / f".staging-{step:05d}-{os.getpid()}"
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
+    names = list(adapter_parameters(model))
+    save_file(
+        {n: p.detach().contiguous() for n, p in adapter_parameters(model).items()},
+        staging / "adapter.safetensors",
+    )
+    moments = {
+        f"{name}|{key}": value.contiguous()
+        for name, slot in zip(names, optimizer.state_dict()["state"].values(), strict=True)
+        for key, value in slot.items()
+    }
+    save_file(moments, staging / "optimizer.safetensors")
+    save_file({"cpu": torch.get_rng_state()}, staging / "rng.safetensors")
+    state = {
+        **state,
+        "step": step,
+        "sha256": {p.name: lm.file_sha256(p) for p in sorted(staging.glob("*.safetensors"))},
+    }
+    (staging / "state.json").write_text(json.dumps(state, indent=1))
+    shutil.rmtree(final, ignore_errors=True)
+    staging.rename(final)
+    return final
+
+
+def verify_checkpoint(path: Path) -> dict[str, Any]:
+    state: dict[str, Any] = json.loads((path / "state.json").read_text())
+    for name, expected in state["sha256"].items():
+        if lm.file_sha256(path / name) != expected:
+            raise RuntimeError(f"checkpoint file {path / name} does not match its digest")
+    return state
+
+
+def load_adapter(model: Any, path: Path) -> dict[str, Any]:
+    state = verify_checkpoint(path)
+    tensors = load_file(path / "adapter.safetensors")
+    parameters = adapter_parameters(model)
+    if tensors.keys() != parameters.keys():
+        raise RuntimeError("adapter tensor names do not match the model")
+    with torch.no_grad():
+        for name, parameter in parameters.items():
+            parameter.copy_(tensors[name])
+    return state
+
+
+def _restore_optimizer(optimizer: torch.optim.Optimizer, names: list[str], path: Path) -> None:
+    tensors = load_file(path / "optimizer.safetensors")
+    slots: dict[int, dict[str, torch.Tensor]] = {i: {} for i in range(len(names))}
+    for key, value in tensors.items():
+        name, field = key.rsplit("|", 1)
+        slots[names.index(name)][field] = value
+    current = optimizer.state_dict()
+    optimizer.load_state_dict({"state": slots, "param_groups": current["param_groups"]})
+
+
+def latest_checkpoint(directory: Path) -> Path | None:
+    found = sorted(directory.glob("step-*"))
+    return found[-1] if found else None
+
+
+def train(
+    model: Any,
+    tokenizer: Any,
+    examples: Sequence[Example],
+    config: TrainConfig,
+    directory: Path,
+    *,
+    stop_after: int | None = None,
+) -> dict[str, Any]:
+    """Train ``model``'s adapter, resuming from the newest checkpoint in ``directory``.
+
+    ``stop_after`` ends the run after that many steps with a checkpoint, as an interruption would.
+    """
+    encoded = [lm.encode_pair(tokenizer, e.prompt, e.answer) for e in examples]
+    lengths = [len(e.ids) for e in encoded]
+    batches = [b for epoch in range(config.epochs) for b in batch_order(lengths, config, epoch)]
+    total = len(batches)
+    marks = {max(1, round(total * f)) for f in config.checkpoint_fractions}
+    parameters = adapter_parameters(model)
+    optimizer = torch.optim.AdamW(
+        parameters.values(), lr=config.learning_rate, weight_decay=config.weight_decay
+    )
+    identity = {
+        "config": json.loads(json.dumps(asdict(config))),
+        "dataset_sha256": dataset_digest(examples),
+        "base": lm.BASE_NAME,
+        "torch": torch.__version__,
+        "total_steps": total,
+    }
+    losses: list[float] = []
+    checkpoints: list[dict[str, Any]] = []
+    step = 0
+    elapsed_before = 0.0
+    if (resume := latest_checkpoint(directory)) is not None:
+        state = load_adapter(model, resume)
+        if any(state[key] != identity[key] for key in ("config", "dataset_sha256", "base")):
+            raise RuntimeError(f"{resume} belongs to a different run")
+        _restore_optimizer(optimizer, list(parameters), resume)
+        torch.set_rng_state(load_file(resume / "rng.safetensors")["cpu"])
+        step, losses, checkpoints = state["step"], state["losses"], state["checkpoints"]
+        elapsed_before = state["seconds"]
+    started = time.perf_counter()
+    model.train()
+    while step < total:
+        warm = min(1.0, (step + 1) / config.warmup_steps)
+        rate = config.learning_rate * warm * (1 - step / total)
+        for group in optimizer.param_groups:
+            group["lr"] = rate
+        batch = lm.collate([encoded[i] for i in batches[step]], tokenizer.pad_token_id)
+        loss = lm.answer_nll(model, *batch).mean()
+        if not torch.isfinite(loss):
+            raise FloatingPointError(f"non-finite loss at step {step}")
+        loss.backward()  # type: ignore[no-untyped-call]
+        norm = torch.nn.utils.clip_grad_norm_(
+            parameters.values(), config.clip_norm, error_if_nonfinite=True
+        )
+        if norm == 0:
+            raise FloatingPointError(f"zero gradient at step {step}")
+        optimizer.step()
+        optimizer.zero_grad(set_to_none=True)
+        losses.append(round(loss.item(), 6))
+        step += 1
+        if step in marks:
+            checkpoints.append({"step": step, "learning_rate": rate})
+        if step in marks or step == stop_after:
+            seconds = elapsed_before + time.perf_counter() - started
+            save_checkpoint(
+                directory, step, model, optimizer,
+                {**identity, "losses": losses, "checkpoints": checkpoints, "seconds": seconds},
+            )  # fmt: skip
+        if step == stop_after:
+            break
+    model.eval()
+    return {
+        **identity,
+        "steps": step,
+        "seconds": elapsed_before + time.perf_counter() - started,
+        "losses": losses,
+        "checkpoints": checkpoints,
+        "trainable_parameters": sum(p.numel() for p in parameters.values()),
+        "total_parameters": sum(p.numel() for p in model.parameters()),
+    }

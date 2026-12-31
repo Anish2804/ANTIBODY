@@ -1,0 +1,229 @@
+from __future__ import annotations
+
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+import pytest
+import torch
+from rank_bm25 import BM25Plus
+
+from antibody.data import build
+from antibody.ml import attribution, lm, retrieval, training
+
+SPLITS, FAULTY, PLANTED = build.build(5)
+
+
+@pytest.fixture(scope="module")
+def items(tokenizer: Any) -> list[lm.Encoded]:
+    return [lm.encode_pair(tokenizer, e.prompt, e.answer) for e in SPLITS["train"][:10]]
+
+
+def fresh_tiny() -> Any:
+    from transformers import LlamaConfig, LlamaForCausalLM
+
+    torch.manual_seed(1)
+    config = LlamaConfig(
+        vocab_size=49152, hidden_size=32, intermediate_size=64, num_hidden_layers=2,
+        num_attention_heads=4, num_key_value_heads=2,
+    )  # fmt: skip
+    return training.attach_adapter(LlamaForCausalLM(config), training.TrainConfig(rank=4))
+
+
+def test_empty_answer_is_rejected(tokenizer: Any) -> None:
+    with pytest.raises(ValueError, match="empty answer"):
+        lm.encode_pair(tokenizer, "Task", "  ")
+
+
+def test_mask_covers_exactly_the_answer_and_eos(tokenizer: Any) -> None:
+    item = lm.encode_pair(tokenizer, "Task: x\nJSON:", '{"a":1}')
+    ids, _, mask = lm.collate([item, item], tokenizer.pad_token_id)
+    targets = ids[0, 1:][mask[0, :-1]]
+    assert tokenizer.decode(targets) == ' {"a":1}' + tokenizer.eos_token
+
+
+def test_loss_matches_full_logits_reference(
+    tiny_model: Any, tokenizer: Any, items: list[lm.Encoded]
+) -> None:
+    ids, attention, mask = lm.collate(items[:3], tokenizer.pad_token_id)
+    logits = tiny_model(input_ids=ids, attention_mask=attention).logits
+    logp = logits.log_softmax(-1)[:, :-1].gather(2, ids[:, 1:, None])[..., 0]
+    expected = -(logp * mask[:, :-1]).sum(1) / mask.sum(1)
+    torch.testing.assert_close(lm.answer_nll(tiny_model, ids, attention, mask), expected)
+
+
+def test_loss_is_invariant_to_padding(
+    tiny_model: Any, tokenizer: Any, items: list[lm.Encoded]
+) -> None:
+    short, long = min(items, key=lambda e: len(e.ids)), max(items, key=lambda e: len(e.ids))
+    pad = tokenizer.pad_token_id
+    alone = lm.answer_nll(tiny_model, *lm.collate([short], pad))
+    padded = lm.answer_nll(tiny_model, *lm.collate([short, long], pad))[:1]
+    torch.testing.assert_close(alone, padded, rtol=1e-5, atol=1e-5)
+
+
+def test_batched_gradients_match_one_sample_reference(
+    tiny_model: Any, tokenizer: Any, items: list[lm.Encoded]
+) -> None:
+    batched = attribution.batched_gradients(tiny_model, tokenizer, items[:4])
+    for row, item in zip(batched, items[:4], strict=True):
+        reference = attribution.flat_gradient(tiny_model, tokenizer, item)
+        torch.testing.assert_close(row, reference, rtol=1e-4, atol=1e-6)
+
+
+def test_alignment_predicts_loss_change_of_a_small_step(
+    tiny_model: Any, tokenizer: Any, items: list[lm.Encoded]
+) -> None:
+    """The defining property: d L_q / d lr along -g_i equals -<g_q, g_i>, over several steps."""
+    query, records = items[0], items[1:4]
+    pad = tokenizer.pad_token_id
+    parameters = list(training.adapter_parameters(tiny_model).values())
+    start = [p.detach().clone() for p in parameters]
+    grad_q = attribution.flat_gradient(tiny_model, tokenizer, query)
+
+    def query_loss_after(step: torch.Tensor) -> float:
+        with torch.no_grad():
+            offset = 0
+            for parameter, origin in zip(parameters, start, strict=True):
+                size = parameter.numel()
+                parameter.copy_(origin + step[offset : offset + size].view_as(parameter))
+                offset += size
+            loss = lm.answer_nll(tiny_model.double(), *lm.collate([query], pad))[0].item()
+            return loss
+
+    try:
+        for record in records:
+            grad_i = attribution.flat_gradient(tiny_model.float(), tokenizer, record)
+            predicted = -float(grad_q.double() @ grad_i.double())
+            for rate in (1e-2, 1e-3):
+                plus = query_loss_after(-rate * grad_i)
+                minus = query_loss_after(rate * grad_i)
+                assert (plus - minus) / (2 * rate) == pytest.approx(predicted, rel=0.02, abs=1e-5)
+            query_loss_after(torch.zeros_like(grad_i))
+    finally:
+        tiny_model.float()
+        with torch.no_grad():
+            for parameter, origin in zip(parameters, start, strict=True):
+                parameter.copy_(origin)
+
+
+def test_training_on_the_query_itself_is_helpful_not_harmful(
+    tiny_model: Any, tokenizer: Any, items: list[lm.Encoded]
+) -> None:
+    scores = attribution.score_checkpoint(tiny_model, tokenizer, items, items[:2], batch=3)
+    harm = attribution.combine([scores], [1.0])
+    assert harm[0, 0] < 0
+    assert harm[1, 1] < 0
+    np.testing.assert_allclose(scores.dots[0, 0], scores.record_norms[0] ** 2, rtol=1e-4)
+
+
+def test_combine_handles_zero_gradients() -> None:
+    scores = attribution.CheckpointScores(np.zeros((2, 1)), np.array([0.0, 1.0]), np.array([1.0]))
+    assert np.isfinite(attribution.combine([scores], [1.0], cosine=True)).all()
+    with pytest.raises(ValueError, match="one weight"):
+        attribution.combine([scores], [])
+
+
+def test_resume_reproduces_uninterrupted_training(tokenizer: Any, tmp_path: Path) -> None:
+    config = training.TrainConfig(rank=4, epochs=2, warmup_steps=2, checkpoint_fractions=(1.0,))
+    rows = SPLITS["train"][:32]
+    whole, halted = fresh_tiny(), fresh_tiny()
+    expected = training.train(whole, tokenizer, rows, config, tmp_path / "whole")
+    training.train(halted, tokenizer, rows, config, tmp_path / "halted", stop_after=3)
+    # A new model object stands in for a new process.
+    resumed = fresh_tiny()
+    actual = training.train(resumed, tokenizer, rows, config, tmp_path / "halted")
+    assert actual["losses"] == expected["losses"]
+    for a, b in zip(
+        training.adapter_parameters(whole).values(),
+        training.adapter_parameters(resumed).values(),
+        strict=True,
+    ):
+        torch.testing.assert_close(a, b, rtol=0, atol=0)
+
+
+def test_training_updates_only_the_adapter(tokenizer: Any, tmp_path: Path) -> None:
+    model = fresh_tiny()
+    frozen = {n: p.detach().clone() for n, p in model.named_parameters() if not p.requires_grad}
+    before = {n: p.detach().clone() for n, p in training.adapter_parameters(model).items()}
+    config = training.TrainConfig(rank=4, epochs=10, learning_rate=2e-2)
+    report = training.train(model, tokenizer, SPLITS["train"][:4], config, tmp_path)
+    assert report["losses"][-1] < report["losses"][0]
+    for name, parameter in model.named_parameters():
+        if name in frozen:
+            assert torch.equal(parameter, frozen[name])
+        else:
+            assert not torch.equal(parameter, before[name])
+
+
+def test_checkpoint_rejects_foreign_data_and_tampering(tokenizer: Any, tmp_path: Path) -> None:
+    config = training.TrainConfig(rank=4, epochs=1)
+    training.train(fresh_tiny(), tokenizer, SPLITS["train"][:8], config, tmp_path)
+    with pytest.raises(RuntimeError, match="different run"):
+        training.train(fresh_tiny(), tokenizer, SPLITS["train"][8:16], config, tmp_path)
+    checkpoint = training.latest_checkpoint(tmp_path)
+    assert checkpoint is not None
+    target = checkpoint / "adapter.safetensors"
+    target.write_bytes(target.read_bytes()[:-1] + b"\x7f")
+    with pytest.raises(RuntimeError, match="digest"):
+        training.load_adapter(fresh_tiny(), checkpoint)
+
+
+def test_paired_arms_share_initial_weights() -> None:
+    first, second = fresh_tiny(), fresh_tiny()
+    for a, b in zip(
+        training.adapter_parameters(first).values(),
+        training.adapter_parameters(second).values(),
+        strict=True,
+    ):
+        assert torch.equal(a, b)
+
+
+def test_bm25_ranking_matches_reference_library() -> None:
+    """BM25+ with delta 0 differs from ours only in idf, so compare single-term queries."""
+    documents = [e.prompt for e in SPLITS["train"][:80]]
+    ours = retrieval.Bm25(documents)
+    reference = BM25Plus([retrieval.tokenize(d) for d in documents], k1=1.5, b=0.75, delta=0)
+    for term in ("working", "return", "gloves", "excluded"):
+        a, b = ours.scores(term), reference.get_scores([term])
+        if a.max() > 0:
+            np.testing.assert_allclose(a / a.max(), b / b.max(), rtol=1e-9)
+
+
+def test_fusion_and_ties_are_deterministic() -> None:
+    ranking = retrieval.stable_rank(np.array([1.0, 1.0, 2.0]), ["b", "a", "c"])
+    assert ranking.tolist() == [2, 1, 0]
+    fused = retrieval.reciprocal_rank_fusion([ranking, ranking], c=60)
+    assert fused[2] == pytest.approx(2 / 61)
+    zero = retrieval.normalize(np.zeros((1, 3), dtype=np.float32))
+    assert not np.isnan(zero).any()
+
+
+def test_devanagari_words_stay_whole() -> None:
+    assert retrieval.tokenize("नहीं करना है।") == ["नहीं", "करना", "है"]
+
+
+def test_dataset_isolation_and_private_faults() -> None:
+    build.check_isolation(SPLITS)
+    train = {e.example_id: e for e in SPLITS["train"]}
+    assert set(PLANTED) <= train.keys()
+    for example in FAULTY:
+        assert (example.answer != train[example.example_id].answer) == (
+            example.example_id in PLANTED
+        )
+        visible = json.dumps([example.example_id, example.prompt])
+        assert not any(fault.name in visible for fault in build.FAULTS)
+    leaking = {"a": SPLITS["train"][:1], "b": SPLITS["train"][:1]}
+    with pytest.raises(ValueError, match="shared by"):
+        build.check_isolation(leaking)
+
+
+@pytest.mark.model
+def test_real_model_overfits_four_records(tokenizer: Any, tmp_path: Path) -> None:
+    config = training.TrainConfig(epochs=40, warmup_steps=2, learning_rate=3e-3)
+    model = training.attach_adapter(lm.load_base(lm.base_model_dir()), config)
+    rows = SPLITS["train"][:4]
+    report = training.train(model, tokenizer, rows, config, tmp_path)
+    assert report["losses"][-1] < 0.05
+    assert lm.generate(model, tokenizer, [e.prompt for e in rows]) == [e.answer for e in rows]
