@@ -263,10 +263,10 @@ class Investigator:
         order = retrieval.stable_rank(harm, [ids[i] for i in pool])
         position = {name: np.argsort(rank) for name, rank in
                     (("lexical", lexical), ("dense", dense), ("fusion", fusion))}  # fmt: skip
-        top = order[: row["config"]["top_k"]]
 
         def commit(tx: Tx) -> None:
-            for rank, local in enumerate(top, 1):
+            # All scores are kept: an update holds the least suspected records.
+            for rank, local in enumerate(order, 1):
                 i = pool[local]
                 parts = [
                     -w * s.dots[local, 0] for w, s in zip(weights, per_checkpoint, strict=True)
@@ -306,9 +306,7 @@ class Investigator:
         }
         anchors: list[Example] = []
         if origin:
-            # Learn what the review changed. Hold the rest, except records under suspicion.
-            held = examples.keys() - set(origin["suspected"])
-            anchors = [e for i, e in examples.items() if i in held and learned.get(i) == records[i]]
+            anchors = [examples[i] for i in origin["held"]]
             examples = {i: e for i, e in examples.items() if learned.get(i) != records[i]}
         config = training.TrainConfig.from_json(settings)
         start = self._artifacts / parent.adapter_path if origin and parent.adapter_path else None
@@ -448,19 +446,29 @@ def _continuation(tx: Tx, tenant: str, revision: str) -> dict[str, Any]:
         raise Conflict("LINEAGE_UNKNOWN")
     before = patches.members(tx, tenant, deployed["dataset_revision"])
     after = patches.members(tx, tenant, revision)
-    if all(before.get(i) == row for i, row in after.items()):
+    unchanged = [i for i, row in after.items() if before.get(i) == row]
+    if len(unchanged) == len(after):
         raise Conflict("NOTHING_TO_LEARN", "the patch only excludes records; retrain instead")
-    suspected = tx.execute(
-        "SELECT DISTINCT c.example_id FROM attribution_candidates c "
-        "JOIN attributions a USING (tenant_id, attribution_id) "
-        "WHERE c.tenant_id = %s AND a.dataset_revision = %s AND c.suspected_harm > 0 ORDER BY 1",
-        (tenant, deployed["dataset_revision"]),
+    # Older rankings stored only the records they showed, which are the suspects.
+    scored = tx.execute(
+        "SELECT c.example_id FROM attribution_candidates c "
+        "JOIN attributions a USING (tenant_id, attribution_id) JOIN jobs j USING (tenant_id, job_id) "
+        "WHERE c.tenant_id = %(tenant)s AND a.dataset_revision = %(revision)s "
+        "AND c.example_id = ANY(%(unchanged)s) AND (j.result->>'pool')::int = "
+        "(SELECT count(*) FROM attribution_candidates n WHERE n.tenant_id = c.tenant_id "
+        "AND n.attribution_id = c.attribution_id) "
+        "GROUP BY c.example_id ORDER BY max(c.suspected_harm), c.example_id",
+        {"tenant": tenant, "revision": deployed["dataset_revision"], "unchanged": unchanged},
     ).fetchall()
+    # The less suspected half: holding the rest would protect labels nobody has corrected yet.
+    held = [r["example_id"] for r in scored[: len(scored) // 2]]
+    if not held:
+        raise Conflict("RANKING_REQUIRED", "rank the training records first, or retrain instead")
     return asdict(CONTINUE) | {
         "continue_from": {
             "bundle": deployed["digest"], "dataset_revision": deployed["dataset_revision"],
             "checkpoints": deployed["checkpoints"],
-            "suspected": [r["example_id"] for r in suspected],
+            "held": held,
         }
     }  # fmt: skip
 

@@ -455,8 +455,9 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
             "AND m.example_id = c.example_id "
             "JOIN examples e ON e.tenant_id = m.tenant_id AND e.example_id = m.example_id "
             "AND e.example_revision = m.example_revision "
-            "WHERE c.tenant_id = %s AND c.attribution_id = %s ORDER BY c.harm_rank",
-            (row["dataset_revision"], who.tenant_id, attribution_id),
+            "WHERE c.tenant_id = %s AND c.attribution_id = %s AND c.harm_rank <= %s "
+            "ORDER BY c.harm_rank",
+            (row["dataset_revision"], who.tenant_id, attribution_id, row["config"]["top_k"]),
         ).fetchall()
         for item in candidates:
             item["record_sha256"] = patches.record_sha256(item["prompt"], item["answer"])

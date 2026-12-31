@@ -112,7 +112,7 @@ def test_learned_error_is_ranked_corrected_and_retrained(
             (tenant, names["dia"], names["inc"], names["job"], bundle.digest,
              Jsonb({"verdict": "LEARNED", "learned_prompt": rows[0][2]})),
         )  # fmt: skip
-        planned = investigation.plan_attribution(tx, author, names["dia"], 500, 24)
+        planned = investigation.plan_attribution(tx, author, names["dia"], 500, 5)
 
     engine = investigation.Investigator(db, db, runtime, tmp_path, POLICY)  # type: ignore[arg-type]
     worker = Worker("learner", db, engine, POLICY)
@@ -187,14 +187,16 @@ def test_learned_error_is_ranked_corrected_and_retrained(
     assert candidate["parent_digest"] == bundle.digest
     assert lineage == {"checkpoints": marks}
     state = training.verify_checkpoint(tmp_path / continued.adapter_path)
-    suspected = {r["example_id"] for r in ranked if r["suspected_harm"] > 0}
     changed = {i.example_id for i in items}
     corrected = {i.example_id: i.new_answer for i in items}
     # ``members`` returns records in identifier order, and so do these rows.
     learned = [
         Example(i, t, "", "", "en", "", p, corrected[i]) for i, t, p, _ in rows if i in changed
     ]
-    held = [e for e in examples if e.example_id not in changed | suspected]
+    calm = sorted((r["suspected_harm"], r["example_id"]) for r in ranked
+                  if r["example_id"] not in changed)  # fmt: skip
+    by_id = {e.example_id: e for e in examples}
+    held = [by_id[i] for _, i in calm[: len(calm) // 2]]
     assert held
     assert state["start_sha256"] == adapter
     assert state["dataset_sha256"] == training.dataset_digest(learned)
