@@ -43,7 +43,8 @@ def bound(values: Any, rows: list[Example]) -> dict[str, Any]:
     }  # fmt: skip
 
 
-def analyse(home: Path) -> dict[str, Any]:
+def analyse(home: Path) -> tuple[dict[str, Any], dict[str, Any]]:
+    """The endpoints, and one character per case and seed from which they can be recomputed."""
     plan, data_seed, _ = load_plan(PLAN)
     policy = yaml.safe_load(Path("configs/release.yaml").read_text())
     gate = gates.GatePolicy(version=policy["version"], **policy["gate"])
@@ -115,6 +116,19 @@ def analyse(home: Path) -> dict[str, Any]:
         "not_worse": not_worse["ci95"][0] > -MARGIN,
         "safer": safer["ci95"][1] < 0,
     }
+    outcomes = {
+        "cases": {
+            split: [{"noun": noun(r), "group": r.group, "cohort": r.cohort} for r in found]
+            for split, found in rows.items()
+        },
+        "right": {
+            arm: {
+                split: ["".join("1" if x else "0" for x in seed) for seed in right[arm, split]]
+                for split in rows
+            }
+            for arm in arms
+        },
+    }
     return {
         "plan": str(PLAN), "data_seed": data_seed, "seeds": list(plan.seeds),
         "policy_version": gate.version,
@@ -140,7 +154,7 @@ def analyse(home: Path) -> dict[str, Any]:
             for arm in repairs
         },
         "review_choice": gain("repair-anchored", "repair-anchored-random"),
-    }  # fmt: skip
+    }, outcomes  # fmt: skip
 
 
 def main() -> None:
@@ -148,8 +162,9 @@ def main() -> None:
     parser.add_argument("--home", type=Path, required=True)
     parser.add_argument("--out", type=Path, default=Path("evidence/confirmation.json"))
     args = parser.parse_args()
-    result = analyse(args.home)
+    result, outcomes = analyse(args.home)
     write_json(args.out, result)
+    write_json(args.out.with_name("confirmation-cases.json"), outcomes)
     print(json.dumps({k: result[k] for k in ("confirmed", "checks", "endpoints")}, indent=1))
 
 

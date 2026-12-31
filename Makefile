@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) site phase verify soak e2e image app security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) confirm site phase verify soak e2e image app security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -79,6 +79,12 @@ experiment: ## Run or resume the planned repair experiment
 report: ## Analyse finished seeds and refresh the public evidence
 	$(RUN) antibody report
 	cp evidence/experiment.json web/public/evidence.json
+
+confirm: ## Run or resume the confirmation of the anchored repair, then judge it
+	ANTIBODY_HOME=.antibody/confirmation $(RUN) antibody data --plan configs/confirmation.yaml
+	ANTIBODY_HOME=.antibody/confirmation $(RUN) antibody experiment --plan configs/confirmation.yaml
+	PYTHONPATH=. $(RUN) python scripts/confirmation.py --home .antibody/confirmation
+	cp evidence/confirmation.json web/src/confirmation.json
 
 site: ## Build the public site into web/dist-public (nothing is uploaded)
 	cd web && npm run build:public

@@ -66,6 +66,61 @@
   "evidence_commit": "7aec990"
  },
  {
+  "check": "Updated adapter: gain over every hidden case, lower 95% bound",
+  "requirements": [
+   "S08.T04",
+   "S08.T05"
+  ],
+  "verdict": "PASS",
+  "observed": 0.0349,
+  "threshold": "above 0",
+  "threshold_source": "plan",
+  "evidence": "evidence/confirmation.json",
+  "command": "make confirm",
+  "evidence_commit": "uncommitted"
+ },
+ {
+  "check": "Updated adapter against retraining: gain, lower 95% bound",
+  "requirements": [
+   "S08.T04",
+   "S08.T05"
+  ],
+  "verdict": "PASS",
+  "observed": -0.0092,
+  "threshold": "above -0.03",
+  "threshold_source": "plan",
+  "evidence": "evidence/confirmation.json",
+  "command": "make confirm",
+  "evidence_commit": "uncommitted"
+ },
+ {
+  "check": "Updated adapter against retraining: broken answers, upper 95% bound",
+  "requirements": [
+   "S08.T04",
+   "S08.T05"
+  ],
+  "verdict": "PASS",
+  "observed": -0.0228,
+  "threshold": "below 0",
+  "threshold_source": "plan",
+  "evidence": "evidence/confirmation.json",
+  "command": "make confirm",
+  "evidence_commit": "uncommitted"
+ },
+ {
+  "check": "Seeds in which the updated adapter meets every case-based release condition",
+  "requirements": [
+   "S08.T05"
+  ],
+  "verdict": "FAIL",
+  "observed": 0,
+  "threshold": "all 4",
+  "threshold_source": "spec",
+  "evidence": "evidence/confirmation.json",
+  "command": "make confirm",
+  "evidence_commit": "uncommitted"
+ },
+ {
   "check": "A rejected candidate cannot be released",
   "requirements": [
    "S08.T09",

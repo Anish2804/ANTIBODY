@@ -4,10 +4,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | Status | Requirements |
 |---|---|
-| IMPLEMENTED | 77 |
-| PARTIAL | 229 |
+| IMPLEMENTED | 78 |
+| PARTIAL | 227 |
 | BLOCKED | 5 |
-| VERIFIED | 98 |
+| VERIFIED | 99 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -93,7 +93,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S03.T19 | MLflow tracking and registry with local artifact manifests: Record versions and compare runs. Explicit app manifest controls release rather than a mutable al... | IMPLEMENTED | tests/test_tracking.py |  |
 | S03.T20 | Prometheus, Grafana and OpenTelemetry: Reuse infrastructure for health, timing and intervention observability. Keep an offline profile with equivalent export... | PARTIAL | infra/prometheus/alerts.test.yml<br>docs/decisions/README.md | No Grafana or OpenTelemetry (decision 15) |
 | S03.T21 | React, Vite, TypeScript, CSS tokens, Web Workers: Reuse known tooling. Lightweight responsive static deployment. Add a chart library only when interactive re... | VERIFIED | web/tests/site.spec.ts<br>evidence/rendering.json |  |
-| S03.T22 | Docker Compose, GitHub Actions, Make, pytest, Hypothesis, Playwright, axe: Local reproducibility, automation and browser coverage. Keep local equivalents for... | PARTIAL | tests/test_domain.py | CI is defined but has never run |
+| S03.T22 | Docker Compose, GitHub Actions, Make, pytest, Hypothesis, Playwright, axe: Local reproducibility, automation and browser coverage. Keep local equivalents for... | IMPLEMENTED | tests/test_domain.py<br>.github/workflows/ci.yml |  |
 | S03.P05 | Keep domain code independent of web and ML frameworks. Use immutable value objects, typed service ports, transactional outbox, command handlers, versioned st... | PARTIAL | tests/test_domain.py;tests/test_api.py | TypeScript types are written by hand, not generated |
 
 ## S04 Domain behavior, diagnosis and failure modes
@@ -201,8 +201,8 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S06.P07 | Only approved changes can alter a candidate dataset. Support ADD, EXCLUDE and REPLACE with old and new values, immutable source ID, evidence, reason, provena... | PARTIAL | tests/test_api.py;tests/test_learning.py | Overlap between new examples and hidden cases is not checked at proposal time |
 | S06.P08 | For a frozen matrix W of shape d_out × d_in, LoRA learns A of shape r × d_in and B of shape d_out × r. For conventional LoRA the effective update is (alpha/r... | VERIFIED | tests/test_ml.py |  |
 | S06.L21 | Choose a licensed small causal LM with reproducible trainable weights. Original target range roughly 0.5–1.5B parameters is hardware-dependent. First demonst... | PARTIAL | tests/test_runtime.py<br>docs/limitations.md | Only a 135M model was trained; 0.5B and larger need more memory |
-| S06.L22 | Use pinned tokenizer and template, explicit EOS, attention masks, padding and causal shifts. Train on answer tokens. Count truncated answers, dropped prompts... | PARTIAL | tests/test_ml.py | Overlong and empty records are refused; counts are not reported |
-| S06.L23 | Build original faulty adapter, clean reference, unchanged-data retrain, corrected-data retrain and equal-budget alternatives from the same base with paired i... | PARTIAL | tests/test_ml.py<br>evidence/experiment.json | An unchanged retrain reproduces the faulty adapter exactly, so none was run |
+| S06.L22 | Use pinned tokenizer and template, explicit EOS, attention masks, padding and causal shifts. Train on answer tokens. Count truncated answers, dropped prompts... | PARTIAL | tests/test_ml.py | Overlong and empty records are refused and unaffected records are held, but counts are not reported |
+| S06.L23 | Build original faulty adapter, clean reference, unchanged-data retrain, corrected-data retrain and equal-budget alternatives from the same base with paired i... | PARTIAL | tests/test_ml.py<br>evidence/experiment.json;evidence/confirmation.json | An unchanged retrain reproduces the faulty adapter exactly, so none was run |
 | S06.L24 | Proposed pilot grid: ranks 4, 8 and 16, alpha ratio 1 or 2, dropout 0–0.1, compatible AdamW learning rates around 5e-5 to 3e-4. Tune only inside development ... | PARTIAL | tests/test_ml.py<br>docs/decisions/README.md | Rank and dropout were not searched; only target modules were compared |
 | S06.L25 | Estimate base weight bytes, gradients, optimizer state, activation memory, tokenizer copies, checkpoint storage and inference cache. Use CPU FP32 reference w... | PARTIAL | evidence/startup.json | Memory was measured, not estimated beforehand |
 | S06.L26 | Save atomic checkpoints with base and adapter digests, optimizer, scheduler, scaler, RNG for each device, sampler position, completed optimizer steps, datase... | PARTIAL | tests/test_ml.py<br>evidence/e2e.json | Resume after a kill is verified on the same machine, not from a clean environment |
@@ -242,7 +242,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.T02 | Triage: Improve macro-F1 over rule-only diagnosis on hidden families, with zero training launches from unverified or explicitly non-training reports.: Compar... | PARTIAL | tests/test_assistant.py | The rules are the only diagnosis method, so there is nothing to compare |
 | S08.T03 | Attribution: Beat strongest lexical, dense or fusion baseline at equal review budget on a sealed evaluation before claiming superiority. Pilot goal halve mis... | PARTIAL | evidence/experiment.json | Beats every baseline on average but not in every seed; no exhaustive reference at the shortlist stage |
 | S08.T04 | Repair: Require the target regression case to pass, every mandatory safety case to pass, and positive independent benefit beyond a frozen practical threshold... | PARTIAL | evidence/experiment.json;evidence/e2e.json | The benefit target is met, but the gate rejected the repaired model |
-| S08.T05 | Retention: No failures in mandatory protected cases. Proposed lab budget for broad noncritical tasks is a one-sided 95% upper bound on regression of 1%, stre... | PARTIAL | evidence/experiment.json | Missed: 16 of 1,200 previously right answers broke |
+| S08.T05 | Retention: No failures in mandatory protected cases. Proposed lab budget for broad noncritical tasks is a one-sided 95% upper bound on regression of 1%, stre... | PARTIAL | evidence/experiment.json;evidence/confirmation.json | Missed: retraining broke 16 of 1,200 right answers; on new data the updated adapter broke 71 of 3,378 |
 | S08.T06 | Safety and uncertainty: Critical gate failure rejects. Missing or underpowered evidence holds. Set a maximum false-repair and reviewer workload budget on the... | PARTIAL | tests/test_domain.py;tests/test_api.py | No budget for false repairs or reviewer workload was set |
 | S08.T07 | Interactive latency: Pilot local p95 under 200 ms for metadata reads and job admission excluding generation. Start with 50 ms DB, 50 ms authorization and val... | PARTIAL | evidence/load.json;evidence/soak.json | Metadata reads meet the target; job admission was not measured |
 | S08.T08 | Gradient scoring: Record peak memory, checked examples per second, time per checkpoint and end-to-end time to top-k. Target a material reduction from exact s... | PARTIAL | tests/test_ml.py<br>evidence/attribution-profile.json;evidence/attribution-service.json | Peak memory and projected gradients were not measured |
@@ -305,9 +305,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 |---|---|---|---|---|
 | S11.L01 | Dev uses local loopback, synthetic fixtures and fast reload. Test uses disposable DB namespaces and deterministic clock. Staging uses production build, migra... | PARTIAL | docs/operations.md | No separate staging environment |
 | S11.L02 | Provide multi-stage reproducible containers with pinned bases, minimal runtime packages, explicit non-root user, read-only roots where possible, writable dat... | PARTIAL | infra/compose.yaml;infra/Dockerfile | Base images are pinned by tag, not digest |
-| S11.L03 | CI for pull requests performs formatting, Ruff, strict typing, TypeScript checks, dependency review, secret scan, unit and property tests, disposable databas... | PARTIAL | .github/workflows/ci.yml | CI is defined and starts by hand, but has never run |
+| S11.L03 | CI for pull requests performs formatting, Ruff, strict typing, TypeScript checks, dependency review, secret scan, unit and property tests, disposable databas... | PARTIAL | .github/workflows/ci.yml | CI passes but starts by hand; it runs no dependency review, real-model smoke or evidence lint |
 | S11.L04 | Release pipeline rebuilds from clean checkout, verifies dependencies and data/model permissions, runs full gates, creates manifest, checksum inventory, SBOM ... | PARTIAL | scripts/phase.py | No release pipeline; checks run by hand |
-| S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | BLOCKED |  | Needs the owner to choose a free host |
+| S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | BLOCKED |  | Built; publishing waits for the owner's approval |
 | S11.L06 | If hosting a real inference API is feasible within confirmed free limits, place it behind authenticated quotas with no public administrative mutations. No pr... | BLOCKED |  | Depends on a free host; none has been chosen |
 | S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | PARTIAL | tests/test_api.py<br>docs/decisions/README.md | Stage times and one identifier per request and job are recorded; no dashboards (decision 15) |
 | S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | PARTIAL | evidence/restore-drill.json | Database restore is verified; artifacts are not part of the drill |
@@ -341,7 +341,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S13.P02 | Inheritance for every subphase below. A row inherits sections 01–12 and the applicable specialist contract. Its dependency is the preceding row unless explic... | PARTIAL | scripts/phase.py | Records are kept outside git and hold no diff |
 | PH00a | Native survey and confirmed checkout — make doctor after manual preflight. Target, memory, storage and permissions checked | VERIFIED | scripts/phase.py;docs/requirements.csv |  |
 | PH00b | Source inventory, RTM, setup and license manifest — make inventory. No silent assumptions | VERIFIED | scripts/phase.py;docs/requirements.csv |  |
-| PH01a | Locked backend, UI, containers and CI — make bootstrap. Fresh install and lint pass | PARTIAL | scripts/phase.py | CI is defined but has never run |
+| PH01a | Locked backend, UI, containers and CI — make bootstrap. Fresh install and lint pass | VERIFIED | scripts/phase.py;.github/workflows/ci.yml |  |
 | PH01b | Typed domain, review permissions and lifecycle — make test-domain. Critical transitions fully exercised | VERIFIED | tests/test_domain.py |  |
 | PH02a | PostgreSQL schema, artifact storage and migrations — make test-db. Tenant, constraints and restore verified | VERIFIED | tests/test_store.py<br>evidence/restore-drill.json |  |
 | PH02b | Worker lease, outbox, observability and command deduplication — make test-jobs. No double publication | VERIFIED | tests/test_store.py;tests/test_api.py |  |
@@ -387,7 +387,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U10 | Hardware and setup reuse with inspected capabilities — Sanitized environment report | VERIFIED | docs/environment.md |  |
 | U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | PARTIAL | tests/test_api.py<br>docs/security.md | Images are not scanned; no combined drill |
 | U12 | All applicable tests, independent validation and release gates — Suite manifest and failure reports | PARTIAL | tests/test_api.py;tests/test_ml.py | Some proposed suites are missing; see S12 |
-| U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | PARTIAL | evidence/restore-drill.json | No CI run, staging or dashboards |
+| U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | PARTIAL | evidence/restore-drill.json | No staging or dashboards |
 | U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | VERIFIED | scripts/phase.py;docs/traceability.md |  |
 | U15 | Complete professional docs and artifact provenance — Documentation inventory and clean reproduction | PARTIAL | evidence/index.json | No extension tutorial |
 | U16 | Multi-level demos, recruiter impact and evidence-based resumes — Timed walkthroughs and claim ledger | PARTIAL | docs/claims.csv | Timed walkthroughs need a person; no public demo |
@@ -460,7 +460,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S16.L02 | HLD, LLD, component, request sequence, data flow, deployment, trust, ERD and lifecycle diagrams. Document REST and SSE contracts, errors, examples, event ord... | PARTIAL | docs/architecture.md | No generated schema document and no extension tutorial |
 | S16.L03 | Dataset cards, split diagnostics, label provenance, anonymization, data quality, math derivations, model cards, experiment reports, calibration, model compar... | PARTIAL | docs/dataset-card.md;docs/model-card.md | Probability calibration does not apply; hard failures are listed in the README |
 | S16.L04 | Benchmark methods, environment manifests, raw observations, profiling reports, before/after case studies, reliability tests, capacity model, SLOs, threat mod... | PARTIAL | docs/operations.md;docs/security.md;docs/environment.md | No capacity model beyond one laptop |
-| S16.L05 | ADRs, dependencies and license notices, maintainer-approved source licensing, changelog, limitations, reproduction guide, future extensions, public artifact ... | PARTIAL | docs/decisions/README.md;docs/dependencies.md;CHANGELOG.md | The owner has not chosen a licence |
+| S16.L05 | ADRs, dependencies and license notices, maintainer-approved source licensing, changelog, limitations, reproduction guide, future extensions, public artifact ... | PARTIAL | docs/decisions/README.md;docs/dependencies.md;CHANGELOG.md | No technical case studies or audit of the published artifact |
 | S16.T01 | 30 seconds: One incorrect answer, the observed cause, reviewed fix and verified release result. Lead with what the visitor can check. | PARTIAL | docs/claims.csv | Written; not rehearsed with a person |
 | S16.T02 | 1 minute: Show feedback, trusted truth, intervention evidence and why a prompt fix or retraining was selected. | PARTIAL | docs/claims.csv | Written; not rehearsed with a person |
 | S16.T03 | 3 minutes: Compare keyword, dense and gradient ranking. Explain where a high-ranked record was misleading. | PARTIAL | docs/claims.csv | Written; not rehearsed with a person |
@@ -478,7 +478,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S16.L10 | What is the difference between finding an injected record and fixing a learned failure? Compare retrieval evidence, controlled intervention and independent h... | PARTIAL | docs/decisions/README.md | Answered in private study notes; not practised with a person |
 | S16.L11 | How can a 100% ticket fix still fail? Reproduce retained regressions, evidence leakage, safety failure or insufficient sample support. | PARTIAL | docs/decisions/README.md | Answered in private study notes; not practised with a person |
 | S16.L12 | What changes if the original training records are unavailable? Diagnose observable components. Do not claim pretraining attribution. | PARTIAL | docs/decisions/README.md | Answered in private study notes; not practised with a person |
-| S16.L13 | Why train a clean adapter instead of continuing the faulty one? State contamination history, cost and evaluation design. Compare actual trials. | PARTIAL | docs/decisions/README.md | Answered in private study notes; not practised with a person |
+| S16.L13 | Why train a clean adapter instead of continuing the faulty one? State contamination history, cost and evaluation design. Compare actual trials. | PARTIAL | docs/decisions/README.md;evidence/confirmation.json | Answered in private study notes; not practised with a person |
 | S16.L14 | How do you verify rollback? Check routed requests and pinned manifest, not only the registry alias. Explain stale caches and in-flight sessions. | PARTIAL | docs/decisions/README.md | Answered in private study notes; not practised with a person |
 | S16.L15 | What if a new adapter improves quality but doubles latency? Compare budgets, uncertainty, throughput and operational constraints against release gates. | PARTIAL | docs/decisions/README.md | Answered in private study notes; not practised with a person |
 | S16.L16 | How do you fit the project on a constrained CPU laptop? Show measurements for single-model scheduling, gradient streaming, checkpoint size and thread budgets. | PARTIAL | docs/decisions/README.md | Answered in private study notes; not practised with a person |
@@ -495,7 +495,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S17.T02 | Data and AI: Data quality, split independence, label provenance, model performance, numerical correctness, model reproducibility, calibration, limitations an... | PARTIAL | evidence/experiment.json | No human label review |
 | S17.T03 | Performance: Benchmark design and reproduction, profiling, optimization, training and inference resources, scaling limits, responsiveness and sustained-load ... | PARTIAL | evidence/load.json | No multi-hour run |
 | S17.T04 | Trust: Security control test results, dependencies, licenses, model supply chain, privacy, incident response and unresolved findings | PARTIAL | docs/security.md | Images are not scanned |
-| S17.T05 | Operations: Reliability, fault tolerance, concurrency, failure recovery, backup, infrastructure configuration, deployment validation, monitoring, rollback an... | PARTIAL | evidence/restore-drill.json | No staging or CI run |
+| S17.T05 | Operations: Reliability, fault tolerance, concurrency, failure recovery, backup, infrastructure configuration, deployment validation, monitoring, rollback an... | PARTIAL | evidence/restore-drill.json | No staging |
 | S17.T06 | Product: Testing completeness, frontend, UI/UX, accessibility, cross-browser verification, live demo, public data review and user comprehension | PARTIAL | web/tests/site.spec.ts | No public demo |
 | S17.T07 | Delivery: Documentation, zero-cost compliance, job-role alignment, resume evidence, release identity, known gaps and production-readiness assessment | PARTIAL | docs/claims.csv | No licence and no job descriptions |
 | S17.P02 | The final report must enumerate implemented and incomplete requirements, architecture and technologies, all measured ML and systems results, benchmark compar... | PARTIAL | docs/final-engineering-report.md | The report links to the full results; it has no utilization or definition-of-done section |

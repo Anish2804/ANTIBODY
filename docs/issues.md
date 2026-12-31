@@ -30,3 +30,7 @@
 | 26 | Fixed | 48 requirements were marked verified although their evidence did not cover every part | Marked partial with the reason; `rtm.py check` refuses a verified row whose target was missed |
 | 27 | Fixed | The first CI run found the Release page 11 px too wide at 320 px; local fonts are narrower and hid it | The table scrolls; the test now also applies WCAG 1.4.12 text spacing |
 | 28 | Fixed | The release policy said benefit is measured on affected cases, but the service uses every hidden case, which is stricter | Comment corrected; the stricter rule stays |
+| 29 | Fixed | The site's release gate judged affected cases only, unlike the service | It now uses every hidden case |
+| 30 | Open | The gentler repair still breaks more right answers than the release policy allows, mostly in one seed | See the engineering report |
+| 31 | Fixed | Updating the deployed adapter in the service held every record outside the 50 shown, wrong labels included, and learned almost nothing | All scores are kept and only the less suspected half is held, as in the experiment; [failed run](../evidence/e2e-continue-before-fix.json) |
+| 32 | Open | With one incident and about 50 corrections, neither repair fixes the reported answer | Pool incidents before training, as the experiment does; needs its own planned test |

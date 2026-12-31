@@ -1,14 +1,14 @@
 # Engineering report
 
-**Verdict: incomplete.** The software works end to end on one machine. A public address, a licence, checks
+**Verdict: incomplete.** The software works end to end on one machine. A public address, checks
 by other people and several proposed extras are missing. [Traceability](traceability.md) lists every open
 requirement with its reason. "Implemented" there means built and tested, but not confirmed clause by clause.
 
 | Question | Verdict |
 |---|---|
-| Is the software ready? | Works locally, natively and in containers. CI has never run. |
-| Does the method work? | Partly. The accuracy target was met; the safety target was not. |
-| Can the public use it? | No. The static site is built, and its host is the owner's choice. |
+| Is the software ready? | Works locally, natively and in containers. CI passes. |
+| Does the method work? | Partly. The accuracy target was met. A gentler repair cut the damage by two thirds, but no learned repair meets the release limits. |
+| Can the public use it? | No. The static site is built but not published. |
 | Has it served real users? | No. All traffic was simulated. |
 
 ## What was built
@@ -32,7 +32,18 @@ React and TypeScript form the interface. No part needs a paid service.
   this damage comes from retraining, not from the corrections.
 - **The gain is not stable.** Gradient review beat random review in three of four training seeds.
 
-The repair is strongest for business-day questions (4% to 43%) and fails for negated Hinglish requests
+**The confirmation run.** The damage pointed at retraining, so a second method updates the deployed adapter
+on the reviewed records and penalises changes elsewhere. It was picked among ten variants on the first
+dataset, then tested once on new data under a [plan](../configs/confirmation.yaml) committed beforehand. All
+three conditions held: it gained 6.4 points over all unseen cases (3.5 to 8.9), it was not worse than
+retraining, and it broke 71 right answers instead of 204 of 3,378. The gate refused it in all four
+seeds, as the plan expected. Intervals resample base nouns, not training seeds, and one seed caused 54 of
+the 71 breaks. In the service, the method works from the ranking of a single incident and learns only the
+records whose labels changed: 49 in the recorded case, against 120 reviews from 24 incidents in the experiment.
+That was not enough. [The update](../evidence/e2e-continue.json) raised business-day accuracy by 12.5 points where
+[retraining](../evidence/e2e.json) on 50 corrections raised it by 40. Neither fixed the reported answer, and the gate refused both.
+
+The first repair is strongest for business-day questions (4% to 43%) and fails for negated Hinglish requests
 (13% to 9%).
 
 ## Defects worth knowing
@@ -57,10 +68,10 @@ all, and an isolated evaluator can refuse the repair that follows.
 
 | Open | Who or what is needed |
 |---|---|
-| Public site, licence | The owner's decision |
+| Public site | The owner's approval |
 | Review of Hindi and Hinglish labels, screen reader session, timed walkthroughs | People |
-| A repair that passes the gate | An experiment that limits collateral damage, for example by adding unaffected records to the loss or continuing from the current adapter, with fresh hidden cases |
-| CI run, staging, image scan, multi-hour load, larger model | Time, hosted minutes or more memory |
+| A repair that passes the gate | A larger gain without more damage. Even fully correct labels met the 10-point bound in only one of four seeds, so a larger model is the likely next step |
+| Staging, image scan, multi-hour load, larger model | Time, hosted minutes or more memory |
 
 ## Reproduce
 
@@ -68,5 +79,6 @@ all, and an isolated evaluator can refuse the repair that follows.
 make bootstrap up migrate
 make verify                 # every automatic check, two at a time
 make data experiment report # hours; resumes
+make confirm                # about two hours; resumes
 make seed serve             # then `make e2e` in another terminal, without a worker
 ```

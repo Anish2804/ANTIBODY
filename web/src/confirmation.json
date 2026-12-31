@@ -1,0 +1,467 @@
+{
+ "plan": "configs/confirmation.yaml",
+ "data_seed": 20270101,
+ "seeds": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "policy_version": "2026-12-31.2",
+ "confirmed": true,
+ "checks": {
+  "helps": true,
+  "not_worse": true,
+  "safer": true
+ },
+ "endpoints": {
+  "helps": {
+   "mean": 0.06412337662337662,
+   "ci95": [
+    0.034873188405797104,
+    0.08933823529411765
+   ],
+   "by_seed": [
+    0.10551948051948051,
+    0.06655844155844155,
+    0.05194805194805195,
+    0.032467532467532464
+   ],
+   "cases": 616,
+   "nouns": 21
+  },
+  "not_worse": {
+   "mean": 0.008116883116883116,
+   "ci95": [
+    -0.009166666666666667,
+    0.02556818181818182
+   ],
+   "by_seed": [
+    0.032467532467532464,
+    0.011363636363636364,
+    -0.011363636363636364,
+    0.0
+   ],
+   "cases": 616,
+   "nouns": 21
+  },
+  "safer": {
+   "mean": -0.028862847222222224,
+   "ci95": [
+    -0.034505208333333336,
+    -0.022786458333333332
+   ],
+   "by_seed": [
+    -0.05381944444444445,
+    -0.004340277777777778,
+    -0.025173611111111112,
+    -0.03211805555555555
+   ],
+   "cases": 1152,
+   "nouns": 16
+  }
+ },
+ "arms": {
+  "faulty": {
+   "lockbox_accuracy": [
+    0.49512987012987014,
+    0.5178571428571429,
+    0.5275974025974026,
+    0.5275974025974026
+   ],
+   "retention_accuracy": [
+    0.7569444444444444,
+    0.6944444444444444,
+    0.7361111111111112,
+    0.7447916666666666
+   ]
+  },
+  "repair-gradient": {
+   "lockbox_accuracy": [
+    0.5681818181818182,
+    0.573051948051948,
+    0.5909090909090909,
+    0.560064935064935
+   ],
+   "retention_accuracy": [
+    0.7005208333333334,
+    0.7309027777777778,
+    0.7760416666666666,
+    0.7204861111111112
+   ]
+  },
+  "repair-anchored": {
+   "lockbox_accuracy": [
+    0.6006493506493507,
+    0.5844155844155844,
+    0.5795454545454546,
+    0.560064935064935
+   ],
+   "retention_accuracy": [
+    0.7413194444444444,
+    0.7473958333333334,
+    0.7517361111111112,
+    0.7760416666666666
+   ]
+  },
+  "repair-anchored-random": {
+   "lockbox_accuracy": [
+    0.560064935064935,
+    0.5633116883116883,
+    0.5925324675324676,
+    0.547077922077922
+   ],
+   "retention_accuracy": [
+    0.7647569444444444,
+    0.7361111111111112,
+    0.7552083333333334,
+    0.7569444444444444
+   ]
+  }
+ },
+ "repairs": {
+  "repair-gradient": {
+   "gain": {
+    "mean": 0.056006493506493504,
+    "ci95": [
+     0.031678082191780824,
+     0.07898450328407224
+    ],
+    "by_seed": [
+     0.07305194805194805,
+     0.05519480519480519,
+     0.0633116883116883,
+     0.032467532467532464
+    ],
+    "cases": 616,
+    "nouns": 21
+   },
+   "gain_where_faults_touch": {
+    "mean": 0.12609649122807018,
+    "ci95": [
+     0.08246038487245183,
+     0.16176604278074866
+    ],
+    "by_seed": [
+     0.25877192982456143,
+     0.10087719298245613,
+     0.04824561403508772,
+     0.09649122807017543
+    ],
+    "cases": 228,
+    "nouns": 21
+   },
+   "broken_by_seed": [
+    116,
+    14,
+    33,
+    41
+   ],
+   "right_before_by_seed": [
+    872,
+    800,
+    848,
+    858
+   ],
+   "release_by_seed": [
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "CRITICAL_FAILURE",
+      "RETENTION_REGRESSION",
+      "SUBGROUP_HARM"
+     ],
+     "benefit_lower": 0.03387096774193549,
+     "critical_failures": 8,
+     "regression_upper": 0.1534415267032898,
+     "retention_support": 872,
+     "worst_subgroup": {
+      "name": "extract/hinglish/plain",
+      "support": 138,
+      "delta": -0.36231884057971014
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "RETENTION_REGRESSION"
+     ],
+     "benefit_lower": 0.03145177980132455,
+     "critical_failures": 0,
+     "regression_upper": 0.027223158377380516,
+     "retention_support": 800,
+     "worst_subgroup": {
+      "name": "extract/hinglish/unquantified",
+      "support": 44,
+      "delta": -0.045454545454545456
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "RETENTION_REGRESSION",
+      "SUBGROUP_HARM"
+     ],
+     "benefit_lower": 0.029801324503311258,
+     "critical_failures": 0,
+     "regression_upper": 0.05169130163936683,
+     "retention_support": 848,
+     "worst_subgroup": {
+      "name": "extract/hi/unquantified",
+      "support": 50,
+      "delta": -0.26
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "RETENTION_REGRESSION",
+      "SUBGROUP_HARM"
+     ],
+     "benefit_lower": 0.012576650943396245,
+     "critical_failures": 0,
+     "regression_upper": 0.06155797225788663,
+     "retention_support": 858,
+     "worst_subgroup": {
+      "name": "extract/hinglish/unquantified",
+      "support": 44,
+      "delta": -0.06818181818181818
+     }
+    }
+   ]
+  },
+  "repair-anchored": {
+   "gain": {
+    "mean": 0.06412337662337662,
+    "ci95": [
+     0.034873188405797104,
+     0.08933823529411765
+    ],
+    "by_seed": [
+     0.10551948051948051,
+     0.06655844155844155,
+     0.05194805194805195,
+     0.032467532467532464
+    ],
+    "cases": 616,
+    "nouns": 21
+   },
+   "gain_where_faults_touch": {
+    "mean": 0.12938596491228072,
+    "ci95": [
+     0.07643312101910828,
+     0.16071428571428573
+    ],
+    "by_seed": [
+     0.24561403508771928,
+     0.12719298245614036,
+     0.08333333333333333,
+     0.06140350877192982
+    ],
+    "cases": 228,
+    "nouns": 21
+   },
+   "broken_by_seed": [
+    54,
+    9,
+    4,
+    4
+   ],
+   "right_before_by_seed": [
+    872,
+    800,
+    848,
+    858
+   ],
+   "release_by_seed": [
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "RETENTION_REGRESSION",
+      "SUBGROUP_HARM"
+     ],
+     "benefit_lower": 0.07214765100671142,
+     "critical_failures": 0,
+     "regression_upper": 0.07706555017771963,
+     "retention_support": 872,
+     "worst_subgroup": {
+      "name": "extract/hi/plain",
+      "support": 153,
+      "delta": -0.13071895424836602
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "CRITICAL_FAILURE",
+      "RETENTION_REGRESSION"
+     ],
+     "benefit_lower": 0.0377342336521065,
+     "critical_failures": 1,
+     "regression_upper": 0.019549270444987974,
+     "retention_support": 800,
+     "worst_subgroup": {
+      "name": "extract/en/plain",
+      "support": 134,
+      "delta": -0.029850746268656716
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "RETENTION_REGRESSION"
+     ],
+     "benefit_lower": 0.03125,
+     "critical_failures": 0,
+     "regression_upper": 0.010761477119651155,
+     "retention_support": 848,
+     "worst_subgroup": {
+      "name": "extract/en/plain",
+      "support": 134,
+      "delta": -0.014925373134328358
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "RETENTION_REGRESSION"
+     ],
+     "benefit_lower": 0.017238427019367054,
+     "critical_failures": 0,
+     "regression_upper": 0.010636429055451774,
+     "retention_support": 858,
+     "worst_subgroup": {
+      "name": "extract/hinglish/unquantified",
+      "support": 44,
+      "delta": -0.045454545454545456
+     }
+    }
+   ]
+  },
+  "repair-anchored-random": {
+   "gain": {
+    "mean": 0.048701298701298704,
+    "ci95": [
+     0.025652985074626867,
+     0.06896551724137931
+    ],
+    "by_seed": [
+     0.06493506493506493,
+     0.045454545454545456,
+     0.06493506493506493,
+     0.01948051948051948
+    ],
+    "cases": 616,
+    "nouns": 21
+   },
+   "gain_where_faults_touch": {
+    "mean": 0.10416666666666667,
+    "ci95": [
+     0.06164323268377388,
+     0.1296583850931677
+    ],
+    "by_seed": [
+     0.17543859649122806,
+     0.08771929824561403,
+     0.10526315789473684,
+     0.04824561403508772
+    ],
+    "cases": 228,
+    "nouns": 21
+   },
+   "broken_by_seed": [
+    22,
+    11,
+    8,
+    5
+   ],
+   "right_before_by_seed": [
+    872,
+    800,
+    848,
+    858
+   ],
+   "release_by_seed": [
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "CRITICAL_FAILURE",
+      "RETENTION_REGRESSION",
+      "SUBGROUP_HARM"
+     ],
+     "benefit_lower": 0.03571428571428571,
+     "critical_failures": 32,
+     "regression_upper": 0.03583122647519725,
+     "retention_support": 872,
+     "worst_subgroup": {
+      "name": "extract/hinglish/negated",
+      "support": 50,
+      "delta": -0.12
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "CRITICAL_FAILURE",
+      "RETENTION_REGRESSION"
+     ],
+     "benefit_lower": 0.02515330188679249,
+     "critical_failures": 1,
+     "regression_upper": 0.022656855645533266,
+     "retention_support": 800,
+     "worst_subgroup": {
+      "name": "extract/en/plain",
+      "support": 134,
+      "delta": -0.022388059701492536
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "RETENTION_REGRESSION",
+      "SUBGROUP_HARM"
+     ],
+     "benefit_lower": 0.038587377387712986,
+     "critical_failures": 0,
+     "regression_upper": 0.016957437400845383,
+     "retention_support": 848,
+     "worst_subgroup": {
+      "name": "extract/hi/unquantified",
+      "support": 50,
+      "delta": -0.1
+     }
+    },
+    {
+     "failed_conditions": [
+      "BENEFIT_BELOW_MINIMUM",
+      "RETENTION_REGRESSION"
+     ],
+     "benefit_lower": 0.006756756756756757,
+     "critical_failures": 0,
+     "regression_upper": 0.012213622891239348,
+     "retention_support": 858,
+     "worst_subgroup": {
+      "name": "extract/hinglish/unquantified",
+      "support": 44,
+      "delta": -0.045454545454545456
+     }
+    }
+   ]
+  }
+ },
+ "review_choice": {
+  "mean": 0.015422077922077922,
+  "ci95": [
+   0.0023320895522388058,
+   0.027598918681892796
+  ],
+  "by_seed": [
+   0.040584415584415584,
+   0.021103896103896104,
+   -0.012987012987012988,
+   0.012987012987012988
+  ],
+  "cases": 616,
+  "nouns": 21
+ }
+}

@@ -8,9 +8,11 @@ Branch `feature/repair-pipeline`. The project is **incomplete**; the
 |---|---|
 | Diagnosis, ranking, retraining, evaluation, staged release, rollback | Working with the real model |
 | Repair experiment (4 seeds) | Done: accuracy target met, safety target missed |
+| Confirmation of the gentler repair (new data, 4 seeds) | Done: all three planned conditions met; the release gate still refuses it |
 | Console and evidence pages | Working in Chromium, Firefox and WebKit |
 | Containers | API and worker run and do real model work |
-| CI | Defined, never run |
-| Public site, licence | Waiting for the owner's decision |
+| CI | Passes; started by hand |
+| Licence | Apache-2.0 |
+| Public site | Built, not published; waiting for the owner's approval |
 
 To resume: `make doctor`, `make up`, `make verify`, then the open rows in `docs/requirements.csv`.
