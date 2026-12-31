@@ -60,9 +60,9 @@
   "commit": "ebcb288"
  },
  "evidence/rendering.json": {
-  "sha256": "9c69211a2351ffd58723cb1c54a03006d7cfd625d8909da3d75a23c44cedd817",
-  "bytes": 607,
-  "commit": "f8afeb0"
+  "sha256": "7bb56b5af10b820c09f23c8ddfdd3f12bd9301fa050de0c1a7a4b2062d2da80e",
+  "bytes": 601,
+  "commit": "3a562b3"
  },
  "evidence/restore-drill.json": {
   "sha256": "71dc1ad45db74ab0ea586e274226ea2abf2bc0af084279f948d59e28f5c41ac9",
@@ -70,14 +70,19 @@
   "commit": "ebcb288"
  },
  "evidence/sbom/python.cdx.json": {
-  "sha256": "47092bbc75ac1a5c825149e46aa3ff52f925a4e0f72548217e27ebfe5d615581",
-  "bytes": 223741,
+  "sha256": "d15a5ff71dae3c41e4458a853be1cd3fe14fccf9c5a31d39f033ab2ed9756675",
+  "bytes": 220142,
   "commit": "36a072d"
  },
  "evidence/sbom/web.cdx.json": {
   "sha256": "c3d8fa5b6df6cf0309e63a81920fe24c17958029a843050cf8ece46397d29679",
   "bytes": 102355,
   "commit": "36a072d"
+ },
+ "evidence/soak.json": {
+  "sha256": "6f06c7f4d0c3d2e411c1e0a56d5e95cb1416976b604bb4925938c3bc25c7e4a3",
+  "bytes": 2937,
+  "commit": "uncommitted"
  },
  "evidence/startup.json": {
   "sha256": "290e59c410fb3aa60658b6ae79a92ddbb6d94c96f3d981c3c099772dd9de8c8d",

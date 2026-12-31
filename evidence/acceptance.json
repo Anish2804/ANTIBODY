@@ -164,8 +164,8 @@
   "requirements": [
    "S08.T14"
   ],
-  "verdict": "MISSING",
-  "observed": null,
+  "verdict": "PASS",
+  "observed": 0,
   "threshold": "0",
   "threshold_source": "spec",
   "evidence": "evidence/soak.json",
@@ -177,8 +177,8 @@
   "requirements": [
    "S08.T12"
   ],
-  "verdict": "MISSING",
-  "observed": null,
+  "verdict": "PASS",
+  "observed": 0.3,
   "threshold": "under 50",
   "threshold_source": "project",
   "evidence": "evidence/soak.json",
@@ -191,25 +191,25 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 72,
+  "observed": 68,
   "threshold": "at most 1800",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "f8afeb0"
+  "evidence_commit": "3a562b3"
  },
  {
   "check": "Layout shift, worst page",
   "requirements": [
    "S08.T13"
   ],
-  "verdict": "FAIL",
-  "observed": 0.0778,
+  "verdict": "PASS",
+  "observed": 0.0079,
   "threshold": "at most 0.05",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "f8afeb0"
+  "evidence_commit": "3a562b3"
  },
  {
   "check": "First page JavaScript, gzip KiB",
@@ -222,7 +222,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "f8afeb0"
+  "evidence_commit": "3a562b3"
  },
  {
   "check": "False alarms of the traffic monitor, worst rate without a shift",

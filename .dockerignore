@@ -2,7 +2,10 @@
 .venv
 .antibody
 .env
+.local
 **/node_modules
 **/dist
-*.local.md
-ANTIBODY-Claude-Code-Master-Prompt.md
+docs
+evidence
+*.md
+!README.md

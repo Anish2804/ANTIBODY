@@ -4,11 +4,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | Status | Requirements |
 |---|---|
-| NOT_STARTED | 3 |
 | IMPLEMENTED | 77 |
-| PARTIAL | 179 |
+| PARTIAL | 181 |
 | BLOCKED | 5 |
-| VERIFIED | 145 |
+| VERIFIED | 146 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -245,19 +244,19 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.T04 | Repair: Require the target regression case to pass, every mandatory safety case to pass, and positive independent benefit beyond a frozen practical threshold... | PARTIAL | evidence/experiment.json;evidence/e2e.json | The benefit target is met, but the gate rejected the repaired model |
 | S08.T05 | Retention: No failures in mandatory protected cases. Proposed lab budget for broad noncritical tasks is a one-sided 95% upper bound on regression of 1%, stre... | PARTIAL | evidence/experiment.json | Missed: 16 of 1,200 previously right answers broke |
 | S08.T06 | Safety and uncertainty: Critical gate failure rejects. Missing or underpowered evidence holds. Set a maximum false-repair and reviewer workload budget on the... | VERIFIED | tests/test_domain.py;tests/test_api.py |  |
-| S08.T07 | Interactive latency: Pilot local p95 under 200 ms for metadata reads and job admission excluding generation. Start with 50 ms DB, 50 ms authorization and val... | VERIFIED | evidence/load.json |  |
+| S08.T07 | Interactive latency: Pilot local p95 under 200 ms for metadata reads and job admission excluding generation. Start with 50 ms DB, 50 ms authorization and val... | VERIFIED | evidence/load.json;evidence/soak.json |  |
 | S08.T08 | Gradient scoring: Record peak memory, checked examples per second, time per checkpoint and end-to-end time to top-k. Target a material reduction from exact s... | VERIFIED | tests/test_ml.py<br>evidence/attribution-profile.json;evidence/attribution-service.json |  |
 | S08.T09 | Release: All partial gate failures block. Pilot local routing restore ≤60 s from confirmed trigger when a warm stable bundle is available.: Seek ≤15 s for wa... | VERIFIED | tests/test_api.py<br>evidence/release-drive.json |  |
-| S08.T10 | Throughput and overload: Determine sustainable requests/sec at fixed latency, safety and error SLO. Target normal operating load ≤70% of measured saturation ... | VERIFIED | evidence/load.json |  |
+| S08.T10 | Throughput and overload: Determine sustainable requests/sec at fixed latency, safety and error SLO. Target normal operating load ≤70% of measured saturation ... | VERIFIED | evidence/load.json;evidence/soak.json |  |
 | S08.T11 | Training: Track preprocessing rows/sec, examples/sec, tokens/sec, steps to quality, wall time, CPU/GPU use, peak RSS/VRAM, search cost, checkpoint overhead a... | PARTIAL | evidence/experiment.json | Token rate, CPU time and checkpoint cost were not recorded |
-| S08.T12 | Startup and resource: Measure model load, process readiness, first inference, warmed latency, peak RSS/PSS, disk, CPU seconds, GPU time where applicable, cac... | NOT_STARTED |  |  |
+| S08.T12 | Startup and resource: Measure model load, process readiness, first inference, warmed latency, peak RSS/PSS, disk, CPU seconds, GPU time where applicable, cac... | VERIFIED | evidence/startup.json;evidence/soak.json |  |
 | S08.T13 | UI: Field p75 LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 where actual field data exists. Lab goals 1.8 s, 150 ms interaction proxy, 0.05 CLS.: Budget ≤200 KiB compres... | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Laboratory figures only; there are no field users |
-| S08.T14 | Service: Proposed controlled-window valid-request success ≥99.9% at declared load excluding intended policy outcomes from errors. Count valid overload reject... | NOT_STARTED |  |  |
+| S08.T14 | Service: Proposed controlled-window valid-request success ≥99.9% at declared load excluding intended policy outcomes from errors. Count valid overload reject... | PARTIAL | evidence/soak.json | No failure in 6,270 requests over five minutes; too short for a 99.9% claim |
 | S08.T15 | Recovery: Zero lost acknowledged writes on tested durable-process restart. Pilot local restore objective ≤15 min with backups no older than 24 h, chosen for ... | PARTIAL | tests/test_store.py<br>evidence/restore-drill.json | Restore is verified; recovery to a point in time is not set up |
 | S08.L07 | Manifest host type, CPU topology, affinity, frequency governor, thermal readings, power mode, background tasks, RAM/swap, cgroups, storage mount, network, br... | PARTIAL | docs/environment.md | CPU frequency and temperature were not recorded |
 | S08.L08 | Benchmark metadata, queue admission, replay, retrieval, gradient scoring, training, model loading, generation, gate evaluation, shadow overhead, stage change... | PARTIAL | tests/test_store.py<br>evidence/load.json | Approval races and long contexts were not benchmarked |
 | S08.L09 | Start with single requests, then 2, 4, 8, 16 concurrent clients and expand safely to saturation. Use both constant-arrival open-loop and closed-loop tests. R... | PARTIAL | evidence/load.json | Open-loop tests only |
-| S08.L10 | Cold means a fresh process and declared cache conditions. Never clear global caches. Measure multiple independent starts. Warm until repeated windows stabili... | NOT_STARTED |  |  |
+| S08.L10 | Cold means a fresh process and declared cache conditions. Never clear global caches. Measure multiple independent starts. Warm until repeated windows stabili... | PARTIAL | evidence/startup.json;evidence/soak.json | Five minutes of steady load; no multi-hour run |
 | S08.L11 | Use monotonic high-resolution timing, raw observations or mergeable histograms with stated resolution. Publish p50, p95, p99, p99.9 and p99.99 when adequate.... | PARTIAL | evidence/load.json | Percentiles above p99 lack samples and are left out |
 | S08.L12 | Use paired group bootstrap for model deltas and block bootstrap or independent runs for time-correlated measurements. Publish intervals, effect sizes, frozen... | PARTIAL | tests/test_domain.py<br>evidence/experiment.json | Performance runs were not repeated across independent days |
 | S08.L13 | Profile controlled workloads with cProfile, PyTorch Profiler, ONNX profiling, tracemalloc, RSS, database plans, browser performance tools and perf if authori... | PARTIAL | evidence/attribution-profile.json | CPU profiling of scoring only |
