@@ -137,7 +137,7 @@ def drive(worker: WorkerProcess) -> None:
     accounts = json.loads((HOME / "private/demo-accounts.json").read_text())
     roles = ("reporter", "adjudicator", "ml_operator", "patch_reviewer", "release_maintainer")
     reporter, adjudicator, operator, reviewer, release = (
-        Account(base, accounts, role) for role in roles
+        Account(base, accounts["tenant"], role, accounts["passwords"][role]) for role in roles
     )
     steps: list[dict[str, Any]] = []
     clock = time.monotonic()
@@ -215,4 +215,5 @@ def drive(worker: WorkerProcess) -> None:
     target.write_text(json.dumps(steps, indent=1, ensure_ascii=False) + "\n")
 
 
-main()
+if __name__ == "__main__":
+    main()

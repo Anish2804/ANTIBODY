@@ -93,7 +93,9 @@ def seed(owner: Tx, home: Path, experiment_seed: int, tenant: str = TENANT) -> d
     digest = verify_checkpoint(home / "artifacts" / final)["sha256"]["adapter.safetensors"]
     passwords = {role: secrets.token_urlsafe(18) for role in PERMISSIONS}
     for role, password in passwords.items():
-        auth.provision(owner, tenant, role, password, [role])
+        # Logins are unique across tenants.
+        login = role if tenant == TENANT else f"{role}@{tenant}"
+        auth.provision(owner, tenant, login, password, [role])
     for revision, documents in corpora().items():
         for d in documents:
             owner.execute(
