@@ -208,11 +208,11 @@
   ],
   "verdict": "PASS",
   "observed": true,
-  "threshold": "tables, grants and triggers",
+  "threshold": "tables, grants, triggers and model files",
   "threshold_source": "invariant",
   "evidence": "evidence/restore-drill.json",
   "command": "make drill",
-  "evidence_commit": "ebcb288"
+  "evidence_commit": "7105cf0"
  },
  {
   "check": "Failed requests in steady load",

@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 216 |
+| PARTIAL | 215 |
 | BLOCKED | 1 |
-| VERIFIED | 113 |
+| VERIFIED | 114 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -195,7 +195,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S06.L15 | Restore one checkpoint at a time in a controlled worker. Freeze base parameters, verify adapters require gradients and confirm model, tokenizer and parameter... | VERIFIED | tests/test_ml.py;tests/test_learning.py<br>evidence/attribution-profile.json |  |
 | S06.L16 | Compute the query gradient once per checkpoint. Stream record batches, project or accumulate dot products without materializing a full examples-by-parameters... | VERIFIED | tests/test_ml.py;tests/test_learning.py<br>evidence/attribution-profile.json |  |
 | S06.L17 | Persist checkpoint completion, finite-value checks, gradient norms, candidate coverage and elapsed time. Restrict access to gradients and do not publish them... | PARTIAL | tests/test_learning.py | Gradient norms are stored; equivalent rows are not merged for review |
-| S06.L18 | Unit-test with a tiny linear or LoRA fixture where an explicit small update increases or decreases query loss. Compare to finite differences over multiple st... | PARTIAL | tests/test_ml.py;tests/test_learning.py<br>evidence/attribution-profile.json | Missing checkpoints are not tested |
+| S06.L18 | Unit-test with a tiny linear or LoRA fixture where an explicit small update increases or decreases query loss. Compare to finite differences over multiple st... | VERIFIED | tests/test_ml.py;tests/test_learning.py<br>evidence/attribution-profile.json |  |
 | S06.L19 | Rank independently for each incident. Show BM25, dense, fusion and gradient ranks side by side. Include clean high-similarity controls. Measure rank stabilit... | PARTIAL | tests/test_learning.py<br>evidence/checkpoint-ablation.json | Seed-to-seed rank stability of one incident was not measured |
 | S06.L20 | Validate direction through an intervention. Correct or remove reviewed candidates and retrain from the same unaffected base. Compare with no change, random s... | PARTIAL | tests/test_learning.py<br>evidence/experiment.json | Removal of single examples was not repeated |
 | S06.P07 | Only approved changes can alter a candidate dataset. Support ADD, EXCLUDE and REPLACE with old and new values, immutable source ID, evidence, reason, provena... | VERIFIED | tests/test_learning.py;tests/test_domain.py;tests/test_api.py |  |
@@ -310,7 +310,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | PARTIAL | README.md | Published on GitHub Pages and checked in three browsers; not confirmed clause by clause |
 | S11.L06 | If hosting a real inference API is feasible within confirmed free limits, place it behind authenticated quotas with no public administrative mutations. No pr... | BLOCKED |  | Needs the owner to approve a public inference host; the static site is published |
 | S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | PARTIAL | tests/test_api.py<br>docs/decisions/README.md | Stage times and one identifier per request and job are recorded; no dashboards (decision 15) |
-| S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | PARTIAL | evidence/restore-drill.json | Database restore is verified; artifacts are not part of the drill |
+| S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | PARTIAL | evidence/restore-drill.json | Database and model files are restored and compared; replacing stale credentials and reconciling jobs after a restore are not rehearsed |
 
 ## S12 Test plan and evidence gates
 
