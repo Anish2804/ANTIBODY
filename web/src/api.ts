@@ -81,3 +81,80 @@ export interface Deployment {
     verified_at: string | null;
   }[];
 }
+
+export interface Job {
+  job_id: string;
+  job_status: string;
+  job_error: string | null;
+  attempts: number;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export interface CaseFile {
+  incident: {
+    incident_id: string;
+    run_id: string;
+    status: string;
+    task: string;
+    bundle_digest: string;
+    input: { text: string };
+    trace: Run["trace"];
+  };
+  reviews: { verdict: string; evidence_ref: string; rationale: string; created_at: string }[];
+  diagnoses: (Job & {
+    diagnosis_id: string;
+    causes: string[] | null;
+    verdict: string | null;
+    reason: string | null;
+    plan: { trusted: Record<string, string | number> };
+  })[];
+  attributions: (Job & { attribution_id: string })[];
+  patches: {
+    patch_id: string;
+    kind: "dataset" | "configuration";
+    status: string;
+    digest: string;
+    changes: { example_id: string; operation: string; new_answer: string | null }[] | Record<string, string | number>;
+  }[];
+  training: (Job & {
+    train_run_id: string;
+    patch_id: string;
+    result: { steps: number; final_loss: number; resumed_from_step?: number } | null;
+  })[];
+  candidates: {
+    candidate_id: string;
+    status: string;
+    evaluation_id: string | null;
+    decision: { outcome: string; reasons: string[] } | null;
+    job_status: string | null;
+    job_error: string | null;
+  }[];
+  corpora: string[];
+  control_choices: { run_id: string; question: string; final_answer: string }[];
+}
+
+export interface Diagnosis {
+  comparisons: {
+    intervention: string;
+    target_recovered: boolean;
+    reverted_failure: boolean | null;
+    controls_passed: number;
+    controls_total: number;
+    detail: { divergence: string | null };
+  }[];
+}
+
+export interface Attribution {
+  dataset_revision: string;
+  candidates: {
+    example_id: string;
+    harm_rank: number;
+    lexical_rank: number;
+    dense_rank: number;
+    suspected_harm: number;
+    prompt: string;
+    answer: string;
+    record_sha256: string;
+  }[];
+}

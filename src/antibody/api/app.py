@@ -33,6 +33,7 @@ from antibody.domain.access import Forbidden, Principal
 from antibody.domain.manifest import Bundle
 from antibody.services import (
     auth,
+    cases,
     errors,
     intake,
     investigation,
@@ -401,6 +402,11 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         return command(tx, who, "diagnosis.create", key, request.model_dump(), lambda: (
             investigation.plan_diagnosis(tx, who, request.incident_id, request.baseline_digest,
                                          request.trusted, request.control_runs)), 202)  # fmt: skip
+
+    @app.get("/v1/incidents/{incident_id}")
+    def get_case(incident_id: str, who: Who, tx: Db) -> dict[str, Any]:
+        who.require("incident.read")
+        return cases.get_case(tx, who, incident_id)
 
     @app.get("/v1/diagnoses/{diagnosis_id}")
     def get_diagnosis(diagnosis_id: str, who: Who, tx: Db) -> Any:

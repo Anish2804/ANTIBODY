@@ -1,20 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { explain, lower, time } from "../console";
+import Case from "./Case";
 import { ApiError, get, post, rememberCsrf, remove, type Deployment, type IncidentRow, type Me, type Run } from "../api";
-
-const EXPLAIN: Record<string, string> = {
-  BAD_CREDENTIALS: "Tenant, account or password is not correct.",
-  TOO_MANY_ATTEMPTS: "Too many failed attempts for this account. Wait 15 minutes.",
-  UNEXPECTED_RESPONSE: "No ANTIBODY service answers at this address.",
-  FORBIDDEN: "Your role does not allow this.",
-  DEPLOYMENT_CHANGED: "The deployment changed since you loaded it. Review the new state and try again.",
-  NOTHING_TO_ROLL_BACK: "There is no candidate to roll back.",
-  DATABASE_UNAVAILABLE: "The service cannot reach its database.",
-};
-const explain = (error: unknown) =>
-  error instanceof ApiError ? (EXPLAIN[error.code] ?? error.code) : "The service is not reachable.";
-
-const time = (iso: string) => new Date(iso).toLocaleString();
-const lower = (text: string) => text.toLowerCase().replaceAll("_", " ");
 
 function SignIn({ onDone, notice }: { onDone: () => void; notice: string }) {
   const [problem, setProblem] = useState(notice);
@@ -139,6 +126,8 @@ export default function Console() {
   const [incidents, setIncidents] = useState<IncidentRow[] | null>(null);
   const [deployment, setDeployment] = useState<Deployment | null>(null);
   const [run, setRun] = useState<Run | null>(null);
+  const [selected, setSelected] = useState<IncidentRow | null>(null);
+  const [version, setVersion] = useState(0);
   const [connection, setConnection] = useState("connecting");
   const [problem, setProblem] = useState("");
 
@@ -154,6 +143,7 @@ export default function Console() {
       setIncidents(list.status === "fulfilled" ? list.value.items : null);
       setDeployment(deployed.status === "fulfilled" ? deployed.value : null);
       setProblem("");
+      setVersion((v) => v + 1);
     } catch (error) {
       setMe(null);
       if (!(error instanceof ApiError && error.status === 401)) setProblem(explain(error));
@@ -191,18 +181,16 @@ export default function Console() {
     return <SignIn notice={problem} onDone={() => void refresh()} />;
   }
   const open = async (row: IncidentRow) => {
-    try {
-      setRun(await get<Run>(`/v1/runs/${row.run_id}`));
-    } catch (error) {
-      setProblem(explain(error));
-    }
+    setSelected(row);
+    // Some roles may read a case but not the original run.
+    setRun(await get<Run>(`/v1/runs/${row.run_id}`).catch(() => null));
   };
   return (
     <>
       <div className="bar">
         <span>{me.tenant}, {me.roles.map(lower).join(", ")}</span>
         {readsIncidents && <span role="status">Updates: {connection}</span>}
-        <button onClick={() => void remove("/v1/session").finally(() => { setRun(null); void refresh(); })}>Sign out</button>
+        <button onClick={() => void remove("/v1/session").finally(() => { setRun(null); setSelected(null); void refresh(); })}>Sign out</button>
       </div>
       {problem && <p role="alert" className="problem">{problem}</p>}
       {incidents && (
@@ -225,6 +213,7 @@ export default function Console() {
           )}
         </section>
       )}
+      {selected && <Case key={selected.incident_id} id={selected.incident_id} roles={me.roles} version={version} deployment={deployment} onChange={() => void refresh()} />}
       {run && <section aria-live="polite"><h2>Trace</h2><Trace run={run} /></section>}
       {deployment && <Rollout state={deployment} canAct={me.roles.includes("release_maintainer")} onChange={() => void refresh()} />}
       {!incidents && !deployment && <p>Your role submits questions and reports through the assistant. It has no console panels.</p>}

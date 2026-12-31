@@ -417,6 +417,23 @@ def test_waiting_generations_leave_the_database_free(
         assert all(r.result()["answer"] for r in runs)
 
 
+def test_case_shows_every_step_to_its_tenant_only(client: TestClient, world: World) -> None:
+    candidate, evaluation_id = eligible_candidate(client, world)
+    auditor = Session(client, world, "auditor")
+    listed = auditor.get("/v1/incidents")["items"][0]
+    case = auditor.get(f"/v1/incidents/{listed['incident_id']}")
+    assert case["incident"]["status"] == "REPAIR_PENDING"
+    assert [r["verdict"] for r in case["reviews"]] == ["CONFIRMED"]
+    assert case["diagnoses"][0]["verdict"] == "COMPONENT"
+    assert case["diagnoses"][0]["job_status"] == "SUCCEEDED"
+    assert case["patches"][0]["result_revision"] == candidate
+    assert case["candidates"][0]["evaluation_id"] == evaluation_id
+    assert case["candidates"][0]["decision"]["outcome"] == "ELIGIBLE"
+    assert [c["question"] for c in case["control_choices"]] == [LAMP["input"]["text"]]
+    Session(client, world, "reporter").get(f"/v1/incidents/{listed['incident_id']}", 403)
+    auditor.get("/v1/incidents/inc_0000000000000000", 404)
+
+
 def test_missing_labels_hold_promotion() -> None:
     evidence = evaluation.build_evidence("model", [], [], {"c": True}, ("p", "p"), 1.0, True)
     decision = evaluation.gates.evaluate(evidence, POLICY.gate, "model")
@@ -736,7 +753,7 @@ def test_event_stream_is_ordered_resumable_and_ends_with_the_session(
 def test_openapi_lists_every_versioned_route(world: World) -> None:
     paths = world.app.openapi()["paths"]
     expected = {
-        "/v1/runs", "/v1/runs/{run_id}", "/v1/feedback", "/v1/incidents",
+        "/v1/runs", "/v1/runs/{run_id}", "/v1/feedback", "/v1/incidents", "/v1/incidents/{incident_id}",
         "/v1/incidents/{incident_id}/truth-reviews", "/v1/diagnoses", "/v1/diagnoses/{diagnosis_id}",
         "/v1/attributions", "/v1/attributions/{attribution_id}", "/v1/patches",
         "/v1/patches/{patch_id}/reviews", "/v1/training-runs", "/v1/evaluations", "/v1/releases",
