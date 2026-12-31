@@ -42,10 +42,12 @@ def ask(prompt: str, grammar: str | None) -> tuple[str, float]:
     return run.stdout, time.perf_counter() - started
 
 
-def reply(stdout: str) -> str:
+def reply(stdout: str, prompt: str) -> str:
     """The text between the echoed question and the timing line."""
     body = stdout.split("[ Prompt:")[0]
-    return body.rsplit("\n\n", 2)[-2 if body.endswith("\n\n") else -1].strip()
+    if prompt not in body:
+        raise ValueError("llama-cli did not echo the question; its output format has changed")
+    return body.rsplit(prompt, 1)[1].strip()
 
 
 def main() -> None:
@@ -58,7 +60,7 @@ def main() -> None:
         case = {"operation": row.operation, "expected": expected}
         for name, grammar in (("free", None), ("grammar", GRAMMAR)):
             stdout, seconds = ask(prompt, grammar)
-            text = reply(stdout)
+            text = reply(stdout, prompt)
             integers = re.findall(r"-?\d+", text.replace(",", ""))
             case[name] = {"text": text, "seconds": round(seconds, 2),
                           "format_valid": re.fullmatch(r"-?\d+", text) is not None,

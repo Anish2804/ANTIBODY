@@ -1,0 +1,142 @@
+{
+ "cases": 8,
+ "summary": {
+  "free_correct": 5,
+  "free_format_valid": 8,
+  "grammar_correct": 5,
+  "grammar_format_valid": 8,
+  "calculator_used": 3
+ },
+ "model_sha256": "626b4a6678b86442240e33df819e00132d3ba7dddfe1cdc4fbb18e0a9615c62d",
+ "model": "qwen2.5-3b-instruct-q4_k_m.gguf",
+ "results": [
+  {
+   "operation": "addition",
+   "expected": "110267",
+   "free": {
+    "text": "110267",
+    "seconds": 2.66,
+    "format_valid": true,
+    "correct": true
+   },
+   "grammar": {
+    "text": "110267",
+    "seconds": 2.69,
+    "format_valid": true,
+    "correct": true
+   }
+  },
+  {
+   "operation": "multiplication",
+   "expected": "2232643105",
+   "free": {
+    "text": "2248865025",
+    "seconds": 2.9,
+    "format_valid": true,
+    "correct": false
+   },
+   "grammar": {
+    "text": "2248865025",
+    "seconds": 2.9,
+    "format_valid": true,
+    "correct": false
+   }
+  },
+  {
+   "operation": "addition",
+   "expected": "67934",
+   "free": {
+    "text": "67934",
+    "seconds": 2.66,
+    "format_valid": true,
+    "correct": true
+   },
+   "grammar": {
+    "text": "67934",
+    "seconds": 2.69,
+    "format_valid": true,
+    "correct": true
+   }
+  },
+  {
+   "operation": "subtraction",
+   "expected": "-12058",
+   "free": {
+    "text": "-1786",
+    "seconds": 2.82,
+    "format_valid": true,
+    "correct": false
+   },
+   "grammar": {
+    "text": "-1786",
+    "seconds": 2.88,
+    "format_valid": true,
+    "correct": false
+   }
+  },
+  {
+   "operation": "addition",
+   "expected": "107641",
+   "free": {
+    "text": "107641",
+    "seconds": 2.96,
+    "format_valid": true,
+    "correct": true
+   },
+   "grammar": {
+    "text": "107641",
+    "seconds": 2.89,
+    "format_valid": true,
+    "correct": true
+   }
+  },
+  {
+   "operation": "multiplication",
+   "expected": "1171414629",
+   "free": {
+    "text": "1170847657",
+    "seconds": 3.11,
+    "format_valid": true,
+    "correct": false
+   },
+   "grammar": {
+    "text": "1170847657",
+    "seconds": 3.13,
+    "format_valid": true,
+    "correct": false
+   }
+  },
+  {
+   "operation": "addition",
+   "expected": "49857",
+   "free": {
+    "text": "49857",
+    "seconds": 2.87,
+    "format_valid": true,
+    "correct": true
+   },
+   "grammar": {
+    "text": "49857",
+    "seconds": 2.86,
+    "format_valid": true,
+    "correct": true
+   }
+  },
+  {
+   "operation": "subtraction",
+   "expected": "32352",
+   "free": {
+    "text": "32352",
+    "seconds": 3.35,
+    "format_valid": true,
+    "correct": true
+   },
+   "grammar": {
+    "text": "32352",
+    "seconds": 3.8,
+    "format_valid": true,
+    "correct": true
+   }
+  }
+ ]
+}

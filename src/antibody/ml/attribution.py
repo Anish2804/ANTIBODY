@@ -115,6 +115,16 @@ def score_checkpoint(
     return CheckpointScores(dots, norms, query_grads.norm(dim=1).numpy().astype(np.float64))
 
 
+def informative(weights: Sequence[float], minimum_share: float = 0.05) -> list[int]:
+    """Checkpoints worth scoring. Each costs a full pass, whatever its weight in the sum.
+
+    The learning rate decays to nearly zero, so the last checkpoint holds about 1% of the weight
+    (evidence/checkpoint-ablation.json).
+    """
+    total = sum(weights)
+    return [i for i, weight in enumerate(weights) if weight >= minimum_share * total]
+
+
 def combine(
     scores: Sequence[CheckpointScores], weights: Sequence[float], *, cosine: bool = False
 ) -> np.ndarray[Any, np.dtype[np.float64]]:

@@ -143,6 +143,11 @@ def test_resume_reproduces_uninterrupted_training(tokenizer: Any, tmp_path: Path
         torch.testing.assert_close(a, b, rtol=0, atol=0)
 
 
+def test_nearly_weightless_checkpoints_are_skipped() -> None:
+    assert attribution.informative([2.07e-3, 1.05e-3, 4.1e-5]) == [0, 1]
+    assert attribution.informative([1.0, 1.0]) == [0, 1]
+
+
 def test_new_attempt_continues_from_a_copy(tokenizer: Any, tmp_path: Path) -> None:
     config = training.TrainConfig(rank=4, epochs=2, checkpoint_fractions=(0.5, 1.0))
     rows = SPLITS["train"][:16]

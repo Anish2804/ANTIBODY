@@ -240,8 +240,10 @@ class Investigator:
         ]
         target = [lm.encode_pair(tokenizer, prompt, answer)]
         per_checkpoint, weights = [], []
+        rates = [float(mark["learning_rate"]) for mark in row["checkpoints"]]
+        used = [row["checkpoints"][i] for i in attribution.informative(rates)]
         with self._model.exclusive() as fresh:
-            for mark in row["checkpoints"]:
+            for mark in used:
                 path = self._artifacts / mark["path"]
                 state = training.verify_checkpoint(path)
                 model = fresh(training.TrainConfig.from_json(state["config"]))
@@ -274,7 +276,7 @@ class Investigator:
                 )  # fmt: skip
             emit(tx, tenant, "attribution", attribution_id, "attribution.scored", pool=len(pool))
 
-        return {"pool": len(pool), "universe": len(ids)}, commit
+        return {"pool": len(pool), "universe": len(ids), "checkpoints": len(used)}, commit
 
     def training(self, job: Lease, alive: Alive) -> tuple[dict[str, Any], Commit]:
         from antibody.ml import training

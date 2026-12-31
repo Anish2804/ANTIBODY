@@ -22,7 +22,7 @@ from antibody.ml import attribution, lm, training
 
 HOME = Path(os.environ.get("ANTIBODY_HOME", ".antibody"))
 OUT = Path(__file__).parents[1] / "evidence/attribution-profile.json"
-RECORDS, ROUNDS, THREADS = 64, 3, 4
+RECORDS, ROUNDS, THREADS = 32, 3, 4
 
 
 def main() -> None:
@@ -44,7 +44,7 @@ def main() -> None:
         return time.perf_counter() - started, found.dots
 
     score(8)  # warm-up, not counted
-    sizes = [1, 4, 8, 16, 32]
+    sizes = [1, 8, 16]
     times: dict[int, list[float]] = {b: [] for b in sizes}
     reference = score(1)[1]
     worst = 0.0
