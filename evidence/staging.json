@@ -1,7 +1,7 @@
 {
- "finished": "2027-01-01T10:13:36+00:00",
+ "finished": "2027-01-01T10:20:31+00:00",
  "previous": "6a98a038bfd625b11199a16200a3948eef931d04",
- "candidate": "17f896bb3845bf966d2feccab757701304b2fde2",
+ "candidate": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
  "steps": [
   {
    "step": "install",
@@ -17,7 +17,7 @@
     "0008_limits_and_retention.sql",
     "0009_workspace.sql"
    ],
-   "ready_seconds": 4.2,
+   "ready_seconds": 4.3,
    "passed": [
     "console and its script",
     "security headers",
@@ -32,11 +32,11 @@
   },
   {
    "step": "upgrade",
-   "commit": "17f896bb3845bf966d2feccab757701304b2fde2",
+   "commit": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
    "migrations": [
     "0010_models.sql"
    ],
-   "ready_seconds": 9.4,
+   "ready_seconds": 9.3,
    "passed": [
     "console and its script",
     "security headers",
@@ -53,7 +53,7 @@
    "step": "rollback",
    "commit": "6a98a038bfd625b11199a16200a3948eef931d04",
    "migrations": null,
-   "ready_seconds": 4.2,
+   "ready_seconds": 4.3,
    "passed": [
     "console and its script",
     "security headers",
@@ -68,7 +68,7 @@
   },
   {
    "step": "upgrade-again",
-   "commit": "17f896bb3845bf966d2feccab757701304b2fde2",
+   "commit": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
    "migrations": [],
    "ready_seconds": 4.4,
    "passed": [
