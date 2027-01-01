@@ -1,13 +1,14 @@
 /** Runs every computation of the live experiment away from the page, so the page stays responsive. */
-import { DatasetError, bucket, build, plantErrors, readRows, summarize, guessColumns, type Dataset, type Row } from "./dataset";
+import { DatasetError, bucket, build, fingerprint, plantErrors, readRows, summarize, guessColumns, type Dataset, type Row } from "./dataset";
 import { Experiment, type Edits, type Target } from "./experiment";
 import { Encoder, WordPiece, type RunEncoder, type VectorCache } from "./features";
 import { compiled } from "./kernel";
 import { useKernel } from "./linear";
 import { inThreads } from "./retrain";
-import type { Limits } from "./gate";
-import type { Method } from "./attribution";
-import type { Encoding, Opening, Source } from "./runtime";
+import { LIMITS, type Limits } from "./gate";
+import { Classifier, compareModels } from "./models";
+import { argmax, type Method } from "./attribution";
+import type { Encoding, Opening, Side, Source } from "./runtime";
 
 const WIDTH = 384;
 let current: { run: Experiment; planted: string[] } | null = null;
@@ -64,6 +65,16 @@ async function loadSource(source: Source): Promise<Dataset> {
   return { ...given, problems: {}, dropped: 0 };
 }
 
+const loaded: Partial<Record<Side, Classifier>> = {};
+
+async function readyEncoder() {
+  encoder ??= startEncoder();
+  return encoder.catch((error: unknown) => {
+    encoder = null;
+    throw error;
+  });
+}
+
 const ready = compiled().then(useKernel);
 
 async function open({ source, settings, planted: share, recompute }: Opening) {
@@ -74,11 +85,7 @@ async function open({ source, settings, planted: share, recompute }: Opening) {
   let featurizer: Encoder | undefined;
   let encoding: Encoding | null = null;
   if (settings.features === "encoder") {
-    encoder ??= startEncoder();
-    const { tokenizer, run, digest } = await encoder.catch((error: unknown) => {
-      encoder = null;
-      throw error;
-    });
+    const { tokenizer, run, digest } = await readyEncoder();
     let cache: VectorCache | undefined;
     if (source.kind === "built-in" && source.key === "banking" && !recompute) {
       const values = new Float32Array(await download("banking-minilm.bin"));
@@ -137,6 +144,35 @@ const methods = {
     ...(current!.planted.length && { planted_errors: current!.planted }),
   }),
   model: (candidate?: string) => active().exportModel(candidate),
+  loadModel: async (side: Side, text: string) => {
+    await ready;
+    let given: { features?: { kind?: string } };
+    try {
+      given = JSON.parse(text) as typeof given;
+    } catch {
+      throw new DatasetError("UNKNOWN_MODEL", "the file is not JSON");
+    }
+    const model = await Classifier.open(given, async () => {
+      const { tokenizer, run, digest } = await readyEncoder();
+      return { featurizer: new Encoder(tokenizer, run, digest, WIDTH), digest };
+    });
+    loaded[side] = model;
+    return { labels: model.labels, features: given.features!.kind!, fingerprint: model.fingerprint };
+  },
+  askModels: async (text: string) => {
+    const answers: Partial<Record<Side, { label: string; chance: number }>> = {};
+    for (const [side, model] of Object.entries(loaded) as [Side, Classifier][]) {
+      const p = await model.probabilities([text]);
+      const best = argmax(p, 0, model.labels.length);
+      answers[side] = { label: model.labels[best]!, chance: p[best]! };
+    }
+    return answers;
+  },
+  compareModels: async (source: Source) => {
+    if (!loaded.first || !loaded.second) throw new DatasetError("NO_MODEL", "open both models first");
+    const dataset = await loadSource(source);
+    return compareModels(loaded.first, loaded.second, dataset, await fingerprint(dataset), LIMITS, (done, total) => report("encode test", done, total));
+  },
 };
 export type Methods = typeof methods;
 

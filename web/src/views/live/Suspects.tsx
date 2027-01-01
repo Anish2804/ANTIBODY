@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { METHODS, type Method } from "../../lab/attribution";
 import type { Doubt, Investigation, Suspect } from "../../lab/experiment";
-import { METHOD_NAMES, METHOD_NOTES, label as readable, seconds } from "../../lab/words";
+import { METHOD_NAMES, METHOD_NOTES, label as readable, seconds, type Ranking } from "../../lab/words";
 import { Agreement, Hint, Removal } from "./parts";
 
 /** What the reviewer decided about one record: nothing, removal, or a label. */
@@ -46,7 +46,7 @@ export function Suspects({ found, labels, planted, decisions, onDecide }: {
                 <td className="rank number">{s.rank}</td>
                 <td>{s.text}<span className="label">{s.id}{planted.includes(s.id) && <span className="flag">planted error</span>}</span></td>
                 <td data-name="Label">{readable(s.label)}</td>
-                <td data-name="Harm" className="number" title={METHODS.filter((m) => s.ranks[m]).map((m) => `${METHOD_NAMES[m]}: rank ${s.ranks[m]}`).join("\n")}>
+                <td data-name="Harm" className="number" title={(Object.entries(s.ranks) as [Ranking, number][]).map(([m, place]) => `${METHOD_NAMES[m]}: rank ${place}`).join("\n")}>
                   {s.score.toPrecision(2)}
                   <span className="track small-track"><span className="fill" style={{ width: `${Math.max(0, s.score / widest) * 100}%` }} /></span>
                 </td>
@@ -58,11 +58,11 @@ export function Suspects({ found, labels, planted, decisions, onDecide }: {
       </div>
       {found.verification && (
         <div className="pair checked">
-          <div><h3>Is the estimate right?</h3><Agreement found={found.verification} /></div>
+          {found.verification.records && found.verification.agreement && <div><h3>Is the estimate right?</h3><Agreement records={found.verification.records} agreement={found.verification.agreement} /></div>}
           <div>
             <h3>Does it beat simpler methods?</h3>
             <Removal found={found.verification} />
-            {METHODS.filter((m) => found.methods.includes(m)).map((m) => <Hint key={m} term={METHOD_NAMES[m]}>{METHOD_NOTES[m]} Took {seconds(found.method_seconds[m] ?? 0)}.</Hint>)}
+            {found.methods.map((m) => <Hint key={m} term={METHOD_NAMES[m]}>{METHOD_NOTES[m]} Took {seconds(found.method_seconds[m] ?? 0)}.</Hint>)}
           </div>
         </div>
       )}
@@ -70,14 +70,14 @@ export function Suspects({ found, labels, planted, decisions, onDecide }: {
   );
 }
 
-export function Doubts({ found, labels, planted, decisions, onDecide }: {
-  found: Doubt[]; labels: string[]; planted: string[]; decisions: Decisions; onDecide: (next: Decisions) => void;
+export function Doubts({ found, language, labels, planted, decisions, onDecide }: {
+  found: Doubt[]; language: boolean; labels: string[]; planted: string[]; decisions: Decisions; onDecide: (next: Decisions) => void;
 }) {
   const [open, setOpen] = useState(true);
   return (
     <details open={open} onToggle={(e) => setOpen(e.currentTarget.open)}>
       <summary>Labels that the rest of the data does not support</summary>
-      <p>Each label was checked by a model that had not seen it. These {found.length} look least likely, for any question.</p>
+      <p>{language ? "The model gave these labels the least chance while it was learning" : "Each label was checked by a model that had not seen it"}. These {found.length} look least likely, for any question.</p>
       <div className="scroll tall" tabIndex={0} role="region" aria-label="Doubtful labels">
         <table className="suspects">
           <thead><tr><th scope="col">Training record</th><th scope="col">Label</th><th scope="col">More likely</th><th scope="col">Your decision</th></tr></thead>

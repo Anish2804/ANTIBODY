@@ -58,7 +58,7 @@ export function Results({ opened, runtime, targets, onTargets, onProblem }: {
       <dl className="trace">
         <div><dt>Averaged by label</dt><dd>precision {percent(overview.test.precision)}, recall {percent(overview.test.recall)}, F1 {percent(overview.test.f1)}</dd></div>
         <div><dt>Confidence error</dt><dd>{percent(overview.test.calibration_error)}</dd></div>
-        <div><dt>Trained</dt><dd>{overview.training.parameters.toLocaleString("en")} weights in {seconds(opened.seconds.training ?? 0)}, {overview.training.steps} Newton steps</dd></div>
+        <div><dt>Trained</dt><dd>{overview.training.parameters.toLocaleString("en")} weights in {seconds(opened.seconds.training ?? 0)}, {overview.training.steps} {opened.features.kind === "language" ? "training steps" : "Newton steps"}</dd></div>
         {opened.encoding && <div><dt>Text vectors</dt><dd>shipped with the site; {opened.encoding.checked} recomputed here, lowest similarity {opened.encoding.lowestCosine.toFixed(4)}</dd></div>}
         {opened.planted.length > 0 && <div><dt>Planted errors</dt><dd>{opened.planted.length} training labels were falsified on purpose</dd></div>}
       </dl>

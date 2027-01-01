@@ -427,7 +427,7 @@ class LanguageExperiment(Investigation[Path]):
             host += f", {torch.cuda.get_device_name(self.device)}"
         report = {
             "format": FORMAT, "version": version("antibody"), "host": host,
-            "torch": torch.__version__, "device": str(self.device), "base": self.base.describe(),
+            "torch": torch.__version__, "device": str(self.device), "features": {"kind": "language", **self.base.describe()},
             "dataset": self.dataset.summary(), "settings": asdict(self.settings),
             "tests_seen_in_training": self.seen_tests, "overview": self.overview(), **self.report,
             "seconds": self.seconds, "limitations": LIMITATIONS,

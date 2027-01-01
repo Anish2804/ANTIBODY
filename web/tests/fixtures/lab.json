@@ -2410,6 +2410,185 @@
   ]
  },
  "expected": {
+  "comparison": {
+   "dataset": "629bb3efa31c2af92108b31920a7c8e780c3542b5efd51b682ec300e7189c2e3",
+   "models": [
+    "ad16ed8febd82835dca788e3e10eb7a385f273d47feb9b57642efface81431c3",
+    "41e087ed1c0c0f6ba2f1040eb46822a316c827402c040c48229c260d7c3b61d1"
+   ],
+   "limits": {
+    "min_cases": 200,
+    "max_broken": 0.02,
+    "max_accuracy_loss": 0.01,
+    "max_label_drop": 0.05,
+    "min_label_cases": 20,
+    "max_calibration_increase": 0.02,
+    "protected_label": null
+   },
+   "left_out": 0,
+   "verdict": {
+    "outcome": "REJECT",
+    "reasons": [
+     "BROKEN_ANSWERS",
+     "ACCURACY_CHANGE",
+     "ENOUGH_CASES"
+    ],
+    "rules": [
+     {
+      "code": "MODEL_CHANGED",
+      "value": true,
+      "limit": true,
+      "passed": true,
+      "otherwise": "REJECT"
+     },
+     {
+      "code": "NO_TEST_CASE_IN_TRAINING",
+      "value": 0,
+      "limit": 0,
+      "passed": true,
+      "otherwise": "REJECT"
+     },
+     {
+      "code": "TARGETS_FIXED",
+      "value": 0,
+      "limit": 0,
+      "passed": true,
+      "otherwise": "REJECT"
+     },
+     {
+      "code": "BROKEN_ANSWERS",
+      "value": 0.04058557142513336,
+      "limit": 0.02,
+      "passed": false,
+      "otherwise": "REJECT"
+     },
+     {
+      "code": "ACCURACY_CHANGE",
+      "value": -0.023076923076923078,
+      "limit": -0.01,
+      "passed": false,
+      "otherwise": "REJECT"
+     },
+     {
+      "code": "WORST_LABEL_DROP",
+      "value": 0.02941176470588236,
+      "limit": 0.05,
+      "passed": true,
+      "otherwise": "REJECT"
+     },
+     {
+      "code": "CALIBRATION_CHANGE",
+      "value": -0.001264808510819726,
+      "limit": 0.02,
+      "passed": true,
+      "otherwise": "REJECT"
+     },
+     {
+      "code": "ENOUGH_CASES",
+      "value": 130,
+      "limit": 200,
+      "passed": false,
+      "otherwise": "HOLD"
+     }
+    ],
+    "worst_label": "pending_transfer",
+    "before": {
+     "cases": 130,
+     "accuracy": 0.8846153846153846,
+     "precision": 0.8871762085464445,
+     "recall": 0.8924369747899159,
+     "f1": 0.8874983736361777,
+     "loss": 0.6089299355408397,
+     "calibration_error": 0.29159846749227714,
+     "labels": {
+      "failed_transfer": {
+       "cases": 26,
+       "precision": 0.896551724137931,
+       "recall": 1.0,
+       "f1": 0.9454545454545454
+      },
+      "pending_top_up": {
+       "cases": 35,
+       "precision": 0.8157894736842105,
+       "recall": 0.8857142857142857,
+       "f1": 0.8493150684931505
+      },
+      "pending_transfer": {
+       "cases": 34,
+       "precision": 0.9696969696969697,
+       "recall": 0.9411764705882353,
+       "f1": 0.955223880597015
+      },
+      "top_up_failed": {
+       "cases": 35,
+       "precision": 0.8666666666666667,
+       "recall": 0.7428571428571429,
+       "f1": 0.8
+      }
+     }
+    },
+    "after": {
+     "cases": 130,
+     "accuracy": 0.8846153846153846,
+     "precision": 0.8881203028293546,
+     "recall": 0.8922268907563025,
+     "f1": 0.8863325582075582,
+     "loss": 0.6113669616672135,
+     "calibration_error": 0.2903336589814574,
+     "labels": {
+      "failed_transfer": {
+       "cases": 26,
+       "precision": 0.8666666666666667,
+       "recall": 1.0,
+       "f1": 0.9285714285714286
+      },
+      "pending_top_up": {
+       "cases": 35,
+       "precision": 0.8205128205128205,
+       "recall": 0.9142857142857143,
+       "f1": 0.8648648648648648
+      },
+      "pending_transfer": {
+       "cases": 34,
+       "precision": 0.96875,
+       "recall": 0.9117647058823529,
+       "f1": 0.9393939393939394
+      },
+      "top_up_failed": {
+       "cases": 35,
+       "precision": 0.896551724137931,
+       "recall": 0.7428571428571429,
+       "f1": 0.8125
+      }
+     }
+    },
+    "fixed": 1,
+    "broken": 1,
+    "still_right": 114,
+    "still_wrong": 14,
+    "accuracy_change": [
+     -0.023076923076923078,
+     0.023076923076923078
+    ],
+    "mcnemar_p": 1.0
+   },
+   "changed_answers": [
+    {
+     "id": "r00212",
+     "text": "Why isn't my pending transfer finished?",
+     "label": "pending_transfer",
+     "first": "pending_transfer",
+     "second": "failed_transfer"
+    },
+    {
+     "id": "r00583",
+     "text": "there's a delay in my top-up",
+     "label": "pending_top_up",
+     "first": "top_up_failed",
+     "second": "pending_top_up"
+    }
+   ]
+  },
   "fingerprint": "629bb3efa31c2af92108b31920a7c8e780c3542b5efd51b682ec300e7189c2e3",
   "planted": [
    "r00026",

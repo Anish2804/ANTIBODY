@@ -3,6 +3,7 @@ import type { Method } from "./attribution";
 import type { Columns, DatasetSummary, Row } from "./dataset";
 import type { Doubt, Edits, Investigation, Judged, Overview, Prediction, Settings, Target } from "./experiment";
 import type { Limits } from "./gate";
+import type { ModelComparison } from "./models";
 
 export type Source =
   | { kind: "built-in"; key: "banking" | "sms" }
@@ -50,12 +51,17 @@ export interface Runtime {
   doubtful(shown: number, onStep: OnStep): Promise<Doubt[]>;
   compare(edits: Edits, targets: Target[], limits: Limits, onStep: OnStep): Promise<Judged[]>;
   report(includeData: boolean): Promise<Record<string, unknown>>;
-  model(candidate?: string): Promise<Record<string, unknown>>;
+  model(candidate?: string): Promise<Record<string, unknown> | Blob>;
+  /** Stores the accepted repair under a name and returns its version. Only a workspace has it. */
+  keep?(name: string): Promise<number>;
   /** Stops the running computation. In the browser the trained model is lost with it. */
   cancel(): void;
   /** The page closed. */
   leave(): void;
 }
+
+export interface OpenedModel { labels: string[]; features: string; fingerprint: string }
+export type Side = "first" | "second";
 
 interface Pending { resolve: (value: unknown) => void; reject: (error: Error) => void; onStep?: OnStep }
 
@@ -117,6 +123,9 @@ export class BrowserRuntime implements Runtime {
   compare = (edits: Edits, targets: Target[], limits: Limits, onStep: OnStep) => this.call<Judged[]>("compare", [edits, targets, limits], onStep);
   report = (includeData: boolean) => this.call<Record<string, unknown>>("report", [navigator.userAgent, includeData]);
   model = (candidate?: string) => this.call<Record<string, unknown>>("model", [candidate]);
+  loadModel = (side: Side, text: string, onStep: OnStep) => this.call<OpenedModel>("loadModel", [side, text], onStep);
+  askModels = (text: string) => this.call<Partial<Record<Side, { label: string; chance: number }>>>("askModels", [text]);
+  compareModels = (source: Source, onStep: OnStep) => this.call<ModelComparison>("compareModels", [source], onStep);
   cancel() {
     this.stop(new RuntimeError("CANCELLED", "stopped"));
   }

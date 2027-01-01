@@ -3,12 +3,17 @@ import type { Method } from "./attribution";
 import type { Rule } from "./gate";
 import type { Step } from "./runtime";
 
-export const METHOD_NAMES: Record<Method, string> = {
+/** Rankings a service may report beside those of this browser. */
+export type Ranking = Method | "keyword";
+
+export const METHOD_NAMES: Record<Ranking, string> = {
+  keyword: "Shared words (BM25)",
   influence: "Influence function", gradient: "Gradient alignment", checkpoints: "Checkpoints (TracIn)",
   neighbours: "Similar text, other label", random: "Random order",
 };
 
-export const METHOD_NOTES: Record<Method, string> = {
+export const METHOD_NOTES: Record<Ranking, string> = {
+  keyword: "Looks for records that share rare words with the question. Uses no model.",
   influence: "Estimates how the error would change if the record were removed and the model retrained.",
   gradient: "Compares training directions only and ignores how records interact.",
   checkpoints: "Adds up gradient products along a separate gradient descent run.",

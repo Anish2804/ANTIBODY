@@ -9,7 +9,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from antibody.workbench import datasets
+from antibody.workbench import datasets, models
 from antibody.workbench.experiment import Edits, Experiment, Settings, targets_from
 from antibody.workbench.features import ENCODER_TOKENS
 
@@ -63,7 +63,12 @@ def results(given: dict[str, Any]) -> dict[str, Any]:
         remove=(chosen[3]["id"],), add=((targets[0].text, targets[0].label),),
     )  # fmt: skip
     judged = run.compare(edits, targets)
+    first, second = (
+        models.Classifier(*models.check(run.describe_model(m)))
+        for m in (None, run.repair("reviewed", edits).model)
+    )
     return {
+        "comparison": models.compare(first, second, planted),
         "fingerprint": planted.fingerprint, "planted": ids, "overview": overview,
         "predictions": run.predict(given["texts"]),
         "investigation": {k: v for k, v in found.items() if k != "method_seconds"},

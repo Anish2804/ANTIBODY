@@ -121,7 +121,16 @@ export class ServiceRuntime implements Runtime {
   compare = (edits: Edits, targets: Target[], limits: Limits, onStep: OnStep) => this.stage<Judged[]>({ kind: "compare", edits, targets, limits }, onStep);
   report = (includeData: boolean) => readable(get<Record<string, unknown>>(`/v1/lab/experiments/${this.experiment}/report?include_data=${includeData}`));
   /** Only the reviewed candidate is kept by the service. */
-  model = () => readable(get<Record<string, unknown>>(`/v1/lab/stages/${this.compared}/model`));
+  model = async () => {
+    const response = await fetch(`/v1/lab/stages/${this.compared}/model`);
+    if (!response.ok) throw new RuntimeError("MODEL_NOT_FOUND", `the model could not be downloaded (${response.status})`);
+    return response.blob();
+  };
+  keep = async (name: string) => {
+    // Names allow letters, digits, spaces, dots and dashes.
+    const allowed = name.replace(/[^\p{L}\p{N}_ .-]+/gu, " ").replace(/^[ .-]+/, "").trim().slice(0, 80) || "model";
+    return (await readable(post<{ version: number }>("/v1/lab/models", { name: allowed, stage_id: this.compared }))).version;
+  };
 
   cancel() {
     const job = this.waiting?.job;
