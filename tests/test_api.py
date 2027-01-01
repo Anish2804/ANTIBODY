@@ -722,7 +722,9 @@ def test_incident_pages_are_complete_and_disjoint(client: TestClient, world: Wor
     assert counted["status"] == {"VALIDATING": 5}
     assert counted["task"] == {task: 5}
     severity = next(iter(counted["severity"]))
-    chosen = auditor.get(f"/v1/incidents?status=VALIDATING&severity={severity}&task={task}")["items"]
+    chosen = auditor.get(f"/v1/incidents?status=VALIDATING&severity={severity}&task={task}")[
+        "items"
+    ]
     assert len(chosen) == counted["severity"][severity]
     for nothing in ("status=CLOSED", "severity=critical", "task=other"):
         assert auditor.get(f"/v1/incidents?{nothing}")["items"] == []
@@ -1069,3 +1071,129 @@ def test_openapi_lists_every_versioned_route(world: World) -> None:
         "/v1/reports/{evaluation_id}", "/livez", "/readyz", "/metrics",
     }  # fmt: skip
     assert expected <= paths.keys()
+
+
+def test_only_an_adjudicator_decides_and_a_dispute_stays_open(
+    client: TestClient, world: World
+) -> None:
+    reporter = Session(client, world, "reporter")
+    run = reporter.post("/v1/runs", QUESTION)
+    report = reporter.post("/v1/feedback", {"run_id": run["run_id"], "reason": "WRONG_DEADLINE"})
+    path = f"/v1/incidents/{report['incident_id']}/truth-reviews"
+    dispute = {"verdict": "DISPUTED", "evidence_ref": "KB-1@2", "rationale": "Two readings."}
+    for role in PERMISSIONS:
+        if "truth.review" not in PERMISSIONS[role]:
+            Session(client, world, role).post(path, dispute, 403)
+    judge = Session(client, world, "adjudicator")
+    judge.post(path, dispute)
+    judge.post(path, {"verdict": "CONFIRMED", "reference": TRUTH, "evidence_ref": "KB-1@2",
+                      "rationale": "Weekends are not working days."})  # fmt: skip
+    auditor = Session(client, world, "auditor")
+    case = auditor.get(f"/v1/incidents/{report['incident_id']}")
+    assert case["incident"]["status"] == "CONFIRMED"
+    # The dissent is kept beside the later decision.
+    assert {(r["verdict"], r["rationale"]) for r in case["reviews"]} == {
+        ("DISPUTED", "Two readings."), ("CONFIRMED", "Weekends are not working days.")}  # fmt: skip
+
+
+def test_an_expired_patch_is_neither_approved_nor_applied(client: TestClient, world: World) -> None:
+    incident, _, control = confirmed_incident(client, world)
+    operator = Session(client, world, "ml_operator")
+    reviewer = Session(client, world, "patch_reviewer")
+    operator.post("/v1/diagnoses", {
+        "incident_id": incident, "baseline_digest": STABLE.digest,
+        "trusted": {"tool": "deadline_v2", "corpus_revision": "c1"}, "control_runs": [control],
+    }, 202)  # fmt: skip
+    world.drain()
+
+    def propose() -> dict[str, Any]:
+        made: dict[str, Any] = operator.post("/v1/patches", {
+            "incident_id": incident, "parent_revision": STABLE.digest,
+            "changes": {"tool": "deadline_v2"}})  # fmt: skip
+        return made
+
+    def age(patch: str) -> None:
+        with psycopg.connect(world.url) as owner:
+            owner.execute("UPDATE patches SET expires_at = now() - interval '1 second' "
+                          "WHERE tenant_id = %s AND patch_id = %s", (world.tenant, patch))  # fmt: skip
+
+    def approve(patch: dict[str, Any]) -> Any:
+        return reviewer.post(f"/v1/patches/{patch['patch_id']}/reviews", {
+            "digest": patch["digest"], "decision": "APPROVE", "statement": "Tool fix."})  # fmt: skip
+
+    unreviewed = propose()
+    age(unreviewed["patch_id"])
+    assert approve(unreviewed)["status"] == "EXPIRED"
+    approved = propose()
+    assert approve(approved)["status"] == "APPROVED"
+    age(approved["patch_id"])
+    applied = operator.post(f"/v1/patches/{approved['patch_id']}/apply")
+    assert applied["status"] == "EXPIRED"
+    with world.db.tx() as tx:
+        made = tx.execute("SELECT 1 FROM candidates WHERE tenant_id = %s", (world.tenant,))
+        assert made.fetchall() == []
+
+
+def test_a_generation_over_its_deadline_is_answered_with_504(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reporter = Session(client, world, "reporter")
+    release = threading.Event()
+    answer = world.stub.generate
+
+    def slow(bundle: Bundle, prompts: Sequence[str]) -> list[str]:
+        assert release.wait(30)
+        return answer(bundle, prompts)
+
+    monkeypatch.setattr(world.stub, "generate", slow)
+    monkeypatch.setattr(dependencies, "GENERATION_DEADLINE_SECONDS", 0.05)
+    try:
+        late = reporter.post("/v1/runs", QUESTION, 504)
+    finally:
+        release.set()
+    assert (late["code"], late["retryable"]) == ("GENERATION_DEADLINE", True)
+    with world.db.tx() as tx:
+        stored = tx.execute("SELECT 1 FROM runs WHERE tenant_id = %s", (world.tenant,))
+        assert stored.fetchall() == []
+
+
+def test_probes_are_open_and_metrics_are_not(client: TestClient, world: World) -> None:
+    client.cookies.clear()
+    assert client.get("/livez").json() == {"status": "alive"}
+    assert client.get("/readyz").json() == {"status": "ready"}
+    assert client.get("/metrics").status_code == 401
+    Session(client, world, "reporter").get("/metrics", 403)
+    auditor = Session(client, world, "auditor")
+    auditor.get(f"/v1/runs/run_{'0' * 16}", 404)
+    page = client.get("/metrics", headers=auditor.headers())
+    assert page.status_code == 200
+    assert 'route="/v1/runs/{run_id}"' in page.text
+    for private in (world.tenant, "run_0000"):
+        assert private not in page.text
+
+
+def test_an_idle_event_stream_is_kept_alive_and_streams_are_bounded(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(api, "SSE_POLL_SECONDS", 0.01)
+    monkeypatch.setattr(api, "SSE_HEARTBEAT_SECONDS", 0.02)
+    session = Session(client, world, "auditor")
+    with world.db.tx() as tx:
+        who = auth.resolve(tx, session.cookie).principal
+
+    class Connected:
+        async def is_disconnected(self) -> bool:
+            return False
+
+    service = Service(world.db, world.stub, POLICY)
+
+    async def idle() -> str:
+        stream = api._stream(Connected(), service, who, session.cookie, 10**12)  # type: ignore[arg-type]
+        try:
+            return await asyncio.wait_for(anext(stream), 5)
+        finally:
+            await stream.aclose()  # type: ignore[attr-defined]
+
+    assert asyncio.run(idle()) == ": keep-alive\n\n"
+    client.app.state.service.streams[world.tenant] = api.SSE_LIMIT_PER_TENANT  # type: ignore[attr-defined]
+    session.get("/v1/events", 429)
