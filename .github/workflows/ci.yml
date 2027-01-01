@@ -54,7 +54,8 @@ jobs:
         options: --health-cmd "pg_isready -U antibody" --health-interval 2s --health-retries 30
     env:
       ANTIBODY_DATABASE_URL: postgresql://antibody:ci-only@127.0.0.1:5432/antibody
-      ANTIBODY_BASE_MODEL: ${{ github.workspace }}/.antibody/smollm2
+      ANTIBODY_BASE_MODEL: ${{ github.workspace }}/.antibody/models/smollm2
+      ANTIBODY_ENCODER: ${{ github.workspace }}/.antibody/models/minilm
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -62,11 +63,11 @@ jobs:
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
-          path: .antibody/smollm2
-          key: smollm2-135m-12fd25f
+          path: .antibody/models
+          key: models-${{ hashFiles('scripts/models.py') }}
       - run: uv sync --frozen
-      - name: Fetch the pinned model if it is not cached
-        run: make base-model
+      - name: Fetch the pinned models if they are not cached
+        run: make models
       - run: make test-model
 
   review:
@@ -83,9 +84,9 @@ jobs:
           echo "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb  gitleaks.tar.gz" | sha256sum --check
           tar -xzf gitleaks.tar.gz gitleaks
           ./gitleaks detect --no-banner --redact
-      - name: New dependencies with known vulnerabilities
-        if: github.event_name == 'pull_request'
-        uses: actions/dependency-review-action@bbc44d14a204704ccc493733616cd1e93a0321ec # v5.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Known vulnerabilities in any locked package
+        run: make audit-packages
 
   action:
     runs-on: ubuntu-24.04

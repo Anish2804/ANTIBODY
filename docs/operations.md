@@ -3,7 +3,7 @@
 ## Set up
 
 Needs Python 3.12, uv, Docker, Node 26 and the two model directories named in `.env.example`.
-Nothing downloads a model for you.
+`make models` downloads both models, 360 MB, if the directories are empty. Nothing else downloads a model.
 
 ```sh
 cp .env.example .env      # then set ANTIBODY_BASE_MODEL and ANTIBODY_ENCODER
