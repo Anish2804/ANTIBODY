@@ -1,8 +1,8 @@
 {
  "evidence/README.md": {
-  "sha256": "c8903972680fcafe9fe48798a010789d2c880988015058915175a836563f9138",
-  "bytes": 2369,
-  "commit": "5291b12"
+  "sha256": "68ab72bbcb289b9282f0186509e616cc53f7b7b7100d3e06b9c175e3b454d012",
+  "bytes": 2698,
+  "commit": "3549102"
  },
  "evidence/attribution-profile.json": {
   "sha256": "8a6a41b15c81e6a07c0c7ae54308d34bddcb07169909a2e718d3fd1a57b6377d",
@@ -68,6 +68,16 @@
   "sha256": "2df98b148c1bfcd4b8e4cc61688c63df1dc64b6586631ae4de908180a96876e6",
   "bytes": 21792,
   "commit": "6d53795"
+ },
+ "evidence/lab-planted.json": {
+  "sha256": "7bc37a2a9927283bc767c0dbe4cd410c0fec458592ee45ecd18399589f732753",
+  "bytes": 8333,
+  "commit": "b1183d3"
+ },
+ "evidence/lab-workspace.json": {
+  "sha256": "13ac24c84a69402baae2c13369098ee7904b462523bda5935ba9f96acca0600d",
+  "bytes": 361,
+  "commit": "3549102"
  },
  "evidence/legacy-audit.json": {
   "sha256": "58cd324f50c53571228cad2c91f9b971e55dc4f060caa4783584d142e6f91583",
