@@ -169,3 +169,13 @@ a limit of 512 MiB per tenant.
 Choosing a repair by looking at test cases would make the verdict worthless. Failures shown to the user come from
 a dev part, the verdict from a test part whose texts are never listed. Test texts that also occur in training are left out.
 Repeated attempts against one test part still overfit it slowly; the report lists every attempt.
+
+## 24. The gate's memory figure starts at the evaluation
+
+The gate read `ru_maxrss`, the largest size since the process started. A worker trains and evaluates in one
+process, so the figure could be that of an earlier training run. Linux can reset the peak, and the evaluator now does
+so before it loads the candidate. The limit stays at 3,000 MiB. Memory that the process still holds counts as before.
+This can only remove a wrong rejection, so it was written after the pooled test and does not change its result: every
+repair there failed other conditions.
+*Rejected:* a separate process per evaluation, which loads the model again each time.
+*Reopen when* the worker has to run on a system without `/proc`.

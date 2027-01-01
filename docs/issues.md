@@ -35,4 +35,5 @@
 | 31 | Fixed | Updating the deployed adapter in the service held every record outside the 50 shown, wrong labels included, and learned almost nothing | All scores are kept and only the less suspected half is held, as in the experiment; [failed run](../evidence/e2e-continue-before-fix.json) |
 | 33 | Fixed | A hidden question could enter the training records through a patch and raise its own test score | The evaluator compares them; a match rejects the candidate |
 | 34 | Fixed | The case page was wider than a 320 px screen in WebKit, whose `<legend>` does not wrap | Labelled group with a paragraph; `web/tests/console.spec.ts` |
-| 32 | Open | With one incident and about 50 corrections, neither repair fixes the reported answer | Pool incidents before training, as the experiment does; needs its own planned test |
+| 32 | Open | With one incident and about 50 corrections, neither repair fixes the reported answer | Pooling was tested and not confirmed: 12 of 75 reported answers fixed against 7, interval of the difference −2.9 to 10.8 points |
+| 35 | Fixed | The memory condition of the gate read the peak of the whole process, so a worker that had trained before could reject a candidate for it; all four repairs of one pooled seed carry this extra reason | The peak is reset before each evaluation (decision 24); the recorded result is unchanged |

@@ -11,6 +11,7 @@ from antibody.domain import access, gates, lifecycle, rollout
 from antibody.domain.drift import DriftPolicy, compare
 from antibody.domain.manifest import Bundle
 from antibody.evals import scoring
+from antibody.services import evaluation
 
 POLICY = gates.GatePolicy("t1", 0.01, 299, 0.02, 50, 1.25, 3000, 0.05, 20)
 GOOD = gates.Evidence(
@@ -206,3 +207,12 @@ def test_ranking_metrics_count_retrieval_misses() -> None:
     assert result == {"precision": 2 / 3, "recall": 0.5, "reciprocal_rank": 1.0}
     with pytest.raises(ValueError, match="no relevant"):
         scoring.ranking_metrics(["a"], set(), 1)
+
+
+def test_peak_memory_leaves_out_what_was_freed_before_the_reset() -> None:
+    evaluation.reset_peak_memory()
+    block = bytearray(b"x") * (200 << 20)
+    with_block = evaluation.peak_memory_mib()
+    del block
+    evaluation.reset_peak_memory()
+    assert evaluation.peak_memory_mib() < with_block - 150
