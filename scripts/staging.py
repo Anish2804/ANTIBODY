@@ -68,6 +68,7 @@ def environment() -> dict[str, str]:
     return kept | {
         "ANTIBODY_DATABASE_URL": parts._replace(path=f"/{DATABASE}").geturl(),
         "ANTIBODY_HOME": str(STAGING),
+        "PGSSLROOTCERT": str((ROOT / os.environ.get("PGSSLROOTCERT", "")).resolve()),
         "ANTIBODY_BASE_MODEL": os.environ["ANTIBODY_BASE_MODEL"],
         "ANTIBODY_ENCODER": os.environ["ANTIBODY_ENCODER"],
         "ANTIBODY_LAB_ENCODER": str(HOME / "lab/source/minilm-q8.onnx"),

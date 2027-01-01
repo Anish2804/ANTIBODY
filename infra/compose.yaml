@@ -8,7 +8,9 @@ x-app: &app
   network_mode: host
   user: "${APP_UID:-1000}:${APP_GID:-1000}"
   environment: &app-env
-    ANTIBODY_DATABASE_URL: ${ANTIBODY_DATABASE_URL:-}
+    ANTIBODY_DATABASE_URL_FILE: /login/database-url
+    PGSSLMODE: verify-full
+    PGSSLROOTCERT: /authority.pem
     ANTIBODY_HOME: /state
     ANTIBODY_BASE_MODEL: ${ANTIBODY_BASE_MODEL:-}
     ANTIBODY_ENCODER: ${ANTIBODY_ENCODER:-}
@@ -29,6 +31,8 @@ services:
     # Only artifacts are mounted: hidden labels and account files stay on the host.
     volumes:
       - ../.antibody/artifacts:/state/artifacts:ro
+      - ../.antibody/logins/api:/login:ro
+      - ../.antibody/certs/ca.pem:/authority.pem:ro
       # Snapshots link to blobs in the repository or shared by the cache, so the cache keeps its host path.
       - ${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:ro
       - ${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:ro
@@ -48,6 +52,8 @@ services:
       retries: 24
     volumes:
       - ../.antibody/artifacts:/state/artifacts
+      - ../.antibody/logins/worker:/login:ro
+      - ../.antibody/certs/ca.pem:/authority.pem:ro
       - ../.antibody/lab:/state/lab:ro
       # Snapshots link to blobs in the repository or shared by the cache, so the cache keeps its host path.
       - ${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:ro
@@ -55,13 +61,20 @@ services:
 
   db:
     image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
-    command: [postgres, -c, shared_buffers=64MB, -c, max_connections=60]
+    # The key has to belong to the server's own user, which a mounted file does not.
+    entrypoint:
+      - sh
+      - -euc
+      - |
+        install -o postgres -g postgres -m 600 /certs/server.key /certs/server.pem /run/
+        exec docker-entrypoint.sh postgres -c shared_buffers=64MB -c max_connections=60 -c ssl=on \
+          -c ssl_cert_file=/run/server.pem -c ssl_key_file=/run/server.key -c ssl_min_protocol_version=TLSv1.3
     environment:
       POSTGRES_USER: antibody
       POSTGRES_PASSWORD: ${ANTIBODY_DB_PASSWORD:-antibody-local}
       POSTGRES_DB: antibody
     ports: ["127.0.0.1:55432:5432"]
-    volumes: [db:/var/lib/postgresql/data]
+    volumes: [db:/var/lib/postgresql/data, "../.antibody/certs:/certs:ro"]
     healthcheck:
       test: [CMD-SHELL, pg_isready -U antibody]
       interval: 2s

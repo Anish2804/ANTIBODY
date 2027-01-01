@@ -18,6 +18,7 @@ import antibody.api.metrics  # noqa: F401  registers the request metrics
 from antibody.domain.access import Principal
 from antibody.services import jobs, ledger, telemetry
 from antibody.services.errors import Conflict
+from antibody.store import credentials
 from antibody.store.db import Database, migrate, one
 
 pytestmark = pytest.mark.db
@@ -67,6 +68,69 @@ def test_application_role_cannot_read_labels_or_write_gate_evidence(
     with evaluator.tx() as tx:
         tx.execute("SELECT count(*) FROM evaluator.labels")
     evaluator.close()
+
+
+def test_the_worker_cannot_read_accounts_or_change_what_a_job_asks(
+    db: Database, database_url: str, tenant: str
+) -> None:
+    with db.tx() as tx:
+        job = jobs.enqueue(tx, tenant, f"k-{tenant}", {"size": 1})
+    worker = Database(database_url, "antibody_worker", size=1)
+    evaluator = Database(database_url, "antibody_evaluator", size=1)
+    for table in ("principals", "sessions", "memberships", "login_failures", "commands"):
+        for pool in (worker, evaluator):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege), pool.tx() as tx:
+                tx.execute(f"SELECT 1 FROM {table}")  # type: ignore[arg-type]
+    for pool in (db, worker):
+        for change in ("payload = '{}'", "kind = 'x'", "tenant_id = 'x'"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege), pool.tx() as tx:
+                tx.execute(f"UPDATE jobs SET {change} WHERE job_id = %s", (job,))  # type: ignore[arg-type]
+    with worker.tx() as tx:
+        assert jobs.lease(tx, "w", 30, [f"k-{tenant}"]) is not None
+    worker.close()
+    evaluator.close()
+
+
+def test_logins_act_only_as_their_roles_and_end(database_url: str) -> None:
+    with psycopg.connect(database_url, row_factory=dict_row, autocommit=True) as owner:
+        url = credentials.issue(owner, database_url, "worker", 1)
+        with psycopg.connect(url) as login:
+            for forbidden in ("SELECT 1 FROM jobs", "SET ROLE antibody_app", "SET ROLE antibody",
+                              "CREATE ROLE other"):  # fmt: skip
+                with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                    login.execute(forbidden)  # type: ignore[call-overload]
+                login.rollback()
+            login.execute("SET ROLE antibody_worker")
+            login.execute("SELECT 1 FROM jobs")
+            login.commit()
+            renewed = credentials.issue(owner, database_url, "worker", -1)
+            with pytest.raises(psycopg.OperationalError, match="password authentication failed"):
+                psycopg.connect(renewed)
+            login.execute("SELECT 1")
+            login.commit()
+            assert len(credentials.revoke(owner, "worker")) == 2
+            with pytest.raises(psycopg.OperationalError):
+                login.execute("SELECT 1")
+        with pytest.raises(psycopg.OperationalError):
+            psycopg.connect(url)
+
+
+def test_a_new_connection_reads_a_renewed_login(database_url: str, tmp_path: Path) -> None:
+    file = credentials.location(tmp_path, "api")
+    with psycopg.connect(database_url, row_factory=dict_row, autocommit=True) as owner:
+        names = []
+        for _ in range(2):
+            credentials.save(file, credentials.issue(owner, database_url, "api", 1))
+            assert file.stat().st_mode & 0o777 == 0o600
+            pool = Database(lambda: file.read_text())
+            with pool.tx() as tx:
+                row = one(tx, "SELECT session_user AS name, current_user AS role")
+            pool.close()
+            assert row is not None
+            assert row["role"] == "antibody_app"
+            names.append(row["name"])
+        assert names[0] != names[1]
+        credentials.revoke(owner, "api")
 
 
 def test_released_rows_are_immutable_even_for_the_owner(database_url: str, tenant: str) -> None:

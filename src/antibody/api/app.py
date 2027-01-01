@@ -716,7 +716,7 @@ def from_environment() -> FastAPI:
         allowed = profile.current()
         model = LocalModel(home() / "artifacts", base_model_dir(), allowed.threads)
         return Service(
-            Database(database_url()),
+            Database(database_url),
             model,
             policy,
             allowed.runs_per_minute,

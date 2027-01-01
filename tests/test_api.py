@@ -116,9 +116,9 @@ class World:
                 )
         with self.db.tx() as tx:
             releases.initialize(tx, tenant, intake.save_bundle(tx, tenant, STABLE))
-        self.worker = Worker(
-            "w", self.db, StubInvestigator(self.db, self.evaluator, self.stub), POLICY, {}
-        )
+        self.runner = Database(url, "antibody_worker", size=4)
+        engine = StubInvestigator(self.runner, self.evaluator, self.stub)
+        self.worker = Worker("w", self.runner, engine, POLICY, {})
         self.app = create_app(
             lambda: Service(Database(url, size=6), self.stub, POLICY), secure_cookies=False
         )
@@ -167,8 +167,8 @@ class Session:
 def world(database_url: str) -> Iterator[World]:
     made = World(database_url, f"t_{secrets.token_hex(4)}")
     yield made
-    made.db.close()
-    made.evaluator.close()
+    for pool in (made.db, made.runner, made.evaluator):
+        pool.close()
 
 
 @pytest.fixture

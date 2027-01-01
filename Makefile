@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) audit-packages models lighthouse staging train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) audit-packages certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -22,8 +22,14 @@ bootstrap: ## Install the locked environment
 models: ## Download the pinned language model and encoder (360 MB) to the directories in .env
 	$(RUN) python scripts/models.py
 
-up: ## Start PostgreSQL on loopback
+up: certificates ## Start PostgreSQL on loopback
 	$(COMPOSE) up -d --wait
+
+certificates: ## Local certificates for the database connection, renewed a month before they end
+	@python3 scripts/certificates.py
+
+credentials: ## Database logins for the API and the worker that end after 12 hours
+	@$(RUN) antibody credentials
 
 down: ## Stop containers and keep their data
 	$(COMPOSE) --profile app --profile observability stop
@@ -82,18 +88,21 @@ test: ## Every test, model and service suites side by side
 image: ## Build the application image
 	docker build -f infra/Dockerfile -t antibody:local .
 
-app: ## API and worker in containers on loopback (stop `serve` and `worker` first)
+app: credentials ## API and worker in containers on loopback (stop `serve` and `worker` first)
 	mkdir -p .antibody/artifacts
 	APP_UID=$$(id -u) APP_GID=$$(id -g) $(COMPOSE) --profile app up -d --wait
 
 seed: ## Load the demonstration tenant from a finished experiment
 	$(RUN) antibody seed
 
-serve: ## API on 127.0.0.1:8300 (loads the model)
-	ANTIBODY_INSECURE_COOKIES=1 $(RUN) antibody serve
+# Each process gets its own expiring login, not the owner's.
+login = ANTIBODY_DATABASE_URL= ANTIBODY_DATABASE_URL_FILE=$(ANTIBODY_HOME)/logins/$(1)/database-url
 
-worker: ## Background worker (loads the model)
-	$(RUN) antibody worker
+serve: credentials ## API on 127.0.0.1:8300 (loads the model)
+	$(call login,api) ANTIBODY_INSECURE_COOKIES=1 $(RUN) antibody serve
+
+worker: credentials ## Background worker (loads the model)
+	$(call login,worker) $(RUN) antibody worker
 
 data: ## Generate the research dataset
 	$(RUN) antibody data

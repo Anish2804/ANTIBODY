@@ -6,7 +6,7 @@ import logging
 import math
 import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -175,11 +175,11 @@ class Worker:
         return self._investigator.handlers[held.kind](held, alive)
 
 
-def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, threads: int,
+def build(name: str, url: str | Callable[[], str], artifacts: Path, policy_path: Path, base: Path, threads: int,
           job_seconds: Mapping[str, float], lab_encoder: Path | None = None) -> Worker:  # fmt: skip
     from antibody.assistant.runtime import LocalModel
 
-    db = Database(url, "antibody_app", size=4)
+    db = Database(url, "antibody_worker", size=4)
     evaluator = Database(url, "antibody_evaluator", size=2)
     policy = releases.load_policy(policy_path)
     REGISTRY.register(telemetry.StateCollector(db))
