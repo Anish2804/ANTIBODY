@@ -44,6 +44,8 @@ const REPLIES: Record<string, unknown> = {
       { train_run_id: "t2", method: "retrain", incidents: 1, status: "RUNNING", created_at: AT, steps: null, final_loss: null, tokens_per_second: null, worker_peak_mib: null, outcome: null, reasons: null, benefit_lower: null, breakage_upper: null, critical: null },
     ],
   },
+  "/v1/lab/datasets": { items: [{ dataset_id: "ds_1", name: "questions", summary: { records: 600, licence: "CC BY 4.0" }, created_at: AT }] },
+  "/v1/lab/experiments": { items: [{ experiment_id: "lab_1", dataset: "questions", settings: { features: "words", l2: 0.1 }, planted: 0.1, outcome: "REJECT", created_at: AT }] },
   "/v1/health": { waiting: { jobs: 0, oldest_seconds: 0 }, running: [], failed: [], traffic: null,
     reports: { days: 30, answers: 40, reported: 3, confirmed: 1, not_an_error: 1, disputed: 0, waiting: 1, median_seconds_to_verdict: 5400 },
     model: { bundle: "ab12cd34ef56ab12cd34", seconds: 0.4, at: AT } },

@@ -1,0 +1,17 @@
+Data and model files served with this site
+
+BANKING77 (lab/banking.json, lab/banking-minilm.bin)
+Inigo Casanueva, Tadas Temčinas, Daniela Gerz, Matthew Henderson, Ivan Vulić: Efficient Intent Detection
+with Dual Sentence Encoders, 2020. https://huggingface.co/datasets/PolyAI/banking77
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: only the 25 intents about payments, transfers and top-ups; a dev part was split off.
+
+SMS Spam Collection (lab/sms.json)
+Tiago Almeida, José María Gómez Hidalgo, 2011. https://archive.ics.uci.edu/dataset/228/
+Licence: CC BY 4.0, https://creativecommons.org/licenses/by/4.0/
+Changes: split into three parts.
+
+all-MiniLM-L6-v2 (lab/minilm-q8.onnx, lab/vocabulary.txt)
+sentence-transformers. https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
+Licence: Apache-2.0, text in LICENSE.txt. Converted to ONNX with 8-bit weights by Xenova,
+https://huggingface.co/Xenova/all-MiniLM-L6-v2

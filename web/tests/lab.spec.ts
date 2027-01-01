@@ -1,7 +1,10 @@
 import { expect, test } from "@playwright/test";
 import { readFileSync } from "node:fs";
+import wabt from "wabt";
 import { build, fingerprint, plantErrors, readRows, bucket, type Cells } from "../src/lab/dataset";
+import { multiply, multiplyTransposed, useKernel } from "../src/lab/linear";
 import { Experiment, type Edits } from "../src/lab/experiment";
+import { WordPiece } from "../src/lab/features";
 
 interface Expected { [key: string]: unknown }
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/lab.json", import.meta.url), "utf8")) as {
@@ -58,4 +61,33 @@ test("files are parsed or refused with a reason", () => {
   }
   expect(() => build("x", [{ text: "a", label: "b" }])).toThrow(expect.objectContaining({ code: "ONE_LABEL" }) as Error);
   expect(bucket("  Same\tTEXT ", 1)).toBe(bucket("same text", 1));
+});
+
+test("the compiled products equal the plain ones for every padding", async () => {
+  const text = readFileSync(new URL("../src/lab/kernel.wat", import.meta.url), "utf8");
+  const binary = (await wabt()).parseWat("kernel.wat", text, { simd: true, bulk_memory: true }).toBinary({}).buffer;
+  const module = await WebAssembly.compile(Uint8Array.from(binary));
+  let n = 7;
+  const random = (size: number) => Float64Array.from({ length: size }, () => Math.sin((n += 1.7)));
+  for (const [rows, columns, k] of [[401, 250, 3], [400, 253, 2], [403, 251, 7], [402, 252, 1]] as const) {
+    const x = { rows, columns, values: random(rows * columns) };
+    const w = random(columns * k), r = random(rows * k);
+    useKernel(null);
+    const plain = [multiply(x, w, k), multiplyTransposed(x, r, k)];
+    useKernel(module);
+    const quick = [multiply(x, w, k), multiplyTransposed(x, r, k)];
+    useKernel(null);
+    plain.forEach((a, i) => {
+      expect(quick[i]!.length).toBe(a.length);
+      expect(Math.max(...a.map((v, j) => Math.abs(v - quick[i]![j]!)))).toBeLessThan(1e-10);
+    });
+  }
+});
+
+test("WordPiece gives the ids of the reference tokenizer", () => {
+  const { vocabulary, cases } = JSON.parse(readFileSync(new URL("./fixtures/wordpiece.json", import.meta.url), "utf8")) as { vocabulary: Record<string, number>; cases: [string, number[]][] };
+  const tokens: string[] = [];
+  for (const [token, id] of Object.entries(vocabulary)) tokens[id] = token;
+  const tokenizer = new WordPiece(Array.from(tokens, (t, i) => t ?? `[absent ${i}]`));
+  expect(cases.map(([text]) => [text, tokenizer.encode(text)])).toEqual(cases);
 });

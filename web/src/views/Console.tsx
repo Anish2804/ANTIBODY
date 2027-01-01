@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { duration, explain, lower, progressText, time } from "../console";
 import Case from "./Case";
+import Workspace from "./Workspace";
 import {
   ApiError, get, post, rememberCsrf, remove,
   type Deployment, type Health, type IncidentRow, type Me, type OwnReport, type Regression, type Run, type Shadow, type TrainingRun,
@@ -161,6 +162,8 @@ function SystemHealth({ state }: { state: Health }) {
   );
 }
 
+const LAB_READERS = new Set(["ml_operator", "patch_reviewer", "auditor"]);
+
 export default function Console() {
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
@@ -273,6 +276,7 @@ export default function Console() {
       )}
       {selected && <Case key={selected.incident_id} id={selected.incident_id} roles={me.roles} version={version} deployment={deployment} onChange={() => void refresh()} />}
       </div>
+      {me.roles.some((r) => LAB_READERS.has(r)) && <Workspace canRun={me.roles.includes("ml_operator")} />}
       {run && <section aria-live="polite"><h2>Trace</h2><Trace run={run} /></section>}
       {reports && <OwnReports items={reports} />}
       {deployment && <Rollout state={deployment} shadow={shadow} canAct={me.roles.includes("release_maintainer")} onChange={() => void refresh()} />}

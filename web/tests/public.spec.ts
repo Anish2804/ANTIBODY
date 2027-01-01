@@ -1,4 +1,7 @@
-import { expect, test } from "@playwright/test";
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 
 test("the public site stands alone, asks for no password and obeys its content policy", async ({ page }) => {
   const problems: string[] = [];
@@ -9,11 +12,11 @@ test("the public site stands alone, asks for no password and obeys its content p
     const { pathname, origin, protocol } = new URL(r.url());
     if (protocol !== "data:" && !(origin === "http://localhost:5302" && pathname.startsWith("/demo/"))) outside.push(r.url());
   });
-  for (const view of ["incident", "cause", "repair", "release", "method", "console"]) {
+  for (const view of ["overview", "live", "history", "use", "status", "incident", "cause", "repair", "release", "method", "console"]) {
     await page.goto(`./#/${view}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
-    await expect(page.locator("form, input[type=password]")).toHaveCount(0);
+    await expect(page.locator("input[type=password]")).toHaveCount(0);
     await expect(page.getByRole("link", { name: "Console" })).toHaveCount(0);
   }
   await page.goto("./#/repair");
@@ -24,6 +27,70 @@ test("the public site stands alone, asks for no password and obeys its content p
 
 test("licence texts are published with the bundle", async ({ request }) => {
   const notices = await (await request.get("./THIRD-PARTY-LICENSES.txt")).text();
-  for (const name of ["react\n", "react-dom\n", "scheduler\n"]) expect(notices).toContain(name);
+  for (const name of ["react\n", "react-dom\n", "scheduler\n", "onnxruntime-web\n", "BANKING77", "SMS Spam Collection", "all-MiniLM-L6-v2"]) expect(notices).toContain(name);
   expect(await (await request.get("./LICENSE.txt")).text()).toContain("Apache License");
+});
+
+const EXAMPLE = fileURLToPath(new URL("../../examples/questions.csv", import.meta.url));
+
+async function train(page: Page) {
+  await page.goto("./#/live");
+  await page.getByText("Your own file").click();
+  await page.getByLabel("File", { exact: true }).setInputFiles(EXAMPLE);
+  await expect(page.getByText("600 rows")).toBeVisible();
+  await page.getByRole("button", { name: "Train and test the model" }).click();
+  await expect(page.getByText(/hidden questions answered correctly/)).toBeVisible();
+}
+
+test("a visitor's own file is trained, investigated, repaired, judged and kept, all in the browser", async ({ page }) => {
+  test.setTimeout(90_000);
+  const problems: string[] = [];
+  const outside: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
+  page.on("request", (r) => {
+    if (r.method() !== "GET" || !/^(http:\/\/localhost:5302\/demo\/|data:|blob:)/.test(r.url())) outside.push(`${r.method()} ${r.url()}`);
+  });
+  await train(page);
+  await page.getByLabel("Your text").fill("My top up is gone");
+  await page.getByRole("button", { name: "Ask the model" }).click();
+  await expect(page.locator(".asked")).toContainText("confident");
+  await page.locator(".failures input").first().check();
+  await page.getByRole("button", { name: "Find the records" }).click();
+  await expect(page.locator(".suspects").first()).toBeVisible({ timeout: 60_000 });
+  await page.locator(".suspects select").first().selectOption({ index: 1 });
+  await page.getByLabel(/Also add the correct/).check();
+  await page.getByRole("button", { name: "Retrain and judge" }).click();
+  await expect(page.locator(".verdict")).toContainText(/Accepted|Rejected|Not enough evidence/, { timeout: 60_000 });
+  await page.getByLabel("Include the data").check();
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download the report" }).click()]);
+  const report = JSON.parse(readFileSync(await file.path(), "utf8")) as { format: string; records: unknown[]; candidates: { verdict: { outcome: string } }[] };
+  expect(report.format).toBe("antibody.experiment/1");
+  expect(report.records).toHaveLength(600);
+  expect(["ELIGIBLE", "REJECT", "HOLD"]).toContain(report.candidates[0]!.verdict.outcome);
+  const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(scan.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await page.goto("./#/history");
+  await expect(page.getByRole("region", { name: "Earlier experiments" })).toContainText("questions");
+  expect(problems).toEqual([]);
+  expect(outside).toEqual([]);
+});
+
+test("stopping really ends the computation and a new one can start", async ({ page }) => {
+  await train(page);
+  await page.locator(".failures input").first().check();
+  await page.getByRole("button", { name: "Find the records" }).click();
+  await page.getByRole("button", { name: "Stop" }).click();
+  await expect(page.getByRole("button", { name: "Train and test the model" })).toBeEnabled();
+  await page.getByRole("button", { name: "Train and test the model" }).click();
+  await expect(page.getByText(/hidden questions answered correctly/)).toBeVisible();
+});
+
+test("a file that cannot be used is refused with a reason", async ({ page }) => {
+  await page.goto("./#/live");
+  await page.getByText("Your own file").click();
+  await page.getByLabel("File", { exact: true }).setInputFiles({ name: "x.json", mimeType: "application/json", buffer: Buffer.from("{broken") });
+  await expect(page.getByRole("alert")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Train and test the model" })).toBeDisabled();
 });

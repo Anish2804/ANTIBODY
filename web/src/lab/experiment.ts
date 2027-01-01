@@ -1,5 +1,5 @@
 /** Browser counterpart of antibody.workbench.experiment. Stages compute; none reads a stored answer. */
-import { METHODS, agreement, argmax, doubtfulLabels, influenceDirection, leaveOut, order, queryLoss, score, type Method } from "./attribution";
+import { METHODS, agreement, argmax, doubtfulLabels, influenceDirection, leaveOut, order, queryLoss, score, type LeaveOut, type Method } from "./attribution";
 import { DatasetError, SPLITS, bucket, byCode, fingerprint, labelsOf, normalize, type Dataset, type Row, type Split } from "./dataset";
 import { WordStatistics, type Featurizer } from "./features";
 import { LIMITS, judge, metrics, type Limits, type Metrics, type Verdict } from "./gate";
@@ -41,6 +41,13 @@ export interface Judged {
   verdict: Verdict;
 }
 export interface Doubt { id: string; text: string; label: string; label_probability: number; suggested: string }
+/** Runs leaveOut for every group, in order of the groups. */
+export type Retrain = (task: LeaveOut, groups: number[][], onDone: (done: number) => void) => Promise<number[]>;
+const here: Retrain = async (task, groups, onDone) => groups.map((g, i) => {
+  const change = leaveOut(task, g);
+  onDone(i + 1);
+  return change;
+});
 export type Progress = (stage: string, done: number, total: number) => void;
 
 const describe = (f: Fit): Training => ({ objective: f.objective, gradient_norm: f.gradientNorm, steps: f.steps, parameters: f.weights.length });
@@ -63,6 +70,7 @@ export class Experiment {
   constructor(
     readonly dataset: Dataset, readonly settings: Settings = { features: "words", l2: 0.1 },
     readonly featurizer: Featurizer = new WordStatistics(), private readonly progress: Progress = () => {},
+    private readonly retrain: Retrain = here,
   ) {
     const of = (s: Split) => dataset.records.filter((r) => r.split === s);
     this.labels = labelsOf(dataset);
@@ -195,8 +203,7 @@ export class Experiment {
   }
 
   /** Half of the checked records are the top suspects, half are spread over the whole ranking. */
-  private verify(problem: Problem, x: Matrix, answers: number[], scores: Record<Method, Float64Array>, ranked: Record<Method, number[]>, before: number, count: number): Verification {
-    const w = this.fitted();
+  private async verify(problem: Problem, x: Matrix, answers: number[], scores: Record<Method, Float64Array>, ranked: Record<Method, number[]>, before: number, count: number): Promise<Verification> {
     const full = ranked.influence;
     const top = full.slice(0, Math.ceil(count / 2));
     const rest = full.slice(top.length);
@@ -206,11 +213,8 @@ export class Experiment {
     const size = Math.min(10, Math.floor(full.length / 2));
     const used = Object.keys(scores) as Method[];
     const groups = [...chosen.map((i) => [i]), ...used.map((m) => ranked[m].slice(0, size))];
-    const actual = groups.map((g, i) => {
-      const change = leaveOut(problem, w, x, answers, g, before);
-      this.progress("retrain", i + 1, groups.length);
-      return change;
-    });
+    const actual = await this.retrain({ problem, weights: this.fitted(), x, answers, before }, groups,
+      (done) => this.progress("retrain", done, groups.length));
     const predicted = chosen.map((i) => -scores.influence[i]!);
     return {
       records: chosen.map((i, n) => ({ id: this.train[i]!.id, predicted: predicted[n]!, actual: actual[n]! })),

@@ -68,11 +68,14 @@ export function queryLoss(x: Matrix, answers: number[], w: Float64Array, k: numb
   return answers.reduce((sum, a, i) => sum - logs[i * k + a]!, 0);
 }
 
+/** One retraining task. It can be sent to another thread. */
+export interface LeaveOut { problem: Problem; weights: Float64Array; x: Matrix; answers: number[]; before: number }
+
 /** The causal test: retrain without a group and measure how the queried loss changes. */
-export function leaveOut(problem: Problem, w: Float64Array, x: Matrix, answers: number[], group: number[], before: number): number {
+export function leaveOut({ problem, weights, x, answers, before }: LeaveOut, group: number[]): number {
   const importance = problem.importance.slice();
   for (const i of group) importance[i] = 0;
-  return queryLoss(x, answers, fit({ ...problem, importance }, w).weights, problem.classes) - before;
+  return queryLoss(x, answers, fit({ ...problem, importance }, weights).weights, problem.classes) - before;
 }
 
 export function correlation(a: number[], b: number[]): number | null {

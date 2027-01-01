@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string) {
+  constructor(readonly status: number, readonly code: string, readonly detail?: string) {
     super(code);
   }
 }
@@ -12,17 +12,19 @@ export function rememberCsrf(token: string) {
 }
 
 async function request<T>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
+  const file = body instanceof Blob;
   const mutation: Record<string, string> = method === "GET" ? {} : { "X-CSRF-Token": csrf, "Idempotency-Key": crypto.randomUUID() };
   const response = await fetch(path, {
     method,
     credentials: "same-origin",
-    headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...mutation, ...headers },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { ...(body === undefined ? {} : { "Content-Type": file ? "application/octet-stream" : "application/json" }), ...mutation, ...headers },
+    body: body === undefined || file ? body : JSON.stringify(body),
   });
   if (response.status === 204) return undefined as T;
   const content: unknown = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new ApiError(response.status, (content as { code?: string }).code ?? "UNEXPECTED_RESPONSE");
+    const { code, detail } = content as { code?: string; detail?: string };
+    throw new ApiError(response.status, code ?? "UNEXPECTED_RESPONSE", detail);
   }
   return content as T;
 }

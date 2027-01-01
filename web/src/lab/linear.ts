@@ -22,8 +22,76 @@ export interface Problem {
 export const GRADIENT_TOLERANCE = 1e-6;
 const MAX_NEWTON_STEPS = 50;
 
+interface Products {
+  multiply(x: number, rows: number, columns: number, k: number, w: number, out: number): void;
+  multiplyTransposed(x: number, rows: number, columns: number, k: number, r: number, out: number): void;
+}
+
+/** Below this size, copying in and out of WebAssembly memory costs more than it saves. */
+const WORTH_IT = 100_000;
+const PAGE = 65536;
+const even = (n: number) => n + (n % 2);
+const byFour = (n: number) => Math.ceil(n / 4) * 4;
+
+/** A dense matrix held in WebAssembly memory beside room for one operand and one result. */
+class Loaded {
+  private readonly memory: WebAssembly.Memory;
+  private readonly run: Products;
+  private readonly rows: number;
+  private readonly columns: number;
+  private readonly after: number;
+
+  constructor(module: WebAssembly.Module, private readonly x: Matrix) {
+    this.rows = byFour(x.rows);
+    this.columns = byFour(x.columns);
+    this.after = this.rows * this.columns * 8;
+    this.memory = new WebAssembly.Memory({ initial: Math.ceil(this.after / PAGE) });
+    const into = new Float64Array(this.memory.buffer);
+    for (let r = 0; r < x.rows; r++) into.set(x.values.subarray(r * x.columns, (r + 1) * x.columns), r * this.columns);
+    this.run = new WebAssembly.Instance(module, { env: { memory: this.memory } }).exports as unknown as Products;
+  }
+
+  product(transposed: boolean, operand: Float64Array, k: number, out: Float64Array): void {
+    const width = even(k);
+    const from = transposed ? this.rows : this.columns, to = transposed ? this.columns : this.rows;
+    const result = this.after + from * width * 8;
+    const missing = result + to * width * 8 - this.memory.buffer.byteLength;
+    if (missing > 0) this.memory.grow(Math.ceil(missing / PAGE));
+    const into = new Float64Array(this.memory.buffer, this.after, from * width);
+    copyRows(operand, k, into, width, transposed ? this.x.rows : this.x.columns);
+    this.run[transposed ? "multiplyTransposed" : "multiply"](0, this.rows, this.columns, width, this.after, result);
+    copyRows(new Float64Array(this.memory.buffer, result, to * width), width, out, k, transposed ? this.x.columns : this.x.rows);
+  }
+}
+
+function copyRows(from: Float64Array, fromWidth: number, to: Float64Array, toWidth: number, rows: number) {
+  if (fromWidth === toWidth) return to.set(from.subarray(0, rows * toWidth));
+  const width = Math.min(fromWidth, toWidth);
+  for (let r = 0; r < rows; r++) to.set(from.subarray(r * fromWidth, r * fromWidth + width), r * toWidth);
+}
+
+let kernel: WebAssembly.Module | null = null;
+const loaded = new WeakMap<Matrix, Loaded>();
+
+/** Use the compiled products of kernel.wat for large dense matrices. Without it, this file suffices. */
+export function useKernel(module: WebAssembly.Module | null) {
+  kernel = module;
+}
+
+function fast(x: Matrix): Loaded | null {
+  if (!kernel || x.start || x.values.length < WORTH_IT) return null;
+  let found = loaded.get(x);
+  if (!found) loaded.set(x, (found = new Loaded(kernel, x)));
+  return found;
+}
+
 /** out = X * W, where W is columns x k and stored by row. */
 export function multiply(x: Matrix, w: Float64Array, k: number, out = new Float64Array(x.rows * k)): Float64Array {
+  const quick = fast(x);
+  if (quick) {
+    quick.product(false, w, k, out);
+    return out;
+  }
   out.fill(0);
   const { rows, columns, values, start, index } = x;
   for (let r = 0; r < rows; r++) {
@@ -54,6 +122,11 @@ export function multiply(x: Matrix, w: Float64Array, k: number, out = new Float6
 
 /** out = X^T * R, where R is rows x k. */
 export function multiplyTransposed(x: Matrix, r: Float64Array, k: number, out = new Float64Array(x.columns * k)): Float64Array {
+  const quick = fast(x);
+  if (quick) {
+    quick.product(true, r, k, out);
+    return out;
+  }
   out.fill(0);
   const { rows, columns, values, start, index } = x;
   if (start) {

@@ -73,7 +73,7 @@ export class WordPiece {
   encode(text: string): number[] {
     const clean = text
       .replace(/[\t\n\r]/g, " ")
-      .replace(/[\0\uFFFD\p{C}]/gu, "")
+      .replace(/[\0\uFFFD\p{Cc}\p{Cf}\p{Co}\p{Cs}]/gu, "")
       .replace(/[\u4E00-\u9FFF\u3400-\u4DBF\u{20000}-\u{2A6DF}\uF900-\uFAFF]/gu, " $& ")
       .normalize("NFD").replace(/\p{Mn}/gu, "").toLowerCase();
     const pieces: number[] = [];
