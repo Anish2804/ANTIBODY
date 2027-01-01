@@ -41,6 +41,11 @@
   first 100 ([measurement](../evidence/lab-planted.json)). The errors were random; systematic ones are harder.
 - In the same study, correcting every planted error among 100 reviewed records raised accuracy in 9 of 10 runs and changed nothing in one, yet the gate refused all ten
   repairs, mostly because the investigated answers stayed wrong. They had other causes than the planted errors.
+- In the assistant's experiment the gradient ranking finds wrong labels in general, not the ones behind a given question. Of its
+  first 20 records 67% carried some planted fault (keyword search 23%, chance 32%), but only 19% the fault that explains
+  the question (keyword search 20%, chance 10%). Ranking a shortlist of 100 by gradient raises the first ten to 33%
+  for the question. Two trainings with different seeds share 15% of their first 20 records
+  ([study](../evidence/shortlist.json)).
 - A fine-tuned language model answers only with labels. Its gradient ranking is first order, and checking one ranking
   costs a training run, so it is off unless asked for.
 - Comparing two saved models cannot tell whether one of them was trained on the test questions.
