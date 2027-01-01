@@ -1,0 +1,522 @@
+{
+ "plan": "configs/pooled.yaml",
+ "data_seed": 20270202,
+ "seeds": [
+  0,
+  1,
+  2,
+  3
+ ],
+ "confirmed": false,
+ "checks": {
+  "fixes_more_reports": false,
+  "helps_hidden_questions": true,
+  "breaks_no_more": true
+ },
+ "endpoints": {
+  "fixes_more_reports": {
+   "mean": 0.06666666666666667,
+   "ci95": [
+    -0.02861471861471823,
+    0.10833333333333334
+   ],
+   "cases": 75,
+   "nouns": 9
+  },
+  "helps_hidden_questions": {
+   "mean": 0.030438311688311688,
+   "ci95": [
+    0.0022007042253521128,
+    0.056328823435504445
+   ],
+   "by_seed": [
+    0.048701298701298704,
+    0.048701298701298704,
+    0.030844155844155844,
+    -0.006493506493506494
+   ],
+   "cases": 616,
+   "nouns": 21
+  },
+  "breaks_no_more": {
+   "mean": -0.010633680555555556,
+   "ci95": [
+    -0.019097222222222224,
+    -0.0013020833333333333
+   ],
+   "by_seed": [
+    0.013020833333333334,
+    -0.027777777777777776,
+    -0.024305555555555556,
+    -0.003472222222222222
+   ],
+   "cases": 1152,
+   "nouns": 16
+  }
+ },
+ "funnel": [
+  {
+   "cases": 108,
+   "failing": 54,
+   "selected": 24,
+   "learned": 19
+  },
+  {
+   "cases": 108,
+   "failing": 56,
+   "selected": 24,
+   "learned": 19
+  },
+  {
+   "cases": 108,
+   "failing": 57,
+   "selected": 24,
+   "learned": 19
+  },
+  {
+   "cases": 108,
+   "failing": 58,
+   "selected": 24,
+   "learned": 18
+  }
+ ],
+ "arms": {
+  "single-retrain": {
+   "reported_fixed": {
+    "mean": 0.10666666666666667,
+    "ci95": [
+     0.020833333333333332,
+     0.15789473684210525
+    ],
+    "cases": 75,
+    "nouns": 9
+   },
+   "hidden_gain": {
+    "mean": -0.0349025974025974,
+    "ci95": [
+     -0.05681903751369112,
+     -0.012414383561643835
+    ],
+    "by_seed": [
+     -0.05844155844155844,
+     -0.011363636363636364,
+     -0.04707792207792208,
+     -0.022727272727272728
+    ],
+    "cases": 616,
+    "nouns": 21
+   },
+   "broken_by_seed": [
+    76.0,
+    18.0,
+    92.0,
+    51.0
+   ],
+   "right_before_by_seed": [
+    909.0,
+    867.0,
+    880.0,
+    871.0
+   ],
+   "inspected": [
+    50,
+    50,
+    50,
+    50
+   ],
+   "relabelled": [
+    17,
+    31,
+    11,
+    10
+   ],
+   "steps": [
+    75,
+    75,
+    75,
+    75
+   ],
+   "first_fixed": [
+    false,
+    true,
+    true,
+    false
+   ],
+   "critical": [
+    14,
+    4,
+    101,
+    0
+   ],
+   "benefit_lower": [
+    -0.09415584415584416,
+    -0.04222972972972973,
+    -0.08674195944200458,
+    -0.05346192722371965
+   ],
+   "outcome": [
+    "REJECT",
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "reasons": [
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "MEMORY_VIOLATION",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ]
+   ]
+  },
+  "single-continue": {
+   "reported_fixed": {
+    "mean": 0.09333333333333334,
+    "ci95": [
+     0.03636363636363636,
+     0.19566283034953097
+    ],
+    "cases": 75,
+    "nouns": 9
+   },
+   "hidden_gain": {
+    "mean": 0.03449675324675325,
+    "ci95": [
+     0.007710899973314358,
+     0.05783145753512132
+    ],
+    "by_seed": [
+     0.06493506493506493,
+     0.07792207792207792,
+     0.016233766233766232,
+     -0.021103896103896104
+    ],
+    "cases": 616,
+    "nouns": 21
+   },
+   "broken_by_seed": [
+    11.0,
+    74.0,
+    99.0,
+    27.0
+   ],
+   "right_before_by_seed": [
+    909.0,
+    867.0,
+    880.0,
+    871.0
+   ],
+   "inspected": [
+    50,
+    50,
+    50,
+    50
+   ],
+   "relabelled": [
+    17,
+    31,
+    11,
+    10
+   ],
+   "steps": [
+    9,
+    12,
+    6,
+    6
+   ],
+   "first_fixed": [
+    false,
+    true,
+    false,
+    false
+   ],
+   "critical": [
+    0,
+    8,
+    0,
+    0
+   ],
+   "benefit_lower": [
+    0.04,
+    0.04865771812080537,
+    -0.01774481566820274,
+    -0.0436241610738255
+   ],
+   "outcome": [
+    "REJECT",
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "reasons": [
+    [
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "MEMORY_VIOLATION",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ]
+   ]
+  },
+  "pooled-retrain": {
+   "reported_fixed": {
+    "mean": 0.28,
+    "ci95": [
+     0.08888888888888889,
+     0.38461538461538464
+    ],
+    "cases": 75,
+    "nouns": 9
+   },
+   "hidden_gain": {
+    "mean": -0.00974025974025974,
+    "ci95": [
+     -0.03345070422535211,
+     0.013798701298701298
+    ],
+    "by_seed": [
+     -0.0633116883116883,
+     0.07142857142857142,
+     -0.06168831168831169,
+     0.01461038961038961
+    ],
+    "cases": 616,
+    "nouns": 21
+   },
+   "broken_by_seed": [
+    26.0,
+    74.0,
+    78.0,
+    79.0
+   ],
+   "right_before_by_seed": [
+    909.0,
+    867.0,
+    880.0,
+    871.0
+   ],
+   "inspected": [
+    120,
+    120,
+    120,
+    120
+   ],
+   "relabelled": [
+    59,
+    48,
+    47,
+    35
+   ],
+   "steps": [
+    77,
+    77,
+    77,
+    77
+   ],
+   "first_fixed": [
+    false,
+    true,
+    true,
+    false
+   ],
+   "critical": [
+    10,
+    37,
+    101,
+    56
+   ],
+   "benefit_lower": [
+    -0.09316770186335403,
+    0.039998263888888906,
+    -0.1,
+    -0.016781357699981837
+   ],
+   "outcome": [
+    "REJECT",
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "reasons": [
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "MEMORY_VIOLATION",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ]
+   ]
+  },
+  "pooled-continue": {
+   "reported_fixed": {
+    "mean": 0.16,
+    "ci95": [
+     0.07142857142857142,
+     0.22077922077922077
+    ],
+    "cases": 75,
+    "nouns": 9
+   },
+   "hidden_gain": {
+    "mean": 0.030438311688311688,
+    "ci95": [
+     0.0022007042253521128,
+     0.056328823435504445
+    ],
+    "by_seed": [
+     0.048701298701298704,
+     0.048701298701298704,
+     0.030844155844155844,
+     -0.006493506493506494
+    ],
+    "cases": 616,
+    "nouns": 21
+   },
+   "broken_by_seed": [
+    26.0,
+    42.0,
+    71.0,
+    23.0
+   ],
+   "right_before_by_seed": [
+    909.0,
+    867.0,
+    880.0,
+    871.0
+   ],
+   "inspected": [
+    120,
+    120,
+    120,
+    120
+   ],
+   "relabelled": [
+    59,
+    48,
+    47,
+    35
+   ],
+   "steps": [
+    30,
+    27,
+    24,
+    21
+   ],
+   "first_fixed": [
+    false,
+    true,
+    true,
+    false
+   ],
+   "critical": [
+    0,
+    1,
+    30,
+    0
+   ],
+   "benefit_lower": [
+    0.022569444444444444,
+    0.021663079470198708,
+    0.0,
+    -0.03547324542284219
+   ],
+   "outcome": [
+    "REJECT",
+    "REJECT",
+    "REJECT",
+    "REJECT"
+   ],
+   "reasons": [
+    [
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "MEMORY_VIOLATION",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "CRITICAL_FAILURE",
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ],
+    [
+     "MANDATORY_CASE_FAILED",
+     "RETENTION_REGRESSION",
+     "SUBGROUP_HARM",
+     "BENEFIT_BELOW_MINIMUM"
+    ]
+   ]
+  }
+ }
+}
