@@ -1,0 +1,1383 @@
+{
+ "plan": "configs/language.yaml",
+ "code": "004fd65d",
+ "models": {
+  "smollm2-135m": {
+   "endpoints": {
+    "causal_against_random": {
+     "seeds": [
+      true,
+      true,
+      true,
+      false,
+      true
+     ],
+     "holds": false
+    },
+    "causal_against_keyword": {
+     "seeds": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "holds": false
+    },
+    "finds_errors": {
+     "seeds": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "holds": true
+    },
+    "label_check": {
+     "seeds": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "holds": true
+    }
+   },
+   "mean_precision_of_first": {
+    "gradient": 0.473,
+    "keyword": 0.067,
+    "random": 0.08
+   },
+   "mean_loss_after_removal": {
+    "gradient": -0.575,
+    "keyword": -0.073,
+    "random": -0.118
+   },
+   "mean_planted": 97.2,
+   "mean_test_accuracy": 0.8002,
+   "review": {
+    "gradient": {
+     "mean_errors_found": 19.2,
+     "mean_accuracy": 0.8042,
+     "outcomes": [
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT"
+     ],
+     "targets_fixed": 0
+    },
+    "keyword": {
+     "mean_errors_found": 8,
+     "mean_accuracy": 0.7968,
+     "outcomes": [
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT"
+     ],
+     "targets_fixed": 0
+    },
+    "random": {
+     "mean_errors_found": 7.8,
+     "mean_accuracy": 0.7984,
+     "outcomes": [
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT"
+     ],
+     "targets_fixed": 0
+    },
+    "doubtful": {
+     "mean_errors_found": 61.2,
+     "mean_accuracy": 0.811,
+     "outcomes": [
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT"
+     ],
+     "targets_fixed": 0
+    }
+   }
+  },
+  "qwen2.5-0.5b": {
+   "endpoints": {
+    "causal_against_random": {
+     "seeds": [
+      true,
+      true,
+      true,
+      true,
+      false
+     ],
+     "holds": false
+    },
+    "causal_against_keyword": {
+     "seeds": [
+      true,
+      false,
+      false,
+      true,
+      false
+     ],
+     "holds": false
+    },
+    "finds_errors": {
+     "seeds": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "holds": true
+    },
+    "label_check": {
+     "seeds": [
+      true,
+      true,
+      true,
+      true,
+      true
+     ],
+     "holds": true
+    }
+   },
+   "mean_precision_of_first": {
+    "gradient": 0.46,
+    "keyword": 0.08,
+    "random": 0.08
+   },
+   "mean_loss_after_removal": {
+    "gradient": -0.479,
+    "keyword": -0.617,
+    "random": 0.086
+   },
+   "mean_planted": 97.2,
+   "mean_test_accuracy": 0.8158,
+   "review": {
+    "gradient": {
+     "mean_errors_found": 16.6,
+     "mean_accuracy": 0.82,
+     "outcomes": [
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT"
+     ],
+     "targets_fixed": 0
+    },
+    "keyword": {
+     "mean_errors_found": 8.8,
+     "mean_accuracy": 0.8254,
+     "outcomes": [
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT"
+     ],
+     "targets_fixed": 0
+    },
+    "random": {
+     "mean_errors_found": 7.8,
+     "mean_accuracy": 0.8202,
+     "outcomes": [
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT"
+     ],
+     "targets_fixed": 0
+    },
+    "doubtful": {
+     "mean_errors_found": 66.2,
+     "mean_accuracy": 0.835,
+     "outcomes": [
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT",
+      "REJECT"
+     ],
+     "targets_fixed": 0
+    }
+   }
+  }
+ },
+ "runs": {
+  "smollm2-135m": [
+   {
+    "model": "smollm2-135m",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.003,
+     "epochs": 3
+    },
+    "seed": 201,
+    "training_records": 1000,
+    "planted": 100,
+    "training": {
+     "steps": 375,
+     "seconds": 61.8,
+     "records": 1000,
+     "first_loss": 7.233494,
+     "last_loss": 0.042559,
+     "parameters": 460800,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.002016
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0010240000000000002
+      },
+      {
+       "step": 375,
+       "learning_rate": 8.000000000000118e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.818,
+    "test_accuracy": 0.8,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.4666666666666667,
+     "keyword": 0.1,
+     "random": 0.2
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": -0.5411899089813232,
+      "keyword": 0.058692216873168945,
+      "random": 0.21845221519470215
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 21,
+      "accuracy": 0.795,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 41,
+      "broken": 46,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 11,
+      "accuracy": 0.788,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 36,
+      "broken": 48,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 11,
+      "accuracy": 0.812,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 49,
+      "broken": 37,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 65,
+      "accuracy": 0.799,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 52,
+      "broken": 53,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 61.9852,
+     "evaluation": 158.5335,
+     "attribution": 153.3356,
+     "repair": 342.3798,
+     "label check": 86.0677
+    }
+   },
+   {
+    "model": "smollm2-135m",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.003,
+     "epochs": 3
+    },
+    "seed": 202,
+    "training_records": 1000,
+    "planted": 105,
+    "training": {
+     "steps": 375,
+     "seconds": 48.5,
+     "records": 1000,
+     "first_loss": 6.956164,
+     "last_loss": 0.121683,
+     "parameters": 460800,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.002016
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0010240000000000002
+      },
+      {
+       "step": 375,
+       "learning_rate": 8.000000000000118e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.792,
+    "test_accuracy": 0.803,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.43333333333333335,
+     "keyword": 0.06666666666666667,
+     "random": 0.1
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": -1.414832353591919,
+      "keyword": -0.3393673896789551,
+      "random": 0.1165323257446289
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 25,
+      "accuracy": 0.803,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 53,
+      "broken": 53,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 9,
+      "accuracy": 0.794,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 35,
+      "broken": 44,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 8,
+      "accuracy": 0.789,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 30,
+      "broken": 44,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 63,
+      "accuracy": 0.817,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 54,
+      "broken": 40,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 48.6841,
+     "evaluation": 158.9283,
+     "attribution": 154.7946,
+     "repair": 339.5313,
+     "label check": 85.2743
+    }
+   },
+   {
+    "model": "smollm2-135m",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.003,
+     "epochs": 3
+    },
+    "seed": 203,
+    "training_records": 1000,
+    "planted": 105,
+    "training": {
+     "steps": 375,
+     "seconds": 49.3,
+     "records": 1000,
+     "first_loss": 7.070461,
+     "last_loss": 0.04583,
+     "parameters": 460800,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.002016
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0010240000000000002
+      },
+      {
+       "step": 375,
+       "learning_rate": 8.000000000000118e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.8,
+    "test_accuracy": 0.805,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.5,
+     "keyword": 0.1,
+     "random": 0.0
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": -1.056086540222168,
+      "keyword": 0.02826094627380371,
+      "random": -0.4030649662017822
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 12,
+      "accuracy": 0.812,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE"
+      ],
+      "fixed": 50,
+      "broken": 43,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 9,
+      "accuracy": 0.796,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 36,
+      "broken": 45,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 3,
+      "accuracy": 0.796,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 38,
+      "broken": 47,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 66,
+      "accuracy": 0.802,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 48,
+      "broken": 51,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 49.4745,
+     "evaluation": 159.2404,
+     "attribution": 153.5253,
+     "repair": 341.7338,
+     "label check": 85.5704
+    }
+   },
+   {
+    "model": "smollm2-135m",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.003,
+     "epochs": 3
+    },
+    "seed": 204,
+    "training_records": 1000,
+    "planted": 96,
+    "training": {
+     "steps": 375,
+     "seconds": 49.0,
+     "records": 1000,
+     "first_loss": 6.986135,
+     "last_loss": 0.04786,
+     "parameters": 460800,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.002016
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0010240000000000002
+      },
+      {
+       "step": 375,
+       "learning_rate": 8.000000000000118e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.804,
+    "test_accuracy": 0.788,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.4666666666666667,
+     "keyword": 0.03333333333333333,
+     "random": 0.1
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": -0.3707089424133301,
+      "keyword": -0.2922964096069336,
+      "random": -1.4606175422668457
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 21,
+      "accuracy": 0.798,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 48,
+      "broken": 38,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 4,
+      "accuracy": 0.793,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 35,
+      "broken": 30,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 9,
+      "accuracy": 0.793,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 46,
+      "broken": 41,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 61,
+      "accuracy": 0.825,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 72,
+      "broken": 35,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 49.1673,
+     "evaluation": 157.6087,
+     "attribution": 150.99,
+     "repair": 336.0616,
+     "label check": 85.1122
+    }
+   },
+   {
+    "model": "smollm2-135m",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.003,
+     "epochs": 3
+    },
+    "seed": 205,
+    "training_records": 1000,
+    "planted": 80,
+    "training": {
+     "steps": 375,
+     "seconds": 48.5,
+     "records": 1000,
+     "first_loss": 7.233494,
+     "last_loss": 0.02374,
+     "parameters": 460800,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.002016
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0010240000000000002
+      },
+      {
+       "step": 375,
+       "learning_rate": 8.000000000000118e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.818,
+    "test_accuracy": 0.805,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.5,
+     "keyword": 0.03333333333333333,
+     "random": 0.0
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": 0.5091166496276855,
+      "keyword": 0.18188834190368652,
+      "random": 0.939720869064331
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 17,
+      "accuracy": 0.813,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 41,
+      "broken": 33,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 7,
+      "accuracy": 0.813,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 40,
+      "broken": 32,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 8,
+      "accuracy": 0.802,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 38,
+      "broken": 41,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 51,
+      "accuracy": 0.812,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 52,
+      "broken": 45,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 48.6639,
+     "evaluation": 157.5151,
+     "attribution": 149.7145,
+     "repair": 330.4423,
+     "label check": 85.0285
+    }
+   }
+  ],
+  "qwen2.5-0.5b": [
+   {
+    "model": "qwen2.5-0.5b",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.001,
+     "epochs": 3
+    },
+    "seed": 201,
+    "training_records": 1000,
+    "planted": 100,
+    "training": {
+     "steps": 375,
+     "seconds": 61.4,
+     "records": 1000,
+     "first_loss": 8.966185,
+     "last_loss": 0.107467,
+     "parameters": 540672,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.000672
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0003413333333333334
+      },
+      {
+       "step": 375,
+       "learning_rate": 2.6666666666667062e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.834,
+    "test_accuracy": 0.828,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.4,
+     "keyword": 0.1,
+     "random": 0.2
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": -0.7250876426696777,
+      "keyword": -0.4187657833099365,
+      "random": 0.42410898208618164
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 18,
+      "accuracy": 0.808,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 41,
+      "broken": 61,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 10,
+      "accuracy": 0.834,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 43,
+      "broken": 37,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 11,
+      "accuracy": 0.813,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 34,
+      "broken": 49,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 70,
+      "accuracy": 0.828,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 45,
+      "broken": 45,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 61.6065,
+     "evaluation": 404.0945,
+     "attribution": 158.8255,
+     "repair": 414.7242,
+     "label check": 221.6211
+    }
+   },
+   {
+    "model": "qwen2.5-0.5b",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.001,
+     "epochs": 3
+    },
+    "seed": 202,
+    "training_records": 1000,
+    "planted": 105,
+    "training": {
+     "steps": 375,
+     "seconds": 60.3,
+     "records": 1000,
+     "first_loss": 8.191614,
+     "last_loss": 0.142981,
+     "parameters": 540672,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.000672
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0003413333333333334
+      },
+      {
+       "step": 375,
+       "learning_rate": 2.6666666666667062e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.832,
+    "test_accuracy": 0.821,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.5,
+     "keyword": 0.03333333333333333,
+     "random": 0.1
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": 0.1759192943572998,
+      "keyword": 0.05208897590637207,
+      "random": 0.2454378604888916
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 25,
+      "accuracy": 0.846,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS"
+      ],
+      "fixed": 46,
+      "broken": 21,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 5,
+      "accuracy": 0.818,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 29,
+      "broken": 32,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 8,
+      "accuracy": 0.83,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 34,
+      "broken": 25,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 70,
+      "accuracy": 0.846,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 46,
+      "broken": 21,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 60.4441,
+     "evaluation": 405.0676,
+     "attribution": 157.0999,
+     "repair": 415.3802,
+     "label check": 221.6274
+    }
+   },
+   {
+    "model": "qwen2.5-0.5b",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.001,
+     "epochs": 3
+    },
+    "seed": 203,
+    "training_records": 1000,
+    "planted": 105,
+    "training": {
+     "steps": 375,
+     "seconds": 59.7,
+     "records": 1000,
+     "first_loss": 8.31641,
+     "last_loss": 0.057928,
+     "parameters": 540672,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.000672
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0003413333333333334
+      },
+      {
+       "step": 375,
+       "learning_rate": 2.6666666666667062e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.808,
+    "test_accuracy": 0.81,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.7,
+     "keyword": 0.06666666666666667,
+     "random": 0.0
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": -0.43723201751708984,
+      "keyword": -1.5170207023620605,
+      "random": 0.7847099304199219
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 15,
+      "accuracy": 0.812,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 49,
+      "broken": 47,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 11,
+      "accuracy": 0.824,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 56,
+      "broken": 42,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 3,
+      "accuracy": 0.83,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 53,
+      "broken": 33,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 66,
+      "accuracy": 0.825,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 55,
+      "broken": 40,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 59.8957,
+     "evaluation": 404.4195,
+     "attribution": 155.0016,
+     "repair": 413.4866,
+     "label check": 220.9069
+    }
+   },
+   {
+    "model": "qwen2.5-0.5b",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.001,
+     "epochs": 3
+    },
+    "seed": 204,
+    "training_records": 1000,
+    "planted": 96,
+    "training": {
+     "steps": 375,
+     "seconds": 59.7,
+     "records": 1000,
+     "first_loss": 9.2268,
+     "last_loss": 0.039961,
+     "parameters": 540672,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.000672
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0003413333333333334
+      },
+      {
+       "step": 375,
+       "learning_rate": 2.6666666666667062e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.834,
+    "test_accuracy": 0.812,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.3333333333333333,
+     "keyword": 0.16666666666666669,
+     "random": 0.1
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": -1.47303307056427,
+      "keyword": -0.7325289249420166,
+      "random": -0.6965148448944092
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 7,
+      "accuracy": 0.809,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 31,
+      "broken": 34,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 10,
+      "accuracy": 0.824,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 42,
+      "broken": 30,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 9,
+      "accuracy": 0.818,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 35,
+      "broken": 29,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 68,
+      "accuracy": 0.833,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 55,
+      "broken": 34,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 59.8861,
+     "evaluation": 404.0727,
+     "attribution": 153.4012,
+     "repair": 414.2945,
+     "label check": 220.9564
+    }
+   },
+   {
+    "model": "qwen2.5-0.5b",
+    "device": "Tesla T4",
+    "torch": "2.11.0+cu130",
+    "settings": {
+     "rank": 8,
+     "alpha": 16,
+     "dropout": 0.0,
+     "learning_rate": 0.001,
+     "epochs": 3
+    },
+    "seed": 205,
+    "training_records": 1000,
+    "planted": 80,
+    "training": {
+     "steps": 375,
+     "seconds": 60.0,
+     "records": 1000,
+     "first_loss": 8.703563,
+     "last_loss": 0.027248,
+     "parameters": 540672,
+     "checkpoints": [
+      {
+       "step": 124,
+       "learning_rate": 0.000672
+      },
+      {
+       "step": 248,
+       "learning_rate": 0.0003413333333333334
+      },
+      {
+       "step": 375,
+       "learning_rate": 2.6666666666667062e-06
+      }
+     ]
+    },
+    "dev_accuracy": 0.8,
+    "test_accuracy": 0.808,
+    "test_cases": 1000,
+    "precision_of_first": {
+     "gradient": 0.36666666666666664,
+     "keyword": 0.03333333333333333,
+     "random": 0.0
+    },
+    "loss_after_removal": {
+     "group_size": 20,
+     "removing_top": {
+      "gradient": 0.06664204597473145,
+      "keyword": -0.4707338809967041,
+      "random": -0.32724785804748535
+     }
+    },
+    "review": {
+     "gradient": {
+      "errors_found": 18,
+      "accuracy": 0.825,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 49,
+      "broken": 32,
+      "targets_fixed": 0
+     },
+     "keyword": {
+      "errors_found": 8,
+      "accuracy": 0.827,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 44,
+      "broken": 25,
+      "targets_fixed": 0
+     },
+     "random": {
+      "errors_found": 8,
+      "accuracy": 0.81,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "ACCURACY_CHANGE",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 51,
+      "broken": 49,
+      "targets_fixed": 0
+     },
+     "doubtful": {
+      "errors_found": 57,
+      "accuracy": 0.843,
+      "outcome": "REJECT",
+      "reasons": [
+       "TARGETS_FIXED",
+       "BROKEN_ANSWERS",
+       "WORST_LABEL_DROP"
+      ],
+      "fixed": 59,
+      "broken": 24,
+      "targets_fixed": 0
+     }
+    },
+    "seconds": {
+     "training": 60.1557,
+     "evaluation": 404.6967,
+     "attribution": 153.883,
+     "repair": 413.9273,
+     "label check": 221.3777
+    }
+   }
+  ]
+ }
+}

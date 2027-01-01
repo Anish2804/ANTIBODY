@@ -64,7 +64,7 @@ background job.
 | Four cores, 8 GB | `laptop` | Default; every published measurement |
 | Eight cores or more | `workstation` | Longer jobs; not measured |
 
-There is no GPU profile: nothing here has been run on a GPU. A job over its limit is failed with the reason and is not
+There is no GPU profile. The two model studies ran on a Tesla T4 as scripts; the service itself has not been run on a GPU. A job over its limit is failed with the reason and is not
 retried. A computation that never reports back keeps its thread busy until it ends; its result is discarded.
 
 ## Service objectives

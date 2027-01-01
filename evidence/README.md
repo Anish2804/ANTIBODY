@@ -30,6 +30,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `lab-speed-browser.json` | The same stages in Chromium from a local copy of the site; one run per model | `node tests/lab.bench.ts` in `web/` |
 | `staging.json` | Upgrade, rollback on the new schema and second upgrade of a separate installation | `make staging` |
 | `lighthouse.json` | Lighthouse scores of three pages of the local production build | `make lighthouse` |
+| `language.json` | Planted label errors in two language models, judged by the plan committed before | `bench/language_study.py` on a GPU, then `python -m bench.language_result DIRECTORY COMMIT` |
 | `language-exploration.json` | Settings tried for two language models on the dev part before their study was planned | `bench/language_study.py` |
 | `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |
