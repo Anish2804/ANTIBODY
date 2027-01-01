@@ -14,7 +14,7 @@ npm run build:public
 for file in index.html evidence.json lab/minilm-q8.onnx lab/banking-minilm.bin lab/vocabulary.txt; do
   [[ -s dist-public/$file ]] || { echo "the build lacks $file; run scripts/lab_assets.py" >&2; exit 1; }
 done
-npx vite preview --mode public --outDir dist-public --port 5303 --strictPort --base /demo/ & server=$!
+node_modules/.bin/vite preview --mode public --outDir dist-public --port 5303 --strictPort --base /demo/ & server=$!
 trap 'kill $server' EXIT
 until curl -sf -o /dev/null http://localhost:5303/demo/; do sleep 0.3; kill -0 $server; done
 SITE_URL=http://localhost:5303/demo/ npx playwright test -c smoke.config.ts
