@@ -96,3 +96,30 @@ test("a file that cannot be used is refused with a reason", async ({ page }) => 
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(page.getByRole("button", { name: "Train and test the model" })).toBeDisabled();
 });
+
+test("the guided example leads from real data to a verdict", async ({ page }) => {
+  test.setTimeout(120_000);
+  await page.goto("./#/overview");
+  await page.getByRole("link", { name: "Follow a guided example" }).click();
+  const guide = page.locator(".guide");
+  const follow = async (step: number, action: string) => {
+    await expect(guide).toHaveAccessibleName(`Guided example, step ${step} of 6`, { timeout: 60_000 });
+    if (step > 1) await expect(guide).toBeFocused();
+    const { violations } = await new AxeBuilder({ page }).include(".guide").analyze();
+    expect(violations).toEqual([]);
+    if (action) await guide.getByRole("button", { name: action }).click();
+  };
+  await follow(1, "Train on the bank questions");
+  await follow(2, "Take the first one");
+  await follow(3, "Find the records");
+  await follow(4, "");
+  await page.locator(".suspects select").first().selectOption({ index: 1 });
+  await follow(5, "Retrain and judge");
+  await follow(6, "");
+  await expect(guide).toContainText(/hidden questions became right/);
+  await page.setViewportSize({ width: 320, height: 700 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  await guide.getByRole("button", { name: "Finish the guide" }).click();
+  await expect(guide).toHaveCount(0);
+  await expect(page.locator(".verdict")).toBeVisible();
+});
