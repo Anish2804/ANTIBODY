@@ -76,6 +76,16 @@ def results(given: dict[str, Any]) -> dict[str, Any]:
     }  # fmt: skip
 
 
+def identity() -> dict[str, Any]:
+    """One stored model and its digest. Training again elsewhere would change the last bits."""
+    rows = [{"text": f"{word} {n}", "label": label} for n in range(12)
+            for word, label in (("refund", "money"), ("parcel", "delivery"), ("हिसाब", "money"))]  # fmt: skip
+    run = Experiment(datasets.build("identity", rows, seed=1), Settings())
+    run.fit()
+    model = json.loads(json.dumps(run.describe_model(None)))
+    return {"model": model, "fingerprint": models.Classifier(*models.check(model)).fingerprint}
+
+
 def wordpiece(tokenizer: Any, texts: list[str]) -> dict[str, Any]:
     """Ids of the reference tokenizer, with every vocabulary entry its greedy search could meet."""
     vocabulary = tokenizer.get_vocab()
@@ -95,7 +105,7 @@ def main() -> None:
     WORDPIECE.write_text(json.dumps(wordpiece(tokenizer, questions + TRICKY), ensure_ascii=False))
     given = source()
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps({"input": given, "expected": results(given)}, ensure_ascii=False, indent=1))  # fmt: skip
+    OUT.write_text(json.dumps({"input": given, "expected": results(given), "identity": identity()}, ensure_ascii=False, indent=1))  # fmt: skip
 
 
 if __name__ == "__main__":

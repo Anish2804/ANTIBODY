@@ -65,7 +65,19 @@ def small_problem(seed: int = 0) -> tuple[head.Problem, head.Array]:
 def test_results_match_the_fixture_shared_with_the_browser() -> None:
     from scripts.lab_fixture import results
 
-    close(json.loads(json.dumps(results(FIXTURE["input"]))), FIXTURE["expected"])
+    found = json.loads(json.dumps(results(FIXTURE["input"])))
+    expected = json.loads(json.dumps(FIXTURE["expected"]))
+    # The last bits of trained weights depend on the processor, and the identity covers every bit.
+    first, second = found["comparison"].pop("models")
+    assert first != second
+    del expected["comparison"]["models"]
+    close(found, expected)
+
+
+def test_a_stored_model_has_the_same_identity_everywhere() -> None:
+    stored = FIXTURE["identity"]
+    model = models.Classifier(*models.check(stored["model"]))
+    assert model.fingerprint == stored["fingerprint"]
 
 
 def test_gradient_and_curvature_match_finite_differences() -> None:
