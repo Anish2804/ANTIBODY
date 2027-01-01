@@ -27,7 +27,7 @@ means not built. The older register of 428 requirements is [traceability](tracea
 | Attribution and causal check | works | `attribution.py`, `attribution.ts` | `test_workbench.py`, `lab-planted.json` | Classifier only |
 | Label check | works | `doubtful_labels` | `lab-planted.json` | Measured on random errors |
 | Repair, comparison, gate, rejection | works | `experiment.py`, `gate.py` | `test_lab_command.py`, notebook | |
-| Language model with LoRA on the user's own data | absent | | | The LoRA pipeline works on its generated dataset only |
+| Language model with LoRA on the user's own data | works in the shell | `workbench/language.py` | `tests/test_language.py` | Labels only, no free text; not in the browser or the workspace |
 | Live page in the browser | works | `web/src/views/Live.tsx`, `views/live/` | `public.spec.ts` in Chromium, Firefox and WebKit | The encoder was run in Chromium only; no real phone |
 | Guided example | works | `views/live/Guide.tsx` | `public.spec.ts` follows it to a verdict in three browsers, with an accessibility scan of each step | One example; no person new to the site has tried it |
 | Experiment history in the browser | works | `history.ts` | `public.spec.ts` | 50 entries, no data |

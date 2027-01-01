@@ -7,7 +7,7 @@ import json
 import sys
 from collections.abc import Callable
 from pathlib import Path
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from antibody.workbench import datasets, gate, hub
 from antibody.workbench.datasets import Dataset, DatasetError
@@ -20,6 +20,10 @@ from antibody.workbench.experiment import (
     targets_from,
 )
 from antibody.workbench.features import Featurizer, OnnxEncoder, TorchEncoder
+from antibody.workbench.investigation import Investigation, Progress
+
+if TYPE_CHECKING:
+    from antibody.workbench.language import LanguageExperiment
 
 EXIT = {"ELIGIBLE": 0, "REJECT": 1, "HOLD": 2}
 BAD_INPUT = 3
@@ -49,9 +53,7 @@ def load_encoder(name: str | None) -> Featurizer | None:
     return TorchEncoder(path)
 
 
-def _experiment(args: argparse.Namespace, dataset: Dataset) -> Experiment:
-    encoder = load_encoder(args.encoder)
-    settings = Settings("encoder" if encoder else "words", args.l2)
+def _experiment(args: argparse.Namespace, dataset: Dataset) -> Investigation[Any]:
     last = [""]
 
     def progress(stage: str, _done: int, _total: int) -> None:
@@ -59,10 +61,36 @@ def _experiment(args: argparse.Namespace, dataset: Dataset) -> Experiment:
             last[0] = stage
             print(f"{stage} ...", file=sys.stderr, flush=True)
 
-    return Experiment(dataset, settings, encoder, progress)
+    if args.language_model:
+        return _language_experiment(args, dataset, progress)
+    encoder = load_encoder(args.encoder)
+    return Experiment(
+        dataset, Settings("encoder" if encoder else "words", args.l2), encoder, progress
+    )
 
 
-def _write(args: argparse.Namespace, run: Experiment) -> None:
+def _language_experiment(
+    args: argparse.Namespace, dataset: Dataset, progress: Progress
+) -> LanguageExperiment:
+    try:
+        from antibody.workbench.language import LanguageExperiment, LanguageSettings
+    except ImportError:
+        raise DatasetError(
+            "NO_TORCH", "language models need torch, transformers and peft"
+        ) from None
+    if args.encoder:
+        raise DatasetError("TWO_MODELS", "choose an encoder or a language model")
+    name = args.language_model
+    path = hub.language_model_directory(name.removeprefix(HUB)) if name.startswith(HUB) else Path(name)  # fmt: skip
+    settings = LanguageSettings(
+        rank=args.rank, alpha=args.alpha, dropout=args.dropout, learning_rate=args.learning_rate,
+        epochs=args.epochs, batch_size=args.batch_size, seed=args.seed,
+        repair="continue" if args.update else "retrain",
+    )  # fmt: skip
+    return LanguageExperiment(dataset, path, args.runs, settings, args.device, progress)
+
+
+def _write(args: argparse.Namespace, run: Investigation[Any]) -> None:
     if args.out:
         report = run.to_report(args.include_data)
         args.out.write_text(json.dumps(report, ensure_ascii=False, indent=1))
@@ -94,13 +122,19 @@ def _run(args: argparse.Namespace) -> int:
     if not targets:
         print("nothing to investigate: no failure on dev")
         return 0
-    found = run.investigate(targets, shown=args.shown, verify=args.verify)
+    # Each check of a language model is a full training run, so it does none unless asked.
+    verify = args.verify if args.verify is not None else 0 if args.language_model else 20
+    found = run.investigate(targets, shown=args.shown, verify=verify)
     for t in targets:
         print(f"target: {t.text[:100]!r} should be {t.label}")
     for s in found["suspects"]:
         print(f"  {s['rank']:3} {s['id']} {s['score']:+.4f} {s['label']}: {s['text'][:100]}")
     if "verification" in found:
-        print("agreement with retraining:", json.dumps(found["verification"]["agreement"]))
+        checked = found["verification"]
+        if "agreement" in checked:
+            print("agreement with retraining:", json.dumps(checked["agreement"]))
+        print(f"loss after retraining without the first {checked['group_size']}:",
+              json.dumps({k: round(v, 3) for k, v in checked["removing_top"].items()}))  # fmt: skip
     _write(args, run)
     return 0
 
@@ -115,9 +149,16 @@ def _judge(args: argparse.Namespace) -> int:
         raise DatasetError("BAD_EDITS", f"{args.edits}: {error}") from None
     if unknown or not targets:
         raise DatasetError("BAD_EDITS", f"unknown keys {sorted(unknown)}" if unknown else "no targets")  # fmt: skip
-    run = _experiment(args, load_dataset(args))
+    return _decide(
+        args, _experiment(args, load_dataset(args)), Edits.from_json(plan), targets, limits
+    )
+
+
+def _decide[M](
+    args: argparse.Namespace, run: Investigation[M], edits: Edits, targets: list[Target],
+    limits: gate.Limits,
+) -> int:  # fmt: skip
     run.fit()
-    edits = Edits.from_json(plan)
     candidate = run.repair("reviewed", edits)
     result = run.judge(candidate, targets, limits)
     verdict = result["verdict"]
@@ -128,7 +169,7 @@ def _judge(args: argparse.Namespace) -> int:
         if verdict["outcome"] != "ELIGIBLE":
             print("model not written: only an accepted repair is exported")
         else:
-            print(f"model: {run.save(args.model_out, candidate.weights)}")
+            print(f"model: {run.save(args.model_out, candidate.model)}")
     _write(args, run)
     return EXIT[verdict["outcome"]]
 
@@ -237,6 +278,24 @@ def register(commands: Any) -> None:
             parser.add_argument(f"--{column}", help=f"{column} column; guessed from its name")
         parser.add_argument("--config", help="configuration of a Hugging Face dataset")
         parser.add_argument("--l2", type=float, default=0.1)
+        model = parser.add_argument_group("language model with LoRA")
+        model.add_argument("--language-model", help="safetensors directory or hf:owner/name")
+        model.add_argument("--device", default="auto", help="auto, cpu or cuda")
+        model.add_argument("--rank", type=int, default=8)
+        model.add_argument("--alpha", type=int, help="twice the rank if not given")
+        model.add_argument("--dropout", type=float, default=0.0)
+        model.add_argument("--learning-rate", type=float, default=1e-3)
+        model.add_argument("--epochs", type=int, default=3)
+        model.add_argument("--batch-size", type=int, default=8)
+        model.add_argument("--seed", type=int, default=0)
+        model.add_argument(
+            "--runs", type=Path, default=Path(".antibody/lab/runs"), help="checkpoints"
+        )
+        model.add_argument(
+            "--update",
+            action="store_true",
+            help="repair by teaching the trained adapter the changes instead of retraining",
+        )
         parser.add_argument("--out", type=Path, help="write the report here")
         parser.add_argument(
             "--include-data", action="store_true", help="so that it can be replayed"
@@ -249,7 +308,7 @@ def register(commands: Any) -> None:
     run.add_argument("--targets", type=int, default=1, help="investigate the first N failures")
     run.add_argument("--ask", nargs=2, action="append", metavar=("TEXT", "LABEL"))
     run.add_argument("--shown", type=int, default=20)
-    run.add_argument("--verify", type=int, default=20, help="records checked by retraining")
+    run.add_argument("--verify", type=int, help="records checked by retraining")
     judge = data(stage("judge", _judge, "apply reviewed edits, retrain, decide by exit code"))
     judge.add_argument("--edits", type=Path, required=True)
     judge.add_argument("--model-out", type=Path, help="directory for an accepted model")

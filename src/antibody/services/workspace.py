@@ -347,6 +347,6 @@ class Workspace:
             return run.doubtful(request["shown"]), None
         edits, limits = Edits.from_json(request["edits"]), gate.Limits(**request["limits"])
         judged = run.compare(edits, targets, limits)
-        weights = run.repair("reviewed", edits).weights
+        weights = run.repair("reviewed", edits).model
         model = json.dumps(run.describe_model(weights), ensure_ascii=False)
         return judged, gzip.compress(model.encode(), mtime=0)

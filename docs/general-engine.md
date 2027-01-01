@@ -46,6 +46,34 @@ An edits file names the answers to fix and the change. See [`examples/edits-acce
 | Answers broken in a protected label | 0 | `protected_label` |
 | Test cases | 200; fewer gives "not enough evidence" | `min_cases` |
 
+## Language models
+
+`--language-model` trains a LoRA adapter on a causal language model instead of a linear classifier. The model reads
+a text and answers with a label. All shell commands but `replay` accept it.
+
+```
+antibody lab run examples/questions.csv --language-model PATH --epochs 2
+```
+
+| Accepted | |
+|---|---|
+| Source | A directory with `config.json`, tokenizer and safetensors, or `hf:owner/name` |
+| Architectures | Llama, Mistral, Qwen2 and Qwen3 for causal language modelling |
+| Refused | Pickle weights, repositories that bring their own code, quantized models, texts beyond 512 tokens |
+| Device | `--device auto` takes a CUDA GPU if there is one, otherwise the processor |
+| Memory | Estimated from the weights before loading; a quarter of the free memory stays free |
+
+- The answer is the label with the highest likelihood. Likelihoods are normalized over the labels.
+- Suspects are ranked by comparing LoRA gradients over the checkpoints of the training run, by shared words and at random.
+- `--verify N` retrains without the first N records of each ranking. Each ranking costs a training run, so the default is 0.
+- A repair retrains from the same starting weights. `--update` teaches the trained adapter only relabelled and added
+  records; it cannot remove or reweight.
+- Checkpoints are kept in `.antibody/lab/runs`. A run with the same data, model and settings continues from them.
+- `--model-out` writes an accepted adapter in the PEFT format with its prompt and labels.
+
+`examples/questions.csv` (354 training records) with SmolLM2-135M and two epochs took 106 s and 1.9 GiB on a
+four-core i5-1135G7.
+
 ## Workspace
 
 `make serve` and `make worker` start it; sign in to the console as `ml_operator` and choose "Start an

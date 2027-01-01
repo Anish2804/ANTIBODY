@@ -32,7 +32,7 @@ ml = [
     "peft>=0.17",
     "sqlalchemy>=2.0",
     "torch>=2.6",
-    "transformers>=4.50",
+    "transformers>=5.27",
 ]
 dev = [
     "httpx>=0.28",
