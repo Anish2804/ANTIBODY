@@ -5,7 +5,7 @@ import { gzipSync } from "node:zlib";
 /** Lab figures for the static site: five fresh browser contexts per page, no throttling.
  *  Usage: node tests/rendering.bench.ts <address of a running preview> */
 const base = process.argv[2] ?? "http://localhost:5301/";
-const pages = ["#/incident", "#/cause", "#/repair", "#/release"];
+const pages = ["#/overview", "#/live", "#/incident", "#/cause", "#/repair", "#/release"];
 const median = (values: number[]) => values.toSorted((a, b) => a - b)[Math.floor(values.length / 2)]!;
 
 const browser = await chromium.launch();

@@ -9,8 +9,11 @@ tests:
       - {series: 'antibody_request_seconds_count{status="200"}', values: '0+100x20'}
       - {series: 'antibody_request_seconds_count{status="500"}', values: '0+1x20'}
       - {series: 'up{job="antibody-api"}', values: '1x20'}
+      - {series: 'antibody_request_seconds_count{method="GET"}', values: '0+100x20'}
+      - {series: 'antibody_request_seconds_bucket{method="GET", le="0.1"}', values: '0+99x20'}
     alert_rule_test:
       - {eval_time: 15m, alertname: ServiceClosed}
+      - {eval_time: 20m, alertname: SlowReads}
       - {eval_time: 15m, alertname: JobsStalled}
       - {eval_time: 15m, alertname: ServerErrors}
       - {eval_time: 15m, alertname: ProcessDown}
@@ -32,3 +35,21 @@ tests:
         exp_alerts:
           - exp_labels: {severity: page}
             exp_annotations: {summary: More than 5% of requests fail}
+  - name: slow service alerts
+    interval: 1m
+    input_series:
+      - {series: 'antibody_request_seconds_count{method="GET"}', values: '0+100x30'}
+      - {series: 'antibody_request_seconds_bucket{method="GET", le="0.1"}', values: '0+90x30'}
+      - {series: 'antibody_request_seconds_count{method="POST", route="/v1/runs", status="201"}', values: '0+100x30'}
+      - {series: 'antibody_request_seconds_bucket{method="POST", route="/v1/runs", status="201", le="5.0"}', values: '0+80x30'}
+    alert_rule_test:
+      - eval_time: 25m
+        alertname: SlowReads
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {summary: Fewer than 95% of reads finish within 100 ms}
+      - eval_time: 25m
+        alertname: SlowAnswers
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {summary: Fewer than 95% of answers finish within 5 s}

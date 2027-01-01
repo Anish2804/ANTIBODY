@@ -24,6 +24,10 @@ class Cancelled(RuntimeError):
     pass
 
 
+class TimeLimitReached(RuntimeError):
+    """The attempt ran longer than its kind may. The job has already been failed."""
+
+
 @dataclass(frozen=True, slots=True)
 class Lease:
     tenant_id: str

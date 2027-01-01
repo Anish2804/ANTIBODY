@@ -44,7 +44,7 @@ def work(url: str) -> None:
     db = Database(url, size=3)
     handle = workspace.Workspace(db, None, 1).handle
     Handlers.handlers[workspace.JOB] = handle
-    worker = Worker(f"bench-{os.getpid()}", db, Handlers(), load_policy(Path("configs/release.yaml")))  # type: ignore[arg-type]  # fmt: skip
+    worker = Worker(f"bench-{os.getpid()}", db, Handlers(), load_policy(Path("configs/release.yaml")), {})  # type: ignore[arg-type]  # fmt: skip
     worker.run_forever(0.05)
 
 

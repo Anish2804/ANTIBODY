@@ -142,7 +142,7 @@ def test_learned_error_is_ranked_corrected_and_retrained(
         planned = investigation.plan_attribution(tx, author, diagnosis, 500, 5)
 
     engine = investigation.Investigator(db, db, runtime, tmp_path, POLICY)  # type: ignore[arg-type]
-    worker = Worker("learner", db, engine, POLICY)
+    worker = Worker("learner", db, engine, POLICY, {})
     assert worker.run_once()
     with db.tx() as tx:
         job = tx.execute("SELECT status, result, error FROM jobs WHERE job_id = %s",
@@ -275,7 +275,7 @@ def test_one_repair_serves_several_incidents(
         alone = [investigation.plan_attribution(tx, author, d, 500, 5) for d in diagnoses]
         pooled = investigation.plan_attribution(tx, author, diagnoses[0], 500, 5, diagnoses[1:])
     engine = investigation.Investigator(db, db, runtime, tmp_path, POLICY)  # type: ignore[arg-type]
-    worker = Worker("learner", db, engine, POLICY)
+    worker = Worker("learner", db, engine, POLICY, {})
     assert all([worker.run_once() for _ in range(3)])
 
     def scores(plan: dict[str, Any]) -> list[tuple[str, float]]:

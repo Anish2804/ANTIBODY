@@ -14,7 +14,7 @@ export function Overview() {
           <h2>Try it now</h2>
           <p className="finding">Run a real experiment in this browser</p>
           <p>It takes about two minutes. There is nothing to install and no account, and your texts stay on your device.</p>
-          <p><a className="button" href="#/live">Start a live experiment</a></p>
+          <p className="bar"><a className="button" href="#/live/guide">Follow a guided example</a> <a href="#/live">Start without the guide</a></p>
         </div>
         <div className="source">
           <h2>The problem</h2>

@@ -117,7 +117,7 @@ class World:
         with self.db.tx() as tx:
             releases.initialize(tx, tenant, intake.save_bundle(tx, tenant, STABLE))
         self.worker = Worker(
-            "w", self.db, StubInvestigator(self.db, self.evaluator, self.stub), POLICY
+            "w", self.db, StubInvestigator(self.db, self.evaluator, self.stub), POLICY, {}
         )
         self.app = create_app(
             lambda: Service(Database(url, size=6), self.stub, POLICY), secure_cookies=False
@@ -733,6 +733,48 @@ def test_worker_discards_result_when_cancelled_midway(world: World) -> None:
         row = tx.execute("SELECT status FROM jobs WHERE job_id = %s", (job_id,)).fetchone()
     assert row == {"status": "CANCELLED"}
     assert committed == []
+
+
+@pytest.mark.parametrize("yields", [True, False])
+def test_a_job_over_its_time_limit_is_failed_once(
+    world: World, monkeypatch: pytest.MonkeyPatch, yields: bool
+) -> None:
+    """Also when the work never reports back, as inside one long native call."""
+    from antibody import worker
+
+    monkeypatch.setattr(worker, "HEARTBEAT_SECONDS", 0.05)
+    monkeypatch.setattr(world.worker, "_job_seconds", {"endless": 0.1})
+    committed: list[str] = []
+    seen: list[str] = []
+
+    def status() -> dict[str, Any]:
+        with world.db.tx() as tx:
+            row = tx.execute(
+                "SELECT status, error, attempts FROM jobs WHERE job_id = %s", (job_id,)
+            )
+            found = row.fetchone()
+        assert found is not None
+        return found
+
+    def endless(_held: Lease, alive: Any) -> tuple[dict[str, Any], Any]:
+        for _ in range(500):
+            if yields:
+                alive()
+            elif status()["status"] == "FAILED_FINAL":
+                seen.append("failed while still working")
+                break
+            time.sleep(0.01)
+        return {}, lambda _tx: committed.append("published")
+
+    world.worker._investigator.handlers["endless"] = endless
+    with world.db.tx() as tx:
+        job_id = jobs.enqueue(tx, world.tenant, "endless", {})
+    world.drain()
+    row = status()
+    assert (row["status"], row["attempts"]) == ("FAILED_FINAL", 1)
+    assert "time limit" in row["error"]
+    assert committed == []
+    assert bool(seen) is not yields
 
 
 def test_running_job_stops_soon_after_cancellation(

@@ -26,7 +26,7 @@ from starlette.exceptions import HTTPException
 
 from antibody.api import lab, metrics
 from antibody.api import schemas as body
-from antibody.api.dependencies import RUNS_PER_MINUTE, Caller, Db, Key, Service, Svc, Who, command
+from antibody.api.dependencies import Caller, Db, Key, Service, Svc, Who, command
 from antibody.assistant.pipeline import Document, Trace
 from antibody.domain.access import Forbidden, Principal
 from antibody.domain.manifest import Bundle
@@ -682,6 +682,7 @@ def mount_web(app: FastAPI, directory: Path) -> None:
 def from_environment() -> FastAPI:
     import os
 
+    from antibody import profile
     from antibody.assistant.runtime import LocalModel
     from antibody.cli import home
     from antibody.ml.lm import base_model_dir
@@ -691,10 +692,15 @@ def from_environment() -> FastAPI:
         policy = releases.load_policy(
             Path(os.environ.get("ANTIBODY_POLICY", "configs/release.yaml"))
         )
-        threads = int(os.environ.get("ANTIBODY_THREADS", "4"))
-        model = LocalModel(home() / "artifacts", base_model_dir(), threads)
-        limit = int(os.environ.get("ANTIBODY_RUNS_PER_MINUTE", RUNS_PER_MINUTE))
-        return Service(Database(database_url()), model, policy, limit, lambda: model.last_load)
+        allowed = profile.current()
+        model = LocalModel(home() / "artifacts", base_model_dir(), allowed.threads)
+        return Service(
+            Database(database_url()),
+            model,
+            policy,
+            allowed.runs_per_minute,
+            lambda: model.last_load,
+        )
 
     # Plain HTTP is only acceptable on loopback; everything else keeps Secure cookies.
     insecure = os.environ.get("ANTIBODY_INSECURE_COOKIES") == "1"

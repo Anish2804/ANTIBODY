@@ -3,8 +3,10 @@
 from __future__ import annotations
 
 import logging
+import math
 import threading
 import time
+from collections.abc import Mapping
 from pathlib import Path
 from typing import Any
 
@@ -26,11 +28,12 @@ CONTROLLER = "system:release-controller"
 
 class Worker:
     def __init__(self, name: str, db: Database, investigator: Investigator,
-                 policy: releases.ReleasePolicy) -> None:  # fmt: skip
+                 policy: releases.ReleasePolicy, job_seconds: Mapping[str, float]) -> None:  # fmt: skip
         self._name = name
         self._db = db
         self._investigator = investigator
         self._policy = policy
+        self._job_seconds = job_seconds
         self._stop = threading.Event()
 
     def stop(self) -> None:
@@ -78,7 +81,7 @@ class Worker:
                 log.info("recovery %s healthy=%s", row["recovery_id"], report["healthy"])
 
     def _process(self, held: jobs.Lease) -> None:
-        lost: list[jobs.LeaseLost | jobs.Cancelled] = []
+        lost: list[jobs.LeaseLost | jobs.Cancelled | jobs.TimeLimitReached] = []
         finished = threading.Event()
 
         latest: dict[str, Any] = {}
@@ -90,11 +93,21 @@ class Worker:
             if progress:
                 latest = progress
 
+        started = time.monotonic()
+        limit = self._job_seconds.get(held.kind, math.inf)
+
         def beat() -> None:
             sent: dict[str, Any] = {}
             while not finished.wait(HEARTBEAT_SECONDS):
                 news = latest
                 try:
+                    if time.monotonic() - started > limit:
+                        # Failed from here, so that the user hears of it even if the work never yields.
+                        reason = f"stopped at the time limit of {limit / 60:g} minutes for this kind of job"
+                        with self._db.tx() as tx:
+                            jobs.fail(tx, held, reason, retryable=False)
+                        lost.append(jobs.TimeLimitReached(held.job_id))
+                        return
                     with self._db.tx() as tx:
                         jobs.heartbeat(
                             tx, held, LEASE_SECONDS, progress=None if news is sent else news
@@ -111,7 +124,6 @@ class Worker:
             jobs.heartbeat(tx, held, LEASE_SECONDS)
         keeper = threading.Thread(target=beat, daemon=True)
         keeper.start()
-        started = time.monotonic()
         outcome = "failed"
         trace = held.payload.get("trace_id")
         log.info("trace=%s job %s: %s, attempt %d", trace, held.job_id, held.kind, held.attempts)
@@ -124,9 +136,10 @@ class Worker:
                 commit(tx)
                 jobs.succeed(tx, held, result)
             outcome = "succeeded"
-        except jobs.LeaseLost:
-            outcome = "lease_lost"
-            log.warning("job %s: lease lost, result discarded", held.job_id)
+        except (jobs.LeaseLost, jobs.TimeLimitReached):
+            timed_out = any(isinstance(reason, jobs.TimeLimitReached) for reason in lost)
+            outcome = "timed_out" if timed_out else "lease_lost"
+            log.warning("job %s: %s, result discarded", held.job_id, outcome)
         except jobs.Cancelled:
             outcome = "cancelled"
             with self._db.tx() as tx:
@@ -154,7 +167,7 @@ class Worker:
 
 
 def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, threads: int,
-          lab_encoder: Path | None = None) -> Worker:  # fmt: skip
+          job_seconds: Mapping[str, float], lab_encoder: Path | None = None) -> Worker:  # fmt: skip
     from antibody.assistant.runtime import LocalModel
 
     db = Database(url, "antibody_app", size=4)
@@ -164,4 +177,6 @@ def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, t
     model = LocalModel(artifacts, base, threads)
     investigator = Investigator(db, evaluator, model, artifacts, policy)
     investigator.handlers[workspace.JOB] = workspace.Workspace(db, lab_encoder, threads).handle
-    return Worker(name, db, investigator, policy)
+    if missing := {*investigator.handlers, "evaluation"} - job_seconds.keys():
+        raise ValueError(f"no time limit for {', '.join(sorted(missing))}")
+    return Worker(name, db, investigator, policy, job_seconds)

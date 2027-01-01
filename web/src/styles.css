@@ -309,3 +309,6 @@ footer dd { margin: 0; color: var(--ink); }
 @media (forced-colors: active) {
   .fill, .harm rect, .interval rect { forced-color-adjust: none; }
 }
+.guide { border: 2px solid var(--accent); border-radius: 4px; padding: 1rem 1.25rem; max-width: 46rem; }
+.guide h3 { margin-top: 0; }
+.guide .bar { margin-bottom: 0; }
