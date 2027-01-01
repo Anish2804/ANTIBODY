@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) audit-packages certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -158,6 +158,12 @@ scan-image: ## Known vulnerabilities in the system packages of the built image
 
 track: ## Copy runs and released bundles to the local MLflow store
 	$(RUN) antibody track
+
+check-connection: ## Prove that the database refuses unencrypted and mistaken connections
+	$(RUN) python scripts/connection_check.py
+
+backup: ## Encrypted backup of the database and the model files; removes those older than 30 days
+	$(RUN) python scripts/backup.py create
 
 drill: ## Back up the database, restore it beside the original and compare
 	$(RUN) python scripts/restore_drill.py

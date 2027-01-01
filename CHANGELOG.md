@@ -23,5 +23,6 @@ First version, not released.
 - Guided example on the live page; resource profiles; a longest time for every background job; service objectives with alerts
 - Language models with LoRA on uploaded data; saved, compared, imported and exported models
 - OpenTelemetry traces, a Grafana dashboard, a staging drill with rollback, and a release workflow
+- Expiring database logins with separate rights, verified TLS to the database, encrypted backups, and hourly comparison of reviewers, reporters and heavy users
 - Publishing with a live check, and a daily availability check
 - Guide from first principles, extension tutorial, generated reference, case studies and role evidence

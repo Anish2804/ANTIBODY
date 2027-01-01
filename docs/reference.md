@@ -39,6 +39,7 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | POST | `/v1/evaluations` | evaluation.create | CreateEvaluation |
 | GET | `/v1/deployment` | report.read |  |
 | GET | `/v1/drift` | report.read |  |
+| GET | `/v1/conduct` | audit.read |  |
 | POST | `/v1/releases` | release.advance | AdvanceRelease |
 | POST | `/v1/releases/rollback` | release.rollback | Rollback |
 | POST | `/v1/recoveries/{recovery_id}/retry` | release.rollback |  |
@@ -251,6 +252,7 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `case_results` | yes | tenant_id text, evaluation_id text, case_id text, suite text, slice text, baseline_pass boolean, candidate_pass boolean |
 | `commands` |  | tenant_id text, principal_id text, operation text, idempotency_key text, payload_sha256 text, status integer?, response jsonb?, created_at time |
 | `comparisons` |  | tenant_id text, diagnosis_id text, intervention text, changed_fields ARRAY, target_recovered boolean, reverted_failure boolean?, controls_passed integer, controls_total integer, detail jsonb |
+| `conduct_checks` |  | tenant_id text, check_id text, checked_at time, compared jsonb, findings jsonb |
 | `dataset_members` | yes | tenant_id text, revision text, example_id text, example_revision integer |
 | `datasets` |  | tenant_id text, revision text, parent_revision text?, record_count integer, created_at time |
 | `deployments` |  | tenant_id text, generation bigint, stable_digest text, previous_digest text?, candidate_id text?, share double precision, shadow boolean, salt text, available boolean, stage_started_at time |

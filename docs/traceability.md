@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 183 |
+| PARTIAL | 180 |
 | BLOCKED | 1 |
-| VERIFIED | 146 |
+| VERIFIED | 149 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -288,15 +288,15 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 |---|---|---|---|---|
 | S10.P01 | Build a threat model with assets, actors, trust boundaries, failure modes, mitigations, negative tests, residual risk, owner and incident response. Cover an ... | PARTIAL | tests/test_api.py<br>docs/security.md | Mistaken agents and compromised dependencies are not analysed |
 | S10.T01 | Human identity: Local accounts provisioned securely through an operator command or vetted OIDC provider. Use maintained library password hashing such as Argo... | IMPLEMENTED | tests/test_api.py |  |
-| S10.T02 | Worker identity: Short-lived scoped credentials, restricted job capability, authenticated transport across trust boundaries. No arbitrary code execution from... | PARTIAL | tests/test_store.py<br>docs/security.md | The worker uses a database role, not short-lived credentials |
+| S10.T02 | Worker identity: Short-lived scoped credentials, restricted job capability, authenticated transport across trust boundaries. No arbitrary code execution from... | VERIFIED | tests/test_store.py<br>docs/security.md;evidence/database-connection.json |  |
 | S10.T03 | Roles: Reporter, adjudicator, ML operator, patch reviewer, evaluator, release maintainer and auditor have distinct permission sets. Only the evaluator reads ... | IMPLEMENTED | tests/test_domain.py |  |
 | S10.T04 | Input and output: Strict schemas, size, nesting, time and token limits, parameterized SQL, contextual escaping, safe filenames, restrictive CSP, explicit COR... | VERIFIED | tests/test_api.py;tests/test_ml.py<br>docs/security.md |  |
 | S10.T05 | Resource protection: Per-actor and tenant work limits, per-route deadlines, concurrent generation caps, bounded event buffers, response limits, cancellation ... | VERIFIED | tests/test_api.py<br>evidence/load.json |  |
-| S10.T06 | Data plane: Separate DB roles for migrations and runtime, least privilege, encrypted connections across trust domains with hostname verification, minimized p... | PARTIAL | tests/test_retention.py<br>docs/security.md | Old and requested data is deleted; encrypted database connections and deletion from backups are not |
+| S10.T06 | Data plane: Separate DB roles for migrations and runtime, least privilege, encrypted connections across trust domains with hostname verification, minimized p... | VERIFIED | tests/test_retention.py;tests/test_store.py<br>docs/security.md;evidence/restore-drill.json;evidence/database-connection.json |  |
 | S10.T07 | Build and supply chain: Pin reviewed dependencies, lock hashes and CI actions, generate SBOM, scan dependencies, images and staged changes, run containers as... | VERIFIED | evidence/sbom;evidence/image-scan.json;docs/dependencies.md |  |
-| S10.T08 | AI and model access: Treat prompts, feedback, schema descriptions and tool outputs as untrusted data. Confine authority to typed server controls. No raw trai... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | Repeated extraction and unusual reviewers are not monitored |
-| S10.P02 | Feedback, retrieved prompts, tool data, corrections, training samples and model outputs are untrusted. Do not insert user claims into model updates automatic... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | No monitoring of unusual contributors, no approval quotas and no memorization scan |
-| S10.P03 | Use minimal references in analytics, separate identity storage, encryption for protected stores and authenticated channels, retention deadlines, secure clean... | PARTIAL | tests/test_retention.py<br>docs/security.md | Encryption at rest is left to the host; anomalous access is not flagged |
+| S10.T08 | AI and model access: Treat prompts, feedback, schema descriptions and tool outputs as untrusted data. Confine authority to typed server controls. No raw trai... | VERIFIED | tests/test_api.py;tests/test_domain.py<br>docs/security.md |  |
+| S10.P02 | Feedback, retrieved prompts, tool data, corrections, training samples and model outputs are untrusted. Do not insert user claims into model updates automatic... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | No memorization scan yet |
+| S10.P03 | Use minimal references in analytics, separate identity storage, encryption for protected stores and authenticated channels, retention deadlines, secure clean... | PARTIAL | tests/test_retention.py;tests/test_domain.py<br>docs/security.md | The live database is not encrypted at rest; that is left to the host |
 | S10.P04 | Incident drill: pause affected jobs and deployments, isolate suspect bundles, preserve sanitized evidence, revoke relevant access, restore verified release, ... | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json |  |
 
 ## S11 Deployment, CI/CD, observability and recovery

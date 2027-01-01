@@ -61,7 +61,7 @@
   ([study](../evidence/drift-study.json)).
 - The database, evaluator credentials and artifacts share one host. Role separation guards against
   mistakes, not against an attacker on that host.
-- There is no availability commitment, and no backup leaves the machine.
+- There is no availability commitment. Backups are encrypted, but copying them off the machine is left to the operator.
 
 ## Historical data
 

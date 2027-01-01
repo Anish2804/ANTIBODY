@@ -120,10 +120,13 @@ def _expire(args: argparse.Namespace) -> None:
     from psycopg.rows import dict_row
 
     from antibody.services import retention
+    from antibody.store import backup
     from antibody.store.db import database_url
 
     if (args.tenant is None) != (args.principal is None):
         sys.exit("--tenant and --principal go together")
+    if args.tenant:
+        backup.note_erasure(home(), args.tenant, args.principal)
     with connect(database_url(), row_factory=dict_row) as owner:
         done = (
             retention.erase(owner, args.tenant, args.principal)
