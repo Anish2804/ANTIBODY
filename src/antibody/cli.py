@@ -81,6 +81,24 @@ def _migrate(_: argparse.Namespace) -> None:
         print("applied:", ", ".join(migrate(connection)) or "nothing pending")
 
 
+def _credentials(args: argparse.Namespace) -> None:
+    from psycopg import connect
+    from psycopg.rows import dict_row
+
+    from antibody.store import credentials
+    from antibody.store.db import database_url
+
+    url = database_url()
+    with connect(url, row_factory=dict_row) as owner:
+        for process in credentials.ROLES:
+            if args.revoke:
+                print(f"{process}: {len(credentials.revoke(owner, process))} logins ended")
+                continue
+            target = credentials.location(home(), process)
+            credentials.save(target, credentials.issue(owner, url, process, args.hours))
+            print(f"{process}: login for {args.hours:g} hours in {target}")
+
+
 def _seed(args: argparse.Namespace) -> None:
     from psycopg import connect
     from psycopg.rows import dict_row
@@ -102,10 +120,13 @@ def _expire(args: argparse.Namespace) -> None:
     from psycopg.rows import dict_row
 
     from antibody.services import retention
+    from antibody.store import backup
     from antibody.store.db import database_url
 
     if (args.tenant is None) != (args.principal is None):
         sys.exit("--tenant and --principal go together")
+    if args.tenant:
+        backup.note_erasure(home(), args.tenant, args.principal)
     with connect(database_url(), row_factory=dict_row) as owner:
         done = (
             retention.erase(owner, args.tenant, args.principal)
@@ -152,7 +173,7 @@ def _worker(args: argparse.Namespace) -> None:
     _log()
     allowed = profile.current()
     worker = build(
-        f"{socket.gethostname()}-{os.getpid()}", database_url(), home() / "artifacts",
+        f"{socket.gethostname()}-{os.getpid()}", database_url, home() / "artifacts",
         Path(os.environ.get("ANTIBODY_POLICY", "configs/release.yaml")), base_model_dir(),
         args.threads or allowed.threads, allowed.job_minutes.seconds(),
         Path(os.environ.get("ANTIBODY_LAB_ENCODER", home() / "lab/source/minilm-q8.onnx")),
@@ -180,6 +201,10 @@ def main() -> None:
     track = commands.add_parser("track", help="copy runs and released bundles to MLflow")
     track.set_defaults(run=_track)
     commands.add_parser("migrate", help="apply pending migrations").set_defaults(run=_migrate)
+    login = commands.add_parser("credentials", help="issue expiring database logins")
+    login.add_argument("--hours", type=float, default=12)
+    login.add_argument("--revoke", action="store_true", help="end all logins instead")
+    login.set_defaults(run=_credentials)
     seed = commands.add_parser("seed", help="load the demonstration tenant")
     seed.add_argument("--experiment-seed", type=int, default=0)
     seed.set_defaults(run=_seed)

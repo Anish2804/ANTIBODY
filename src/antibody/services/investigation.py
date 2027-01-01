@@ -6,6 +6,7 @@ import json
 import resource
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any, Literal
 
@@ -32,6 +33,8 @@ MAX_CONTROLS = 4
 Alive = Callable[..., None]
 """Raises LeaseLost or Cancelled once this worker may no longer work on the job."""
 Commit = Callable[[Tx], None]
+Algorithm = Literal["dot", "cosine"]
+Checkpoints = Literal["informative", "last", "all"]
 
 
 def plan_diagnosis(
@@ -256,7 +259,14 @@ class Investigator:
         target = [lm.encode_pair(tokenizer, prompt, answer) for prompt, answer in pairs]
         per_checkpoint, weights = [], []
         rates = [float(mark["learning_rate"]) for mark in row["checkpoints"]]
-        used = [row["checkpoints"][i] for i in attribution.informative(rates)]
+        # Plans stored before these choices existed meant the defaults.
+        chosen = {
+            "informative": attribution.informative(rates),
+            "last": [len(rates) - 1],
+            "all": list(range(len(rates))),
+        }[row["config"].get("checkpoints", "informative")]
+        cosine = row["config"]["algorithm"] == "cosine"
+        used = [row["checkpoints"][i] for i in chosen]
         with self._model.exclusive() as fresh:
             for turn, mark in enumerate(used):
                 path = self._artifacts / mark["path"]
@@ -272,7 +282,11 @@ class Investigator:
                 )
                 per_checkpoint.append(scores)
                 weights.append(float(mark["learning_rate"]))
-        every = attribution.combine(per_checkpoint, weights)
+        shares = [
+            attribution.combine([s], [w], cosine=cosine)
+            for w, s in zip(weights, per_checkpoint, strict=True)
+        ]
+        every = np.sum(shares, axis=0)
         names = [ids[i] for i in pool]
         # Incidents take turns, so one frequent error cannot fill the review alone.
         turns = np.stack([retrieval.stable_rank(column, names) for column in every.T])
@@ -287,10 +301,7 @@ class Investigator:
             # All scores are kept: an update holds the least suspected records.
             for rank, local in enumerate(order, 1):
                 i = pool[local]
-                parts = [
-                    -w * s.dots[local, worst[local]]
-                    for w, s in zip(weights, per_checkpoint, strict=True)
-                ]
+                parts = [part[local, worst[local]] for part in shares]
                 tx.execute(
                     "INSERT INTO attribution_candidates "
                     "VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s, %s)",
@@ -368,6 +379,7 @@ class Investigator:
             # Held records were learned on the earlier trajectory, so attribution must look there.
             register_lineage(tx, tenant, digest, row["dataset_revision"],
                              origin["checkpoints"] if origin else marks)  # fmt: skip
+            register_artifact(tx, tenant, self._artifacts, final, digest, row["dataset_revision"])
             candidate = patches.create_candidate(tx, tenant, bundle, stable, "model")
             tx.execute(
                 "UPDATE train_runs SET bundle_digest = %s WHERE tenant_id = %s "
@@ -396,9 +408,34 @@ def register_lineage(
     )
 
 
+# What decides how an adapter computes. Another version can give other numbers from the same file.
+LIBRARIES = ("torch", "transformers", "peft", "safetensors")
+
+
+def register_artifact(
+    tx: Tx, tenant: str, artifacts: Path, path: str, sha256: str, dataset_revision: str
+) -> None:
+    """Describe a stored adapter. It can repeat training text, so it is handled like the data."""
+    licence = one(
+        tx, "SELECT licence FROM datasets WHERE tenant_id = %s AND revision = %s",
+        tenant, dataset_revision,
+    )  # fmt: skip
+    tx.execute(
+        "INSERT INTO artifacts (tenant_id, sha256, path, media_type, bytes, licence, sensitivity, "
+        "runtime, dataset_revision) VALUES (%s, %s, %s, 'application/vnd.safetensors', %s, %s, "
+        "'INTERNAL', %s, %s) ON CONFLICT DO NOTHING",
+        (
+            tenant, sha256, path, (artifacts / path / "adapter.safetensors").stat().st_size,
+            (licence and licence["licence"]) or "unknown",
+            Jsonb({name: version(name) for name in LIBRARIES}), dataset_revision,
+        ),
+    )  # fmt: skip
+
+
 def plan_attribution(
     tx: Tx, who: Principal, diagnosis_id: str, retrieval_budget: int, top_k: int,
-    pooled_with: Sequence[str] = (),
+    pooled_with: Sequence[str] = (), algorithm: Algorithm = "dot",
+    checkpoints: Checkpoints = "informative",
 ) -> dict[str, Any]:  # fmt: skip
     wanted = list(dict.fromkeys([diagnosis_id, *pooled_with]))
     found = tx.execute(
@@ -422,7 +459,8 @@ def plan_attribution(
         raise Conflict("DUPLICATE_INCIDENT", "choose one diagnosis per incident")
     attribution_id = new_id("att")
     job_id = enqueue(tx, who.tenant_id, "attribution", {"attribution_id": attribution_id})
-    config = {"retrieval_budget": retrieval_budget, "top_k": top_k, "algorithm": "lora_tracin_lr"}
+    config = {"retrieval_budget": retrieval_budget, "top_k": top_k,
+              "algorithm": algorithm, "checkpoints": checkpoints}  # fmt: skip
     tx.execute(
         "INSERT INTO attributions VALUES (%s, %s, %s, %s, %s, %s)",
         (who.tenant_id, attribution_id, diagnosis_id, job_id, found[0]["dataset_revision"],

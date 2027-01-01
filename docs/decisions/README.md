@@ -234,3 +234,26 @@ and the image is built from pinned bases with one command.
 *Rejected:* releasing from the development folder. The first source archive built there contained files that only a
 local git exclude hides, so the archive now has a list of contents and the workflow compares it with git.
 *Reopen when* a migration has to remove or change a column that older code reads.
+
+## 29. Processes receive their own rights, for a limited time
+
+The API and the worker used to connect as the owner of the database and give up rights with `SET ROLE`, which any injected
+statement could undo. Each now gets its own login that ends after 12 hours and can act only as its roles. The
+worker has a role of its own without accounts, sessions and stored replies, and `UPDATE` on jobs is granted by column, so the
+content of a queued job is fixed. The URL is read from a file for every new connection, which lets a renewed login reach
+a running process.
+The connection uses TLS with a local authority whose key is deleted after signing, and the server refuses anything else.
+Backups are encrypted with GnuPG, which is installed almost everywhere and detects changes.
+*Rejected:* a secret store such as Vault, which needs its own unsealing and would protect one machine from itself;
+client certificates, which add a second identity beside the login; `openssl enc`, which does not detect changes.
+*Reopen when* processes run on different machines: the files then have to be delivered to them.
+
+## 30. People are compared with each other, and a finding blocks nobody
+
+Fixed limits on approval rates would have to be guessed. Each person is compared with the others by Fisher's exact test, and
+all comparisons share one error rate of 1%. Favouring an author is judged on the same author's patches, because a
+reviewer who is always assigned one author would otherwise stand out. Names go to the auditor only; the event and the
+metric hold a count.
+*Rejected:* automatic suspension, since honest reviewers can receive unusual patches; a learned anomaly score, which
+cannot say why.
+*Reopen when* a deployment has enough decisions to model the patches as well.

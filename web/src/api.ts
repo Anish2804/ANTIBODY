@@ -124,6 +124,12 @@ export interface Shadow {
   cases: { run_id: string; question: string; served: string | null; candidate: string | null; candidate_error: string | null }[];
 }
 
+export interface Conduct {
+  checked_at: string;
+  compared: { decisions: number; reports: number; questions: number };
+  findings: { person: string; sign: string; value: number; others: number | null; p_value: number | null; cases: number; author: string | null }[];
+}
+
 export interface Progress {
   done?: number;
   total?: number;

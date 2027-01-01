@@ -25,5 +25,9 @@ class Invalid(ServiceError):
     pass
 
 
+class Throttled(ServiceError):
+    pass
+
+
 class Unavailable(ServiceError):
     pass

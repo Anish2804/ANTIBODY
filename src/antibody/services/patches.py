@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 from collections.abc import Sequence
 from typing import Any, Literal
@@ -14,6 +15,7 @@ from antibody.domain import lifecycle
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle, canonical_digest
 from antibody.evals.scoring import parse_answer
+from antibody.services.conduct import require_capacity
 from antibody.services.errors import Conflict, Invalid, NotFound, Stale
 from antibody.services.intake import load_bundle, save_bundle
 from antibody.services.ledger import audit, emit, move_incident, new_id
@@ -70,17 +72,29 @@ def members(tx: Tx, tenant: str, revision: str) -> dict[str, Row]:
     return {row["example_id"]: row for row in rows}
 
 
-def import_dataset(tx: Tx, tenant: str, records: Sequence[tuple[str, str, str, str]]) -> str:
-    """Store (example_id, task, prompt, answer) records as the root revision."""
+def import_dataset(
+    tx: Tx, tenant: str, records: Sequence[tuple[str, str, str, str]], *,
+    licence: str | None = None, origin: str | None = None, groups: Sequence[str] = (),
+) -> str:  # fmt: skip
+    """Store (example_id, task, prompt, answer) records as the root revision.
+
+    ``groups`` names the scenario of each record, which decides the side of a split it belongs to.
+    """
     revision = "ds_" + canonical_digest([list(r) for r in records])[:16]
     tx.execute(
-        "INSERT INTO datasets (tenant_id, revision, record_count) VALUES (%s, %s, %s)",
-        (tenant, revision, len(records)),
+        "INSERT INTO datasets (tenant_id, revision, record_count, licence, origin) "
+        "VALUES (%s, %s, %s, %s, %s)",
+        (tenant, revision, len(records), licence, origin),
     )
     with tx.cursor() as cursor:
         cursor.executemany(
-            "INSERT INTO examples VALUES (%s, %s, 1, %s, %s, %s)",
-            [(tenant, *record) for record in records],
+            "INSERT INTO examples VALUES (%s, %s, 1, %s, %s, %s, %s)",
+            [
+                (tenant, *record, group)
+                for record, group in zip(
+                    records, groups or itertools.repeat(None, len(records)), strict=True
+                )
+            ],
         )
         cursor.executemany(
             "INSERT INTO dataset_members VALUES (%s, %s, %s, 1)",
@@ -257,6 +271,7 @@ def review(
     tx: Tx, who: Principal, patch_id: str, digest: str, decision: str, statement: str
 ) -> dict[str, Any]:
     """Returns the new status. STALE and EXPIRED are recorded outcomes, not errors."""
+    require_capacity(tx, who)
     patch = _locked(tx, who.tenant_id, patch_id)
     if patch["author"] == who.principal_id:
         raise Conflict("SELF_REVIEW", "the author cannot review this patch")
@@ -318,20 +333,29 @@ def _apply_dataset(tx: Tx, tenant: str, patch: Row) -> str:
         task = prompt.split("\n", 1)[0].removeprefix("Task: ")
         # An example excluded earlier may return, so the next revision comes from the full history.
         latest = one(
-            tx, "SELECT max(example_revision) AS n FROM examples WHERE tenant_id = %s "
+            tx, "SELECT max(example_revision) AS n, max(split_group) AS grouping FROM examples WHERE tenant_id = %s "
             "AND example_id = %s", tenant, item.example_id,
         )  # fmt: skip
         assert latest is not None
         versions[item.example_id] = (latest["n"] or 0) + 1
         tx.execute(
-            "INSERT INTO examples VALUES (%s, %s, %s, %s, %s, %s)",
-            (tenant, item.example_id, versions[item.example_id], task, prompt, item.new_answer),
+            "INSERT INTO examples VALUES (%s, %s, %s, %s, %s, %s, %s)",
+            (
+                tenant,
+                item.example_id,
+                versions[item.example_id],
+                task,
+                prompt,
+                item.new_answer,
+                latest["grouping"],
+            ),
         )
     revision = "ds_" + canonical_digest([patch["parent_revision"], patch["digest"]])[:16]
     tx.execute(
-        "INSERT INTO datasets (tenant_id, revision, parent_revision, record_count) "
-        "VALUES (%s, %s, %s, %s)",
-        (tenant, revision, patch["parent_revision"], len(versions)),
+        "INSERT INTO datasets (tenant_id, revision, parent_revision, record_count, licence, origin) "
+        "SELECT tenant_id, %s, revision, %s, licence, origin FROM datasets "
+        "WHERE tenant_id = %s AND revision = %s",
+        (revision, len(versions), tenant, patch["parent_revision"]),
     )
     with tx.cursor() as cursor:
         cursor.executemany(

@@ -268,7 +268,7 @@
   "threshold_source": "invariant",
   "evidence": "evidence/restore-drill.json",
   "command": "make drill",
-  "evidence_commit": "7105cf0"
+  "evidence_commit": "67c9cc0"
  },
  {
   "check": "Failed requests in steady load",
@@ -341,11 +341,11 @@
    "S07.L06"
   ],
   "verdict": "PASS",
-  "observed": 0.0067,
+  "observed": 0.005,
   "threshold": "at most 0.01",
   "threshold_source": "project",
   "evidence": "evidence/drift-study.json",
   "command": "scripts/drift_study.py",
-  "evidence_commit": "88fb926"
+  "evidence_commit": "96d483c"
  }
 ]

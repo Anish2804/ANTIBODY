@@ -1,4 +1,4 @@
-import type { OwnReport, Regression, Shadow, TrainingRun } from "../api";
+import type { Conduct, OwnReport, Regression, Shadow, TrainingRun } from "../api";
 import { lower, time } from "../console";
 import { fields, percent, points } from "../format";
 
@@ -96,6 +96,47 @@ export function Regressions({ items }: { items: Regression[] }) {
                   <td>{lower(r.status)}</td><td>{lower(r.incident_status)}</td><td>{time(r.created_at)}</td>
                 </tr>
               ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
+  );
+}
+
+const SIGNS: Record<string, string> = {
+  APPROVES_MORE: "approves more corrections than the others",
+  REJECTS_MORE: "rejects more corrections than the others",
+  FAVOURS_AUTHOR: "approves this author's corrections more than the others do",
+  HURRIED: "decides within seconds of submission",
+  REPORTS_WRONGLY: "reports correct answers as errors more than the others",
+  ASKS_MOST: "asks far more questions in a day than is usual",
+};
+
+export function StandingOut({ state }: { state: Conduct }) {
+  const { decisions, reports, questions } = state.compared;
+  return (
+    <section>
+      <h2>People who stand out</h2>
+      <p>Compared {time(state.checked_at)}: {decisions} decisions on corrections and {reports} judged reports of the last 30 days, {questions} questions of the last day. There can be a good reason, so a finding is only a prompt to look.</p>
+      {state.findings.length === 0 ? <p>Nobody stands out. A person needs at least ten decisions or ten judged reports to be compared.</p> : (
+        <div className="scroll" tabIndex={0} role="region" aria-label="People who stand out">
+          <table>
+            <thead><tr><th scope="col">Person</th><th scope="col">What stands out</th><th scope="col">This person</th><th scope="col">Others</th><th scope="col">Chance if alike</th><th scope="col">Cases</th></tr></thead>
+            <tbody>
+              {state.findings.map((f) => {
+                const show = (value: number) => (f.sign === "ASKS_MOST" ? `${value} a day` : percent(value));
+                return (
+                  <tr key={`${f.person} ${f.sign} ${f.author}`}>
+                    <td><code>{f.person}</code></td>
+                    <td>{SIGNS[f.sign] ?? lower(f.sign)}{f.author && <span className="label">author <code>{f.author}</code></span>}</td>
+                    <td>{show(f.value)}</td>
+                    <td>{f.others === null ? "not compared" : show(f.others)}</td>
+                    <td>{f.p_value === null ? "not tested" : f.p_value < 0.0001 ? "below 0.0001" : f.p_value.toFixed(4)}</td>
+                    <td>{f.cases}</td>
+                  </tr>
+                );
+              })}
             </tbody>
           </table>
         </div>

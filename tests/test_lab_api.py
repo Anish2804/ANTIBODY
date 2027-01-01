@@ -36,7 +36,7 @@ def world(database_url: str) -> Iterator[World]:
     import secrets
 
     made = World(database_url, f"t_{secrets.token_hex(4)}")
-    handle = workspace.Workspace(made.db, None, 1).handle
+    handle = workspace.Workspace(made.runner, None, 1).handle
     made.worker._investigator.handlers[workspace.JOB] = handle
     yield made
     made.db.close()
@@ -137,7 +137,7 @@ def test_a_new_worker_rebuilds_the_model(operator: Session, world: World) -> Non
     stages = f"/v1/lab/experiments/{planned['experiment_id']}/stages"
     ask = {"kind": "doubtful", "shown": 20}
     first = finished(operator, world, operator.post(stages, ask, 202))
-    fresh = workspace.Workspace(world.db, None, 1)
+    fresh = workspace.Workspace(world.runner, None, 1)
     world.worker._investigator.handlers[workspace.JOB] = fresh.handle
     second = finished(operator, world, operator.post(stages, ask, 202))
     assert [d["id"] for d in first] == [d["id"] for d in second]
@@ -330,7 +330,7 @@ def test_only_operators_change_models(client: TestClient, world: World) -> None:
 def test_a_language_model_is_trained_and_repaired_by_the_worker(
     operator: Session, world: World, client: TestClient, language_base: Path, tmp_path: Path
 ) -> None:
-    made = workspace.Workspace(world.db, None, 1, language_base)
+    made = workspace.Workspace(world.runner, None, 1, language_base)
     world.worker._investigator.handlers[workspace.JOB] = made.handle
     lines = ["text,label,split"] + [
         f"case {start + i}: the {word} is here,{label},{split}"

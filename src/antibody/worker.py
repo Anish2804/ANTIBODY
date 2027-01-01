@@ -6,7 +6,7 @@ import logging
 import math
 import threading
 import time
-from collections.abc import Mapping
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Any
 
@@ -16,7 +16,7 @@ from prometheus_client import REGISTRY
 
 from antibody import tracing
 from antibody.domain.access import Principal
-from antibody.services import jobs, monitoring, releases, telemetry, workspace
+from antibody.services import conduct, jobs, monitoring, releases, telemetry, workspace
 from antibody.services.errors import ServiceError
 from antibody.services.investigation import Alive, Commit, Investigator
 from antibody.store.db import Database
@@ -68,6 +68,8 @@ class Worker:
                 releases.watch(tx, controller, self._policy.stage)
             with self._db.tx() as tx:
                 monitoring.check_if_due(tx, tenant, self._policy.drift)
+            with self._db.tx() as tx:
+                conduct.check_if_due(tx, tenant, self._policy.conduct)
             with self._db.tx() as tx:
                 open_recoveries = tx.execute(
                     "SELECT recovery_id FROM recoveries r JOIN deployments d USING (tenant_id) "
@@ -175,11 +177,11 @@ class Worker:
         return self._investigator.handlers[held.kind](held, alive)
 
 
-def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, threads: int,
+def build(name: str, url: str | Callable[[], str], artifacts: Path, policy_path: Path, base: Path, threads: int,
           job_seconds: Mapping[str, float], lab_encoder: Path | None = None) -> Worker:  # fmt: skip
     from antibody.assistant.runtime import LocalModel
 
-    db = Database(url, "antibody_app", size=4)
+    db = Database(url, "antibody_worker", size=4)
     evaluator = Database(url, "antibody_evaluator", size=2)
     policy = releases.load_policy(policy_path)
     REGISTRY.register(telemetry.StateCollector(db))

@@ -13,11 +13,14 @@ import psycopg
 import pytest
 from prometheus_client import REGISTRY
 from psycopg.rows import dict_row
+from psycopg.types.json import Jsonb
 
 import antibody.api.metrics  # noqa: F401  registers the request metrics
 from antibody.domain.access import Principal
-from antibody.services import jobs, ledger, telemetry
+from antibody.domain.manifest import Bundle
+from antibody.services import auth, intake, jobs, ledger, patches, telemetry
 from antibody.services.errors import Conflict
+from antibody.store import credentials
 from antibody.store.db import Database, migrate, one
 
 pytestmark = pytest.mark.db
@@ -67,6 +70,69 @@ def test_application_role_cannot_read_labels_or_write_gate_evidence(
     with evaluator.tx() as tx:
         tx.execute("SELECT count(*) FROM evaluator.labels")
     evaluator.close()
+
+
+def test_the_worker_cannot_read_accounts_or_change_what_a_job_asks(
+    db: Database, database_url: str, tenant: str
+) -> None:
+    with db.tx() as tx:
+        job = jobs.enqueue(tx, tenant, f"k-{tenant}", {"size": 1})
+    worker = Database(database_url, "antibody_worker", size=1)
+    evaluator = Database(database_url, "antibody_evaluator", size=1)
+    for table in ("principals", "sessions", "memberships", "login_failures", "commands"):
+        for pool in (worker, evaluator):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege), pool.tx() as tx:
+                tx.execute(f"SELECT 1 FROM {table}")  # type: ignore[arg-type]
+    for pool in (db, worker):
+        for change in ("payload = '{}'", "kind = 'x'", "tenant_id = 'x'"):
+            with pytest.raises(psycopg.errors.InsufficientPrivilege), pool.tx() as tx:
+                tx.execute(f"UPDATE jobs SET {change} WHERE job_id = %s", (job,))  # type: ignore[arg-type]
+    with worker.tx() as tx:
+        assert jobs.lease(tx, "w", 30, [f"k-{tenant}"]) is not None
+    worker.close()
+    evaluator.close()
+
+
+def test_logins_act_only_as_their_roles_and_end(database_url: str) -> None:
+    with psycopg.connect(database_url, row_factory=dict_row, autocommit=True) as owner:
+        url = credentials.issue(owner, database_url, "worker", 1)
+        with psycopg.connect(url) as login:
+            for forbidden in ("SELECT 1 FROM jobs", "SET ROLE antibody_app", "SET ROLE antibody",
+                              "CREATE ROLE other"):  # fmt: skip
+                with pytest.raises(psycopg.errors.InsufficientPrivilege):
+                    login.execute(forbidden)  # type: ignore[call-overload]
+                login.rollback()
+            login.execute("SET ROLE antibody_worker")
+            login.execute("SELECT 1 FROM jobs")
+            login.commit()
+            renewed = credentials.issue(owner, database_url, "worker", -1)
+            with pytest.raises(psycopg.OperationalError, match="password authentication failed"):
+                psycopg.connect(renewed)
+            login.execute("SELECT 1")
+            login.commit()
+            assert len(credentials.revoke(owner, "worker")) == 2
+            with pytest.raises(psycopg.OperationalError):
+                login.execute("SELECT 1")
+        with pytest.raises(psycopg.OperationalError):
+            psycopg.connect(url)
+
+
+def test_a_new_connection_reads_a_renewed_login(database_url: str, tmp_path: Path) -> None:
+    file = credentials.location(tmp_path, "api")
+    with psycopg.connect(database_url, row_factory=dict_row, autocommit=True) as owner:
+        names = []
+        for _ in range(2):
+            credentials.save(file, credentials.issue(owner, database_url, "api", 1))
+            assert file.stat().st_mode & 0o777 == 0o600
+            pool = Database(lambda: file.read_text())
+            with pool.tx() as tx:
+                row = one(tx, "SELECT session_user AS name, current_user AS role")
+            pool.close()
+            assert row is not None
+            assert row["role"] == "antibody_app"
+            names.append(row["name"])
+        assert names[0] != names[1]
+        credentials.revoke(owner, "api")
 
 
 def test_released_rows_are_immutable_even_for_the_owner(database_url: str, tenant: str) -> None:
@@ -227,3 +293,83 @@ def test_operational_gauges_reflect_the_database(db: Database, tenant: str) -> N
     assert state["antibody_jobsQUEUED"] == waiting + 1
     assert state["antibody_oldest_waiting_job_seconds"] >= 3600
     assert state["antibody_shifted_tenants"] >= 0
+
+
+def test_every_change_of_rights_raises_the_membership_version(
+    database_url: str, tenant: str
+) -> None:
+    with psycopg.connect(database_url, row_factory=dict_row) as owner:
+        person = auth.provision(owner, tenant, f"v-{tenant}", "long enough password", ["reporter"])
+        for _ in range(2):
+            owner.execute("UPDATE memberships SET roles = '{auditor}' WHERE principal_id = %s",
+                          (person,))  # fmt: skip
+        row = one(owner, "SELECT version FROM memberships WHERE principal_id = %s", person)
+    assert row == {"version": 3}
+
+
+def test_a_corrected_dataset_keeps_licence_origin_and_split_groups(
+    db: Database, tenant: str
+) -> None:
+    wrong = '{"doc":"KB-1@1","value":5,"unit":"calendar_days","exception":"none"}'
+    records = [(f"ex_{i:012x}", "policy", f"record {i}", wrong) for i in range(2)]
+    author, second = (Principal(p, tenant, frozenset({"ml_operator"})) for p in ("a", "b"))
+    with db.tx() as tx:
+        root = patches.import_dataset(
+            tx, tenant, records, licence="CC0-1.0", origin="test", groups=["g1", "g2"]
+        )
+        incident = f"inc-{tenant}"
+        digest = intake.save_bundle(tx, tenant, Bundle(
+            base_sha256="b", adapter_path=None, adapter_sha256=None, prompt="json_v1",
+            corpus_revision="c", retriever="effective", parser="strict", tool="deadline_v2",
+        ))  # fmt: skip
+        tx.execute("INSERT INTO runs (tenant_id, run_id, bundle_digest, principal_id, task, input, "
+                   "task_time, cohort, state, trace) VALUES (%s, 'r', %s, 'p', 'policy', '{}', "
+                   "'2026-06-05', 'stable', 'COMPLETED', "
+                   "'{\"milliseconds\": {\"generate\": 9.5, \"prepare\": 1}}')", (tenant, digest))  # fmt: skip
+        tx.execute("INSERT INTO incidents (tenant_id, incident_id, run_id, status, severity) "
+                   "VALUES (%s, %s, 'r', 'DIAGNOSED', 'low')", (tenant, incident))  # fmt: skip
+        item = patches.PatchItem(
+            operation="REPLACE", example_id=records[0][0], new_answer=wrong.replace("calendar", "business"), evidence="read",
+            original_sha256=patches.record_sha256("record 0", wrong),
+        )  # fmt: skip
+        patch = patches.propose_dataset_patch(tx, author, incident, root, [item])
+        patches.review(tx, second, patch["patch_id"], patch["digest"], "APPROVE", "fine")
+        child = patches.apply(tx, author, patch["patch_id"])["result"]
+        made = one(tx, "SELECT licence, origin, parent_revision FROM datasets WHERE revision = %s "
+                       "AND tenant_id = %s", child, tenant)  # fmt: skip
+        assert made == {"licence": "CC0-1.0", "origin": "test", "parent_revision": root}
+        groups = tx.execute("SELECT split_group FROM examples WHERE tenant_id = %s "
+                            "ORDER BY example_id, example_revision", (tenant,)).fetchall()  # fmt: skip
+        assert [g["split_group"] for g in groups] == ["g1", "g1", "g2"]
+        steps = tx.execute("SELECT step_order, step, milliseconds FROM run_steps "
+                           "WHERE tenant_id = %s ORDER BY 1", (tenant,)).fetchall()  # fmt: skip
+        assert [tuple(s.values()) for s in steps] == [(1, "prepare", 1.0), (2, "generate", 9.5)]
+
+
+def test_a_repaired_question_that_fails_again_is_counted(db: Database, tenant: str) -> None:
+    def value() -> float:
+        with db.tx() as tx:
+            row = one(tx, telemetry.SINGLES["antibody_recurred_errors_30d"][1])
+        assert row is not None
+        return float(row["value"])
+
+    before = value()
+    with db.tx() as tx:
+        digest = intake.save_bundle(tx, tenant, Bundle(
+            base_sha256="b", adapter_path=None, adapter_sha256=None, prompt="json_v1",
+            corpus_revision="c", retriever="effective", parser="strict", tool="deadline_v2",
+        ))  # fmt: skip
+        for run, text, age, status in (
+            ("a", "same", 3, "VERIFIED_FIXED"), ("b", "same", 1, "CONFIRMED"),
+            ("c", "same", 1, "RECEIVED"), ("d", "other", 1, "CONFIRMED"),
+        ):  # fmt: skip
+            tx.execute(
+                "INSERT INTO runs (tenant_id, run_id, bundle_digest, principal_id, task, input, "
+                "task_time, cohort, state, trace, created_at) VALUES (%s, %s, %s, 'p', 'policy', %s, "
+                "'2026-06-05', 'stable', 'COMPLETED', '{}', now() - make_interval(days => %s))",
+                (tenant, run, digest, Jsonb({"text": text}), age),
+            )  # fmt: skip
+            tx.execute("INSERT INTO incidents (tenant_id, incident_id, run_id, status, severity) "
+                       "VALUES (%s, %s, %s, %s, 'low')",
+                       (tenant, f"{run}-{tenant}", run, status))  # fmt: skip
+    assert value() == before + 1

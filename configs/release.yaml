@@ -1,5 +1,5 @@
 # Release policy. Changing any value requires a new version string.
-version: "2026-12-31.2"
+version: "2027-01-01.1"
 gate:
   max_retention_regression: 0.01   # one-sided 95% upper bound; needs 299 clean groups at zero failures
   min_retention_support: 299
@@ -21,3 +21,11 @@ drift:                             # alerts only; compares users, not requests
   min_distance: 0.15               # total variation distance
   alpha: 0.01                      # divided by the number of monitored features
   permutations: 2000
+conduct:                           # alerts only; each person against the others
+  window_days: 30
+  min_decisions: 10                # on both sides of a comparison
+  alpha: 0.01                      # divided by the number of comparisons
+  hurried_seconds: 20
+  hurried_share: 0.5
+  min_questions: 500               # of one person in a day
+  question_ratio: 10               # times the median of the others

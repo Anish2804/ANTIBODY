@@ -11,6 +11,7 @@ from psycopg.types.json import Jsonb
 from antibody.assistant.pipeline import Document, RunInput, Trace
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
+from antibody.services.conduct import require_capacity
 from antibody.services.errors import Conflict, Invalid, NotFound
 from antibody.services.ledger import audit, emit, move_incident, new_id
 from antibody.store.db import Row, Tx, one
@@ -119,6 +120,7 @@ def review_truth(
     evidence_ref: str, rationale: str,
 ) -> dict[str, Any]:  # fmt: skip
     """Record a verdict. Only a confirmation carries a reference, and reporters cannot give it."""
+    require_capacity(tx, who)
     incident = one(
         tx,
         "SELECT i.status, r.trace FROM incidents i JOIN runs r USING (tenant_id, run_id) "
