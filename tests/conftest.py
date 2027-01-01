@@ -118,6 +118,13 @@ def db(database_url: str) -> Iterator[Database]:
 
 
 @pytest.fixture
+def worker_db(database_url: str) -> Iterator[Database]:
+    database = Database(database_url, "antibody_worker", size=4)
+    yield database
+    database.close()
+
+
+@pytest.fixture
 def tenant(db: Database) -> str:
     name = f"t_{secrets.token_hex(4)}"
     with db.tx() as tx:

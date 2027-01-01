@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 183 |
+| PARTIAL | 167 |
 | BLOCKED | 1 |
-| VERIFIED | 146 |
+| VERIFIED | 162 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -42,7 +42,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S02.T05 | Existing private repo $LAB/phase36/repositories/ANTIBODY, expected GitHub owner Anish2804, main and develop, local hooks, Git LFS, smoke CI and backup: Check... | PARTIAL | docs/environment.md | Server-side branch protection was not examined |
 | S02.T06 | Python 3.12.3, uv 0.14.0, Node 26.15.1, npm 11.21.3, TypeScript 7.1.2, Git 2.43.0, gh 2.45.0, GCC 13.3, Clang 18, Make, CMake, Ninja, Rust, Go historically r... | VERIFIED | docs/environment.md |  |
 | S02.T07 | Docker 29.1.3, Compose 2.40.3, PostgreSQL client 16, PostgreSQL 17 Alpine and Redis 7 Alpine images, SeaweedFS S3-compatible testing: Inspect availability. I... | VERIFIED | docs/environment.md;infra/compose.yaml |  |
-| S02.T08 | React/Vite/TypeScript, Playwright, axe, Lighthouse, FastAPI/Uvicorn, REST, SSE, WebSockets, OpenAPI, Prometheus and load tools previously exercised: Reuse te... | PARTIAL | evidence/rendering.json | Lighthouse was replaced by a browser timing script; WebSockets are not needed |
+| S02.T08 | React/Vite/TypeScript, Playwright, axe, Lighthouse, FastAPI/Uvicorn, REST, SSE, WebSockets, OpenAPI, Prometheus and load tools previously exercised: Reuse te... | PARTIAL | evidence/lighthouse.json | WebSockets are not needed: progress goes one way and uses server-sent events |
 | S02.T09 | perf_event_paranoid 4, kptr_restrict 1, historical approved privileged counter test, soft FD 65536 and hard 1048576 in new shells: Verify limits inside actua... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
 | S02.T10 | Historical free Colab T4 about 14.9 GiB with a synthetic FP16 checkpoint resume test, manual Drive backup, automatic mount unresolved: Optional acceleration ... | NOT_APPLICABLE |  | Optional acceleration. Every run fits the local CPU, so no Colab session was needed |
 | S02.T11 | Prior GitHub Pages, Render, Supabase, local virtual networking, VM and storage experiments: Inspect authorized metadata only. Existing resources are not new ... | NOT_APPLICABLE |  | Conditional on using earlier hosted resources; none is used |
@@ -91,10 +91,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S03.T17 | PyTorch, Transformers, PEFT, safetensors: Trainable LoRA and autograd access. Compare a frozen reference and quantized deployment. llama.cpp is an optional i... | PARTIAL | tests/test_ml.py;tests/test_runtime.py | No quantized deployment was compared |
 | S03.T18 | BM25 library, existing compatible sentence encoder, exact cosine: Strong transparent retrieval baselines. Introduce pgvector or approximate index only if mea... | VERIFIED | tests/test_ml.py<br>evidence/experiment.json |  |
 | S03.T19 | MLflow tracking and registry with local artifact manifests: Record versions and compare runs. Explicit app manifest controls release rather than a mutable al... | IMPLEMENTED | tests/test_tracking.py |  |
-| S03.T20 | Prometheus, Grafana and OpenTelemetry: Reuse infrastructure for health, timing and intervention observability. Keep an offline profile with equivalent export... | PARTIAL | infra/prometheus/alerts.test.yml<br>docs/decisions/README.md | No Grafana or OpenTelemetry (decision 15) |
+| S03.T20 | Prometheus, Grafana and OpenTelemetry: Reuse infrastructure for health, timing and intervention observability. Keep an offline profile with equivalent export... | VERIFIED | tests/test_tracing.py<br>docs/operations.md;docs/decisions/README.md |  |
 | S03.T21 | React, Vite, TypeScript, CSS tokens, Web Workers: Reuse known tooling. Lightweight responsive static deployment. Add a chart library only when interactive re... | VERIFIED | web/tests/site.spec.ts<br>evidence/rendering.json |  |
 | S03.T22 | Docker Compose, GitHub Actions, Make, pytest, Hypothesis, Playwright, axe: Local reproducibility, automation and browser coverage. Keep local equivalents for... | IMPLEMENTED | tests/test_domain.py<br>.github/workflows/ci.yml |  |
-| S03.P05 | Keep domain code independent of web and ML frameworks. Use immutable value objects, typed service ports, transactional outbox, command handlers, versioned st... | PARTIAL | tests/test_domain.py;tests/test_api.py | TypeScript types are written by hand, not generated |
+| S03.P05 | Keep domain code independent of web and ML frameworks. Use immutable value objects, typed service ports, transactional outbox, command handlers, versioned st... | VERIFIED | web/src/requests.ts;tests/test_domain.py<br>docs/architecture.md |  |
 
 ## S04 Domain behavior, diagnosis and failure modes
 
@@ -140,7 +140,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S05.T05 | POST /incidents/{id}/truth-reviews: Verdict, reviewed reference and evidence. Only authorized adjudicators. | IMPLEMENTED | tests/test_api.py |  |
 | S05.T06 | POST /diagnoses: incident_id, baseline revision, replay profile, intervention plan. Return job and trace IDs. | IMPLEMENTED | tests/test_assistant.py |  |
 | S05.T07 | GET /diagnoses/{id}: Per-intervention changes, controls, hypotheses, uncertainty and unavailable evidence. | IMPLEMENTED | tests/test_assistant.py |  |
-| S05.T08 | POST /attributions: diagnosis_id, checkpoint set, retrieval budget, scoring algorithm, top_k. Return asynchronous job. | PARTIAL | tests/test_api.py;tests/test_learning.py<br>evidence/e2e.json | Budget and result count can be chosen; checkpoint set and algorithm are fixed |
+| S05.T08 | POST /attributions: diagnosis_id, checkpoint set, retrieval budget, scoring algorithm, top_k. Return asynchronous job. | VERIFIED | tests/test_learning.py<br>docs/reference.md |  |
 | S05.T09 | GET /attributions/{id}: Scored candidates with safe excerpts and ranking provenance. Hide evaluation-only fault IDs. | VERIFIED | tests/test_api.py;tests/test_learning.py<br>evidence/e2e.json |  |
 | S05.T10 | POST /patches: Parent revision, target kind, typed operations and evidence. Return diff and revision digest. | IMPLEMENTED | tests/test_api.py |  |
 | S05.T11 | POST /patches/{id}/reviews: Expected digest and decision. Reject stale parent or unauthorized reviewer. | IMPLEMENTED | tests/test_api.py |  |
@@ -154,12 +154,12 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S05.P02 | Example fixture only. The server resolves who submitted the report and whether the suggested correction is true. | VERIFIED | tests/test_api.py |  |
 | S05.P03 | Example of required release rejection semantics, never hardcode a successful evaluation. | VERIFIED | tests/test_api.py |  |
 | S05.P04 | Use 201 for persisted creations, 202 for asynchronous acceptance with status link, 400 for malformed, 401 unauthenticated, 403 denied, 404 absent or conceale... | IMPLEMENTED | tests/test_api.py |  |
-| S05.T19 | tenants, principals, memberships: Scoped roles, version, expiry and deactivation. Enforce membership on every object. | PARTIAL | tests/test_api.py | Memberships expire and can be revoked but have no version |
-| S05.T20 | source_revisions, manifests, artifacts: Immutable revisions and parent IDs, digest, media type, license, runtime, sensitivity, storage locator, retention and... | PARTIAL | tests/test_store.py | Licence, sensitivity and retention are documented, not stored per artifact |
-| S05.T21 | runs, run_steps: Unique run and step order, pinned manifest, task time, source references, output digests, safe trace, terminal status. | PARTIAL | tests/test_api.py | Steps are stored in one trace, not as rows |
+| S05.T19 | tenants, principals, memberships: Scoped roles, version, expiry and deactivation. Enforce membership on every object. | VERIFIED | tests/test_store.py;tests/test_api.py |  |
+| S05.T20 | source_revisions, manifests, artifacts: Immutable revisions and parent IDs, digest, media type, license, runtime, sensitivity, storage locator, retention and... | VERIFIED | tests/test_learning.py;tests/test_store.py<br>docs/reference.md |  |
+| S05.T21 | runs, run_steps: Unique run and step order, pinned manifest, task time, source references, output digests, safe trace, terminal status. | VERIFIED | tests/test_store.py<br>docs/reference.md |  |
 | S05.T22 | feedback, incidents, truth_reviews: Run linkage, reason, severity, canonical incident, trusted oracle revision, reviewer, evidence and status version. | IMPLEMENTED | tests/test_api.py |  |
 | S05.T23 | experiments, interventions, comparisons: Baseline and candidate IDs, changed variables, seeds, results, control cohort and provenance. | IMPLEMENTED | tests/test_assistant.py |  |
-| S05.T24 | datasets, examples, memberships: Stable record and revision linked to origins, split group, template, time, license and approved dataset. Never edit a releas... | PARTIAL | tests/test_api.py;tests/test_store.py | Licence and split group are recorded in the dataset card only |
+| S05.T24 | datasets, examples, memberships: Stable record and revision linked to origins, split group, template, time, license and approved dataset. Never edit a releas... | VERIFIED | tests/test_store.py<br>docs/reference.md |  |
 | S05.T25 | attribution_jobs, candidates: Unique job plus sample revision, pool source, lexical/dense rank, signed score, checkpoint contributions and scoring config. | VERIFIED | tests/test_learning.py |  |
 | S05.T26 | patches, patch_items, reviews: Parent revision, add/remove/replace operation, original digest, proposed version, reviewer scope, decision and invalidation. | IMPLEMENTED | tests/test_api.py |  |
 | S05.T27 | train_runs, checkpoints: Config digest, dataset, base, seed, step, optimizer and sampler references, runtime and result artifact. | PARTIAL | tests/test_learning.py | Configuration and dataset are stored in the database; optimizer and sampler state only in checkpoint files |
@@ -223,7 +223,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S07.L03 | Canary progresses 5% → 25% → 100% of eligible simulated or authorized traffic. Use stable assignment per subject or session with versioned salt, fixed eligib... | IMPLEMENTED | tests/test_api.py |  |
 | S07.L04 | Set minimum evidence windows, exposure counts, severity thresholds and fixed review points before trials. For repeated monitoring use an appropriate sequenti... | PARTIAL | tests/test_domain.py<br>evidence/release-drive.json | Fixed minimum windows are enforced; there is no sequential test plan |
 | S07.L05 | Practice automatic rollback. Freeze new candidate routing, record incident and generation, atomically restore last-known-good manifest with a compare-and-set... | IMPLEMENTED | tests/test_api.py |  |
-| S07.L06 | Watch input shift, source age, retrieval misses, invalid schemas, response correctness, label lag, confirmed defect rate, fix recurrence, feedback disagreeme... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>evidence/drift-study.json | Input and result shifts are monitored; label lag and source age are not |
+| S07.L06 | Watch input shift, source age, retrieval misses, invalid schemas, response correctness, label lag, confirmed defect rate, fix recurrence, feedback disagreeme... | VERIFIED | tests/test_store.py;tests/test_api.py<br>docs/operations.md |  |
 
 ## S08 Measurement contract and ambitious objectives
 
@@ -286,30 +286,30 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
-| S10.P01 | Build a threat model with assets, actors, trust boundaries, failure modes, mitigations, negative tests, residual risk, owner and incident response. Cover an ... | PARTIAL | tests/test_api.py<br>docs/security.md | Mistaken agents and compromised dependencies are not analysed |
+| S10.P01 | Build a threat model with assets, actors, trust boundaries, failure modes, mitigations, negative tests, residual risk, owner and incident response. Cover an ... | VERIFIED | tests/test_api.py;tests/test_store.py<br>docs/security.md |  |
 | S10.T01 | Human identity: Local accounts provisioned securely through an operator command or vetted OIDC provider. Use maintained library password hashing such as Argo... | IMPLEMENTED | tests/test_api.py |  |
-| S10.T02 | Worker identity: Short-lived scoped credentials, restricted job capability, authenticated transport across trust boundaries. No arbitrary code execution from... | PARTIAL | tests/test_store.py<br>docs/security.md | The worker uses a database role, not short-lived credentials |
+| S10.T02 | Worker identity: Short-lived scoped credentials, restricted job capability, authenticated transport across trust boundaries. No arbitrary code execution from... | VERIFIED | tests/test_store.py<br>docs/security.md;evidence/database-connection.json |  |
 | S10.T03 | Roles: Reporter, adjudicator, ML operator, patch reviewer, evaluator, release maintainer and auditor have distinct permission sets. Only the evaluator reads ... | IMPLEMENTED | tests/test_domain.py |  |
 | S10.T04 | Input and output: Strict schemas, size, nesting, time and token limits, parameterized SQL, contextual escaping, safe filenames, restrictive CSP, explicit COR... | VERIFIED | tests/test_api.py;tests/test_ml.py<br>docs/security.md |  |
 | S10.T05 | Resource protection: Per-actor and tenant work limits, per-route deadlines, concurrent generation caps, bounded event buffers, response limits, cancellation ... | VERIFIED | tests/test_api.py<br>evidence/load.json |  |
-| S10.T06 | Data plane: Separate DB roles for migrations and runtime, least privilege, encrypted connections across trust domains with hostname verification, minimized p... | PARTIAL | tests/test_retention.py<br>docs/security.md | Old and requested data is deleted; encrypted database connections and deletion from backups are not |
+| S10.T06 | Data plane: Separate DB roles for migrations and runtime, least privilege, encrypted connections across trust domains with hostname verification, minimized p... | VERIFIED | tests/test_retention.py;tests/test_store.py<br>docs/security.md;evidence/restore-drill.json;evidence/database-connection.json |  |
 | S10.T07 | Build and supply chain: Pin reviewed dependencies, lock hashes and CI actions, generate SBOM, scan dependencies, images and staged changes, run containers as... | VERIFIED | evidence/sbom;evidence/image-scan.json;docs/dependencies.md |  |
-| S10.T08 | AI and model access: Treat prompts, feedback, schema descriptions and tool outputs as untrusted data. Confine authority to typed server controls. No raw trai... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | Repeated extraction and unusual reviewers are not monitored |
-| S10.P02 | Feedback, retrieved prompts, tool data, corrections, training samples and model outputs are untrusted. Do not insert user claims into model updates automatic... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | No monitoring of unusual contributors, no approval quotas and no memorization scan |
-| S10.P03 | Use minimal references in analytics, separate identity storage, encryption for protected stores and authenticated channels, retention deadlines, secure clean... | PARTIAL | tests/test_retention.py<br>docs/security.md | Encryption at rest is left to the host; anomalous access is not flagged |
+| S10.T08 | AI and model access: Treat prompts, feedback, schema descriptions and tool outputs as untrusted data. Confine authority to typed server controls. No raw trai... | VERIFIED | tests/test_api.py;tests/test_domain.py<br>docs/security.md |  |
+| S10.P02 | Feedback, retrieved prompts, tool data, corrections, training samples and model outputs are untrusted. Do not insert user claims into model updates automatic... | PARTIAL | tests/test_api.py;tests/test_domain.py<br>docs/security.md | No memorization scan yet |
+| S10.P03 | Use minimal references in analytics, separate identity storage, encryption for protected stores and authenticated channels, retention deadlines, secure clean... | PARTIAL | tests/test_retention.py;tests/test_domain.py<br>docs/security.md | The live database is not encrypted at rest; that is left to the host |
 | S10.P04 | Incident drill: pause affected jobs and deployments, isolate suspect bundles, preserve sanitized evidence, revoke relevant access, restore verified release, ... | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json |  |
 
 ## S11 Deployment, CI/CD, observability and recovery
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
-| S11.L01 | Dev uses local loopback, synthetic fixtures and fast reload. Test uses disposable DB namespaces and deterministic clock. Staging uses production build, migra... | PARTIAL | docs/operations.md | No separate staging environment |
+| S11.L01 | Dev uses local loopback, synthetic fixtures and fast reload. Test uses disposable DB namespaces and deterministic clock. Staging uses production build, migra... | VERIFIED | evidence/staging.json;docs/operations.md |  |
 | S11.L02 | Provide multi-stage reproducible containers with pinned bases, minimal runtime packages, explicit non-root user, read-only roots where possible, writable dat... | IMPLEMENTED | infra/compose.yaml;infra/Dockerfile |  |
 | S11.L03 | CI for pull requests performs formatting, Ruff, strict typing, TypeScript checks, dependency review, secret scan, unit and property tests, disposable databas... | PARTIAL | .github/workflows/ci.yml | Evidence lint and reference check run in CI; dependency review and a real-model smoke do not, and it starts by hand |
-| S11.L04 | Release pipeline rebuilds from clean checkout, verifies dependencies and data/model permissions, runs full gates, creates manifest, checksum inventory, SBOM ... | PARTIAL | scripts/phase.py | No release pipeline; checks run by hand |
+| S11.L04 | Release pipeline rebuilds from clean checkout, verifies dependencies and data/model permissions, runs full gates, creates manifest, checksum inventory, SBOM ... | VERIFIED | .github/workflows/release.yml<br>evidence/staging.json;docs/operations.md |  |
 | S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | PARTIAL | README.md | Published on GitHub Pages and checked in three browsers; not confirmed clause by clause |
 | S11.L06 | If hosting a real inference API is feasible within confirmed free limits, place it behind authenticated quotas with no public administrative mutations. No pr... | BLOCKED |  | Needs the owner to approve a public inference host; the static site is published |
-| S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | PARTIAL | tests/test_api.py<br>docs/decisions/README.md | Stage times and one identifier per request and job are recorded; no dashboards (decision 15) |
+| S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | VERIFIED | tests/test_tracing.py<br>docs/operations.md |  |
 | S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | PARTIAL | evidence/restore-drill.json | Database and model files are restored and compared; replacing stale credentials and reconciling jobs after a restore are not rehearsed |
 
 ## S12 Test plan and evidence gates
@@ -365,7 +365,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | PH11b | Release, health and browser evidence explorer — make demo-check. Python parity, provenance and accessibility pass | VERIFIED | web/tests/site.spec.ts;web/tests/metrics.spec.ts |  |
 | PH12a | Security, incident drill and artifact audit — make security. Release blockers resolved | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json |  |
 | PH12b | Profiles, optimization, concurrency and load — make benchmark PROFILE=release. Raw reports and reruns saved | VERIFIED | evidence/load.json;evidence/attribution-service.json |  |
-| PH13a | Stress, soak, backup, staging, final frozen evaluation — make qualify. Reproduction and holdout gates checked | PARTIAL | evidence/restore-drill.json | No staging environment and no multi-hour run |
+| PH13a | Stress, soak, backup, staging, final frozen evaluation — make qualify. Reproduction and holdout gates checked | PARTIAL | evidence/staging.json;evidence/restore-drill.json | No multi-hour run |
 | PH13b | Private release and authorized static deployment — make release-check. External browser, bundle audit, rollback | VERIFIED | web/tests/public.spec.ts<br>README.md |  |
 | PH14a | Documentation, studies, timed interviews and claims — make verify-docs. Independent walkthrough and evidence links | PARTIAL | scripts/check_docs.py | Timed interviews need a person |
 | PH14b | Final audit against shipped revision — make audit. Every mandatory row verified | PARTIAL | evidence/acceptance.json | Open rows remain, so the audit reports INCOMPLETE |
@@ -387,7 +387,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U10 | Hardware and setup reuse with inspected capabilities — Sanitized environment report | VERIFIED | docs/environment.md |  |
 | U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json |  |
 | U12 | All applicable tests, independent validation and release gates — Suite manifest and failure reports | PARTIAL | tests/test_api.py;tests/test_ml.py | Some proposed suites are missing; see S12 |
-| U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | PARTIAL | evidence/restore-drill.json | No staging or dashboards |
+| U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | PARTIAL | evidence/staging.json;evidence/restore-drill.json | Recovery to a point in time is not set up |
 | U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | VERIFIED | scripts/phase.py;docs/traceability.md |  |
 | U15 | Complete professional docs and artifact provenance — Documentation inventory and clean reproduction | PARTIAL | evidence/index.json;docs/extending.md;docs/reference.md | The real-model flow was not repeated from a clean checkout |
 | U16 | Multi-level demos, recruiter impact and evidence-based resumes — Timed walkthroughs and claim ledger | PARTIAL | docs/claims.csv | Timed walkthroughs need a person |
@@ -441,7 +441,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S15.T06 | R06 LLM Engineer: Tokenizer, causal generation, PEFT, inference: Context, decoding drift and adapter serving: Report TTFT, tokens/sec and quality by runtime:... | PARTIAL | docs/role-evidence.md | First token and token rate are reported; there is only one runtime to compare |
 | S15.T07 | R07 AI Agent Engineer: Typed tool use, controlled replay and workflow: State verification, loop bounds and human approval: Report multi-step recovery and sid... | PARTIAL | docs/role-evidence.md | The assistant is a fixed pipeline; recovery over several agent steps does not occur |
 | S15.T08 | R08 Junior MLOps Engineer: MLflow, data lineage and CI: Reproducibility, environment and quality gates: Record resume parity and end-to-end pipeline time: Wh... | VERIFIED | docs/role-evidence.md |  |
-| S15.T09 | R09 Associate MLOps Engineer: Shadow, canary, rollback and Grafana: Drift, label delay, release generations: Show detection and recovery with rollback drill:... | PARTIAL | docs/role-evidence.md | No Grafana (decision 15) |
+| S15.T09 | R09 Associate MLOps Engineer: Shadow, canary, rollback and Grafana: Drift, label delay, release generations: Show detection and recovery with rollback drill:... | VERIFIED | docs/operations.md |  |
 | S15.T10 | R10 Python Developer: Typed workers, vectorization and profiling: I/O, native libraries and memory: Report reduced gradient scoring overhead: Why avoid one P... | VERIFIED | docs/role-evidence.md |  |
 | S15.T11 | R11 Software Engineer: State machines and integration tests: Durable jobs and artifact consistency: Show crash recovery across tested boundaries: What if the... | VERIFIED | docs/role-evidence.md |  |
 | S15.T12 | R12 Software Developer: Modular adapters and developer tooling: Stable extension contracts: Demonstrate a second task family and parity tests: Which extensio... | VERIFIED | docs/role-evidence.md |  |
@@ -495,7 +495,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S17.T02 | Data and AI: Data quality, split independence, label provenance, model performance, numerical correctness, model reproducibility, calibration, limitations an... | PARTIAL | evidence/experiment.json | No human label review |
 | S17.T03 | Performance: Benchmark design and reproduction, profiling, optimization, training and inference resources, scaling limits, responsiveness and sustained-load ... | PARTIAL | evidence/load.json | No multi-hour run |
 | S17.T04 | Trust: Security control test results, dependencies, licenses, model supply chain, privacy, incident response and unresolved findings | VERIFIED | docs/security.md;evidence/image-scan.json;docs/dependencies.md |  |
-| S17.T05 | Operations: Reliability, fault tolerance, concurrency, failure recovery, backup, infrastructure configuration, deployment validation, monitoring, rollback an... | PARTIAL | evidence/restore-drill.json | No staging |
+| S17.T05 | Operations: Reliability, fault tolerance, concurrency, failure recovery, backup, infrastructure configuration, deployment validation, monitoring, rollback an... | PARTIAL | evidence/staging.json;evidence/restore-drill.json | No multi-hour run |
 | S17.T06 | Product: Testing completeness, frontend, UI/UX, accessibility, cross-browser verification, live demo, public data review and user comprehension | PARTIAL | web/tests/site.spec.ts | User comprehension needs people |
 | S17.T07 | Delivery: Documentation, zero-cost compliance, job-role alignment, resume evidence, release identity, known gaps and production-readiness assessment | PARTIAL | docs/claims.csv | No sample of current job descriptions |
 | S17.P02 | The final report must enumerate implemented and incomplete requirements, architecture and technologies, all measured ML and systems results, benchmark compar... | VERIFIED | docs/final-engineering-report.md |  |

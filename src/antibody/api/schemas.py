@@ -68,6 +68,9 @@ class CreateAttribution(Body):
     pooled_with: list[Identifier] = Field(default=[], max_length=23)
     retrieval_budget: int = Field(default=100, ge=5, le=500)
     top_k: int = Field(default=20, ge=1, le=120)
+    # ``cosine`` ignores gradient length, so records the model finds hard do not lead every list.
+    algorithm: Literal["dot", "cosine"] = "dot"
+    checkpoints: Literal["informative", "last", "all"] = "informative"
 
 
 class CreatePatch(Body):

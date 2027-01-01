@@ -1,12 +1,13 @@
+import type { Rollback } from "../requests";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { duration, explain, lower, progressText, time } from "../console";
 import Case from "./Case";
 import Workspace from "./Workspace";
 import {
   ApiError, get, post, rememberCsrf, remove,
-  type Deployment, type Health, type IncidentRow, type Me, type OwnReport, type Regression, type Run, type Shadow, type TrainingRun,
+  type Conduct, type Deployment, type Health, type IncidentRow, type Me, type OwnReport, type Regression, type Run, type Shadow, type TrainingRun,
 } from "../api";
-import { OwnReports, Regressions, ShadowDifferences, TrainingRuns } from "./Listings";
+import { OwnReports, Regressions, ShadowDifferences, StandingOut, TrainingRuns } from "./Listings";
 
 function SignIn({ onDone, notice }: { onDone: () => void; notice: string }) {
   const [problem, setProblem] = useState(notice);
@@ -62,7 +63,7 @@ function Rollout({ state, shadow, canAct, onChange }: { state: Deployment; shado
   const [problem, setProblem] = useState("");
   const rollback = async () => {
     try {
-      await post("/v1/releases/rollback", { reason: "Operator request" }, { "If-Match": String(state.generation) });
+      await post("/v1/releases/rollback", { reason: "Operator request" } satisfies Rollback, { "If-Match": String(state.generation) });
       setProblem("");
     } catch (error) {
       setProblem(explain(error));
@@ -174,6 +175,7 @@ export default function Console() {
   const [regressions, setRegressions] = useState<Regression[] | null>(null);
   const [trainings, setTrainings] = useState<TrainingRun[] | null>(null);
   const [shadow, setShadow] = useState<Shadow | null>(null);
+  const [conduct, setConduct] = useState<Conduct | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [selected, setSelected] = useState<IncidentRow | null>(null);
   const [version, setVersion] = useState(0);
@@ -185,7 +187,7 @@ export default function Console() {
       const who = await get<Me>("/v1/me");
       setMe(who);
       // Roles differ in what they may read. A refusal hides that panel and leaves the rest usable.
-      const [list, deployed, work, own, kept, trained, compared] = await Promise.allSettled([
+      const [list, deployed, work, own, kept, trained, compared, reviewed] = await Promise.allSettled([
         get<{ items: IncidentRow[] }>("/v1/incidents"),
         get<Deployment>("/v1/deployment"),
         get<Health>("/v1/health"),
@@ -193,6 +195,7 @@ export default function Console() {
         get<{ items: Regression[] }>("/v1/regressions"),
         get<{ items: TrainingRun[] }>("/v1/training-runs"),
         get<Shadow>("/v1/deployment/shadow"),
+        get<Conduct>("/v1/conduct"),
       ]);
       setIncidents(list.status === "fulfilled" ? list.value.items : null);
       setDeployment(deployed.status === "fulfilled" ? deployed.value : null);
@@ -201,6 +204,7 @@ export default function Console() {
       setRegressions(kept.status === "fulfilled" ? kept.value.items : null);
       setTrainings(trained.status === "fulfilled" ? trained.value.items : null);
       setShadow(compared.status === "fulfilled" ? compared.value : null);
+      setConduct(reviewed.status === "fulfilled" ? reviewed.value : null);
       setProblem("");
       setVersion((v) => v + 1);
     } catch (error) {
@@ -282,6 +286,7 @@ export default function Console() {
       {deployment && <Rollout state={deployment} shadow={shadow} canAct={me.roles.includes("release_maintainer")} onChange={() => void refresh()} />}
       {trainings && <TrainingRuns items={trainings} />}
       {regressions && <Regressions items={regressions} />}
+      {conduct && <StandingOut state={conduct} />}
       {health && <SystemHealth state={health} />}
       {!incidents && !deployment && !reports && <p>Your role has no console panels.</p>}
     </>

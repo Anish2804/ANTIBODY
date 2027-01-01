@@ -103,6 +103,8 @@ request that started it. `ANTIBODY_METRICS_PORT` moves the metrics ports.
 | `SlowReads`, `SlowAnswers` | Look for other load on the machine, then at `antibody_generation_queue_seconds`; lower the request rate in the profile |
 | `JobQuarantined` | Read the job's `error`; a new command creates a new job |
 | `ServerErrors` | Search both logs for the `trace_id` in the response; a job logs the identifier of the request that started it |
+| `ErrorCameBack` | Open the new case, compare its bundle with the one that passed the permanent test, and roll back if it is the newer one |
+| `UnusualConduct` | As auditor, read `GET /v1/conduct` and sample what the named person did. Withdraw the role or end the sessions if it does not hold up. A finding alone proves nothing |
 | `TrafficShift` | Read `GET /v1/drift`, sample the affected requests, decide on a review |
 
 ## Check a change
@@ -126,13 +128,30 @@ built site and fails below 90 for speed or 100 for accessibility, best practices
 
 ## Back up and restore
 
-`make drill` writes the database (`.dump`) and the model files (`.tar`) to `.antibody/backups`, restores
-both into scratch copies and compares every table, grant, trigger and file. It also deletes the adapters
-from the scratch copy, checks that the loss is noticed, and recovers them from the archive.
+`make backup` writes the database and the model files, encrypted, to `.antibody/backups` and removes those older than 30
+days. It runs when called; no schedule is included. Copy the archives to another disk and `.antibody/private/backup.key`
+to a third place: the key opens every backup, and without it none can be read.
 
-To recover for real, restore a `.dump` into an empty database, extract the `.tar` with the same time into
-an empty `.antibody/artifacts`, point `ANTIBODY_DATABASE_URL` at the database, run `make migrate` and start
-the processes. Copy the archives to another disk; they do not protect against losing this one.
+To recover, restore into a database and a folder that do not exist yet. Deletions made since the backup are repeated.
+
+```bash
+uv run python scripts/backup.py restore 20270101T105018Z antibody_restored .antibody/restored
+```
+
+Then point `ANTIBODY_DATABASE_URL` at the new database, move the folder to `.antibody/artifacts`, run `make migrate` and
+start the processes.
+
+`make drill` does this beside the original and compares every table, grant, trigger and file. It also damages a copy of the
+archive, and deletes the adapters from the restored folder, and checks that both are noticed.
+
+## Database logins and certificates
+
+`make serve`, `make worker` and `make app` issue a login for each process that ends after 12 hours. For a process that runs
+longer, call `make credentials` again before that: the file is replaced and new connections read it. `antibody
+credentials --revoke` ends every login at once, with its open connections.
+
+`make up` creates the certificates in `.antibody/certs` and replaces them a month before they end. An existing `.env` needs
+the two `PGSSL` lines of `.env.example`. `make check-connection` tries what has to fail.
 
 ## Limit questions and delete old data
 

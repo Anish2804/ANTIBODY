@@ -1,4 +1,5 @@
 /** The same interface as BrowserRuntime, computed by the worker of a workspace server. */
+import type { CreateExperiment, ImportDataset, KeepModel } from "../requests";
 import { ApiError, get, post } from "../api";
 import { explain } from "../console";
 import type { Method } from "./attribution";
@@ -53,11 +54,11 @@ export class ServiceRuntime implements Runtime {
   fromHub(name: string): Promise<Table> {
     this.file = null;
     this.hub = name;
-    return readable(post<Table>("/v1/lab/import/preview", { name }));
+    return readable(post<Table>("/v1/lab/import/preview", { name } satisfies ImportDataset));
   }
 
   private async store(source: Source): Promise<Stored> {
-    if (source.kind === "table" && !this.file) return post<Stored>("/v1/lab/import", { name: this.hub, ...source.columns });
+    if (source.kind === "table" && !this.file) return post<Stored>("/v1/lab/import", { name: this.hub, ...source.columns } satisfies ImportDataset);
     if (source.kind === "built-in") {
       const response = await fetch(`./lab/${source.key}.json`);
       if (!response.ok) throw new RuntimeError("ASSET_MISSING", "the example data is missing from this installation");
@@ -75,7 +76,7 @@ export class ServiceRuntime implements Runtime {
     const planned = await readable((async () => {
       this.dataset = (await this.store(source)).dataset_id;
       this.planted = planted;
-      return post<Planned & { experiment_id: string }>("/v1/lab/experiments", { dataset_id: this.dataset, settings, planted });
+      return post<Planned & { experiment_id: string }>("/v1/lab/experiments", { dataset_id: this.dataset, settings, planted } satisfies CreateExperiment);
     })());
     this.experiment = planned.experiment_id;
     const { labels, planted: wrong, conflicts, report } = await this.wait<Fitted>(planned, onStep);
@@ -129,7 +130,7 @@ export class ServiceRuntime implements Runtime {
   keep = async (name: string) => {
     // Names allow letters, digits, spaces, dots and dashes.
     const allowed = name.replace(/[^\p{L}\p{N}_ .-]+/gu, " ").replace(/^[ .-]+/, "").trim().slice(0, 80) || "model";
-    return (await readable(post<{ version: number }>("/v1/lab/models", { name: allowed, stage_id: this.compared }))).version;
+    return (await readable(post<{ version: number }>("/v1/lab/models", { name: allowed, stage_id: this.compared } satisfies KeepModel))).version;
   };
 
   cancel() {

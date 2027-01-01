@@ -1,3 +1,4 @@
+import type { AdvanceRelease, CreateAttribution, CreateDiagnosis, CreateEvaluation, CreatePatch, CreateTraining, ReviewPatch, TruthReview } from "../requests";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { get, post, type Attribution, type CaseFile, type Deployment, type Diagnosis, type Job } from "../api";
 import { explain, lower, progressText, time } from "../console";
@@ -31,7 +32,7 @@ function TruthForm({ file, act }: { file: CaseFile; act: Act }) {
   const submit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const verdict = text(form, "verdict");
+    const verdict = text(form, "verdict") as TruthReview["verdict"];
     let reference = null;
     if (verdict === "CONFIRMED") {
       try {
@@ -44,7 +45,7 @@ function TruthForm({ file, act }: { file: CaseFile; act: Act }) {
     }
     void act(`/v1/incidents/${file.incident.incident_id}/truth-reviews`, {
       verdict, reference, evidence_ref: text(form, "evidence_ref"), rationale: text(form, "rationale"),
-    });
+    } satisfies TruthReview);
   };
   return (
     <form className="act" onSubmit={submit}>
@@ -73,7 +74,7 @@ function DiagnosisForm({ file, act }: { file: CaseFile; act: Act }) {
     void act("/v1/diagnoses", {
       incident_id: file.incident.incident_id, baseline_digest: file.incident.bundle_digest,
       trusted: { corpus_revision: text(new FormData(event.currentTarget), "corpus") }, control_runs: controls,
-    });
+    } satisfies CreateDiagnosis);
   };
   const toggle = (id: string) => setControls((now) => (now.includes(id) ? now.filter((c) => c !== id) : [...now, id].slice(-4)));
   return (
@@ -139,7 +140,7 @@ function RankForm({ diagnosis, file, act }: { diagnosis: string; file: CaseFile;
           ))}
         </div>
       )}
-      <button onClick={() => void act("/v1/attributions", { diagnosis_id: diagnosis, pooled_with: pooled, retrieval_budget: 500, top_k: pooled.length ? 120 : 50 })}>
+      <button onClick={() => void act("/v1/attributions", { diagnosis_id: diagnosis, pooled_with: pooled, retrieval_budget: 500, top_k: pooled.length ? 120 : 50 } satisfies CreateAttribution)}>
         {pooled.length ? `Rank training records for ${pooled.length + 1} incidents` : "Rank training records"}
       </button>
     </div>
@@ -155,13 +156,15 @@ function Suspects({ id, incidents, canPropose, act }: { id: string; incidents: s
   const changed = found.candidates.filter((c) => (edits[c.example_id] ?? c.answer) !== c.answer);
   const propose = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const [incident, ...others] = incidents;
+    if (!incident) return;
     const evidence = text(new FormData(event.currentTarget), "evidence");
     void act("/v1/patches", {
-      incident_id: incidents[0], pooled_with: incidents.slice(1), teach_answers: teach, parent_revision: found.dataset_revision,
+      incident_id: incident, pooled_with: others, teach_answers: teach, parent_revision: found.dataset_revision,
       items: changed.map((c) => ({
         operation: "REPLACE", example_id: c.example_id, original_sha256: c.record_sha256, new_answer: edits[c.example_id], evidence,
       })),
-    });
+    } satisfies CreatePatch);
   };
   return (
     <form onSubmit={propose}>
@@ -207,8 +210,8 @@ function PatchStep({ patch, file, may, act }: { patch: CaseFile["patches"][numbe
     event.preventDefault();
     const pressed = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
     void act(`/v1/patches/${patch.patch_id}/reviews`, {
-      digest: patch.digest, decision: pressed.value, statement: text(new FormData(event.currentTarget), "statement"),
-    });
+      digest: patch.digest, decision: pressed.value as ReviewPatch["decision"], statement: text(new FormData(event.currentTarget), "statement"),
+    } satisfies ReviewPatch);
   };
   return (
     <Step name={patch.kind === "dataset" ? "Label changes" : "Configuration change"} state={lower(patch.status)}>
@@ -229,8 +232,8 @@ function PatchStep({ patch, file, may, act }: { patch: CaseFile["patches"][numbe
       )}
       {may("ml_operator") && patch.kind === "dataset" && !trained && ["APPROVED", "APPLIED"].includes(patch.status) && (
         <div className="act">
-          <button onClick={() => void act("/v1/training-runs", { patch_id: patch.patch_id })}>Retrain from scratch</button>
-          <button onClick={() => void act("/v1/training-runs", { patch_id: patch.patch_id, method: "continue" })}>Update the deployed model</button>
+          <button onClick={() => void act("/v1/training-runs", { patch_id: patch.patch_id } satisfies CreateTraining)}>Retrain from scratch</button>
+          <button onClick={() => void act("/v1/training-runs", { patch_id: patch.patch_id, method: "continue" } satisfies CreateTraining)}>Update the deployed model</button>
           <p className="small">Updating disturbs other answers less, but learns little from a small review.</p>
         </div>
       )}
@@ -293,7 +296,7 @@ export default function Case({ id, roles, version, deployment, onChange }: {
               ))}
               {may("ml_operator") && incident.status === "CONFIRMED" && (!latest || ended(latest.job_status)) && <DiagnosisForm file={file} act={act} />}
               {may("ml_operator") && latest?.verdict === "COMPONENT" && repairable.length > 0 && file.patches.length === 0 && deployment && (
-                <button onClick={() => void act("/v1/patches", { incident_id: id, parent_revision: deployment.stable_digest, changes: latest.plan.trusted })}>
+                <button onClick={() => void act("/v1/patches", { incident_id: id, parent_revision: deployment.stable_digest, changes: latest.plan.trusted } satisfies CreatePatch)}>
                   Propose the trusted version
                 </button>
               )}
@@ -326,10 +329,10 @@ export default function Case({ id, roles, version, deployment, onChange }: {
               {c.job_error && <p className="problem">{c.job_error}</p>}
               {c.decision && c.decision.reasons.length > 0 && <ul>{c.decision.reasons.map((r) => <li key={r}>{lower(r)}</li>)}</ul>}
               {may("ml_operator") && ["BUILT", "HELD"].includes(c.status) && (
-                <button onClick={() => void act("/v1/evaluations", { candidate_id: c.candidate_id })}>Test on hidden cases</button>
+                <button onClick={() => void act("/v1/evaluations", { candidate_id: c.candidate_id } satisfies CreateEvaluation)}>Test on hidden cases</button>
               )}
-              {may("release_maintainer") && NEXT[c.status] && deployment && (
-                <button onClick={() => void act("/v1/releases", { candidate_id: c.candidate_id, evaluation_id: c.evaluation_id }, { "If-Match": String(deployment.generation) })}>
+              {may("release_maintainer") && NEXT[c.status] && deployment && c.evaluation_id && (
+                <button onClick={() => void act("/v1/releases", { candidate_id: c.candidate_id, evaluation_id: c.evaluation_id! } satisfies AdvanceRelease, { "If-Match": String(deployment.generation) })}>
                   {NEXT[c.status]}
                 </button>
               )}

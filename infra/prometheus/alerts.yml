@@ -53,3 +53,13 @@ groups:
         labels: {severity: ticket}
         annotations:
           summary: Requests or results differ from the reference week
+      - alert: ErrorCameBack
+        expr: antibody_recurred_errors_30d > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: A question that was repaired is answered wrongly again
+      - alert: UnusualConduct
+        expr: antibody_unusual_conduct_tenants > 0
+        labels: {severity: ticket}
+        annotations:
+          summary: Someone reviews, reports or asks very differently from the others

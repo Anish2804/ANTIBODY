@@ -5,7 +5,7 @@
   {
    "recent_users": 30,
    "shift": 0.0,
-   "alert_rate": 0.006666666666666667,
+   "alert_rate": 0.005,
    "trials": 600
   },
   {
@@ -17,13 +17,13 @@
   {
    "recent_users": 30,
    "shift": 0.2,
-   "alert_rate": 0.455,
+   "alert_rate": 0.41,
    "trials": 200
   },
   {
    "recent_users": 30,
    "shift": 0.3,
-   "alert_rate": 0.89,
+   "alert_rate": 0.87,
    "trials": 200
   },
   {
@@ -35,7 +35,7 @@
   {
    "recent_users": 60,
    "shift": 0.1,
-   "alert_rate": 0.14,
+   "alert_rate": 0.135,
    "trials": 200
   },
   {

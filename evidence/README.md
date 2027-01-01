@@ -11,7 +11,8 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `e2e-continue-before-fix.json` | The same flow before issue 31 was fixed | as above |
 | `e2e.json` | A learned failure investigated over HTTP with the real model, including a killed worker | `scripts/e2e.py` |
 | `release-drive.json` | A configuration repair taken through every stage and rolled back | `scripts/release_drive.py` |
-| `restore-drill.json` | A backup restores with identical rows, grants and triggers | `make drill` |
+| `restore-drill.json` | An encrypted backup restores with identical rows, grants and triggers, and a damaged one is refused | `make drill` |
+| `database-connection.json` | Unencrypted and mistaken database connections are refused | `make check-connection` |
 | `load.json`, `load-before-connection-fix.json` | Latency and overload behaviour of the API, after and before issue 19 | `bench/load.py` |
 | `attribution-profile.json` | Where gradient scoring spends its time | `bench/attribution.py` |
 | `checkpoint-ablation.json` | Which checkpoints decide the ranking; exploratory | `bench/checkpoint_ablation.py` |

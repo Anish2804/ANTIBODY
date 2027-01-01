@@ -3,12 +3,21 @@ from __future__ import annotations
 import itertools
 from dataclasses import replace
 
+import numpy as np
 import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
 from antibody import profile
 from antibody.domain import access, gates, lifecycle, rollout
+from antibody.domain.conduct import (
+    ConductPolicy,
+    Decision,
+    excess,
+    heaviest_users,
+    unusual_reporters,
+    unusual_reviewers,
+)
 from antibody.domain.drift import DriftPolicy, compare
 from antibody.domain.manifest import Bundle
 from antibody.evals import scoring
@@ -228,3 +237,64 @@ def test_every_profile_is_valid_and_overrides_win(monkeypatch: pytest.MonkeyPatc
     assert (profile.current().threads, profile.current().runs_per_minute) == (3, 10)
     with pytest.raises(SystemExit, match="unknown profile"):
         profile.load("huge")
+
+
+CONDUCT = ConductPolicy(30, 10, 0.01, 20, 0.5, 500, 10)
+
+
+def reviews(reviewer: str, approved: int, rejected: int, author: str = "a", seconds: float = 300,
+            ) -> list[Decision]:  # fmt: skip
+    return [Decision(reviewer, author, i < approved, seconds) for i in range(approved + rejected)]
+
+
+def test_a_reviewer_is_compared_with_the_others() -> None:
+    usual = reviews("r1", 12, 12) + reviews("r2", 12, 12, "b")
+    assert unusual_reviewers(usual, CONDUCT) == []
+    signs = {
+        (f.person, f.sign) for f in unusual_reviewers(usual + reviews("r3", 30, 0, "c"), CONDUCT)
+    }
+    assert ("r3", "APPROVES_MORE") in signs
+    signs = {(f.person, f.sign) for f in unusual_reviewers(usual + reviews("r3", 0, 30), CONDUCT)}
+    assert ("r3", "REJECTS_MORE") in signs
+    quick = unusual_reviewers(reviews("r1", 5, 5, seconds=4), CONDUCT)
+    assert [(f.sign, f.p_value) for f in quick] == [("HURRIED", None)]
+    assert unusual_reviewers(reviews("r1", 9, 0, seconds=4), CONDUCT) == []
+
+
+def test_favouring_is_judged_on_the_same_authors_patches() -> None:
+    usual = [d for r in ("r1", "r2") for a in ("x", "y") for d in reviews(r, 12, 12, a)]
+    partial = reviews("r3", 24, 0, "x") + reviews("r3", 2, 22, "y")
+    found = {(f.person, f.sign, f.author) for f in unusual_reviewers(usual + partial, CONDUCT)}
+    assert ("r3", "FAVOURS_AUTHOR", "x") in found
+    assert ("r3", "FAVOURS_AUTHOR", "y") not in found
+    # Always being given the same author's patches is not favouring.
+    assigned = reviews("r1", 20, 5, "x") + reviews("r2", 20, 5, "y") + reviews("r2", 2, 0, "x")
+    assert unusual_reviewers(assigned, CONDUCT) == []
+
+
+def test_alike_reviewers_rarely_raise_an_alarm() -> None:
+    generator = np.random.default_rng(0)
+    alarms = 0
+    for _ in range(300):
+        team = [
+            Decision(f"r{r}", f"a{generator.integers(3)}", bool(generator.random() < 0.7), 300)
+            for r in range(4)
+            for _ in range(25)
+        ]
+        alarms += bool(unusual_reviewers(team, CONDUCT))
+    assert alarms <= 300 * 0.03
+
+
+def test_exact_test_agrees_with_a_known_table() -> None:
+    assert excess(3, 4, 1, 4) == pytest.approx(17 / 70)
+
+
+def test_reporters_and_heavy_users_are_compared_with_the_others() -> None:
+    judged = {"a": (2, 20), "b": (3, 20), "flood": (19, 20), "new": (4, 4)}
+    found = unusual_reporters(judged, CONDUCT)
+    assert [(f.person, f.sign, f.value) for f in found] == [("flood", "REPORTS_WRONGLY", 0.95)]
+    assert unusual_reporters({}, CONDUCT) == []
+    assert unusual_reporters({"only": (20, 20)}, CONDUCT) == []
+    assert [f.person for f in heaviest_users({"a": 20, "b": 30, "copy": 600}, CONDUCT)] == ["copy"]
+    assert heaviest_users({"a": 400, "b": 300, "c": 600}, CONDUCT) == []
+    assert heaviest_users({"a": 20, "b": 499}, CONDUCT) == []

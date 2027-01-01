@@ -1,0 +1,9 @@
+{
+ "protocol": "TLSv1.3",
+ "cipher": "TLS_AES_256_GCM_SHA384",
+ "refused": {
+  "without encryption": "connection to server at \"127.0.0.1\", port 55432 failed: FATAL:  no pg_hba.conf entry for host \"172.21.0.1\", user \"antibody\", database \"antibody\", no encryption",
+  "server with another name": "connection to server at \"127.0.0.1\", port 55432 failed: server certificate for \"localhost\" (and 1 other name) does not match host name \"database.example\"",
+  "server of another authority": "connection to server at \"127.0.0.1\", port 55432 failed: SSL error: certificate verify failed"
+ }
+}

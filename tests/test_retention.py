@@ -3,7 +3,8 @@
 from __future__ import annotations
 
 import secrets
-from datetime import date
+from datetime import UTC, date, datetime
+from pathlib import Path
 
 import psycopg
 import pytest
@@ -12,6 +13,7 @@ from antibody.assistant.pipeline import RunInput, Trace
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
 from antibody.services import intake, retention
+from antibody.store import backup
 from antibody.store.db import Database, one
 
 pytestmark = pytest.mark.db
@@ -76,3 +78,50 @@ def test_the_service_role_cannot_delete_answers(db: Database, tenant: str) -> No
     run = answered(db, who)
     with pytest.raises(psycopg.errors.InsufficientPrivilege), db.tx() as tx:
         one(tx, "DELETE FROM runs WHERE run_id = %s RETURNING run_id", run)
+
+
+def test_a_backup_is_unreadable_without_its_key_and_when_changed(tmp_path: Path) -> None:
+    plain, target = tmp_path / "20270101T000000Z.dump", tmp_path / "back"
+    plain.write_bytes(b"My address is private" * 1000)
+    key = backup.key_file(tmp_path)
+    assert key.stat().st_mode & 0o777 == 0o600
+    assert backup.key_file(tmp_path).read_text() == key.read_text()
+    sealed = backup.seal(plain, key)
+    assert not plain.exists()
+    assert b"address" not in sealed.read_bytes()
+    backup.unseal(sealed, key, target)
+    assert target.read_bytes() == b"My address is private" * 1000
+    other = tmp_path / "other"
+    other.write_text("wrong")
+    with pytest.raises(ValueError, match="key is wrong"):
+        backup.unseal(sealed, other, target)
+    changed = bytearray(sealed.read_bytes())
+    changed[-40] ^= 1
+    sealed.write_bytes(changed)
+    with pytest.raises(ValueError, match="damaged"):
+        backup.unseal(sealed, key, target)
+    assert not target.exists()
+
+
+def test_only_own_backups_are_removed_by_age(tmp_path: Path) -> None:
+    names = ("20261101T000000Z.dump.gpg", "20261101T000000Z.tar", "20261225T000000Z.tar.gpg",
+             "before-reseed.dump", "20261101T000000Z.txt")  # fmt: skip
+    for name in names:
+        (tmp_path / name).touch()
+    removed = backup.remove_old(tmp_path, datetime(2027, 1, 1, tzinfo=UTC))
+    assert removed == list(names[:2])
+
+
+def test_a_restored_database_forgets_an_erased_person_again(
+    db: Database, tenant: str, database_url: str, tmp_path: Path
+) -> None:
+    person, other = (
+        Principal(f"u_{secrets.token_hex(4)}", tenant, frozenset({"reporter"})) for _ in range(2)
+    )
+    backup.note_erasure(tmp_path, tenant, person.principal_id)
+    backup.note_erasure(tmp_path, tenant, person.principal_id)
+    gone, kept, late = answered(db, person), answered(db, other), answered(db, other, days_ago=91)
+    with psycopg.connect(database_url) as owner:
+        done = backup.repeat_deletions(owner, tmp_path)
+    assert done["people"] == 1
+    assert remaining(db, [gone, kept, late]) == {kept}

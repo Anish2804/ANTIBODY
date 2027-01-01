@@ -22,7 +22,7 @@ const file = (attributed: boolean) => ({
   poolable: [{ diagnosis_id: "dia_2", incident_id: "inc_2", question: "How long do I have to return my lamp?" }],
 });
 const REPLIES: Record<string, unknown> = {
-  "/v1/me": { tenant: "demo", roles: ["ml_operator", "release_maintainer", "reporter"] },
+  "/v1/me": { tenant: "demo", roles: ["ml_operator", "release_maintainer", "reporter", "auditor"] },
   "/v1/incidents": { items: [incident("inc_1", trace.answer, "DIAGNOSED"), incident("inc_2", "I will cancel 2 mugs.", "RECEIVED")] },
   "/v1/incidents/inc_1": file(false),
   "/v1/runs/run_inc_1": { run_id: "run_inc_1", input: { text: question }, trace },
@@ -36,6 +36,10 @@ const REPLIES: Record<string, unknown> = {
     history: [{ generation: 4, candidate_id: "can_1", stage: "SHADOW", reason: "ADVANCED", occurred_at: AT }], recoveries: [],
   },
   "/v1/deployment/shadow": { compared: 40, different: 1, cases: [{ run_id: "r", question, served: trace.answer, candidate: null, candidate_error: "UNGROUNDED_ANSWER" }] },
+  "/v1/conduct": { checked_at: AT, compared: { decisions: 78, reports: 31, questions: 640 }, findings: [
+    { person: "usr_1", sign: "FAVOURS_AUTHOR", value: 0.9, others: 0.4, p_value: 0.00002, cases: 30, author: "usr_2" },
+    { person: "usr_1", sign: "HURRIED", value: 0.8, others: null, p_value: null, cases: 30, author: null },
+  ] },
   "/v1/my-reports": { items: [{ feedback_id: "fb_1", question, final_answer: trace.answer, status: "DIAGNOSED", created_at: AT }] },
   "/v1/regressions": { items: [{ case_id: "reg_1", question, status: "REQUIRED", incident_status: "DIAGNOSED", reference: { parsed: trace.parsed, deadline: "2027-01-07" }, created_at: AT }] },
   "/v1/training-runs": {
@@ -102,4 +106,12 @@ test("one patch is proposed for every ranked incident", async ({ page }) => {
   await page.getByRole("button", { name: "Propose 1 corrected label" }).click();
   await expect.poll(() => sent.length).toBe(1);
   expect(sent[0]!.body).toMatchObject({ incident_id: "inc_1", pooled_with: ["inc_2"], teach_answers: true, items: [{ new_answer: '{"unit":"business_days"}' }] });
+});
+
+test("the auditor sees who stands out and why", async ({ page }) => {
+  await open(page);
+  const table = page.getByRole("region", { name: "People who stand out" });
+  await expect(table.getByRole("row").nth(1)).toContainText("approves this author");
+  await expect(table.getByRole("row").nth(1)).toContainText("below 0.0001");
+  await expect(table.getByRole("row").nth(2)).toContainText("not tested");
 });
