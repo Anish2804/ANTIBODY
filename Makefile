@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) train evaluate confirm measure pooled site phase verify soak e2e image app security test-rollout test-service test-alerts report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) train evaluate confirm measure pooled site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -43,17 +43,21 @@ check-evidence: ## Recompute every verdict and checksum; fail if a committed one
 check-reference: ## Fail if docs/reference.md no longer matches the code (needs `up`)
 	$(RUN) python scripts/reference.py --check
 
-# Two independent halves of the suites that need no model. Each creates its own database.
+# Independent parts of the suites that need no language model. Each creates its own database.
 ROLLOUT := release or rolls_back or recovery or regressi
 
 test-rollout:
 	$(RUN) pytest -q tests/test_api.py -k "$(ROLLOUT)"
 
 test-service:
-	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py -k "not (test_api and ($(ROLLOUT)))"
+	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --ignore-glob "tests/test_lab_*" \
+		--ignore tests/test_workbench.py -k "not (test_api and ($(ROLLOUT)))"
+
+test-lab: ## General engine, its command and its workspace
+	$(RUN) pytest -q tests/test_workbench.py tests/test_lab_command.py tests/test_lab_api.py
 
 test-fast: ## Tests that need no language model
-	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service
+	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service test-lab
 
 test-alerts: ## Alert rules against synthetic series
 	docker run --rm --network none -v $(CURDIR)/infra/prometheus:/p:ro --entrypoint promtool \
@@ -63,7 +67,7 @@ test-model: ## Gradient, training and real generation tests
 	$(RUN) pytest -q tests/test_ml.py tests/test_runtime.py tests/test_learning.py
 
 test: ## Every test, model and service suites side by side
-	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-model
+	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-lab test-model
 
 image: ## Build the application image
 	docker build -f infra/Dockerfile -t antibody:local .

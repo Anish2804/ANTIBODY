@@ -1,4 +1,4 @@
-"""Write the results both engines must reproduce: web/tests/fixtures/lab.json.
+"""Write the results both engines must reproduce: lab.json and wordpiece.json in web/tests/fixtures.
 
 Real questions, few enough to check in a second. Regenerate only after a deliberate change of a method.
 """
@@ -11,9 +11,17 @@ from typing import Any
 
 from antibody.workbench import datasets
 from antibody.workbench.experiment import Edits, Experiment, Settings, targets_from
+from antibody.workbench.features import ENCODER_TOKENS
 
 OUT = Path("web/tests/fixtures/lab.json")
+WORDPIECE = Path("web/tests/fixtures/wordpiece.json")
+TOKENIZER = Path(".antibody/lab/source/tokenizer.json")
 LABELS = ("pending_transfer", "pending_top_up", "failed_transfer", "top_up_failed")
+TRICKY = [
+    "", " ", "Ünïcödé façade", "ＴＯＰ up", "你好 world", "don't—stop…", "a\u200db\u0000c", "€5.00 + £3 = ¥?",
+    "x" * 101, "word " * 300, "मेरा पैसा कहाँ है", "🙂 ok", "İstanbul ǅ ß", "tab\tnew\nline", "#hash @me `code`",
+    "e\u0301", "\u00a0nbsp\u3000wide", "1234567890-0987", "안녕하세요", "a\ufffdb", "\u0378",
+]
 TEXTS = ["Why is my transfer pending?", "मेरा पैसा कहाँ है", "ＴＯＰ up failed, naïve café!", "zzz"]
 
 
@@ -45,7 +53,23 @@ def results(given: dict[str, Any]) -> dict[str, Any]:
     }  # fmt: skip
 
 
+def wordpiece(tokenizer: Any, texts: list[str]) -> dict[str, Any]:
+    """Ids of the reference tokenizer, with every vocabulary entry its greedy search could meet."""
+    vocabulary = tokenizer.get_vocab()
+    clean = "\n".join(tokenizer.normalizer.normalize_str(t) for t in texts)
+    kept = {t: i for t, i in vocabulary.items()
+            if t.removeprefix("##") in clean or t in ("[CLS]", "[SEP]", "[UNK]")}  # fmt: skip
+    return {"vocabulary": kept, "cases": [[t, tokenizer.encode(t).ids] for t in texts]}
+
+
 def main() -> None:
+    from tokenizers import Tokenizer
+
+    tokenizer = Tokenizer.from_file(str(TOKENIZER))
+    tokenizer.enable_truncation(ENCODER_TOKENS)
+    tokenizer.no_padding()
+    questions = [r["text"] for r in source()["rows"][::4]]
+    WORDPIECE.write_text(json.dumps(wordpiece(tokenizer, questions + TRICKY), ensure_ascii=False))
     given = source()
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps({"input": given, "expected": results(given)}, ensure_ascii=False, indent=1))  # fmt: skip

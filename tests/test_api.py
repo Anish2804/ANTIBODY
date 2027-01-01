@@ -20,6 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from antibody.api import app as api
+from antibody.api import dependencies
 from antibody.api.app import Service, create_app
 from antibody.assistant.pipeline import Assistant
 from antibody.domain.access import PERMISSIONS, Principal
@@ -454,7 +455,7 @@ def test_waiting_generations_leave_the_database_free(
         return answer(bundle, prompts)
 
     monkeypatch.setattr(world.stub, "generate", blocked)
-    waiting = api.GENERATION_QUEUE  # more than the six connections of the test service
+    waiting = dependencies.GENERATION_QUEUE  # more than the six connections of the test service
     slots = client.app.state.service.slots  # type: ignore[attr-defined]
     with ThreadPoolExecutor(waiting) as callers:
         runs = [callers.submit(reporter.post, "/v1/runs", QUESTION) for _ in range(waiting)]

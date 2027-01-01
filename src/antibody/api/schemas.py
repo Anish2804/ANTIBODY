@@ -119,3 +119,87 @@ class AdvanceRelease(Body):
 
 class Rollback(Body):
     reason: str = Field(min_length=1, max_length=300)
+
+
+Text = Annotated[str, Field(min_length=1, max_length=2_000)]
+LabelName = Annotated[str, Field(min_length=1, max_length=100)]
+RecordId = Annotated[str, Field(pattern=r"^r[0-9]{5,}$")]
+
+
+class LabSettings(Body):
+    features: Literal["words", "encoder"] = "words"
+    l2: float = Field(default=0.1, ge=1e-4, le=100)
+
+
+class CreateExperiment(Body):
+    dataset_id: Identifier
+    settings: LabSettings = LabSettings()
+    planted: float = Field(default=0, ge=0, le=0.4)
+
+
+class ImportDataset(Body):
+    name: str = Field(pattern=r"^[\w.-]{1,96}(/[\w.-]{1,96})?$")
+    config: str | None = Field(default=None, max_length=100)
+    text: str | None = Field(default=None, max_length=200)
+    label: str | None = Field(default=None, max_length=200)
+    split: str | None = Field(default=None, max_length=200)
+
+
+class LabTarget(Body):
+    text: Text
+    label: LabelName
+    record_id: RecordId | None = None
+
+
+Targets = Annotated[list[LabTarget], Field(min_length=1, max_length=25)]
+
+
+class Predict(Body):
+    kind: Literal["predict"]
+    texts: list[Text] = Field(min_length=1, max_length=100)
+
+
+class Investigate(Body):
+    kind: Literal["investigate"]
+    targets: Targets
+    methods: list[Literal["influence", "gradient", "checkpoints", "neighbours", "random"]] = Field(
+        default=["influence", "gradient", "checkpoints", "neighbours", "random"],
+        min_length=1,
+        max_length=5,
+    )
+    shown: int = Field(default=20, ge=1, le=200)
+    verify: int = Field(default=12, ge=0, le=100)
+
+
+class Doubtful(Body):
+    kind: Literal["doubtful"]
+    shown: int = Field(default=20, ge=1, le=200)
+
+
+class LabEdits(Body):
+    remove: list[RecordId] = Field(default=[], max_length=1000)
+    relabel: dict[RecordId, LabelName] = Field(default={}, max_length=1000)
+    weight: dict[RecordId, Annotated[float, Field(gt=0, le=100)]] = Field(
+        default={}, max_length=1000
+    )
+    add: list[tuple[Text, LabelName]] = Field(default=[], max_length=100)
+
+
+class LabLimits(Body):
+    min_cases: int = Field(default=200, ge=1)
+    max_broken: float = Field(default=0.02, ge=0, le=1)
+    max_accuracy_loss: float = Field(default=0.01, ge=0, le=1)
+    max_label_drop: float = Field(default=0.05, ge=0, le=1)
+    min_label_cases: int = Field(default=20, ge=1)
+    max_calibration_increase: float = Field(default=0.02, ge=0, le=1)
+    protected_label: LabelName | None = None
+
+
+class Compare(Body):
+    kind: Literal["compare"]
+    edits: LabEdits
+    targets: Targets
+    limits: LabLimits = LabLimits()
+
+
+Stage = Annotated[Predict | Investigate | Doubtful | Compare, Field(discriminator="kind")]

@@ -55,8 +55,16 @@ def erase(owner: psycopg.Connection[Any], tenant: str, principal: str) -> dict[s
             f"DELETE FROM {table} WHERE tenant_id = %s AND principal_id = %s",  # noqa: S608
             person,
         )
+    # Experiments and stages go with the dataset they were run on.
+    datasets = owner.execute(
+        "DELETE FROM lab_datasets WHERE tenant_id = %s AND created_by = %s", person
+    ).rowcount
     kept = owner.execute(
         "SELECT count(*) FROM runs WHERE tenant_id = %s AND principal_id = %s", person
     ).fetchone()
     assert kept is not None
-    return {"runs": removed, "kept": int(kept["count"] if isinstance(kept, dict) else kept[0])}
+    return {
+        "runs": removed,
+        "datasets": datasets,
+        "kept": int(kept["count"] if isinstance(kept, dict) else kept[0]),
+    }
