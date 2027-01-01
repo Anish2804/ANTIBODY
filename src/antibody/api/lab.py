@@ -93,6 +93,7 @@ def import_dataset(request: body.ImportDataset, who: Caller, service: Svc) -> di
 
 @router.get("/v1/lab/datasets")
 def list_datasets(who: Who, tx: Db) -> Any:
+    who.require("lab.read")
     return jsonable_encoder({"items": workspace.list_datasets(tx, who)})
 
 
@@ -110,11 +111,13 @@ def records(
 
 @router.delete("/v1/lab/datasets/{dataset_id}", status_code=204)
 def delete_dataset(dataset_id: str, who: Who, tx: Db) -> None:
+    who.require("lab.use")
     workspace.delete_dataset(tx, who, dataset_id)
 
 
 @router.get("/v1/lab/experiments")
 def list_experiments(who: Who, tx: Db) -> Any:
+    who.require("lab.read")
     return jsonable_encoder({"items": workspace.list_experiments(tx, who)})
 
 
@@ -141,15 +144,18 @@ def create_stage(
 
 @router.get("/v1/lab/experiments/{experiment_id}/report")
 def report(experiment_id: str, who: Who, tx: Db, include_data: bool = False) -> dict[str, Any]:
+    who.require("lab.read")
     return workspace.report(tx, who, experiment_id, include_data)
 
 
 @router.get("/v1/lab/stages/{stage_id}")
 def stage(stage_id: str, who: Who, tx: Db) -> Any:
+    who.require("lab.read")
     return jsonable_encoder(workspace.get_stage(tx, who, stage_id))
 
 
 @router.get("/v1/lab/stages/{stage_id}/model")
 def model(stage_id: str, who: Who, tx: Db) -> Response:
+    who.require("lab.read")
     content = workspace.get_model(tx, who, stage_id)
     return Response(content, media_type="application/json")

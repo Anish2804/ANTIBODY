@@ -51,6 +51,19 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | GET | `/v1/jobs/{job_id}` | job.read |  |
 | POST | `/v1/jobs/{job_id}/cancel` | job.cancel |  |
 | GET | `/v1/events` | incident.read |  |
+| POST | `/v1/lab/preview` | lab.use |  |
+| POST | `/v1/lab/datasets` | lab.use |  |
+| POST | `/v1/lab/import/preview` | lab.use | ImportDataset |
+| POST | `/v1/lab/import` | lab.use | ImportDataset |
+| GET | `/v1/lab/datasets` | lab.read |  |
+| GET | `/v1/lab/datasets/{dataset_id}/records` | lab.read |  |
+| DELETE | `/v1/lab/datasets/{dataset_id}` | lab.use |  |
+| GET | `/v1/lab/experiments` | lab.read |  |
+| POST | `/v1/lab/experiments` | lab.use | CreateExperiment |
+| POST | `/v1/lab/experiments/{experiment_id}/stages` | lab.use |  |
+| GET | `/v1/lab/experiments/{experiment_id}/report` | lab.read |  |
+| GET | `/v1/lab/stages/{stage_id}` | lab.read |  |
+| GET | `/v1/lab/stages/{stage_id}/model` | lab.read |  |
 
 ## Roles
 
@@ -58,11 +71,11 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 |---|---|
 | reporter | feedback.create, run.create, run.read |
 | adjudicator | incident.read, run.read, truth.review |
-| ml_operator | attribution.create, diagnosis.create, evaluation.create, incident.read, job.cancel, job.read, patch.create, report.read, run.create, run.read, training.create |
-| patch_reviewer | incident.read, job.read, patch.read, patch.review |
+| ml_operator | attribution.create, diagnosis.create, evaluation.create, incident.read, job.cancel, job.read, lab.read, lab.use, patch.create, report.read, run.create, run.read, training.create |
+| patch_reviewer | incident.read, job.read, lab.read, patch.read, patch.review |
 | evaluator | evaluation.execute, job.read, labels.read, report.read |
 | release_maintainer | incident.read, job.read, release.advance, release.rollback, report.read |
-| auditor | audit.read, incident.read, job.read, patch.read, report.read, run.read |
+| auditor | audit.read, incident.read, job.read, lab.read, patch.read, report.read, run.read |
 
 ## Request bodies
 
@@ -164,6 +177,24 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 |---|---|---|
 | reason | string 1 to 300 | yes |
 
+**ImportDataset**
+
+| Field | Type | Required |
+|---|---|---|
+| name | string | yes |
+| config | string or null | no |
+| text | string or null | no |
+| label | string or null | no |
+| split | string or null | no |
+
+**CreateExperiment**
+
+| Field | Type | Required |
+|---|---|---|
+| dataset_id | string | yes |
+| settings | LabSettings | no |
+| planted | number 0.0 to 0.4 | no |
+
 **PatchItem**
 
 | Field | Type | Required |
@@ -209,6 +240,9 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `feedback` |  | tenant_id text, feedback_id text, incident_id text, principal_id text, reason text, proposed_correction jsonb?, evidence_ref text?, created_at time |
 | `incidents` |  | tenant_id text, incident_id text, run_id text, status text, severity text, canonical_id text?, reference jsonb?, revision integer, created_at time |
 | `jobs` |  | tenant_id text, job_id text, kind text, payload jsonb, status text, attempts integer, max_attempts integer, epoch bigint, worker text?, lease_until time?, available_at time, progress jsonb, result jsonb?, error text?, created_at time, finished_at time? |
+| `lab_datasets` |  | tenant_id text, dataset_id text, name text, fingerprint text, summary jsonb, content bytea, created_by text, created_at time |
+| `lab_experiments` |  | tenant_id text, experiment_id text, dataset_id text, settings jsonb, planted double precision, created_by text, created_at time |
+| `lab_stages` |  | tenant_id text, stage_id text, experiment_id text, kind text, request jsonb, job_id text, result json?, model bytea?, created_at time |
 | `login_failures` |  | tenant_id text, login text, failed_at time |
 | `memberships` |  | tenant_id text, principal_id text, roles ARRAY, expires_at time? |
 | `patch_incidents` | yes | tenant_id text, patch_id text, incident_id text |

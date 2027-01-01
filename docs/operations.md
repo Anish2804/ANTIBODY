@@ -41,6 +41,7 @@ its form or button only for the role that may act:
 |---|---|---|
 | `ANTIBODY_BASE_MODEL` | none | Directory of the pinned base model |
 | `ANTIBODY_ENCODER` | none | Directory of the sentence encoder |
+| `ANTIBODY_LAB_ENCODER` | `.antibody/lab/source/minilm-q8.onnx` | Encoder of the workspace, with `tokenizer.json` beside it |
 | `ANTIBODY_DATABASE_URL` | none | PostgreSQL connection for the service |
 | `ANTIBODY_DB_PASSWORD` | `antibody-local` | Password given to the local container |
 | `ANTIBODY_HOME` | `.antibody` | Data, checkpoints, artifacts and backups |
@@ -97,3 +98,17 @@ answer is evidence for an incident, so both keep it; the second command prints h
 | `GENERATION_QUEUE_FULL` | More than eight requests are waiting; retry after the given delay |
 | `no model.safetensors in …` in a container | The model path in `.env` is outside a Hugging Face cache folder |
 | Training stops for lack of memory | Close other programs and rerun the same command; it resumes from a checkpoint |
+
+## Public site
+
+The site is static and is served by GitHub Pages from a separate public repository. Pages allows 1 GB per site
+and about 100 GB of traffic a month; the site has 46 MB, of which 38 MB load only with the encoder.
+
+1. `uv run python scripts/lab_assets.py` fetches the pinned encoder and datasets and checks their digests.
+2. `make publish-site CHECKOUT=dir` builds, runs a live experiment with both models on the build, and commits to
+   the checkout. It pushes nothing.
+3. `git -C dir push` publishes. The availability workflow there waits for the new page and repeats the experiments,
+   then again every day. GitHub sends the owner of the repository an email if it fails.
+4. To go back: `git -C dir revert HEAD && git -C dir push`.
+
+`make check-site SITE_URL=https://anish2804.github.io/antibody-demo/` runs the same check by hand.

@@ -35,3 +35,13 @@ start from `faulty` and train for 3 epochs, 45 steps, at a peak learning rate of
   estimate how much one record changed the loss.
 - Accuracy varies between seeds. Read the intervals, not a single run.
 - Weights are not published. `antibody experiment --seed N` rebuilds them.
+
+## Models of the general engine
+
+| Model | Trained here | Use |
+|---|---|---|
+| Softmax classifier on word statistics | yes, in about a second | any language with spaces between words |
+| Softmax classifier on all-MiniLM-L6-v2, 8-bit ONNX, Apache-2.0 | the classifier only | English; 91.6% on the hidden BANKING77 subset against 88.3% for words |
+
+Exported classifiers contain weights, labels and vocabulary, never training texts. The vocabulary can still reveal words
+that occur in at least two training texts.

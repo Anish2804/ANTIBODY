@@ -32,6 +32,20 @@
   A polite sentence around an order left none of 60 right. Most of these answers were wrong without any
   warning ([measurement](../evidence/robustness.json)). The model learned one narrow way of writing.
 
+## General engine
+
+- It covers text classification with one label per text. Ranking and repair cover the classifier, never the frozen
+  encoder or its pretraining data.
+- Influence finds the records that move an answer, not the wrong ones among them. With planted label errors its
+  first 10 records held 7% to 50% of them, gradient alignment 63% to 97%, and the separate label check 80% to 99% in its
+  first 100 ([measurement](../evidence/lab-planted.json)). The errors were random; systematic ones are harder.
+- In the same study, correcting every planted error among 100 reviewed records raised accuracy in 9 of 10 runs and changed nothing in one, yet the gate refused all ten
+  repairs, mostly because the investigated answers stayed wrong. They had other causes than the planted errors.
+- Word statistics read a new text only through words seen in training. The answer says when none was known.
+- Results of the 8-bit encoder differ slightly between processors. The site compares 12 shipped vectors with new
+  ones and discards them all if the lowest similarity is under 0.98.
+- Memory use in the browser has not been measured, and no real phone has run the encoder.
+
 ## Models and scale
 
 - One 135M-parameter base model on one laptop CPU. Nothing here shows behaviour on larger models.

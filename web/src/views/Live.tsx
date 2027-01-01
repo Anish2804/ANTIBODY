@@ -112,6 +112,7 @@ export default function Live({ runtime: given }: { runtime?: Runtime }) {
             {work === "investigate" ? working("investigate") : !found && <button className="primary" disabled={work !== null} onClick={() => void investigate()}>Find the records</button>}
             {found && <Suspects found={found} labels={opened.labels} planted={opened.planted} decisions={decisions} onDecide={decide} />}
             {found && !doubts && (work === "doubtful" ? working("doubtful") : <button disabled={work !== null} onClick={() => void run("doubtful", async () => setDoubts(await engine.doubtful(20, setStep)))}>Also check every label for likely mistakes</button>)}
+            {found && <p className="small">The two lists answer different questions. The ranking says which records move this answer, right labels included. The label check looks for wrong labels: with 5% to 20% of labels falsified on purpose, 80 to 99 of its first 100 were falsified ones.</p>}
             {doubts && <Doubts found={doubts} labels={opened.labels} planted={opened.planted} decisions={decisions} onDecide={decide} />}
           </>
         )}

@@ -132,3 +132,40 @@ reported stays, because an incident and perhaps a permanent test depend on it.
 Schibsted Grotesk and Spline Sans Mono come from the same address as the page. A font service would see
 every visitor's address and would need an exception in the content policy. Their licence texts are part of
 every build.
+
+## 20. The general engine trains a convex classifier on frozen features
+
+Any labelled text can be investigated with an L2-regularized softmax classifier on word statistics or on the
+vectors of a frozen encoder. The training problem is strictly convex, so it has one optimum, a retrained
+model differs only because its data differs, and influence functions can use the exact Hessian. Retraining
+takes about a second, which makes the causal test routine: remove the record, retrain, measure.
+A fine-tuned encoder would be more accurate, but none of these statements would hold for it. That case stays with
+the language model pipeline, where gradients are only aligned and retraining takes minutes to hours.
+*Reopen when* a user needs attribution through the encoder's own weights.
+
+## 21. The browser has its own implementation, held to the Python results
+
+The public site has to compute without a server, because a free server that runs strangers' training jobs is
+neither reliable nor safe. Pyodide would have reused the Python code, but it downloads NumPy and SciPy and has no ONNX
+runtime. The engine is therefore written twice, and one fixture holds both to equal results within 1e-6:
+features, weights, all five rankings, retraining, doubtful labels, gate and bootstrap. The tokenizer has its own
+fixture from the reference library.
+Dense products are 78 lines of WebAssembly text, assembled at build time, 4.4 times as fast as the JavaScript
+loop. Without SIMD the JavaScript is used. Retraining runs in up to four workers. The host cannot send the headers
+that shared memory needs, so each worker holds a copy.
+*Reopen when* the two versions drift or a method is too costly to write twice.
+
+## 22. The service stores data and settings, not models
+
+A workspace experiment is a dataset, settings and a list of stages. Data and settings determine the model, so a
+worker that does not have it in memory fits it again, and a crash between stages loses nothing. Only the
+reviewed candidate of a comparison is stored, because someone may want to use it. Datasets are kept in PostgreSQL
+as compressed rows: one delete then removes the records, experiments and results together. The price is
+a limit of 512 MiB per tenant.
+*Reopen when* fitting takes longer than a user will wait for the next stage.
+
+## 23. Failures are investigated on one part, judged on another
+
+Choosing a repair by looking at test cases would make the verdict worthless. Failures shown to the user come from
+a dev part, the verdict from a test part whose texts are never listed. Test texts that also occur in training are left out.
+Repeated attempts against one test part still overfit it slowly; the report lists every attempt.

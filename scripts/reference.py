@@ -17,6 +17,7 @@ import psycopg
 from fastapi.routing import APIRoute
 from psycopg.rows import dict_row
 
+from antibody.api import lab
 from antibody.api.app import create_app
 from antibody.domain.access import PERMISSIONS
 from antibody.store.db import migrate
@@ -45,7 +46,7 @@ def routes() -> tuple[list[str], list[str]]:
     schemas = spec["components"]["schemas"]
     lines = ["| Method | Path | Permission | Body |", "|---|---|---|---|"]
     bodies = []
-    for route in app.routes:
+    for route in [*app.routes, *lab.router.routes]:
         if not isinstance(route, APIRoute):
             continue
         (method,) = route.methods or {"GET"}

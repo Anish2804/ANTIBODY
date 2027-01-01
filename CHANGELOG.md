@@ -17,4 +17,7 @@ First version, not released.
 - Lists of own reports, permanent test cases, trained repairs and shadow differences; the health panel shows the loaded model and what became of reports
 - Images pinned by digest and scanned; backup drill covers model files
 - New site and console design with self-hosted fonts
+- General engine for any labelled text dataset: influence functions, causal check by retraining, label check, repair, gate
+- Live experiments in the browser; workspace with stored datasets and experiments; `antibody lab`, CI action, notebook, MLflow copy
+- Publishing with a live check, and a daily availability check
 - Guide from first principles, extension tutorial, generated reference, case studies and role evidence
