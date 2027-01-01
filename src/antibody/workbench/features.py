@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import math
+import os
 import unicodedata
 from collections import Counter
 from collections.abc import Callable, Sequence
@@ -106,6 +107,8 @@ class OnnxEncoder:
     """
 
     def __init__(self, model: Path, tokenizer: Path, threads: int = 1) -> None:
+        # Official builds report usage to Microsoft unless this is set before the library loads.
+        os.environ["ORT_DISABLE_TELEMETRY"] = "1"
         import onnxruntime as ort
         from tokenizers import Tokenizer
 
