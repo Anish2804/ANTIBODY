@@ -31,11 +31,11 @@ means not built. The older register of 428 requirements is [traceability](tracea
 | Live page in the browser | works | `web/src/views/Live.tsx`, `views/live/` | `public.spec.ts` in Chromium, Firefox and WebKit | The encoder was run in Chromium only; no real phone |
 | Experiment history in the browser | works | `history.ts` | `public.spec.ts` | 50 entries, no data |
 | Workspace: store, run, progress, cancel, delete | works | `services/workspace.py`, `api/lab.py`, `Workspace.tsx` | `test_lab_api.py` on PostgreSQL | One worker runs one job at a time |
-| Command, CI action, notebook, MLflow | works | `workbench/command.py`, `action.yml`, `examples/` | `test_lab_command.py`; the action's command was run locally, not on GitHub | Repository is private |
+| Command, CI action, notebook, MLflow | works | `workbench/command.py`, `action.yml`, `examples/` | `test_lab_command.py`; the `action` job in `ci.yml` runs it with an accepted and a harmful repair | |
 | Replay of reports | works | `command.replay` | `test_lab_api.py`; browser reports of both models were replayed in Python by hand within 1e-5 | Needs the data in the report |
 | Diagnosis, LoRA repair, staged release, rollback | works | `services/`, `ml/` | see [engineering report](final-engineering-report.md) | Generated data |
 | GPU | absent | | | No GPU available here |
-| Publishing, smoke test, availability check | partial | `scripts/publish_site.sh`, `infra/site/` | rehearsed into a local clone | New version is not public yet |
+| Publishing, smoke test, availability check | works | `.github/workflows/pages.yml`, `availability.yml` | `web/smoke/site.spec.ts` before and after each publish, and daily | No staging copy |
 
 ## Completion gates
 
@@ -50,8 +50,8 @@ means not built. The older register of 428 requirements is [traceability](tracea
 | 7 Safety | PASS | Harmful repair refused, `test_a_harmful_repair_is_rejected` |
 | 8 Backend | PASS | `test_lab_api.py` |
 | 9 Frontend integration | PASS | Browser and workspace run from the same page |
-| 10 Public accessibility | BLOCKED | Built and rehearsed; publishing needs the owner's approval |
-| 11 External integrations | FAIL | The CI action has not run on GitHub, and outsiders cannot reach a private repository |
+| 10 Public accessibility | PASS | [Live site](https://anish2804.github.io/ANTIBODY/), checked by `web/smoke/site.spec.ts` |
+| 11 External integrations | PASS | `action` job in `ci.yml`, notebook, Hugging Face import |
 | 12 Security | PENDING | Controls tested; image not rebuilt and scanned with the new packages |
 | 13 Reliability | PASS | `test_lab_api.py`; [`lab-workspace.json`](../evidence/lab-workspace.json): a killed worker's job finished on another after the 60 s lease, 131 experiments in a minute without failure or memory growth |
 | 14 Performance | PENDING | Timings to be taken on an idle machine |

@@ -1,7 +1,9 @@
 name: CI
 
-# Manual while the repository is private: hosted minutes are metered there.
 on:
+  pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -36,6 +38,30 @@ jobs:
       - run: make lint
       - run: make test-fast
       - run: make check-reference
+
+  action:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./
+        with:
+          data: examples/questions.csv
+          edits: examples/edits-accepted.json
+      - id: harmful
+        uses: ./
+        continue-on-error: true
+        with:
+          data: examples/questions.csv
+          edits: examples/edits-rejected.json
+      - name: The harmful repair must have been refused
+        env:
+          OUTCOME: ${{ steps.harmful.outcome }}
+        run: |
+          test "$OUTCOME" = failure
+          grep -q '"outcome": "REJECT"' antibody-report.json
 
   evidence:
     runs-on: ubuntu-24.04

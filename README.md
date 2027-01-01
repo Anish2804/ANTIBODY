@@ -11,7 +11,7 @@ It has two engines:
 - **Language model pipeline.** A 135M-parameter assistant with LoRA adapters on generated data: diagnosis of
   every component, attribution, retraining, staged release and rollback.
 
-Both run on a laptop CPU.
+Both run on a laptop CPU. **[Open the live site](https://anish2804.github.io/ANTIBODY/)** to train a model and trace a mistake in your browser.
 
 ## Try the general engine
 

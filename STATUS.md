@@ -13,8 +13,8 @@ Branch `feature/workbench`. The project is **incomplete**; the
 | Confirmation of the gentler repair (new data, 4 seeds) | Done: all three planned conditions met; the release gate still refuses it |
 | Console and evidence pages | Working in Chromium, Firefox and WebKit |
 | Containers | API and worker run and do real model work |
-| CI | Passes; started by hand |
+| CI | Runs on pull requests and `main` |
 | Licence | Apache-2.0 |
-| Public site | [Published](https://anish2804.github.io/antibody-demo/) as static files from a separate repository. The version with live experiments is built and rehearsed, not published |
+| Public site | [Published](https://anish2804.github.io/ANTIBODY/) from `main`, with live experiments |
 
 To resume: `make doctor`, `make up`, `make verify`, then the open rows in `docs/requirements.csv`.

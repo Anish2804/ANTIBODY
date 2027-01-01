@@ -8,7 +8,7 @@ requirement with its reason. "Implemented" there means built and tested, but not
 |---|---|
 | Is the software ready? | Works locally, natively and in containers. CI passes. |
 | Does the method work? | Partly. The accuracy target was met. A gentler repair cut the damage by two thirds, but no learned repair meets the release limits. |
-| Can the public use it? | They can explore the recorded results in the [static demo](https://anish2804.github.io/antibody-demo/). The service itself is not hosted. |
+| Can the public use it? | They can run live experiments with text classifiers and explore the recorded results on the [site](https://anish2804.github.io/ANTIBODY/). The service itself is not hosted. |
 | Has it served real users? | No. All traffic was simulated. |
 
 ## What was built

@@ -63,7 +63,7 @@ encoder is read from `.antibody/lab/source/minilm-q8.onnx` or `ANTIBODY_LAB_ENCO
     edits: data/edits.json
 ```
 
-The job fails unless the repair is accepted. The repository is private, so the calling workflow needs access to it.
+The job fails unless the repair is accepted. Pin a commit instead of `main` to keep results stable.
 
 ## Which list to use
 

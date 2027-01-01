@@ -101,14 +101,13 @@ answer is evidence for an incident, so both keep it; the second command prints h
 
 ## Public site
 
-The site is static and is served by GitHub Pages from a separate public repository. Pages allows 1 GB per site
+The site is static and is served by GitHub Pages from this repository. Pages allows 1 GB per site
 and about 100 GB of traffic a month; the site has 46 MB, of which 38 MB load only with the encoder.
 
-1. `uv run python scripts/lab_assets.py` fetches the pinned encoder and datasets and checks their digests.
-2. `make publish-site CHECKOUT=dir` builds, runs a live experiment with both models on the build, and commits to
-   the checkout. It pushes nothing.
-3. `git -C dir push` publishes. The availability workflow there waits for the new page and repeats the experiments,
-   then again every day. GitHub sends the owner of the repository an email if it fails.
-4. To go back: `git -C dir revert HEAD && git -C dir push`.
+A push to `main` that touches the site starts `.github/workflows/pages.yml`: fetch the pinned encoder and datasets,
+build, run a live experiment with both models on the build, publish, repeat the experiments on the published site. A
+build that fails is not published. `availability.yml` repeats the last step daily; GitHub emails the owner if it fails.
 
-`make check-site SITE_URL=https://anish2804.github.io/antibody-demo/` runs the same check by hand.
+To go back, revert the commit on a branch and merge it.
+`make check-site SITE_URL=https://anish2804.github.io/ANTIBODY/` runs the check by hand. For a local build with the encoder, run
+`uv run python scripts/lab_assets.py` first.
