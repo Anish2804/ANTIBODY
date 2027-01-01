@@ -1,8 +1,8 @@
 {
  "evidence/README.md": {
-  "sha256": "09ed9b6a294fc15362d357ec360c38938401b981122dd00ff050984a3d343f62",
-  "bytes": 2840,
-  "commit": "3549102"
+  "sha256": "e21891304a169d727b7b53d5db118c89a133adb4a3f5c36286a4179651f686c2",
+  "bytes": 3156,
+  "commit": "f4e6d5b"
  },
  "evidence/attribution-profile.json": {
   "sha256": "8a6a41b15c81e6a07c0c7ae54308d34bddcb07169909a2e718d3fd1a57b6377d",
@@ -73,6 +73,16 @@
   "sha256": "7bc37a2a9927283bc767c0dbe4cd410c0fec458592ee45ecd18399589f732753",
   "bytes": 8333,
   "commit": "b1183d3"
+ },
+ "evidence/lab-speed-browser.json": {
+  "sha256": "7641e844f6c26b3cca3b80939f940fa7d1c3bb12e172e08a2cfd4dc0ee091523",
+  "bytes": 812,
+  "commit": "f4e6d5b"
+ },
+ "evidence/lab-speed.json": {
+  "sha256": "c713a19e83cf9d821281316219ece02ec78fb66e9e0063f9cce3e8710bebb7ac",
+  "bytes": 1623,
+  "commit": "f4e6d5b"
  },
  "evidence/lab-workspace.json": {
   "sha256": "13ac24c84a69402baae2c13369098ee7904b462523bda5935ba9f96acca0600d",
