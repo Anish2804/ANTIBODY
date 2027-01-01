@@ -1,0 +1,88 @@
+"""The shell and CI entry: exit codes, files written, and refusals."""
+
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+import pytest
+
+from antibody import cli
+from antibody.workbench.experiment import load_model
+
+DATA = "examples/questions.csv"
+
+
+def run(monkeypatch: pytest.MonkeyPatch, *arguments: str) -> int:
+    monkeypatch.setattr(sys, "argv", ["antibody", "lab", *arguments])
+    with pytest.raises(SystemExit) as stopped:
+        cli.main()
+    assert isinstance(stopped.value.code, int)
+    return stopped.value.code
+
+
+def test_an_accepted_change_exits_zero_and_writes_the_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    report, model = tmp_path / "report.json", tmp_path / "model"
+    code = run(monkeypatch, "judge", DATA, "--edits", "examples/edits-accepted.json",
+               "--out", str(report), "--model-out", str(model), "--include-data")  # fmt: skip
+    assert code == 0
+    assert capsys.readouterr().out.startswith("ELIGIBLE")
+    described, weights = load_model(model)
+    assert weights.shape[1] == len(described["labels"])
+    assert run(monkeypatch, "replay", str(report)) == 0
+
+
+def test_a_harmful_change_exits_one_and_writes_no_model(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    code = run(monkeypatch, "judge", DATA, "--edits", "examples/edits-rejected.json",
+               "--model-out", str(tmp_path / "model"))  # fmt: skip
+    assert code == 1
+    assert not (tmp_path / "model").exists()
+
+
+def test_too_little_evidence_exits_two(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    plan = json.loads(Path("examples/edits-accepted.json").read_text())
+    plan["limits"]["min_cases"] = 5000
+    (tmp_path / "edits.json").write_text(json.dumps(plan))
+    assert run(monkeypatch, "judge", DATA, "--edits", str(tmp_path / "edits.json")) == 2
+
+
+@pytest.mark.parametrize("plan", [
+    {"remove": ["r00001"]}, {"targets": []}, {"targets": [{"text": "a"}]},
+    {"targets": [{"text": "a", "label": "top_up_failed"}], "delete": ["r00001"]},
+    {"targets": [{"text": "a", "label": "top_up_failed"}], "remove": ["r99999"]},
+    {"targets": [{"text": "a", "label": "top_up_failed"}], "limits": {"max_harm": 1}},
+])  # fmt: skip
+def test_a_bad_plan_exits_three(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, plan: dict[str, object],
+    capsys: pytest.CaptureFixture[str],
+) -> None:  # fmt: skip
+    (tmp_path / "edits.json").write_text(json.dumps(plan))
+    assert run(monkeypatch, "judge", DATA, "--edits", str(tmp_path / "edits.json")) == 3
+    assert capsys.readouterr().err.splitlines()[-1].startswith("error: ")
+
+
+def test_missing_data_and_bad_names_exit_three(monkeypatch: pytest.MonkeyPatch) -> None:
+    assert run(monkeypatch, "check", "nowhere.csv") == 3
+    assert run(monkeypatch, "check", "hf:../secrets") == 3
+
+
+def test_check_and_run_report_findings(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    assert run(monkeypatch, "check", DATA, "--shown", "3") == 0
+    assert "does not support" in capsys.readouterr().out
+    assert run(monkeypatch, "run", DATA, "--shown", "3", "--verify", "5") == 0
+    assert "agreement with retraining" in capsys.readouterr().out
+
+
+def test_a_report_without_data_cannot_be_replayed(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    report = tmp_path / "r.json"
+    assert run(monkeypatch, "run", DATA, "--verify", "2", "--out", str(report)) == 0
+    assert run(monkeypatch, "replay", str(report)) == 3

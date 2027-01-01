@@ -246,6 +246,12 @@ def guess_columns(rows: Sequence[dict[str, Any]]) -> dict[str, str | None]:
     return {"text": first(TEXT_NAMES), "label": first(LABEL_NAMES), "split": first(SPLIT_NAMES)}
 
 
+def table(rows: Sequence[dict[str, Any]], shown: int = 5) -> dict[str, Any]:
+    """What a person needs to choose the columns."""
+    columns = list(dict.fromkeys(str(k) for row in rows[:100] for k in row))
+    return {"rows": len(rows), "columns": columns, "guess": guess_columns(rows), "sample": list(rows[:shown])}  # fmt: skip
+
+
 def _cell(value: Any) -> str:
     if value is None:
         return ""

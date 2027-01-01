@@ -21,6 +21,7 @@ from antibody.workbench.datasets import Dataset, DatasetError, Record, bucket, n
 from antibody.workbench.features import Featurizer, Matrix, WordStatistics
 
 FORMAT = "antibody.experiment/1"
+MODEL_FORMAT = "antibody.classifier/1"
 VERIFY_LIMIT = 200
 Progress = Callable[[str, int, int], None]
 
@@ -114,6 +115,9 @@ class Experiment:
         self.training: dict[str, Any] = {}
         self.report: dict[str, Any] = {"investigations": [], "candidates": []}
         self._matrix: dict[str, Matrix] = {}
+
+    def on_progress(self, progress: Progress) -> None:
+        self._progress = progress
 
     @contextmanager
     def _timed(self, name: str) -> Iterator[None]:
@@ -431,21 +435,23 @@ class Experiment:
             ]
         return report
 
-    def save(self, directory: Path, weights: head.Array | None = None) -> Path:
-        """Write a model without pickle: weights as safetensors, the rest as JSON."""
-        directory.mkdir(parents=True, exist_ok=True)
-        save_file(
-            {"weights": self._fitted() if weights is None else weights},
-            directory / "head.safetensors",
-        )
+    def describe_model(self, weights: head.Array | None = None) -> dict[str, Any]:
+        """The model as plain JSON, as the browser also exports it."""
         described: dict[str, Any] = {
-            "format": "antibody.classifier/1", "labels": self.labels,
-            "settings": asdict(self.settings), "features": self.featurizer.describe(),
-            "dataset": self.dataset.fingerprint,
+            "format": MODEL_FORMAT, "labels": self.labels, "settings": asdict(self.settings),
+            "features": self.featurizer.describe(), "dataset": self.dataset.fingerprint,
+            "weights": (self._fitted() if weights is None else weights).tolist(),
         }  # fmt: skip
         if isinstance(self.featurizer, WordStatistics):
             described["vocabulary"] = self.featurizer.vocabulary
             described["idf"] = self.featurizer.idf.tolist()
+        return described
+
+    def save(self, directory: Path, weights: head.Array | None = None) -> Path:
+        """Write a model without pickle: weights as safetensors, the rest as JSON."""
+        directory.mkdir(parents=True, exist_ok=True)
+        described = self.describe_model(weights)
+        save_file({"weights": np.array(described.pop("weights"))}, directory / "head.safetensors")
         (directory / "model.json").write_text(json.dumps(described, ensure_ascii=False))
         return directory
 
@@ -461,11 +467,13 @@ LIMITATIONS = (
 )
 
 
-def load_model(directory: Path) -> tuple[dict[str, Any], head.Array]:
-    described = json.loads((directory / "model.json").read_text())
-    if described.get("format") != "antibody.classifier/1":
+def load_model(path: Path) -> tuple[dict[str, Any], head.Array]:
+    """Read a directory written by ``save`` or a JSON file exported by the browser."""
+    described = json.loads((path / "model.json" if path.is_dir() else path).read_text())
+    if described.get("format") != MODEL_FORMAT:
         raise DatasetError("UNKNOWN_MODEL", "not a classifier exported by this project")
-    weights = load_file(directory / "head.safetensors")["weights"].astype(np.float64)
+    stored = load_file(path / "head.safetensors") if path.is_dir() else described
+    weights = np.asarray(stored["weights"], dtype=np.float64)
     if weights.ndim != 2 or weights.shape[1] != len(described["labels"]) or not np.isfinite(weights).all():  # fmt: skip
         raise DatasetError("UNKNOWN_MODEL", "the weights do not match the labels")
     return described, weights

@@ -147,6 +147,7 @@ def _worker(args: argparse.Namespace) -> None:
         f"{socket.gethostname()}-{os.getpid()}", database_url(), home() / "artifacts",
         Path(os.environ.get("ANTIBODY_POLICY", "configs/release.yaml")), base_model_dir(),
         args.threads,
+        Path(os.environ.get("ANTIBODY_LAB_ENCODER", home() / "lab/source/minilm-q8.onnx")),
     )  # fmt: skip
     start_http_server(METRICS_PORT + 1, addr="127.0.0.1")
     signal.signal(signal.SIGTERM, lambda *_: worker.stop())
@@ -154,6 +155,8 @@ def _worker(args: argparse.Namespace) -> None:
 
 
 def main() -> None:
+    from antibody.workbench import command as lab
+
     parser = argparse.ArgumentParser(prog="antibody", description=__doc__)
     commands = parser.add_subparsers(required=True, metavar="command")
     data = commands.add_parser("data", help="generate the research dataset")
@@ -182,6 +185,7 @@ def main() -> None:
     worker = commands.add_parser("worker", help="run the background worker")
     worker.add_argument("--threads", type=int, default=4)
     worker.set_defaults(run=_worker)
+    lab.register(commands)
     for command in (data, experiment, report):
         command.add_argument("--plan", type=Path, default=Path("configs/experiment.yaml"))
     args = parser.parse_args()

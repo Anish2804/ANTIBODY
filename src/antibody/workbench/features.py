@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import math
 import unicodedata
 from collections import Counter
@@ -25,6 +26,11 @@ class Featurizer(Protocol):
     def fit(self, texts: Sequence[str]) -> None: ...
     def transform(self, texts: Sequence[str], progress: Progress = ...) -> Matrix: ...
     def describe(self) -> dict[str, Any]: ...
+
+
+def file_digest(path: Path) -> str:
+    with path.open("rb") as handle:
+        return hashlib.file_digest(handle, "sha256").hexdigest()
 
 
 def _quiet(_done: int, _total: int) -> None:
@@ -103,8 +109,6 @@ class OnnxEncoder:
         import onnxruntime as ort
         from tokenizers import Tokenizer
 
-        from antibody.ml.lm import file_sha256
-
         options = ort.SessionOptions()
         options.intra_op_num_threads = threads
         self._session = ort.InferenceSession(model, options, providers=["CPUExecutionProvider"])
@@ -115,7 +119,7 @@ class OnnxEncoder:
         self._tokenizer = Tokenizer.from_file(str(tokenizer))
         self._tokenizer.no_padding()
         self._tokenizer.enable_truncation(ENCODER_TOKENS)
-        self._digest = file_sha256(model)
+        self._digest = file_digest(model)
 
     def fit(self, texts: Sequence[str]) -> None:
         pass
@@ -145,8 +149,6 @@ class TorchEncoder:
     def __init__(self, directory: Path) -> None:
         from transformers import AutoModel, AutoTokenizer
 
-        from antibody.ml.lm import file_sha256
-
         weights = directory / "model.safetensors"
         if not weights.is_file():
             raise ValueError(f"no model.safetensors in {directory}; pickle weights are refused")
@@ -154,7 +156,7 @@ class TorchEncoder:
         self._model = AutoModel.from_pretrained(
             directory, local_files_only=True, trust_remote_code=False, use_safetensors=True
         ).eval()
-        self._digest = file_sha256(weights)
+        self._digest = file_digest(weights)
 
     def fit(self, texts: Sequence[str]) -> None:
         pass

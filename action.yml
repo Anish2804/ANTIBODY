@@ -1,0 +1,29 @@
+name: ANTIBODY repair gate
+description: Retrain a text classifier on a reviewed data change and fail if the change does harm.
+inputs:
+  data:
+    description: Labelled dataset (CSV, TSV, JSON, JSONL or Parquet)
+    required: true
+  edits:
+    description: JSON file with the targets, the reviewed changes and optional limits
+    required: true
+  report:
+    description: Where to write the report
+    default: antibody-report.json
+outputs:
+  report:
+    description: Path of the report
+    value: ${{ inputs.report }}
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+    - shell: bash
+      env: # Passed as variables, because inputs pasted into a script would be executed.
+        ACTION: ${{ github.action_path }}
+        DATA: ${{ inputs.data }}
+        EDITS: ${{ inputs.edits }}
+        REPORT: ${{ inputs.report }}
+      run: |
+        uv run --no-project --python 3.12 --with "antibody[lab] @ file://$ACTION" \
+          antibody lab judge "$DATA" --edits "$EDITS" --out "$REPORT"

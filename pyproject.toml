@@ -17,18 +17,19 @@ dependencies = [
     "uvicorn>=0.32",
 ]
 
+[project.optional-dependencies]
+# What `antibody lab` needs beyond the base install. The language model parts need the group "ml".
+lab = ["onnxruntime>=1.20", "pyarrow>=21", "safetensors>=0.5", "scipy>=1.14", "tokenizers>=0.20"]
+
 [project.scripts]
 antibody = "antibody.cli:main"
 
 [dependency-groups]
 ml = [
+    "antibody[lab]",
     "alembic>=1.14",  # with sqlalchemy: the local MLflow store, which mlflow-skinny leaves out
     "mlflow-skinny>=3.1",
-    "onnxruntime>=1.20",
     "peft>=0.17",
-    "pyarrow>=21",
-    "safetensors>=0.5",
-    "scipy>=1.14",
     "sqlalchemy>=2.0",
     "torch>=2.6",
     "transformers>=4.50",
