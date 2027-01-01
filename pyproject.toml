@@ -24,7 +24,9 @@ antibody = "antibody.cli:main"
 ml = [
     "alembic>=1.14",  # with sqlalchemy: the local MLflow store, which mlflow-skinny leaves out
     "mlflow-skinny>=3.1",
+    "onnxruntime>=1.20",
     "peft>=0.17",
+    "pyarrow>=21",
     "safetensors>=0.5",
     "scipy>=1.14",
     "sqlalchemy>=2.0",
@@ -79,7 +81,8 @@ packages = ["antibody"]
 mypy_path = "src"
 
 [[tool.mypy.overrides]]
-module = ["transformers.*", "peft.*", "mlflow.*", "scipy.*", "safetensors.*"]
+module = ["transformers.*", "peft.*", "mlflow.*", "scipy.*", "safetensors.*",
+    "pyarrow.*", "onnxruntime.*"]
 ignore_missing_imports = true
 follow_imports = "skip"
 

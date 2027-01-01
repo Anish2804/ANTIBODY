@@ -30,3 +30,6 @@ htmlcov/
 *.tsbuildinfo
 playwright-report/
 test-results/
+web/public/lab/*.onnx
+web/public/lab/*.bin
+web/public/lab/vocabulary.txt
