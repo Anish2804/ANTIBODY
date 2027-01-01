@@ -22,6 +22,7 @@ in front of the model.
 | Resource exhaustion | Body limit, bounded generation queue, deadlines, stream limit | `test_malformed_requests_fail_predictably` |
 | One user taking the model for themselves, or copying it by many questions | 30 questions per minute and user | `test_one_user_cannot_take_the_whole_generator` |
 | Text that makes the service call another address | No code path opens a connection from user or document text | `test_repair_and_release_open_no_connection` |
+| Hostile model file | 32 MiB, JSON only; labels, vocabulary, shapes and finite numbers checked before use; no pickle; language models from a list of architectures, without code from the repository | `test_a_saved_model_has_one_identity_in_both_runtimes`, `test_unusable_models_and_devices_are_refused` |
 | Hostile dataset file | 32 MiB, 50,000 rows, 2,000 characters, 150 labels; Parquet size checked before decoding; one upload at a time | `test_bad_files_are_refused_with_a_reason`, `test_workbench.py` |
 | Dataset import used to reach internal addresses | HTTPS to Hugging Face hosts only, checked again on every redirect; names are validated | `test_only_hugging_face_is_contacted`, `test_a_redirect_elsewhere_is_refused` |
 | Code inside a model file | safetensors and ONNX only; remote code is never enabled or downloaded | `test_a_saved_model_loads_without_pickle` |

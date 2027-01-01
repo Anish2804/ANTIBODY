@@ -31,7 +31,7 @@ Each loads its own copy of the base model. The public site has no connection to 
 | `ml/` | Loss, LoRA training, attribution, retrieval, experiment, MLflow copy | `data`, `evals` |
 | `evals/` | Parsing, paired counts, intervals | NumPy |
 | `assistant/` | Retrieval, prompt, generation, parsing, deadline tool | `domain`, `ml` |
-| `workbench/` | General engine: datasets, features, classifier, attribution, gate, experiment, `antibody lab` | NumPy, SciPy; not `services` |
+| `workbench/` | General engine: datasets, features, classifier, attribution, gate, experiment, saved models, `antibody lab` | NumPy, SciPy; `language.py` also `ml`; not `services` |
 | `services/` | One transaction per command; owns all SQL writes | `domain`, `store` |
 | `api/`, `worker.py`, `cli.py` | Transport and process wiring | Everything above |
 

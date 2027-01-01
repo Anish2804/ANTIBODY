@@ -193,3 +193,14 @@ code relies on the names of the attention projections and on a separate output h
 *Rejected:* a second pipeline beside the one for the generated assistant data. Training, checkpoints and gradients are
 shared with it.
 *Reopen when* answers longer than a label are needed.
+
+## 26. A model version is its content
+
+A stored model is identified by a digest over labels, vocabulary and weights, computed alike in Python and in the
+browser. Storing the same model twice under a name returns the existing version, and nothing updates a version in
+place. The workspace accepts only repairs that passed the gate, or an import that says so. MLflow stays a copy
+([decision 22](#22-the-service-stores-data-and-settings-not-models) still holds for experiments).
+A comparison of two versions uses the same gate as a repair, because replacing a model is the same risk wherever the
+new one came from.
+*Rejected:* mutable labels such as "production" in the workspace; the release ledger already decides what serves.
+*Reopen when* adapters have to be versioned here too.

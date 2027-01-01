@@ -14,6 +14,8 @@ text, so equal texts never land on both sides. Public Hugging Face datasets can 
 | `antibody lab check DATA` | Duplicates, conflicts, unusable rows, labels that the rest of the data does not support |
 | `antibody lab run DATA` | Train, show a wrong answer, rank training records, check the ranking by retraining |
 | `antibody lab judge DATA --edits FILE` | Apply a reviewed change, retrain, decide |
+| `antibody lab predict MODEL TEXT...` | Answer with a saved model |
+| `antibody lab compare FIRST SECOND DATA` | Decide whether the second saved model may replace the first |
 | `antibody lab replay REPORT` | Repeat a report made with `--include-data`, here or in the browser, and compare every number |
 | `antibody lab track REPORT` | Copy a report into a local MLflow store |
 
@@ -72,13 +74,29 @@ antibody lab run examples/questions.csv --language-model PATH --epochs 2
 - `--model-out` writes an accepted adapter in the PEFT format with its prompt and labels.
 
 `examples/questions.csv` (354 training records) with SmolLM2-135M and two epochs took 106 s and 1.9 GiB on a
-four-core i5-1135G7.
+four-core i5-1135G7. It answered 90.8% of the 120 test questions, exactly as many as word statistics, which trained in under a tenth of a
+second. Use a language model when it is the kind of model you have to diagnose, not because it must be better.
+
+## Saved models
+
+`judge --model-out`, the live page and the workspace write linear classifiers in one format: labels, features and
+weights, as JSON or as a directory with safetensors. The identity of a model is a digest over these values, so both
+forms and both runtimes give the same one. The file contains words of the training data but no whole record.
+
+`compare` lets both models answer the test part of a dataset and applies the rules above, without named answers. Both
+must know the same labels. A test question that one of the models was trained on cannot be detected from the file;
+use data that neither has seen. The page "Models" does the same in the browser.
+
+In the workspace an accepted repair can be kept as the next version of a name, and model files can be imported.
+Versions do not change after they are stored. Deleting a dataset deletes the versions made from it. Adapters of language
+models are downloaded as an archive and are not kept as versions.
 
 ## Workspace
 
 `make serve` and `make worker` start it; sign in to the console as `ml_operator` and choose "Start an
 experiment". Experiments run in the worker, survive a restart and stay until their dataset is deleted. The
-encoder is read from `.antibody/lab/source/minilm-q8.onnx` or `ANTIBODY_LAB_ENCODER`. Roles and every route are in the
+encoder is read from `.antibody/lab/source/minilm-q8.onnx` or `ANTIBODY_LAB_ENCODER`, the language model from
+`ANTIBODY_BASE_MODEL`. Roles and every route are in the
 [reference](reference.md): send a file to `POST /v1/lab/datasets`, create an experiment, add stages and poll
 `/v1/lab/stages/{id}`.
 

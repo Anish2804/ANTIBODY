@@ -41,6 +41,9 @@
   first 100 ([measurement](../evidence/lab-planted.json)). The errors were random; systematic ones are harder.
 - In the same study, correcting every planted error among 100 reviewed records raised accuracy in 9 of 10 runs and changed nothing in one, yet the gate refused all ten
   repairs, mostly because the investigated answers stayed wrong. They had other causes than the planted errors.
+- A fine-tuned language model answers only with labels. Its gradient ranking is first order, and checking one ranking
+  costs a training run, so it is off unless asked for.
+- Comparing two saved models cannot tell whether one of them was trained on the test questions.
 - Word statistics read a new text only through words seen in training. The answer says when none was known.
 - Results of the 8-bit encoder differ slightly between processors. The site compares 12 shipped vectors with new
   ones and discards them all if the lowest similarity is under 0.98.
