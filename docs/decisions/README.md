@@ -220,3 +220,17 @@ start only with the `observability` profile.
 *Rejected:* an OpenTelemetry collector (one exporter and one receiver need none between them); metrics through
 OpenTelemetry (Prometheus already scrapes them and tests the alert rules).
 *Reopen when* traces have to survive a restart.
+
+## 28. A release must have been installed, rolled back and installed again
+
+`make staging` builds the published commit and the candidate from clean clones and takes one staging installation
+through install, upgrade, rollback and upgrade. The rollback starts the old code on the new schema, because restoring a
+backup would lose the answers given since. Migrations therefore only add. Staging has its own database, home,
+accounts and ports on the development machine; a hosted copy would need a paid server.
+The release workflow refuses a tag whose code differs from what staging ran. It rebuilds everything from the tag,
+runs the CI gates, checks licences against an approved list, scans the image, writes checksums and component lists,
+and signs the provenance. Model weights and the container image are not published: the weights have their own source,
+and the image is built from pinned bases with one command.
+*Rejected:* releasing from the development folder. The first source archive built there contained files that only a
+local git exclude hides, so the archive now has a list of contents and the workflow compares it with git.
+*Reopen when* a migration has to remove or change a column that older code reads.

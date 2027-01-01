@@ -1,0 +1,123 @@
+{
+ "finished": "2027-01-01T10:19:29+00:00",
+ "lighthouse": "13.9.1",
+ "site": "local production build",
+ "machine": "x86_64, 8 threads",
+ "floors": {
+  "performance": 0.9,
+  "accessibility": 1.0,
+  "best-practices": 1.0,
+  "seo": 1.0
+ },
+ "results": [
+  {
+   "page": "start",
+   "form": "phone",
+   "runs": 3,
+   "scores": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 1
+   },
+   "figures": {
+    "first-contentful-paint": 753.276,
+    "largest-contentful-paint": 753.276,
+    "total-blocking-time": 0,
+    "cumulative-layout-shift": 0
+   },
+   "weak": []
+  },
+  {
+   "page": "start",
+   "form": "desktop",
+   "runs": 3,
+   "scores": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 1
+   },
+   "figures": {
+    "first-contentful-paint": 202.578,
+    "largest-contentful-paint": 202.578,
+    "total-blocking-time": 0,
+    "cumulative-layout-shift": 0.001
+   },
+   "weak": []
+  },
+  {
+   "page": "live",
+   "form": "phone",
+   "runs": 1,
+   "scores": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 1
+   },
+   "figures": {
+    "first-contentful-paint": 751.794,
+    "largest-contentful-paint": 751.794,
+    "total-blocking-time": 6.5,
+    "cumulative-layout-shift": 0.0
+   },
+   "weak": []
+  },
+  {
+   "page": "live",
+   "form": "desktop",
+   "runs": 1,
+   "scores": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 1
+   },
+   "figures": {
+    "first-contentful-paint": 201.531,
+    "largest-contentful-paint": 201.531,
+    "total-blocking-time": 0,
+    "cumulative-layout-shift": 0.0
+   },
+   "weak": []
+  },
+  {
+   "page": "models",
+   "form": "phone",
+   "runs": 1,
+   "scores": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 1
+   },
+   "figures": {
+    "first-contentful-paint": 751.996,
+    "largest-contentful-paint": 751.996,
+    "total-blocking-time": 0,
+    "cumulative-layout-shift": 0.013
+   },
+   "weak": []
+  },
+  {
+   "page": "models",
+   "form": "desktop",
+   "runs": 1,
+   "scores": {
+    "performance": 1,
+    "accessibility": 1,
+    "best-practices": 1,
+    "seo": 1
+   },
+   "figures": {
+    "first-contentful-paint": 201.907,
+    "largest-contentful-paint": 201.907,
+    "total-blocking-time": 0,
+    "cumulative-layout-shift": 0.0
+   },
+   "weak": []
+  }
+ ],
+ "failed": []
+}

@@ -112,6 +112,18 @@ request that started it. `ANTIBODY_METRICS_PORT` moves the metrics ports.
 `make verify` runs all automatic ones, two at a time. Each run is recorded with its duration, memory and
 test counts under `.antibody/checks/<commit>/`. The definitions are in `scripts/phase.py`.
 
+## Release
+
+1. Set the version in `pyproject.toml` and `web/package.json`, and give `CHANGELOG.md` a section for it.
+2. `make staging` upgrades a separate installation from `origin/main` to this commit, rolls it back and upgrades it again
+   (`PREVIOUS=ref` for another start). It uses ports 8400, 9400 and 9401 and the database `antibody_staging`, which it
+   empties first. Commit `evidence/staging.json`.
+3. Merge into `main`, then push the tag `v` plus the version. `release.yml` repeats every gate on a clean checkout and publishes
+   the package, the site, component lists, checksums and a signed provenance. Started by hand, it does all but publish.
+
+`gh attestation verify FILE --repo Anish2804/ANTIBODY` checks a downloaded file. `make lighthouse` measures the
+built site and fails below 90 for speed or 100 for accessibility, best practices and search.
+
 ## Back up and restore
 
 `make drill` writes the database (`.dump`) and the model files (`.tar`) to `.antibody/backups`, restores

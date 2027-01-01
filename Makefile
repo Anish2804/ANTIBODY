@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) audit-packages base-model lighthouse staging train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -18,6 +18,9 @@ doctor: ## Read-only environment report
 
 bootstrap: ## Install the locked environment
 	uv sync --frozen
+
+base-model: ## Download the pinned SmolLM2-135M-Instruct (270 MB) to ANTIBODY_BASE_MODEL
+	$(RUN) python scripts/base_model.py
 
 up: ## Start PostgreSQL on loopback
 	$(COMPOSE) up -d --wait
@@ -126,6 +129,11 @@ confirm: ## Run or resume the confirmation of the anchored repair, then judge it
 site: ## Build the public site into web/dist-public (nothing is uploaded)
 	cd web && npm run build:public
 
+lighthouse: ## Lighthouse scores of the built public site
+	cd web && npm run build:public
+	cd web && { node_modules/.bin/vite preview --mode public --outDir dist-public --port 5303 --strictPort --base /demo/ & } && \
+		trap "kill $$!" EXIT && sleep 2 && python3 ../scripts/lighthouse.py http://localhost:5303/demo/
+
 check-site: ## Run a live experiment on a deployed site: make check-site SITE_URL=https://...
 	cd web && SITE_URL="$(SITE_URL)" npx playwright test -c smoke.config.ts
 
@@ -145,10 +153,13 @@ track: ## Copy runs and released bundles to the local MLflow store
 drill: ## Back up the database, restore it beside the original and compare
 	$(RUN) python scripts/restore_drill.py
 
+staging: ## Install, upgrade, roll back and upgrade again in a separate installation (PREVIOUS=ref)
+	$(RUN) python scripts/staging.py --previous $(or $(PREVIOUS),origin/main)
+
 legacy-audit: ## Audit the historical dataset (needs LAB and its phase30 interpreter)
 	$(LAB)/phase30/.venv/bin/python -I scripts/legacy_audit.py
 
-security: ## Scan dependencies for known vulnerabilities and history for secrets
+audit-packages: ## Known vulnerabilities in the locked packages
 	uv export --frozen --no-dev --group ml --no-emit-project -q -o /dev/stdout \
 		| uvx pip-audit -r /dev/stdin --require-hashes --disable-pip --progress-spinner off
 	@version=$$(sed -n '/^name = "torch"$$/{n;s/version = "\([0-9.]*\).*/\1/p;q}' uv.lock); \
@@ -156,6 +167,8 @@ security: ## Scan dependencies for known vulnerabilities and history for secrets
 		-d "{\"package\":{\"name\":\"torch\",\"ecosystem\":\"PyPI\"},\"version\":\"$$version\"}" \
 		| python3 -c "import json, sys; v = json.load(sys.stdin).get('vulns', []); print(len(v), 'advisories'); sys.exit(bool(v))"
 	cd web && npm audit
+
+security: audit-packages ## Packages, and secrets in the history
 	gitleaks detect --no-banner --redact
 
 audit: ## Fail while any mandatory requirement is open
