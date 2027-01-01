@@ -45,12 +45,12 @@ export function Suspects({ found, labels, planted, decisions, onDecide }: {
               <tr key={s.id} className={decisions[s.id] ? "decided" : undefined}>
                 <td className="rank number">{s.rank}</td>
                 <td>{s.text}<span className="label">{s.id}{planted.includes(s.id) && <span className="flag">planted error</span>}</span></td>
-                <td>{readable(s.label)}</td>
-                <td className="number" title={METHODS.filter((m) => s.ranks[m]).map((m) => `${METHOD_NAMES[m]}: rank ${s.ranks[m]}`).join("\n")}>
+                <td data-name="Label">{readable(s.label)}</td>
+                <td data-name="Harm" className="number" title={METHODS.filter((m) => s.ranks[m]).map((m) => `${METHOD_NAMES[m]}: rank ${s.ranks[m]}`).join("\n")}>
                   {s.score.toPrecision(2)}
                   <span className="track small-track"><span className="fill" style={{ width: `${Math.max(0, s.score / widest) * 100}%` }} /></span>
                 </td>
-                <td><Decide {...s} suggestion={s.best_label} labels={labels} decisions={decisions} onDecide={onDecide} /></td>
+                <td data-name="Decision"><Decide {...s} suggestion={s.best_label} labels={labels} decisions={decisions} onDecide={onDecide} /></td>
               </tr>
             ))}
           </tbody>
@@ -85,8 +85,8 @@ export function Doubts({ found, labels, planted, decisions, onDecide }: {
             {found.map((d) => (
               <tr key={d.id} className={decisions[d.id] ? "decided" : undefined}>
                 <td>{d.text}<span className="label">{d.id}{planted.includes(d.id) && <span className="flag">planted error</span>}</span></td>
-                <td>{readable(d.label)}</td><td>{readable(d.suggested)}</td>
-                <td><Decide {...d} suggestion={d.suggested} labels={labels} decisions={decisions} onDecide={onDecide} /></td>
+                <td data-name="Label">{readable(d.label)}</td><td data-name="More likely">{readable(d.suggested)}</td>
+                <td data-name="Decision"><Decide {...d} suggestion={d.suggested} labels={labels} decisions={decisions} onDecide={onDecide} /></td>
               </tr>
             ))}
           </tbody>

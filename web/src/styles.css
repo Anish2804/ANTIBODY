@@ -293,6 +293,12 @@ footer dd { margin: 0; color: var(--ink); }
   .exhibit td { overflow-wrap: anywhere; }
   .bar > label { max-width: 100%; }
   .bar select { width: 100%; }
+  .suspects thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .suspects tr { display: block; padding: 0.875rem 0; border-bottom: 1px solid var(--rule); }
+  .suspects td, .suspects td:nth-child(2) { display: block; min-width: 0; border: 0; padding: 0.15rem 0; text-align: left; }
+  .suspects td[data-name] { display: grid; grid-template-columns: 6rem minmax(0, 1fr); align-items: center; }
+  .suspects td[data-name]::before { content: attr(data-name); grid-row: 1 / span 2; color: var(--muted); font-size: 0.875rem; }
+  .suspects select { width: 100%; max-width: none; }
   .records thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .records tr { display: grid; grid-template-columns: 2.25rem 1fr auto; column-gap: 0.5rem; padding: 0.75rem 0; border-bottom: 1px solid var(--rule); }
   .records td, .records td:nth-child(2) { border: 0; padding: 0; min-width: 0; }

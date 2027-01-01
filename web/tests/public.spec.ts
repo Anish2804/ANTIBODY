@@ -71,6 +71,8 @@ test("a visitor's own file is trained, investigated, repaired, judged and kept, 
   expect(scan.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
   await page.setViewportSize({ width: 320, height: 800 });
   expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  const decision = (await page.locator(".suspects select").first().boundingBox())!;
+  expect(decision.x + decision.width, "the decision is visible without scrolling sideways").toBeLessThanOrEqual(320);
   await page.goto("./#/history");
   await expect(page.getByRole("region", { name: "Earlier experiments" })).toContainText("questions");
   expect(problems).toEqual([]);
