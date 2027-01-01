@@ -52,7 +52,7 @@ means not built. The older register of 428 requirements is [traceability](tracea
 | 9 Frontend integration | PASS | Browser and workspace run from the same page |
 | 10 Public accessibility | PASS | [Live site](https://anish2804.github.io/ANTIBODY/), checked by `web/smoke/site.spec.ts` |
 | 11 External integrations | PASS | `action` job in `ci.yml`, notebook, Hugging Face import |
-| 12 Security | PENDING | Controls tested; image not rebuilt and scanned with the new packages |
+| 12 Security | PASS | Controls tested; no known advisory in the Python and JavaScript packages; [image scan](../evidence/image-scan.json): 147 Debian advisories, none with a fix; [remaining risks](security.md#remaining-risks) |
 | 13 Reliability | PASS | `test_lab_api.py`; [`lab-workspace.json`](../evidence/lab-workspace.json): a killed worker's job finished on another after the 60 s lease, 131 experiments in a minute without failure or memory growth |
 | 14 Performance | PASS | [`lab-speed.json`](../evidence/lab-speed.json), [`lab-speed-browser.json`](../evidence/lab-speed-browser.json), `load.json`, `soak.json`; one laptop, no phone |
 | 15 Interview demonstration | PASS | Notebook, live page and three examples below |

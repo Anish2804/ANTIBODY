@@ -1,8 +1,8 @@
 {
- "image": "sha256:d89898df2bec64e45c2f138bc370cfd34e2fe6557e9e28fcc36e1bd647423b83",
+ "image": "sha256:1f7d494ae678f161d7317b58809e2e33824b2744b7d29617dc45e2d16a6d2cda",
  "system": "Debian:13",
  "packages": 61,
- "advisories": 133,
+ "advisories": 147,
  "actionable": 0,
  "found": [
   {
@@ -316,6 +316,41 @@
   {
    "package": "perl",
    "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-118860",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-118861",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-118862",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-118863",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-118864",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
    "id": "DEBIAN-CVE-2026-139841",
    "fixed_in": null,
    "actionable": false
@@ -338,6 +373,13 @@
    "package": "perl",
    "version": "5.40.1-6+deb13u1",
    "id": "DEBIAN-CVE-2026-139845",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-140091",
    "fixed_in": null,
    "actionable": false
   },
@@ -386,6 +428,55 @@
   {
    "package": "perl",
    "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-160808",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-160809",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-160810",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-160812",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-160813",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-161207",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-162488",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
    "id": "DEBIAN-CVE-2026-40558",
    "fixed_in": null,
    "actionable": false
@@ -394,6 +485,13 @@
    "package": "perl",
    "version": "5.40.1-6+deb13u1",
    "id": "DEBIAN-CVE-2026-82560",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "perl",
+   "version": "5.40.1-6+deb13u1",
+   "id": "DEBIAN-CVE-2026-93469",
    "fixed_in": null,
    "actionable": false
   },
