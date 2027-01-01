@@ -60,9 +60,9 @@
   "commit": "6142669"
  },
  "evidence/image-scan.json": {
-  "sha256": "b6f68534df034649b9919ad8e9599b85686fb90fd1c1bcb9fdea36e3863c4d0f",
-  "bytes": 19357,
-  "commit": "5b3a575"
+  "sha256": "368ee7a05c81d84ab19c0288676072fdfde281757497dd3625df4c3f388add0f",
+  "bytes": 21372,
+  "commit": "ee2e06b"
  },
  "evidence/job-sample.json": {
   "sha256": "2df98b148c1bfcd4b8e4cc61688c63df1dc64b6586631ae4de908180a96876e6",
