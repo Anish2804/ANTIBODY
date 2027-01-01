@@ -21,9 +21,11 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
+from opentelemetry.trace import SpanKind
 from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
 
+from antibody import tracing
 from antibody.api import lab, metrics
 from antibody.api import schemas as body
 from antibody.api.dependencies import Caller, Db, Key, Service, Svc, Who, command
@@ -81,7 +83,16 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
 
     @app.middleware("http")
     async def envelope(request: Request, call_next: Any) -> Response:
-        request.state.trace_id = secrets.token_hex(8)
+        # A caller's own trace header is ignored: it could tie requests of several users together.
+        with tracing.span(request.method, SpanKind.SERVER) as current:
+            response: Response = await _handled(request, call_next)
+            route = getattr(request.scope.get("route"), "path", "unmatched")
+            current.update_name(f"{request.method} {route}")
+            current.set_attribute("http.response.status_code", response.status_code)
+            return response
+
+    async def _handled(request: Request, call_next: Any) -> Response:
+        request.state.trace_id = tracing.identifier() or secrets.token_hex(8)
         TRACE.set(request.state.trace_id)
         length = request.headers.get("content-length", "0")
         limit = (

@@ -8,11 +8,14 @@ import os
 import sys
 from pathlib import Path
 
-METRICS_PORT = 9300
-
 
 def home() -> Path:
     return Path(os.environ.get("ANTIBODY_HOME", ".antibody"))
+
+
+def metrics_port() -> int:
+    """The API uses this port and the worker the next one."""
+    return int(os.environ.get("ANTIBODY_METRICS_PORT", "9300"))
 
 
 def _data(args: argparse.Namespace) -> None:
@@ -123,9 +126,12 @@ def _serve(args: argparse.Namespace) -> None:
     import uvicorn
     from prometheus_client import start_http_server
 
+    from antibody import tracing
+
     _log()
     # Unauthenticated, hence loopback only. /metrics on the API itself needs an auditor session.
-    start_http_server(METRICS_PORT, addr="127.0.0.1")
+    start_http_server(metrics_port(), addr="127.0.0.1")
+    tracing.start("antibody-api")
     uvicorn.run(
         "antibody.api.app:from_environment", factory=True, host="127.0.0.1", port=args.port,
         log_level="warning", timeout_graceful_shutdown=10,
@@ -138,7 +144,7 @@ def _worker(args: argparse.Namespace) -> None:
 
     from prometheus_client import start_http_server
 
-    from antibody import profile
+    from antibody import profile, tracing
     from antibody.ml.lm import base_model_dir
     from antibody.store.db import database_url
     from antibody.worker import build
@@ -151,7 +157,8 @@ def _worker(args: argparse.Namespace) -> None:
         args.threads or allowed.threads, allowed.job_minutes.seconds(),
         Path(os.environ.get("ANTIBODY_LAB_ENCODER", home() / "lab/source/minilm-q8.onnx")),
     )  # fmt: skip
-    start_http_server(METRICS_PORT + 1, addr="127.0.0.1")
+    start_http_server(metrics_port() + 1, addr="127.0.0.1")
+    tracing.start("antibody-worker")
     signal.signal(signal.SIGTERM, lambda *_: worker.stop())
     worker.run_forever()
 
