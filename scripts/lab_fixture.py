@@ -18,9 +18,27 @@ WORDPIECE = Path("web/tests/fixtures/wordpiece.json")
 TOKENIZER = Path(".antibody/lab/source/tokenizer.json")
 LABELS = ("pending_transfer", "pending_top_up", "failed_transfer", "top_up_failed")
 TRICKY = [
-    "", " ", "Ünïcödé façade", "ＴＯＰ up", "你好 world", "don't—stop…", "a\u200db\u0000c", "€5.00 + £3 = ¥?",
-    "x" * 101, "word " * 300, "मेरा पैसा कहाँ है", "🙂 ok", "İstanbul ǅ ß", "tab\tnew\nline", "#hash @me `code`",
-    "e\u0301", "\u00a0nbsp\u3000wide", "1234567890-0987", "안녕하세요", "a\ufffdb", "\u0378",
+    "",
+    " ",
+    "Ünïcödé façade",
+    "ＴＯＰ up",
+    "你好 world",
+    "don't—stop…",
+    "a\u200db\u0000c",
+    "€5.00 + £3 = ¥?",
+    "x" * 101,
+    "word " * 300,
+    "मेरा पैसा कहाँ है",
+    "🙂 ok",
+    "İstanbul ǅ ß",
+    "tab\tnew\nline",
+    "#hash @me `code`",
+    "e\u0301",
+    "\u00a0nbsp\u3000wide",
+    "1234567890-0987",
+    "안녕하세요",
+    "a\ufffdb",
+    "\u0378",
 ]
 TEXTS = ["Why is my transfer pending?", "मेरा पैसा कहाँ है", "ＴＯＰ up failed, naïve café!", "zzz"]
 
