@@ -10,6 +10,7 @@ import hashlib
 import json
 import platform
 import shutil
+import time
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
 from importlib.metadata import version
@@ -38,6 +39,7 @@ from antibody.workbench.investigation import (
 )
 
 FORMAT = "antibody.language-experiment/1"
+ADAPTER_FORMAT = "antibody.adapter/1"
 METHODS = ("gradient", "keyword", "random")
 # Decoder-only architectures whose attention projections and output head carry these names.
 ARCHITECTURES = (
@@ -276,35 +278,51 @@ class LanguageExperiment(Investigation[Path]):
         original = self._fitted()
         ids = [r.record_id for r in self.train]
         scores: dict[str, NDArray[np.float64]] = {}
+        seconds: dict[str, float] = {}
         with self._timed("attribution"):
-            if "gradient" in methods:
-                scores["gradient"] = self._gradient(targets)
-            if "keyword" in methods:
-                index = Bm25([r.text for r in self.train])
-                scores["keyword"] = np.sum([index.scores(t.text) for t in targets], axis=0)
-            if "random" in methods:
-                scores["random"] = np.array([bucket(f"random/{i}", 0) for i in ids])
+            for method in methods:
+                started = time.perf_counter()
+                scores[method] = self._rank(method, targets, ids)
+                seconds[method] = round(time.perf_counter() - started, 4)
         ranked = {m: [int(i) for i in stable_rank(s, ids)] for m, s in scores.items()}
         places = {m: {i: k + 1 for k, i in enumerate(r)} for m, r in ranked.items()}
         main = methods[0]
+        first = ranked[main][:shown]
+        loss = self._target_loss(targets, original)
         result: dict[str, Any] = {
             "targets": [asdict(t) for t in targets], "methods": list(methods), "records": len(ids),
+            "details": {}, "method_seconds": seconds, "loss": loss,
             "suspects": [
                 {"id": ids[i], "rank": k, "text": self.train[i].text, "label": self.train[i].label,
-                 "score": float(scores[main][i]), "ranks": {m: p[i] for m, p in places.items()}}
-                for k, i in enumerate(ranked[main][:shown], 1)
+                 "score": float(scores[main][i]), "ranks": {m: p[i] for m, p in places.items()},
+                 "best_label": other}
+                for k, (i, other) in enumerate(zip(first, self._other_labels(first), strict=True), 1)
             ],
         }  # fmt: skip
         if verify:
-            before = self._target_loss(targets, original)
             changes = {}
             for method in methods:
                 without = Edits(remove=tuple(ids[i] for i in ranked[method][:verify]))
                 model = self.repair(f"without-{method}-{verify}", without, "retrain").model
-                changes[method] = self._target_loss(targets, model) - before
-            result["verification"] = {"group_size": verify, "loss": before, "removing_top": changes}
+                changes[method] = self._target_loss(targets, model) - loss
+            result["verification"] = {"group_size": verify, "removing_top": changes}
         self.report["investigations"].append(result)
         return result
+
+    def _rank(self, method: str, targets: Sequence[Target], ids: list[str]) -> NDArray[np.float64]:
+        if method == "gradient":
+            return self._gradient(targets)
+        if method == "keyword":
+            index = Bm25([r.text for r in self.train])
+            return np.asarray(np.sum([index.scores(t.text) for t in targets], axis=0))
+        return np.array([bucket(f"random/{i}", 0) for i in ids])
+
+    def _other_labels(self, rows: Sequence[int]) -> list[str]:
+        """What the model would answer for these records if their own label were ruled out."""
+        self._use(self._fitted())
+        p = self._probabilities([self.train[i].text for i in rows], "read the suspects")
+        p[range(len(rows)), [self._label[self.train[i].label] for i in rows]] = -1
+        return [self.labels[int(k)] for k in p.argmax(1)]
 
     def _gradient(self, targets: Sequence[Target]) -> NDArray[np.float64]:
         queries = self._queries(targets)
@@ -425,7 +443,7 @@ class LanguageExperiment(Investigation[Path]):
         shutil.rmtree(staging, ignore_errors=True)
         self._model.save_pretrained(staging, safe_serialization=True)
         described = {
-            "format": "antibody.adapter/1", "labels": self.labels, "answers": self.answers,
+            "format": ADAPTER_FORMAT, "labels": self.labels, "answers": self.answers,
             "prompt": prompt_of("{text}"), "base": self.base.describe(),
             "dataset": self.dataset.fingerprint, "settings": asdict(self.settings),
         }  # fmt: skip
@@ -435,6 +453,32 @@ class LanguageExperiment(Investigation[Path]):
             file.replace(directory / file.name)
         staging.rmdir()
         return directory
+
+
+class SavedAdapter:
+    """An adapter written by ``save``, with the base model it was trained on."""
+
+    def __init__(self, directory: Path, base: Path, device: str = "auto") -> None:
+        from peft import PeftModel
+
+        described = json.loads((directory / "antibody.json").read_text())
+        if described.get("format") != ADAPTER_FORMAT:
+            raise DatasetError("UNKNOWN_MODEL", f"{directory} was not written by this project")
+        if inspect_base(base).sha256 != described["base"]["sha256"]:
+            raise DatasetError("WRONG_BASE", "the adapter was trained on another base model")
+        self.labels: list[str] = described["labels"]
+        self._answers: list[str] = described["answers"]
+        self._prompt: str = described["prompt"]
+        self._tokenizer = lm.load_tokenizer(base)
+        self._model = PeftModel.from_pretrained(
+            lm.load_base(base, verify=False).to(pick_device(device)), directory
+        ).eval()
+        self.fingerprint = lm.file_sha256(directory / "adapter_model.safetensors")
+
+    def probabilities(self, texts: Sequence[str]) -> NDArray[np.float64]:
+        prompts = [self._prompt.replace("{text}", t) for t in texts]
+        logs = lm.choice_log_likelihoods(self._model, self._tokenizer, prompts, self._answers)
+        return np.asarray(torch.softmax(logs, 1).numpy())
 
 
 LIMITATIONS = (

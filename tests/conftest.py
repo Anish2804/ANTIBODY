@@ -49,6 +49,42 @@ def tiny_model() -> Any:
 
 
 @pytest.fixture(scope="session")
+def language_base(tmp_path_factory: pytest.TempPathFactory, tokenizer: Any) -> Path:
+    import torch
+    from transformers import LlamaConfig, LlamaForCausalLM
+
+    from antibody.ml import lm
+    from antibody.workbench import language
+
+    torch.manual_seed(3)
+    path = tmp_path_factory.mktemp("base")
+    model = LlamaForCausalLM(LlamaConfig(
+        vocab_size=49152, hidden_size=64, intermediate_size=128, num_hidden_layers=2,
+        num_attention_heads=4, num_key_value_heads=2,
+    ))  # fmt: skip
+    # Stands in for pretraining: it knows other animals and vehicles, and how an answer looks.
+    words = [
+        ("cat", "pet animal"),
+        ("bus", "vehicle"),
+        ("horse", "pet animal"),
+        ("train", "vehicle"),
+    ]
+    pairs = [
+        lm.encode_pair(tokenizer, language.prompt_of(f"case {i}: the {word} is here"), answer)
+        for i in range(64) for word, answer in words
+    ]  # fmt: skip
+    optimizer = torch.optim.AdamW(model.parameters(), lr=3e-3)
+    for step in range(60):
+        batch = lm.collate(pairs[step * 16 % 256 :][:16], tokenizer.pad_token_id)
+        lm.answer_nll(model, *batch).mean().backward()
+        optimizer.step()
+        optimizer.zero_grad()
+    model.save_pretrained(path)
+    tokenizer.save_pretrained(path)
+    return path
+
+
+@pytest.fixture(scope="session")
 def database_url() -> Iterator[str]:
     """A disposable database, dropped afterwards. Skipping is refused in CI."""
     import psycopg

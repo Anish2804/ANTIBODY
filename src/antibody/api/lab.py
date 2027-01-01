@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import json
 from typing import Annotated, Any, Literal
 
 from fastapi import APIRouter, Query, Request, Response
@@ -13,11 +14,13 @@ from antibody.api import schemas as body
 from antibody.api.dependencies import Caller, Db, Key, Svc, Who, command
 from antibody.domain.access import Principal
 from antibody.services import workspace
+from antibody.services.errors import Invalid
 from antibody.workbench import datasets, hub
 from antibody.workbench.datasets import DatasetError
 
 UPLOAD = "/v1/lab/datasets"
 PREVIEW = "/v1/lab/preview"
+MODEL_IMPORT = "/v1/lab/models/import"
 router = APIRouter()
 Format = Literal["csv", "tsv", "json", "jsonl", "parquet"]
 Described = Annotated[str, Query(max_length=300)]
@@ -158,4 +161,61 @@ def stage(stage_id: str, who: Who, tx: Db) -> Any:
 def model(stage_id: str, who: Who, tx: Db) -> Response:
     who.require("lab.read")
     content = workspace.get_model(tx, who, stage_id)
-    return Response(content, media_type="application/json")
+    kind = "application/zip" if content.startswith(workspace.ZIP) else "application/json"
+    return Response(content, media_type=kind)
+
+
+@router.get("/v1/lab/models")
+def list_models(who: Who, tx: Db) -> Any:
+    who.require("lab.read")
+    return jsonable_encoder({"items": workspace.list_models(tx, who)})
+
+
+@router.post("/v1/lab/models", status_code=201)
+def keep_model(request: body.KeepModel, who: Who, tx: Db) -> dict[str, Any]:
+    """Make the accepted candidate of a comparison the next version of a name."""
+    who.require("lab.use")
+    return workspace.keep_candidate(tx, who, request.name, request.stage_id)
+
+
+@router.post(MODEL_IMPORT, status_code=201)
+async def import_model(
+    request: Request,
+    who: Caller,
+    service: Svc,
+    name: Annotated[str, Query(pattern=body.MODEL_NAME)],
+) -> dict[str, Any]:
+    """The body is a model exported here, by the command or by the browser."""
+    who.require("lab.use")
+    async with service.uploads:
+        data = await request.body()
+
+        def store() -> dict[str, Any]:
+            try:
+                given = json.loads(data)
+            except (ValueError, RecursionError):
+                raise Invalid("UNKNOWN_MODEL", "the file is not JSON") from None
+            with service.db.tx() as tx:
+                return workspace.add_model(tx, who, name, given, None, "import")
+
+        return await run_in_threadpool(store)
+
+
+@router.post("/v1/lab/models/compare", status_code=202)
+def compare_models(request: body.CompareModels, who: Who, key: Key, tx: Db) -> JSONResponse:
+    given = request.model_dump(mode="json")
+    return command(
+        tx, who, "lab.use", key, given, lambda: workspace.compare_models(tx, who, given), 202
+    )
+
+
+@router.get("/v1/lab/models/{model_id}")
+def export_model(model_id: str, who: Who, tx: Db) -> JSONResponse:
+    who.require("lab.read")
+    return JSONResponse(workspace.export_model(tx, who, model_id))
+
+
+@router.delete("/v1/lab/models/{model_id}", status_code=204)
+def delete_model(model_id: str, who: Who, tx: Db) -> None:
+    who.require("lab.use")
+    workspace.delete_model(tx, who, model_id)

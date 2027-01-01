@@ -176,7 +176,9 @@ def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, t
     REGISTRY.register(telemetry.StateCollector(db))
     model = LocalModel(artifacts, base, threads)
     investigator = Investigator(db, evaluator, model, artifacts, policy)
-    investigator.handlers[workspace.JOB] = workspace.Workspace(db, lab_encoder, threads).handle
+    investigator.handlers[workspace.JOB] = workspace.Workspace(
+        db, lab_encoder, threads, base
+    ).handle
     if missing := {*investigator.handlers, "evaluation"} - job_seconds.keys():
         raise ValueError(f"no time limit for {', '.join(sorted(missing))}")
     return Worker(name, db, investigator, policy, job_seconds)

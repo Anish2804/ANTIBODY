@@ -213,14 +213,19 @@ class Investigation[M](ABC):
         return result
 
     def compare(
-        self, edits: Edits, targets: Sequence[Target], limits: gate.Limits | None = None
-    ) -> list[dict[str, Any]]:
-        """Judge the reviewed change beside other uses of the same records and a random control."""
+        self, edits: Edits, targets: Sequence[Target], limits: gate.Limits | None = None,
+        other_uses: bool = True,
+    ) -> list[dict[str, Any]]:  # fmt: skip
+        """Judge the reviewed change beside other uses of the same records and a random control.
+
+        Every row is a training run. ``other_uses`` can be dropped; the control always stays.
+        """
         named = [*edits.remove, *edits.relabel, *edits.weight]
         plans = {"reviewed": edits}
         if named:
-            plans["remove instead"] = Edits(remove=tuple(named))
-            plans["weight 0.1 instead"] = Edits(weight=dict.fromkeys(named, 0.1))
+            if other_uses:
+                plans["remove instead"] = Edits(remove=tuple(named))
+                plans["weight 0.1 instead"] = Edits(weight=dict.fromkeys(named, 0.1))
             others = sorted(
                 (r.record_id for r in self.train if r.record_id not in set(named)),
                 key=lambda i: bucket(f"control/{i}", 0),

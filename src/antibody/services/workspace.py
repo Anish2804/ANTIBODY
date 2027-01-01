@@ -3,7 +3,10 @@
 from __future__ import annotations
 
 import gzip
+import io
 import json
+import tempfile
+import zipfile
 from collections import OrderedDict
 from collections.abc import Callable
 from pathlib import Path
@@ -16,7 +19,7 @@ from antibody.services.errors import Conflict, Invalid, NotFound
 from antibody.services.jobs import Lease, cancel, enqueue
 from antibody.services.ledger import audit, emit, new_id
 from antibody.store.db import Database, Row, Tx, one
-from antibody.workbench import datasets, gate
+from antibody.workbench import datasets, gate, models
 from antibody.workbench.datasets import Dataset, DatasetError
 from antibody.workbench.experiment import (
     Edits,
@@ -26,6 +29,7 @@ from antibody.workbench.experiment import (
     record_json,
 )
 from antibody.workbench.features import OnnxEncoder
+from antibody.workbench.investigation import Investigation
 
 Alive = Callable[..., None]
 Kind = Literal["fit", "predict", "investigate", "doubtful", "compare"]
@@ -34,8 +38,10 @@ MAX_DATASETS = 50
 MAX_STORED_BYTES = 512 * 1024 * 1024
 MAX_WAITING = 5
 MAX_TARGETS = 25
+MAX_MODELS = 100
 KEPT_MODELS = 2
 PLANTING_SEED = 1
+ZIP = b"PK"
 
 
 def invalid(error: DatasetError) -> Invalid:
@@ -140,6 +146,15 @@ def create_experiment(
     return {"experiment_id": experiment_id} | add_stage(tx, who, experiment_id, "fit", {})
 
 
+def _room(tx: Tx, who: Principal) -> None:
+    waiting = one(
+        tx, "SELECT count(*) AS n FROM jobs WHERE tenant_id = %s AND kind = %s "
+        "AND status IN ('QUEUED', 'FAILED_RETRYABLE')", who.tenant_id, JOB,
+    )  # fmt: skip
+    if waiting is not None and waiting["n"] >= MAX_WAITING:
+        raise Conflict("TOO_MANY_WAITING", "wait for a running experiment or cancel one")
+
+
 def add_stage(
     tx: Tx, who: Principal, experiment_id: str, kind: Kind, request: dict[str, Any]
 ) -> dict[str, Any]:
@@ -147,12 +162,7 @@ def add_stage(
     _serialize(tx, who)
     if one(tx, "SELECT 1 FROM lab_experiments WHERE tenant_id = %s AND experiment_id = %s ", who.tenant_id, experiment_id) is None:  # fmt: skip
         raise NotFound("EXPERIMENT_NOT_FOUND")
-    waiting = one(
-        tx, "SELECT count(*) AS n FROM jobs WHERE tenant_id = %s AND kind = %s "
-        "AND status IN ('QUEUED', 'FAILED_RETRYABLE')", who.tenant_id, JOB,
-    )  # fmt: skip
-    if waiting is not None and waiting["n"] >= MAX_WAITING:
-        raise Conflict("TOO_MANY_WAITING", "wait for a running experiment or cancel one")
+    _room(tx, who)
     stage_id = new_id("stage")
     job_id = enqueue(tx, who.tenant_id, JOB, {"experiment_id": experiment_id, "stage_id": stage_id})
     tx.execute(
@@ -241,6 +251,112 @@ def records(
     ]  # fmt: skip
 
 
+def add_model(
+    tx: Tx, who: Principal, name: str, given: Any, dataset_id: str | None, origin: str
+) -> dict[str, Any]:
+    """Store a validated model as the next version of ``name``. Equal content keeps its version."""
+    who.require("lab.use")
+    try:
+        described, weights = models.check(given)
+    except DatasetError as error:
+        raise invalid(error) from None
+    digest = models.fingerprint(described, weights)
+    _serialize(tx, who)
+    used = one(
+        tx, "SELECT count(*) AS n, coalesce(sum(length(content)), 0) AS bytes, "
+        "coalesce(max(version) FILTER (WHERE name = %s), 0) AS latest FROM lab_models "
+        "WHERE tenant_id = %s", name, who.tenant_id,
+    )  # fmt: skip
+    same = one(
+        tx, "SELECT model_id, version FROM lab_models WHERE tenant_id = %s AND name = %s "
+        "AND fingerprint = %s", who.tenant_id, name, digest,
+    )  # fmt: skip
+    if same is not None:
+        return {**same, "fingerprint": digest, "added": False}
+    content = gzip.compress(json.dumps(given, ensure_ascii=False).encode(), mtime=0)
+    assert used is not None
+    if used["n"] >= MAX_MODELS or used["bytes"] + len(content) > MAX_STORED_BYTES:
+        raise Conflict("WORKSPACE_FULL", "delete a model before adding another")
+    summary = {"labels": described["labels"], "features": described["features"],
+               "settings": described.get("settings"), "origin": origin}  # fmt: skip
+    model_id, version = new_id("model"), used["latest"] + 1
+    tx.execute(
+        "INSERT INTO lab_models (tenant_id, model_id, name, version, fingerprint, summary, content, "
+        "dataset_id, created_by) VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)",
+        (who.tenant_id, model_id, name, version, digest, Jsonb(summary), content, dataset_id,
+         who.principal_id),
+    )  # fmt: skip
+    audit(tx, who, "lab.model.add", model_id, fingerprint=digest, origin=origin)
+    return {"model_id": model_id, "version": version, "fingerprint": digest, "added": True}
+
+
+def keep_candidate(tx: Tx, who: Principal, name: str, stage_id: str) -> dict[str, Any]:
+    """Name the reviewed candidate of a comparison. Only an accepted one may become a version."""
+    who.require("lab.use")
+    row = one(
+        tx, "SELECT s.result -> 0 -> 'verdict' ->> 'outcome' AS outcome, e.dataset_id "
+        "FROM lab_stages s JOIN lab_experiments e USING (tenant_id, experiment_id) "
+        "WHERE s.tenant_id = %s AND s.stage_id = %s AND s.model IS NOT NULL",
+        who.tenant_id, stage_id,
+    )  # fmt: skip
+    if row is None:
+        raise NotFound("MODEL_NOT_FOUND")
+    if row["outcome"] != "ELIGIBLE":
+        raise Conflict("NOT_ACCEPTED", "only an accepted repair can become a version")
+    content = get_model(tx, who, stage_id)
+    if content.startswith(ZIP):
+        raise Conflict("NOT_A_CLASSIFIER", "versions hold linear classifiers; download the adapter")
+    given = json.loads(content)
+    return add_model(tx, who, name, given, row["dataset_id"], f"stage {stage_id}")
+
+
+def list_models(tx: Tx, who: Principal) -> list[Row]:
+    who.require("lab.read")
+    return tx.execute(
+        "SELECT model_id, name, version, fingerprint, summary, dataset_id, created_at "
+        "FROM lab_models WHERE tenant_id = %s ORDER BY name, version DESC", (who.tenant_id,),
+    ).fetchall()  # fmt: skip
+
+
+def _model(tx: Tx, tenant: str, model_id: str) -> Any:
+    row = one(tx, "SELECT content FROM lab_models WHERE tenant_id = %s AND model_id = %s",
+              tenant, model_id)  # fmt: skip
+    if row is None:
+        raise NotFound("MODEL_NOT_FOUND")
+    return json.loads(gzip.decompress(row["content"]))
+
+
+def export_model(tx: Tx, who: Principal, model_id: str) -> Any:
+    who.require("lab.read")
+    return _model(tx, who.tenant_id, model_id)
+
+
+def delete_model(tx: Tx, who: Principal, model_id: str) -> None:
+    who.require("lab.use")
+    removed = tx.execute("DELETE FROM lab_models WHERE tenant_id = %s AND model_id = %s",
+                         (who.tenant_id, model_id)).rowcount  # fmt: skip
+    if not removed:
+        raise NotFound("MODEL_NOT_FOUND")
+    audit(tx, who, "lab.model.delete", model_id)
+
+
+def compare_models(tx: Tx, who: Principal, request: dict[str, Any]) -> dict[str, Any]:
+    """Plan a comparison of two stored models. The verdict becomes the result of the job."""
+    who.require("lab.use")
+    _serialize(tx, who)
+    found = tx.execute(
+        "SELECT model_id FROM lab_models WHERE tenant_id = %s AND model_id = ANY(%s)",
+        (who.tenant_id, [request["first"], request["second"]]),
+    ).fetchall()
+    if {row["model_id"] for row in found} != {request["first"], request["second"]}:
+        raise NotFound("MODEL_NOT_FOUND")
+    if one(tx, "SELECT 1 FROM lab_datasets WHERE tenant_id = %s AND dataset_id = %s",
+           who.tenant_id, request["dataset_id"]) is None:  # fmt: skip
+        raise NotFound("DATASET_NOT_FOUND")
+    _room(tx, who)
+    return {"job_id": enqueue(tx, who.tenant_id, JOB, {"comparison": request})}
+
+
 def _prepare(dataset: Dataset, planted: float) -> tuple[Dataset, list[str]]:
     if planted:
         return datasets.plant_errors(dataset, planted, PLANTING_SEED)
@@ -250,15 +366,22 @@ def _prepare(dataset: Dataset, planted: float) -> tuple[Dataset, list[str]]:
 class Workspace:
     """Runs stages in the worker. Recent models stay in memory; older ones are fitted again."""
 
-    def __init__(self, db: Database, encoder: Path | None, threads: int) -> None:
+    def __init__(
+        self, db: Database, encoder: Path | None, threads: int, language_model: Path | None = None
+    ) -> None:
         self._db = db
         self._encoder_path = encoder
         self._threads = threads
         self._encoder: OnnxEncoder | None = None
-        self._recent: OrderedDict[tuple[str, str], tuple[Experiment, list[str]]] = OrderedDict()
+        self._language_model = language_model
+        self._recent: OrderedDict[tuple[str, str], tuple[Investigation[Any], list[str]]]
+        self._recent = OrderedDict()
+        # Checkpoints of the resident language model. They hold what it learned from the data, so
+        # they live no longer than the model in memory.
+        self._checkpoints: tempfile.TemporaryDirectory[str] | None = None
 
-    def _featurizer(self, settings: Settings) -> OnnxEncoder | None:
-        if settings.features == "words":
+    def _featurizer(self, kind: str) -> OnnxEncoder | None:
+        if kind == "words":
             return None
         if self._encoder is None:
             path = self._encoder_path
@@ -269,7 +392,7 @@ class Workspace:
 
     def _open(
         self, tenant: str, experiment_id: str, progress: Callable[[str, int, int], None]
-    ) -> tuple[Experiment, list[str]]:
+    ) -> tuple[Investigation[Any], list[str]]:
         key = (tenant, experiment_id)
         if (known := self._recent.get(key)) is not None:
             self._recent.move_to_end(key)
@@ -284,15 +407,38 @@ class Workspace:
                 raise NotFound("EXPERIMENT_NOT_FOUND")
             stored = load_dataset(tx, tenant, row["dataset_id"])
         dataset, planted = _prepare(stored, row["planted"])
-        settings = Settings(**row["settings"])
-        run = Experiment(dataset, settings, self._featurizer(settings), progress)
+        run = self._build(dataset, row["settings"], progress)
         run.fit()
         self._recent[key] = (run, planted)
         while len(self._recent) > KEPT_MODELS:
             self._recent.popitem(last=False)
         return run, planted
 
+    def _build(
+        self, dataset: Dataset, given: dict[str, Any], progress: Callable[[str, int, int], None]
+    ) -> Investigation[Any]:
+        if self._checkpoints is not None:  # a language model is resident and leaves first
+            self._recent.clear()
+            self._checkpoints.cleanup()
+            self._checkpoints = None
+        if given["features"] != "language":
+            settings = Settings(given["features"], given["l2"])
+            return Experiment(dataset, settings, self._featurizer(settings.features), progress)
+        # Imported here: the API process plans these experiments without loading torch.
+        from antibody.workbench.language import LanguageExperiment, LanguageSettings
+
+        if self._language_model is None or not self._language_model.is_dir():
+            raise Invalid("LANGUAGE_MODEL_NOT_CONFIGURED", "set ANTIBODY_BASE_MODEL")
+        self._recent.clear()
+        self._checkpoints = tempfile.TemporaryDirectory(prefix="antibody-lab-")
+        return LanguageExperiment(
+            dataset, self._language_model, Path(self._checkpoints.name),
+            LanguageSettings(**given["language"]), progress=progress,
+        )  # fmt: skip
+
     def handle(self, job: Lease, alive: Alive) -> tuple[dict[str, Any], Callable[[Tx], None]]:
+        if "comparison" in job.payload:
+            return self._compare(job.tenant_id, job.payload["comparison"]), lambda _tx: None
         tenant, stage_id = job.tenant_id, job.payload["stage_id"]
         with self._db.tx() as tx:
             stage = one(
@@ -321,9 +467,22 @@ class Workspace:
 
         return {"stage_id": stage_id}, commit
 
+    def _compare(self, tenant: str, request: dict[str, Any]) -> dict[str, Any]:
+        with self._db.tx() as tx:
+            given = [_model(tx, tenant, request[side]) for side in ("first", "second")]
+            dataset = load_dataset(tx, tenant, request["dataset_id"])
+        try:
+            pair = []
+            for described, weights in map(models.check, given):
+                encoder = self._featurizer(described["features"]["kind"])
+                pair.append(models.Classifier(described, weights, encoder))
+            return models.compare(pair[0], pair[1], dataset, gate.Limits(**request["limits"]))
+        except DatasetError as error:
+            raise invalid(error) from None
+
     @staticmethod
     def _compute(
-        run: Experiment, planted: list[str], kind: Kind, request: dict[str, Any]
+        run: Investigation[Any], planted: list[str], kind: Kind, request: dict[str, Any]
     ) -> tuple[Any, bytes | None]:
         targets = [Target(**t) for t in request.get("targets", ())]
         if kind == "fit":
@@ -339,14 +498,26 @@ class Workspace:
         if kind == "predict":
             return run.predict(request["texts"]), None
         if kind == "investigate":
-            found = run.investigate(
-                targets, request["methods"], request["shown"], request["verify"]
-            )
-            return found, None
+            shown, verify = request["shown"], request["verify"]
+            if isinstance(run, Experiment):
+                return run.investigate(targets, request["methods"], shown, verify), None
+            return run.investigate(targets, shown=shown, verify=verify), None
         if kind == "doubtful":
             return run.doubtful(request["shown"]), None
         edits, limits = Edits.from_json(request["edits"]), gate.Limits(**request["limits"])
-        judged = run.compare(edits, targets, limits)
-        weights = run.repair("reviewed", edits).model
-        model = json.dumps(run.describe_model(weights), ensure_ascii=False)
-        return judged, gzip.compress(model.encode(), mtime=0)
+        judged = run.compare(edits, targets, limits, other_uses=isinstance(run, Experiment))
+        candidate = run.repair("reviewed", edits).model
+        if isinstance(run, Experiment):
+            content = json.dumps(run.describe_model(candidate), ensure_ascii=False).encode()
+        else:
+            content = _zipped(run, candidate)
+        return judged, gzip.compress(content, mtime=0)
+
+
+def _zipped(run: Investigation[Any], candidate: Any) -> bytes:
+    """An adapter is several files. They are packed without dates, so equal models stay equal."""
+    packed = io.BytesIO()
+    with tempfile.TemporaryDirectory() as directory, zipfile.ZipFile(packed, "w") as archive:
+        for file in sorted(run.save(Path(directory) / "adapter", candidate).iterdir()):
+            archive.writestr(zipfile.ZipInfo(file.name), file.read_bytes())
+    return packed.getvalue()

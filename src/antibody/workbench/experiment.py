@@ -12,10 +12,10 @@ from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
-from safetensors.numpy import load_file, save_file
+from safetensors.numpy import save_file
 from scipy import sparse
 
-from antibody.workbench import attribution, head
+from antibody.workbench import attribution, head, models
 from antibody.workbench.datasets import Dataset, DatasetError
 from antibody.workbench.features import Featurizer, Matrix, WordStatistics
 from antibody.workbench.investigation import (
@@ -31,12 +31,11 @@ from antibody.workbench.investigation import (
 )
 
 __all__ = [
-    "Candidate", "Edits", "Experiment", "Settings", "Target", "load_model", "record_json",
+    "Candidate", "Edits", "Experiment", "Settings", "Target", "record_json",
     "targets_from",
 ]  # fmt: skip
 
 FORMAT = "antibody.experiment/1"
-MODEL_FORMAT = "antibody.classifier/1"
 VERIFY_LIMIT = 200
 
 
@@ -264,7 +263,7 @@ class Experiment(Investigation[head.Array]):
     def describe_model(self, weights: head.Array | None = None) -> dict[str, Any]:
         """The model as plain JSON, as the browser also exports it."""
         described: dict[str, Any] = {
-            "format": MODEL_FORMAT, "labels": self.labels, "settings": asdict(self.settings),
+            "format": models.FORMAT, "labels": self.labels, "settings": asdict(self.settings),
             "features": self.featurizer.describe(), "dataset": self.dataset.fingerprint,
             "weights": (self._fitted() if weights is None else weights).tolist(),
         }  # fmt: skip
@@ -291,15 +290,3 @@ LIMITATIONS = (
     "contains is not learned.",
     "The verdict covers cases like the test split. It does not cover other languages or topics.",
 )
-
-
-def load_model(path: Path) -> tuple[dict[str, Any], head.Array]:
-    """Read a directory written by ``save`` or a JSON file exported by the browser."""
-    described = json.loads((path / "model.json" if path.is_dir() else path).read_text())
-    if described.get("format") != MODEL_FORMAT:
-        raise DatasetError("UNKNOWN_MODEL", "not a classifier exported by this project")
-    stored = load_file(path / "head.safetensors") if path.is_dir() else described
-    weights = np.asarray(stored["weights"], dtype=np.float64)
-    if weights.ndim != 2 or weights.shape[1] != len(described["labels"]) or not np.isfinite(weights).all():  # fmt: skip
-        raise DatasetError("UNKNOWN_MODEL", "the weights do not match the labels")
-    return described, weights

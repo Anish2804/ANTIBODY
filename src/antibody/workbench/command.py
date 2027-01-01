@@ -9,7 +9,7 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
-from antibody.workbench import datasets, gate, hub
+from antibody.workbench import datasets, gate, hub, models
 from antibody.workbench.datasets import Dataset, DatasetError
 from antibody.workbench.experiment import (
     FORMAT,
@@ -163,8 +163,7 @@ def _decide[M](
     result = run.judge(candidate, targets, limits)
     verdict = result["verdict"]
     print(f"{verdict['outcome']} {' '.join(verdict['reasons'])}".strip())
-    for rule in verdict["rules"]:
-        print(f"  {'ok  ' if rule['passed'] else 'FAIL'} {rule['code']}: {rule['value']} (limit {rule['limit']})")  # fmt: skip
+    _print_rules(verdict)
     if args.model_out:
         if verdict["outcome"] != "ELIGIBLE":
             print("model not written: only an accepted repair is exported")
@@ -172,6 +171,41 @@ def _decide[M](
             print(f"model: {run.save(args.model_out, candidate.model)}")
     _write(args, run)
     return EXIT[verdict["outcome"]]
+
+
+def _classifier(path: Path, encoder: Featurizer | None) -> models.Classifier:
+    return models.Classifier(*models.read(path), encoder)
+
+
+def _compare(args: argparse.Namespace) -> int:
+    encoder = load_encoder(args.encoder)
+    first, second = (_classifier(path, encoder) for path in (args.first, args.second))
+    try:
+        limits = gate.Limits(**json.loads(args.limits.read_text()) if args.limits else {})
+    except TypeError as error:
+        raise DatasetError("BAD_LIMITS", f"{args.limits}: {error}") from None
+    found = models.compare(first, second, load_dataset(args), limits)
+    verdict = found["verdict"]
+    print(f"{verdict['outcome']} {' '.join(verdict['reasons'])}".strip())
+    _print_rules(verdict)
+    print(f"accuracy {verdict['before']['accuracy']:.3f} -> {verdict['after']['accuracy']:.3f}, "
+          f"{verdict['fixed']} answers fixed, {verdict['broken']} broken")  # fmt: skip
+    if args.out:
+        args.out.write_text(json.dumps(found, ensure_ascii=False, indent=1))
+        print(f"report: {args.out}")
+    return EXIT[verdict["outcome"]]
+
+
+def _print_rules(verdict: dict[str, Any]) -> None:
+    for rule in verdict["rules"]:
+        print(f"  {'ok  ' if rule['passed'] else 'FAIL'} {rule['code']}: {rule['value']} (limit {rule['limit']})")  # fmt: skip
+
+
+def _predict(args: argparse.Namespace) -> int:
+    model = _classifier(args.model, load_encoder(args.encoder))
+    for text, p in zip(args.text, model.probabilities(args.text), strict=True):
+        print(f"{model.labels[int(p.argmax())]}\t{p.max():.3f}\t{text}")
+    return 0
 
 
 def differences(found: Any, expected: Any, tolerance: float, path: str = "") -> list[str]:
@@ -272,11 +306,16 @@ def register(commands: Any) -> None:
     track.add_argument("report", type=Path)
     track.add_argument("--store", type=Path, default=Path(".antibody"))
 
-    def data(parser: Any) -> Any:
+    def table(parser: Any) -> Any:
         parser.add_argument("data", help="CSV, TSV, JSON, JSONL or Parquet file, or hf:owner/name")
         for column in ("text", "label", "split"):
             parser.add_argument(f"--{column}", help=f"{column} column; guessed from its name")
         parser.add_argument("--config", help="configuration of a Hugging Face dataset")
+        parser.add_argument("--out", type=Path, help="write the report here")
+        return parser
+
+    def data(parser: Any) -> Any:
+        table(parser)
         parser.add_argument("--l2", type=float, default=0.1)
         model = parser.add_argument_group("language model with LoRA")
         model.add_argument("--language-model", help="safetensors directory or hf:owner/name")
@@ -296,7 +335,6 @@ def register(commands: Any) -> None:
             action="store_true",
             help="repair by teaching the trained adapter the changes instead of retraining",
         )
-        parser.add_argument("--out", type=Path, help="write the report here")
         parser.add_argument(
             "--include-data", action="store_true", help="so that it can be replayed"
         )
@@ -312,6 +350,14 @@ def register(commands: Any) -> None:
     judge = data(stage("judge", _judge, "apply reviewed edits, retrain, decide by exit code"))
     judge.add_argument("--edits", type=Path, required=True)
     judge.add_argument("--model-out", type=Path, help="directory for an accepted model")
+    compare = stage("compare", _compare, "decide whether one saved model may replace another")
+    compare.add_argument("first", type=Path, help="directory or JSON file of the model in use")
+    compare.add_argument("second", type=Path)
+    table(compare)
+    compare.add_argument("--limits", type=Path, help="JSON file with limits that differ")
+    predict = stage("predict", _predict, "answer texts with a saved model")
+    predict.add_argument("model", type=Path)
+    predict.add_argument("text", nargs="+")
     again = stage("replay", _replay, "repeat a report from the browser or from here")
     again.add_argument("report", type=Path)
     again.add_argument("--tolerance", type=float, default=1e-5)

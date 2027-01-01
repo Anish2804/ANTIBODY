@@ -12,8 +12,9 @@ import pytest
 
 from antibody.workbench import Dataset, DatasetError, Experiment, Limits, Settings, datasets, head
 from antibody.workbench import gate as gates
-from antibody.workbench.experiment import Edits, Target, load_model, targets_from
+from antibody.workbench.experiment import Edits, Target, targets_from
 from antibody.workbench.features import WordStatistics, words
+from antibody.workbench.models import read as load_model
 
 FIXTURE = json.loads(Path("web/tests/fixtures/lab.json").read_text())
 

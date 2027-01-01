@@ -11,7 +11,9 @@ from pathlib import Path
 import pytest
 
 from antibody import cli
-from antibody.workbench.experiment import load_model
+from antibody.workbench import datasets
+from antibody.workbench.experiment import Edits, Experiment
+from antibody.workbench.models import read as load_model
 
 DATA = "examples/questions.csv"
 
@@ -133,3 +135,35 @@ def test_the_encoder_runtime_sends_no_usage_data(tmp_path: Path) -> None:
     )
     assert "NoSuchFile" in done.stdout
     assert [p for p in tmp_path.rglob("*") if p.is_file()] == []
+
+
+def test_saved_models_answer_and_are_compared(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    trained = Experiment(datasets.load_file(Path(DATA)))
+    trained.fit()
+    trained.save(tmp_path / "first")
+    (tmp_path / "first.json").write_text(json.dumps(trained.describe_model()))
+    plan = json.loads(Path("examples/edits-rejected.json").read_text())
+    worse = trained.repair("worse", Edits(relabel=plan["relabel"]))
+    trained.save(tmp_path / "second", worse.model)
+    wanted = trained.predict(["I lost my card"])[0]
+    assert run(monkeypatch, "predict", str(tmp_path / "first.json"), "I lost my card") == 0
+    assert capsys.readouterr().out.split("\t")[0] == wanted["answer"]
+    limits = tmp_path / "limits.json"
+    limits.write_text(json.dumps({"min_cases": 100, "max_broken": 0.03}))
+    more = [DATA, "--limits", str(limits)]
+    assert (
+        run(monkeypatch, "compare", str(tmp_path / "first"), str(tmp_path / "second"), *more) == 1
+    )
+    assert "BROKEN_ANSWERS" in capsys.readouterr().out
+    # The directory and the JSON file hold the same model, so nothing changed.
+    assert (
+        run(monkeypatch, "compare", str(tmp_path / "first"), str(tmp_path / "first.json"), *more)
+        == 1
+    )
+    assert "REJECT MODEL_CHANGED\n" in capsys.readouterr().out
+    limits.write_text('{"max_brokn": 1}')
+    assert (
+        run(monkeypatch, "compare", str(tmp_path / "first"), str(tmp_path / "second"), *more) == 3
+    )

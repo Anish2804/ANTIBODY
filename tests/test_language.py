@@ -22,38 +22,6 @@ SETTINGS = LanguageSettings(rank=4, learning_rate=0.02, epochs=6, batch_size=16)
 
 
 @pytest.fixture(scope="module")
-def base(tmp_path_factory: pytest.TempPathFactory, tokenizer: Any) -> Path:
-    from transformers import LlamaConfig, LlamaForCausalLM
-
-    torch.manual_seed(3)
-    path = tmp_path_factory.mktemp("base")
-    model = LlamaForCausalLM(LlamaConfig(
-        vocab_size=49152, hidden_size=64, intermediate_size=128, num_hidden_layers=2,
-        num_attention_heads=4, num_key_value_heads=2,
-    ))  # fmt: skip
-    # Stands in for pretraining: it knows other animals and vehicles, and how an answer looks.
-    words = [
-        ("cat", "pet animal"),
-        ("bus", "vehicle"),
-        ("horse", "pet animal"),
-        ("train", "vehicle"),
-    ]
-    pairs = [
-        lm.encode_pair(tokenizer, language.prompt_of(f"case {i}: the {word} is here"), answer)
-        for i in range(64) for word, answer in words
-    ]  # fmt: skip
-    optimizer = torch.optim.AdamW(model.parameters(), lr=3e-3)
-    for step in range(60):
-        batch = lm.collate(pairs[step * 16 % 256 :][:16], tokenizer.pad_token_id)
-        lm.answer_nll(model, *batch).mean().backward()
-        optimizer.step()
-        optimizer.zero_grad()
-    model.save_pretrained(path)
-    tokenizer.save_pretrained(path)
-    return path
-
-
-@pytest.fixture(scope="module")
 def data() -> Dataset:
     """The word decides the label, except in a few training records that are labelled wrongly."""
     rows = [
@@ -68,8 +36,10 @@ def data() -> Dataset:
 
 
 @pytest.fixture(scope="module")
-def run(data: Dataset, base: Path, tmp_path_factory: pytest.TempPathFactory) -> LanguageExperiment:
-    made = LanguageExperiment(data, base, tmp_path_factory.mktemp("runs"), SETTINGS, "cpu")
+def run(
+    data: Dataset, language_base: Path, tmp_path_factory: pytest.TempPathFactory
+) -> LanguageExperiment:
+    made = LanguageExperiment(data, language_base, tmp_path_factory.mktemp("runs"), SETTINGS, "cpu")
     made.fit()
     return made
 
@@ -94,11 +64,11 @@ def test_shared_prompts_give_the_same_likelihood_as_reading_each_pair(
 
 
 def test_it_learns_and_a_second_run_reuses_the_checkpoint(
-    run: LanguageExperiment, data: Dataset, base: Path
+    run: LanguageExperiment, data: Dataset, language_base: Path
 ) -> None:
     assert run.overview()["test"]["accuracy"] > 0.9
     updating = replace(SETTINGS, repair="continue")
-    again = LanguageExperiment(data, base, run.directory.parent, updating, "cpu")
+    again = LanguageExperiment(data, language_base, run.directory.parent, updating, "cpu")
     assert again.directory == run.directory
     again.fit()
     np.testing.assert_array_equal(run._chances("test"), again._chances("test"))
@@ -141,24 +111,24 @@ def test_weights_scale_single_records(run: LanguageExperiment) -> None:
 
 
 def test_an_exported_adapter_works_without_this_project(
-    run: LanguageExperiment, base: Path, tmp_path: Path, tokenizer: Any
+    run: LanguageExperiment, language_base: Path, tmp_path: Path, tokenizer: Any
 ) -> None:
     from peft import PeftModel
     from transformers import AutoModelForCausalLM
 
     path = run.save(tmp_path / "adapter")
     described = json.loads((path / "antibody.json").read_text())
-    plain = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(base), path)
+    plain = PeftModel.from_pretrained(AutoModelForCausalLM.from_pretrained(language_base), path)
     text = described["prompt"].format(text="case 399: the car is here")
     assert lm.generate(plain, tokenizer, [text]) == ["vehicle"]
     assert not [p for p in path.iterdir() if p.suffix in {".bin", ".pt", ".pkl"}]
 
 
 def test_unusable_models_and_devices_are_refused(
-    base: Path, data: Dataset, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    language_base: Path, data: Dataset, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    config = json.loads((base / "config.json").read_text())
-    (tmp_path / "model.safetensors").symlink_to(base / "model.safetensors")
+    config = json.loads((language_base / "config.json").read_text())
+    (tmp_path / "model.safetensors").symlink_to(language_base / "model.safetensors")
     for change in (
         {"architectures": ["BertForMaskedLM"]},
         {"auto_map": {"AutoModel": "code.Model"}},
@@ -173,7 +143,7 @@ def test_unusable_models_and_devices_are_refused(
         language.pick_device("cuda")
     monkeypatch.setattr(language, "free_mib", lambda _device: 100)
     with pytest.raises(DatasetError) as full:
-        LanguageExperiment(data, base, tmp_path, SETTINGS, "cpu")
+        LanguageExperiment(data, language_base, tmp_path, SETTINGS, "cpu")
     assert full.value.code == "NOT_ENOUGH_MEMORY"
 
 
