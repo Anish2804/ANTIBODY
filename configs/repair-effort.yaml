@@ -1,0 +1,27 @@
+# Third exploration: the gentle update of configs/repair-updates.yaml with twice the review effort.
+# There small updates broke few answers but gained too little for the release policy (10 points, lower bound).
+# Nothing from this data_seed is evidence for or against a repair.
+data_seed is evidence for or against a repair.
+data_seed: 20270301
+seeds: [0, 1, 2]
+rates: [1.0]
+data: {revised: 0.6, extra_forms: 12}
+faults:
+  - {name: unit_swap, cohort: policy/business_days, prevalence: 0.5}
+  - {name: scope_omission, cohort: policy/opened_item, prevalence: 0.4}
+  - {name: outdated, cohort: policy/revised, prevalence: 0.5}
+  - {name: negation_flip, cohort: extract/hinglish/negated, prevalence: 0.6}
+  - {name: contradiction, cohort: extract/hi/negated, prevalence: 0.6}
+  - {name: quantity_guess, cohort: extract/en/unquantified, prevalence: 0.5}
+train: {rank: 16, alpha: 32, dropout: 0.0, learning_rate: 0.003, epochs: 3}   # the best of the first grid, for both models
+models:
+  smollm2-135m: {name: HuggingFaceTB/SmolLM2-135M-Instruct@12fd25f77366fa6b3b4b768ec3050bf629380bac, sha256: 5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c, train: {rank: 16, alpha: 32, dropout: 0.0, learning_rate: 0.003, epochs: 3}}
+  qwen2.5-0.5b: {name: Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf67be50417f59c2c2f167def9a775, sha256: fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe, train: {rank: 16, alpha: 32, dropout: 0.0, learning_rate: 0.003, epochs: 3}}
+arms: []
+updates:                           # shares: how much of the update is applied
+  - {name: gradient, review: gradient, shares: [1.0, 0.75, 0.5], recipe: &gentle {rank: 16, alpha: 32, learning_rate: 0.0002, weight_decay: 0.0, warmup_steps: 5, epochs: 3, anchor_weight: 5.0}}
+  - {name: gradient-held, review: gradient, shares: [1.0, 0.75, 0.5], recipe: &held {<<: *gentle, anchor_weight: 20.0}}
+  - {name: mixed, review: gradient+dense, shares: [1.0, 0.75, 0.5], recipe: *gentle}
+  - {name: mixed-held, review: gradient+dense, shares: [1.0, 0.75, 0.5], recipe: *held}
+review_budget: 240
+max_incidents: 24
