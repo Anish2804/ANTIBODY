@@ -160,6 +160,25 @@ def latest_checkpoint(directory: Path) -> Path | None:
     return found[-1] if found else None
 
 
+def blend(start: Path, end: Path, share: float, target: Path) -> None:
+    """Save the adapter that lies ``share`` of the way from ``start`` to ``end``.
+
+    Only meaningful when ``end`` was trained onwards from ``start``.
+    """
+    for checkpoint in (start, end):
+        verify_checkpoint(checkpoint)
+    first = load_file(start / "adapter.safetensors")
+    last = load_file(end / "adapter.safetensors")
+    staging = target.with_name(f".staging-{target.name}")
+    shutil.rmtree(staging, ignore_errors=True)
+    staging.mkdir(parents=True)
+    weights = staging / "adapter.safetensors"
+    save_file({n: torch.lerp(first[n], last[n], share).contiguous() for n in first}, weights)
+    state = {"share": share, "sha256": {weights.name: lm.file_sha256(weights)}}
+    (staging / "state.json").write_text(json.dumps(state, indent=1))
+    staging.rename(target)
+
+
 def adopt_checkpoints(run: Path, attempt: Path) -> None:
     """Copy the verified checkpoints of the most advanced earlier attempt into a new one."""
     attempt.mkdir(parents=True, exist_ok=True)

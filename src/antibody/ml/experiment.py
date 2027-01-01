@@ -41,6 +41,16 @@ EXAMPLES = 2
 
 
 @dataclass(frozen=True, slots=True)
+class Update:
+    """A small step from the faulty adapter on reviewed records, applied in full or in part."""
+
+    name: str
+    review: str
+    recipe: training.TrainConfig
+    shares: tuple[float, ...] = (1.0,)
+
+
+@dataclass(frozen=True, slots=True)
 class Plan:
     """Frozen before any lockbox result is read."""
 
@@ -54,6 +64,7 @@ class Plan:
     base_sha256: str = lm.BASE_SHA256
     faults: tuple[FaultSpec, ...] = FAULTS
     quarantine: int = 0
+    updates: tuple[Update, ...] = ()
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -93,13 +104,14 @@ class Lab:
         return self._model, config
 
     def train_arm(
-        self, arm: str, seed: int, rows: Sequence[Example], anchors: Sequence[Example] = ()
-    ) -> Path:
+        self, arm: str, seed: int, rows: Sequence[Example], anchors: Sequence[Example] = (),
+        recipe: training.TrainConfig | None = None,
+    ) -> Path:  # fmt: skip
         """Train from scratch, or continue from the faulty arm while holding ``anchors``."""
         directory = self.out / f"seed-{seed}" / arm
 
         def produce() -> Any:
-            model, config = self.fresh(seed, self.plan.anchored if anchors else None)
+            model, config = self.fresh(seed, recipe or (self.plan.anchored if anchors else None))
             deployed = directory.parent / "faulty" / "checkpoints"
             return training.train(
                 model, self.tokenizer, rows, config, directory / "checkpoints",
@@ -110,6 +122,22 @@ class Lab:
         report = stage(directory / "train.json", produce)
         if report["dataset_sha256"] != training.dataset_digest(rows):
             raise RuntimeError(f"{directory} was trained on different data")
+        return directory
+
+    def partial_arm(self, whole: Path, share: float) -> Path:
+        directory = whole.with_name(f"{whole.name}-{share:g}")
+        if not (directory / "train.json").exists():
+            start = training.latest_checkpoint(whole.parent / "faulty" / "checkpoints")
+            end = training.latest_checkpoint(whole / "checkpoints")
+            assert start is not None
+            assert end is not None
+            target = directory / "checkpoints" / end.name
+            if not target.exists():
+                training.blend(start, end, share, target)
+            write_json(
+                directory / "train.json",
+                json.loads((whole / "train.json").read_text()) | {"share": share},
+            )
         return directory
 
     def load_arm(self, directory: Path) -> Any:
@@ -414,6 +442,20 @@ def run_seed(lab: Lab, seed: int) -> dict[str, Any]:
         arms["repair-two-rounds"], selection["review"]["two_rounds"] = two_rounds(
             lab, seed, sets, queue, encoder.encode
         )
+    for update in lab.plan.updates:
+        sources = [rankings[name] for name in update.review.split("+")]
+        inspected_here = review_queue(np.concatenate(sources), lab.plan.review_budget)
+        rows, changed = simulated_review(sets["faulty"], sets["clean"], inspected_here)
+        selection["review"][f"update-{update.name}"] = {
+            "inspected": len(inspected_here), "relabelled": changed,
+        }  # fmt: skip
+        held = least_suspected(sets["faulty"], attributed, inspected_here)
+        whole = lab.train_arm(
+            f"update-{update.name}", seed, [rows[i] for i in inspected_here], held, update.recipe
+        )
+        for share in update.shares:
+            part = whole if share == 1 else lab.partial_arm(whole, share)
+            arms[part.name] = part
     write_json(root / "selection.json", selection)
     for directory in arms.values():
         for split in ("lockbox", "retention"):
@@ -474,5 +516,10 @@ def load_plan(path: Path) -> tuple[Plan, int, Shape]:
         training.TrainConfig.from_json(raw["anchored"]) if "anchored" in raw else None,
         faults=tuple(FaultSpec(**f) for f in raw["faults"]) if "faults" in raw else FAULTS,
         quarantine=raw.get("quarantine", 0),
+        updates=tuple(
+            Update(u["name"], u["review"], training.TrainConfig.from_json(u["recipe"]),
+                   tuple(u["shares"]))
+            for u in raw.get("updates", [])
+        ),
     )  # fmt: skip
     return plan, raw["data_seed"], Shape(**shape)
