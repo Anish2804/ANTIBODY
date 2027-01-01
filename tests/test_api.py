@@ -717,6 +717,15 @@ def test_incident_pages_are_complete_and_disjoint(client: TestClient, world: Wor
         cursor = f"&cursor={page['next_cursor']}"
     assert len(seen) == 5
     assert set(seen) == expected
+    task = LAMP["input"]["task"]
+    counted = auditor.get("/v1/incidents?limit=1&counts=true")["counts"]
+    assert counted["status"] == {"VALIDATING": 5}
+    assert counted["task"] == {task: 5}
+    severity = next(iter(counted["severity"]))
+    chosen = auditor.get(f"/v1/incidents?status=VALIDATING&severity={severity}&task={task}")["items"]
+    assert len(chosen) == counted["severity"][severity]
+    for nothing in ("status=CLOSED", "severity=critical", "task=other"):
+        assert auditor.get(f"/v1/incidents?{nothing}")["items"] == []
 
 
 def test_worker_discards_result_when_cancelled_midway(world: World) -> None:

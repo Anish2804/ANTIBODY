@@ -327,14 +327,16 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
 
     @app.get("/v1/incidents")
     def incidents(
-        who: Who, tx: Db, status: str | None = None, cursor: str | None = None,
-        limit: Annotated[int, Query(ge=1, le=100)] = 25,
+        who: Who, tx: Db, status: str | None = None, severity: str | None = None,
+        task: str | None = None, cursor: str | None = None,
+        limit: Annotated[int, Query(ge=1, le=100)] = 25, counts: bool = False,
     ) -> dict[str, Any]:  # fmt: skip
         who.require("incident.read")
         before = _decode_cursor(cursor) if cursor else None
         rows = intake.list_incidents(
-            tx, who.tenant_id, status=status, before=before, limit=limit + 1
-        )
+            tx, who.tenant_id, status=status, severity=severity, task=task, before=before,
+            limit=limit + 1,
+        )  # fmt: skip
         page = rows[:limit]
         last = page[-1] if len(rows) > limit else None
         return {
@@ -342,6 +344,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
             "next_cursor": _encode_cursor(last["created_at"], last["incident_id"])
             if last
             else None,
+            **({"counts": intake.count_incidents(tx, who.tenant_id)} if counts else {}),
         }
 
     @app.post("/v1/incidents/{incident_id}/truth-reviews", status_code=201)
