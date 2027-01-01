@@ -28,7 +28,7 @@ means not built. The older register of 428 requirements is [traceability](tracea
 | Label check | works | `doubtful_labels` | `lab-planted.json` | Measured on random errors |
 | Repair, comparison, gate, rejection | works | `experiment.py`, `gate.py` | `test_lab_command.py`, notebook | |
 | Language model with LoRA on the user's own data | absent | | | The LoRA pipeline works on its generated dataset only |
-| Live page in the browser | works | `web/src/views/Live.tsx`, `views/live/` | `public.spec.ts`; three browser engines for layout and accessibility | Full run tested in Chromium |
+| Live page in the browser | works | `web/src/views/Live.tsx`, `views/live/` | `public.spec.ts` in Chromium, Firefox and WebKit | The encoder was run in Chromium only; no real phone |
 | Experiment history in the browser | works | `history.ts` | `public.spec.ts` | 50 entries, no data |
 | Workspace: store, run, progress, cancel, delete | works | `services/workspace.py`, `api/lab.py`, `Workspace.tsx` | `test_lab_api.py` on PostgreSQL | One worker runs one job at a time |
 | Command, CI action, notebook, MLflow | works | `workbench/command.py`, `action.yml`, `examples/` | `test_lab_command.py`; the action's command was run locally, not on GitHub | Repository is private |

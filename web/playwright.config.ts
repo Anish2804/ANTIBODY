@@ -17,6 +17,8 @@ export default defineConfig({
   projects: [
     { name: "unit", testMatch: /(metrics|lab)\.spec/ },
     { name: "public", testMatch: /public\.spec/, use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:5302/demo/" } },
+    { name: "public-firefox", testMatch: /public\.spec/, use: { ...devices["Desktop Firefox"], baseURL: "http://localhost:5302/demo/" } },
+    { name: "public-webkit", testMatch: /public\.spec/, use: { ...devices["Desktop Safari"], baseURL: "http://localhost:5302/demo/" } },
     { name: "chromium", testMatch: everywhere, use: devices["Desktop Chrome"] },
     { name: "firefox", testMatch: everywhere, use: devices["Desktop Firefox"] },
     { name: "webkit", testMatch: everywhere, use: devices["Desktop Safari"] },
