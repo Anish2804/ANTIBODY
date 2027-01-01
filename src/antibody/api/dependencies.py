@@ -6,6 +6,7 @@ import asyncio
 import time
 from collections.abc import Callable, Iterator
 from concurrent.futures import ThreadPoolExecutor
+from contextvars import copy_context
 from typing import Annotated, Any
 
 from fastapi import Depends, Header, Request
@@ -13,6 +14,7 @@ from fastapi.encoders import jsonable_encoder
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
+from antibody import tracing
 from antibody.api import metrics
 from antibody.assistant.pipeline import Assistant, Trace
 from antibody.assistant.runtime import Generator
@@ -55,10 +57,14 @@ class Service:
             queued = time.perf_counter()
 
             def timed() -> Trace:
-                metrics.QUEUE_WAIT.observe(time.perf_counter() - queued)
+                waited = time.perf_counter() - queued
+                metrics.QUEUE_WAIT.observe(waited)
+                tracing.event("generator free", waited_seconds=round(waited, 4))
                 return work()
 
-            future = asyncio.get_running_loop().run_in_executor(self.executor, timed)
+            # The executor's thread does not inherit the context that holds the current span.
+            loop = asyncio.get_running_loop()
+            future = loop.run_in_executor(self.executor, copy_context().run, timed)
             try:
                 return await asyncio.wait_for(future, GENERATION_DEADLINE_SECONDS)
             except TimeoutError:

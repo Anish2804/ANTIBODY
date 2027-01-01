@@ -93,12 +93,13 @@ A request that waited for the model used to hold its database connection. Under 
 out, unrelated requests got 503, and useful throughput fell from 1.3 to 0.35 answers per second. The
 connection is now returned before the wait.
 
-## 15. No Grafana, OpenTelemetry or Alembic
+## 15. No Alembic; monitoring without Grafana and OpenTelemetry (superseded)
 
 Prometheus rules raise the alerts, and the console shows the state an operator acts on. A dashboard
 server and a trace collector would take memory that the model needs. With two processes, a trace
 identifier logged by the request and by the job it starts is enough to follow a case. Migrations are plain SQL (decision 3).
-*Reopen when* a request crosses more than two services.
+The part on Grafana and OpenTelemetry is replaced by [decision 27](#27-spans-and-dashboards-are-optional-and-carry-no-text).
+*Reopen when* a migration has to be generated from a model definition.
 
 ## 16. A repair may update the deployed adapter
 
@@ -204,3 +205,32 @@ A comparison of two versions uses the same gate as a repair, because replacing a
 new one came from.
 *Rejected:* mutable labels such as "production" in the workspace; the release ledger already decides what serves.
 *Reopen when* adapters have to be versioned here too.
+
+## 27. Spans and dashboards are optional and carry no text
+
+Replaces the part of [decision 15](#15-no-alembic-monitoring-without-grafana-and-opentelemetry-superseded) that
+left them out. Jobs now run for minutes in another process, and logs alone do not show whether the time went to the queue,
+training or the evaluation. A job stores the W3C `traceparent` of its request, so the worker continues the same trace.
+State changes become span events at the one place that records them (`ledger.emit`), which covers reviews, gates and
+rollouts without a call in each. Without `OTEL_EXPORTER_OTLP_ENDPOINT` nothing is recorded or sent.
+Spans hold route templates, kinds, counts and identifiers. FastAPI can create spans itself, but they hold the full path
+and its error records hold the rejected input, so they are switched off. A caller's own trace header is ignored.
+Jaeger keeps the last 5,000 traces in memory, and Grafana reads Prometheus; idle they took 17 MiB and 59 MiB. They
+start only with the `observability` profile.
+*Rejected:* an OpenTelemetry collector (one exporter and one receiver need none between them); metrics through
+OpenTelemetry (Prometheus already scrapes them and tests the alert rules).
+*Reopen when* traces have to survive a restart.
+
+## 28. A release must have been installed, rolled back and installed again
+
+`make staging` builds the published commit and the candidate from clean clones and takes one staging installation
+through install, upgrade, rollback and upgrade. The rollback starts the old code on the new schema, because restoring a
+backup would lose the answers given since. Migrations therefore only add. Staging has its own database, home,
+accounts and ports on the development machine; a hosted copy would need a paid server.
+The release workflow refuses a tag whose code differs from what staging ran. It rebuilds everything from the tag,
+runs the CI gates, checks licences against an approved list, scans the image, writes checksums and component lists,
+and signs the provenance. Model weights and the container image are not published: the weights have their own source,
+and the image is built from pinned bases with one command.
+*Rejected:* releasing from the development folder. The first source archive built there contained files that only a
+local git exclude hides, so the archive now has a list of contents and the workflow compares it with git.
+*Reopen when* a migration has to remove or change a column that older code reads.

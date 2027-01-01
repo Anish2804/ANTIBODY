@@ -1,0 +1,88 @@
+{
+ "finished": "2027-01-01T10:20:31+00:00",
+ "previous": "6a98a038bfd625b11199a16200a3948eef931d04",
+ "candidate": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
+ "steps": [
+  {
+   "step": "install",
+   "commit": "6a98a038bfd625b11199a16200a3948eef931d04",
+   "migrations": [
+    "0001_core.sql",
+    "0002_label_isolation.sql",
+    "0003_lineage.sql",
+    "0004_recovery_retry.sql",
+    "0005_drift.sql",
+    "0006_login_limits.sql",
+    "0007_pooled_repairs.sql",
+    "0008_limits_and_retention.sql",
+    "0009_workspace.sql"
+   ],
+   "ready_seconds": 4.3,
+   "passed": [
+    "console and its script",
+    "security headers",
+    "sign-in with a Secure cookie",
+    "refusal without a session",
+    "refusal for a missing permission",
+    "body limit",
+    "answer from the real model",
+    "answers of earlier steps",
+    "training job in the worker"
+   ]
+  },
+  {
+   "step": "upgrade",
+   "commit": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
+   "migrations": [
+    "0010_models.sql"
+   ],
+   "ready_seconds": 9.3,
+   "passed": [
+    "console and its script",
+    "security headers",
+    "sign-in with a Secure cookie",
+    "refusal without a session",
+    "refusal for a missing permission",
+    "body limit",
+    "answer from the real model",
+    "answers of earlier steps",
+    "training job in the worker"
+   ]
+  },
+  {
+   "step": "rollback",
+   "commit": "6a98a038bfd625b11199a16200a3948eef931d04",
+   "migrations": null,
+   "ready_seconds": 4.3,
+   "passed": [
+    "console and its script",
+    "security headers",
+    "sign-in with a Secure cookie",
+    "refusal without a session",
+    "refusal for a missing permission",
+    "body limit",
+    "answer from the real model",
+    "answers of earlier steps",
+    "training job in the worker"
+   ]
+  },
+  {
+   "step": "upgrade-again",
+   "commit": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
+   "migrations": [],
+   "ready_seconds": 4.4,
+   "passed": [
+    "console and its script",
+    "security headers",
+    "sign-in with a Secure cookie",
+    "refusal without a session",
+    "refusal for a missing permission",
+    "body limit",
+    "answer from the real model",
+    "answers of earlier steps",
+    "training job in the worker"
+   ]
+  }
+ ],
+ "limits": "Staging runs on the development machine, one process each, without TLS."
+}

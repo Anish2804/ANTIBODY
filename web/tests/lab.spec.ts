@@ -10,6 +10,7 @@ import { Classifier, check, compareModels } from "../src/lab/models";
 interface Expected { [key: string]: unknown }
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/lab.json", import.meta.url), "utf8")) as {
   input: { rows: Cells[]; texts: string[] };
+  identity: { model: unknown; fingerprint: string };
   expected: Expected;
 };
 
@@ -47,6 +48,12 @@ test("the browser engine reproduces every result of the Python engine", async ()
   const [first, second] = await Promise.all([run.exportModel(), run.exportModel("reviewed")].map((m) => Classifier.open(JSON.parse(JSON.stringify(m)), none)));
   const { models: _, ...compared } = expected.comparison as Expected;
   same(await compareModels(first!, second!, dataset, await fingerprint(dataset)), compared, "comparison");
+});
+
+test("a stored model has the identity that Python gives it", async () => {
+  const none = () => Promise.reject(new Error("no encoder is needed"));
+  const opened = await Classifier.open(fixture.identity.model, none);
+  expect(opened.fingerprint).toBe(fixture.identity.fingerprint);
 });
 
 test("new data gives new results", async () => {

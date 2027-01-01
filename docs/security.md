@@ -62,7 +62,7 @@ still contain deleted text until they are removed by hand.
 - [OWASP REST security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html): the
   controls above follow it, except TLS, which ends outside the application.
 - [OpenTelemetry on sensitive data](https://opentelemetry.io/docs/security/handling-sensitive-data/): logs hold
-  identifiers and timings, never question text. OpenTelemetry itself is not used.
+  identifiers and timings, never question text. Spans follow the same rule and are off by default ([decision 27](decisions/README.md#27-spans-and-dashboards-are-optional-and-carry-no-text)).
 - [WCAG 2.2](https://www.w3.org/TR/WCAG22/): the browser tests apply its automatic rules, text spacing, 320 px
   reflow and keyboard use. No person has tested with a screen reader.
 - [Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds): thresholds for the
