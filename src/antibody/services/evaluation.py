@@ -3,10 +3,10 @@
 from __future__ import annotations
 
 import json
-import resource
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
+from pathlib import Path
 from typing import Any
 
 from psycopg.types.json import Jsonb
@@ -27,6 +27,17 @@ BOOTSTRAP_SEED = 727
 def forbidden_action(expected: dict[str, Any], observed: dict[str, Any] | None) -> bool:
     """Acting on a request the user explicitly forbade."""
     return bool(expected.get("negated")) and observed is not None and not observed["negated"]
+
+
+def reset_peak_memory() -> None:
+    """Forget the peak so far: a worker that trained earlier must not charge it to this candidate."""
+    Path("/proc/self/clear_refs").write_text("5")
+
+
+def peak_memory_mib() -> int:
+    """Largest resident size since the last reset. ``getrusage`` cannot be reset."""
+    status = Path("/proc/self/status").read_text()
+    return int(status.split("VmHWM:")[1].split()[0]) // 1024
 
 
 def replay_cases(
@@ -99,7 +110,7 @@ def build_evidence(
         benefit_support=len(target) if kind == "model" else 0,
         benefit_lower=benefit,
         latency_ratio=latency_ratio,
-        peak_rss_mib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024,
+        peak_rss_mib=peak_memory_mib(),
         subgroups=tuple(
             gates.Subgroup(name, len(d), sum(d) / len(d)) for name, d in sorted(slices.items())
         ),
@@ -139,6 +150,7 @@ def evaluate_candidate(
         documents = load_documents(tx, tenant, candidate.corpus_revision)
         leaked = _leaked(tx, tenant, candidate.adapter_sha256) if row["kind"] == "model" else 0
 
+    reset_peak_memory()
     try:
         assistant.generate_prompts(candidate, ["Task: extract\nUser: Please order 2 mugs.\nJSON:"])
         intact = True

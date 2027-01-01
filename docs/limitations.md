@@ -19,8 +19,8 @@
   seed gained only 2 points; in the confirmation one caused 54 of 71 breaks. The intervals do not include
   that variation.
 - The gentler repair was confirmed as the experiment runs it. In the service it starts
-  from one incident's ranking and learns only the changed records. In the one recorded case it learned
-  too little to fix the reported answer; so did retraining.
+  from reported incidents and learns only the changed records. A planned test of this found that it fixes few of the
+  reported mistakes: 7 of 75 from one incident, 12 of 75 from all. Whether pooling fixes more is not settled.
 - A high score is not proof of cause. Retraining is the causal test, and it tests a set of records,
   not one record.
 - The hidden evaluation cases are used by every service evaluation of a tenant. Repeated candidates

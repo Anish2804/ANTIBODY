@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { ARM_NAMES, percent, points } from "../format";
 import confirmation from "../confirmation.json";
+import pooled from "../pooled.json";
 import type { Evidence } from "../types";
 import { useComputation } from "../useComputation";
 import type { Summary } from "../compute";
@@ -95,6 +96,57 @@ function Confirmation() {
         gain is below the required 10 points, and it allows about 1% of right answers to break. One seed
         caused {Math.max(...updated)} of the {sum(updated)} breaks of the updated model.
         Intervals cover the choice of products, not of training seeds.
+      </p>
+    </section>
+  );
+}
+
+const STARTED_FROM = [
+  ["single-continue", "One incident, model updated"],
+  ["pooled-continue", "All incidents, model updated"],
+  ["single-retrain", "One incident, retrained"],
+  ["pooled-retrain", "All incidents, retrained"],
+] as const;
+
+function Pooled() {
+  const difference = pooled.endpoints.fixes_more_reports;
+  const arms = Object.values(pooled.arms);
+  const refused = arms.flatMap((arm) => arm.outcome).filter((outcome) => outcome === "REJECT").length;
+  return (
+    <section>
+      <h2>Repairing one reported mistake or all of them: not confirmed</h2>
+      <p>
+        Does a repair built from every open incident fix more of the reported mistakes than one built
+        from a single incident? This test was also fixed before its data was generated.
+      </p>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Repairs from one and from all incidents">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col">Repair</th><th scope="col">Reported mistakes fixed</th>
+              <th scope="col">Gain over all unseen cases</th><th scope="col">Right answers broken</th>
+            </tr>
+          </thead>
+          <tbody>
+            {STARTED_FROM.map(([arm, name]) => {
+              const { reported_fixed: fixed, hidden_gain: gain, ...row } = pooled.arms[arm];
+              return (
+                <tr key={arm}>
+                  <th scope="row">{name}</th>
+                  <td>{Math.round(fixed.mean * fixed.cases)} of {fixed.cases}</td>
+                  <td>{points(gain.mean)} ({points(gain.ci95[0]!)} to {points(gain.ci95[1]!)})</td>
+                  <td>{sum(row.broken_by_seed)} of {sum(row.right_before_by_seed).toLocaleString("en")}</td>
+                </tr>
+              );
+            })}
+          </tbody>
+        </table>
+      </div>
+      <p className="caveat">
+        For the updated model the difference in fixed mistakes is {points(difference.mean)} ({points(difference.ci95[0]!)} to{" "}
+        {points(difference.ci95[1]!)}), so chance is not ruled out. The other two planned conditions held: it
+        helped unseen questions and broke no more answers. Most reported mistakes stayed, and the
+        release gate refused {refused} of {arms.length * pooled.seeds.length} repairs.
       </p>
     </section>
   );
@@ -197,6 +249,7 @@ export function Repair({ evidence }: { evidence: Evidence }) {
         </div>
       </section>
       <Confirmation />
+      <Pooled />
     </>
   );
 }

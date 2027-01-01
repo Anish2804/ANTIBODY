@@ -108,6 +108,7 @@ measure: ## Repeat the speed, query-plan, diagnosis and changed-question measure
 pooled: ## Run or resume the test of repairs from several incidents, then judge it
 	PYTHONPATH=. $(RUN) python scripts/pooled_repair.py --plan configs/pooled.yaml --home .antibody/pooled
 	PYTHONPATH=. $(RUN) python scripts/pooled.py --home .antibody/pooled
+	cp evidence/pooled.json web/src/pooled.json
 
 confirm: ## Run or resume the confirmation of the anchored repair, then judge it
 	ANTIBODY_HOME=.antibody/confirmation $(RUN) antibody data --plan configs/confirmation.yaml

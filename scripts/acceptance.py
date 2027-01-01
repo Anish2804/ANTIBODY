@@ -89,6 +89,24 @@ CHECKS = [
           lambda: sum(not r["failed_conditions"] for r in load("confirmation.json")["repairs"]
                       ["repair-anchored"]["release_by_seed"]),
           lambda v: v == 4, "all 4"),
+    *(
+        Check(name, "S08.T04 S08.T05", "pooled.json", "make pooled", "plan",
+              lambda key=key, side=side: load("pooled.json")["endpoints"][key]["ci95"][side],
+              holds, limit)
+        for name, key, side, holds, limit in (
+            ("All incidents against one: reported mistakes fixed, lower 95% bound",
+             "fixes_more_reports", 0, lambda v: v > 0, "above 0"),
+            ("Repair from all incidents: gain over every hidden case, lower 95% bound",
+             "helps_hidden_questions", 0, lambda v: v > 0, "above 0"),
+            ("All incidents against one: broken answers, upper 95% bound", "breaks_no_more", 1,
+             lambda v: v < 0.01, "below 0.01"),
+        )
+    ),
+    Check("Repairs from reported incidents accepted by the release gate", "S08.T04 S01.P02",
+          "pooled.json", "make pooled", "spec",
+          lambda: sum(o == "ELIGIBLE" for arm in load("pooled.json")["arms"].values()
+                      for o in arm["outcome"]),
+          lambda v: v > 0, "at least 1 of 16"),
     Check("A rejected candidate cannot be released", "S08.T09 S03.L06", "e2e.json", "make e2e",
           "invariant", lambda: step("e2e.json", "release")["status"], lambda v: v == 409, "409"),
     Check("Killed training resumes from its checkpoint", "S06.L26 S12.T07", "e2e.json", "make e2e",

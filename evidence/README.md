@@ -6,6 +6,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 |---|---|---|
 | `experiment.json` | Repair accuracy, rankings, per-case outcomes for four seeds | `make experiment report` |
 | `confirmation.json`, `confirmation-cases.json` | The gentler repair against its planned conditions, and per-case outcomes | `make confirm` |
+| `pooled.json` | Repairs from one incident against repairs from all, judged by their plan: not confirmed | `make pooled` |
 | `e2e-continue.json` | The flow of `e2e.json` with the deployed adapter updated instead of retrained | `scripts/e2e.py --method continue` |
 | `e2e-continue-before-fix.json` | The same flow before issue 31 was fixed | as above |
 | `e2e.json` | A learned failure investigated over HTTP with the real model, including a killed worker | `scripts/e2e.py` |
@@ -22,7 +23,9 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |
 | `lab-planted.json` | Planted label errors found by each method of the general engine, and the gate's verdict on fixing them | `python -m bench.planted` |
 | `lab-workspace.json` | Recovery from a killed worker and a minute of steady workspace jobs; taken while other work used half the processor | `python -m bench.workspace` |
+| `lab-speed.json` | Time and peak memory of every stage of the general engine, one and four threads; the encoder ran once per setting | `python -m bench.engine_speed` |
+| `lab-speed-browser.json` | The same stages in Chromium from a local copy of the site; one run per model | `node tests/lab.bench.ts` in `web/` |
 | `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |
 
-The interactive site shows a copy of `confirmation.json`. It reads a copy of `experiment.json` and recomputes its statistics in the browser.
+The interactive site shows copies of `confirmation.json` and `pooled.json`. It reads a copy of `experiment.json` and recomputes its statistics in the browser.

@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -115,3 +117,19 @@ def test_the_python_example_on_the_site_runs(
     monkeypatch.chdir(tmp_path)
     exec(example.replace('"refund"', '"top_up_failed"'), {})
     assert capsys.readouterr().out.split()[0] in {"ELIGIBLE", "REJECT", "HOLD"}
+
+
+def test_the_encoder_runtime_sends_no_usage_data(tmp_path: Path) -> None:
+    """With its telemetry on, the runtime writes a device identifier below the cache folder."""
+    code = (
+        "from pathlib import Path; from antibody.workbench.features import OnnxEncoder\n"
+        "try: OnnxEncoder(Path('missing.onnx'), Path('missing.json'))\n"
+        "except Exception as error: print(type(error).__name__)"
+    )
+    env = {k: v for k, v in os.environ.items() if k != "ORT_DISABLE_TELEMETRY"}
+    env |= {"HOME": str(tmp_path), "XDG_CACHE_HOME": str(tmp_path / "cache")}
+    done = subprocess.run(
+        [sys.executable, "-c", code], env=env, capture_output=True, text=True, check=True
+    )
+    assert "NoSuchFile" in done.stdout
+    assert [p for p in tmp_path.rglob("*") if p.is_file()] == []

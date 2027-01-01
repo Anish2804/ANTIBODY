@@ -121,6 +121,62 @@
   "evidence_commit": "5291b12"
  },
  {
+  "check": "All incidents against one: reported mistakes fixed, lower 95% bound",
+  "requirements": [
+   "S08.T04",
+   "S08.T05"
+  ],
+  "verdict": "FAIL",
+  "observed": -0.0286,
+  "threshold": "above 0",
+  "threshold_source": "plan",
+  "evidence": "evidence/pooled.json",
+  "command": "make pooled",
+  "evidence_commit": "b5655b1"
+ },
+ {
+  "check": "Repair from all incidents: gain over every hidden case, lower 95% bound",
+  "requirements": [
+   "S08.T04",
+   "S08.T05"
+  ],
+  "verdict": "PASS",
+  "observed": 0.0022,
+  "threshold": "above 0",
+  "threshold_source": "plan",
+  "evidence": "evidence/pooled.json",
+  "command": "make pooled",
+  "evidence_commit": "b5655b1"
+ },
+ {
+  "check": "All incidents against one: broken answers, upper 95% bound",
+  "requirements": [
+   "S08.T04",
+   "S08.T05"
+  ],
+  "verdict": "PASS",
+  "observed": -0.0013,
+  "threshold": "below 0.01",
+  "threshold_source": "plan",
+  "evidence": "evidence/pooled.json",
+  "command": "make pooled",
+  "evidence_commit": "b5655b1"
+ },
+ {
+  "check": "Repairs from reported incidents accepted by the release gate",
+  "requirements": [
+   "S08.T04",
+   "S01.P02"
+  ],
+  "verdict": "FAIL",
+  "observed": 0,
+  "threshold": "at least 1 of 16",
+  "threshold_source": "spec",
+  "evidence": "evidence/pooled.json",
+  "command": "make pooled",
+  "evidence_commit": "b5655b1"
+ },
+ {
   "check": "A rejected candidate cannot be released",
   "requirements": [
    "S08.T09",

@@ -45,13 +45,15 @@ still contain deleted text until they are removed by hand.
 - A dataset deleted from the workspace can stay in the memory of a running worker until two other experiments
   have run or the worker restarts.
 - The ONNX runtime parses model files in native code. Use encoders from sources you trust.
+- The same library reports usage to its maker by default. It is switched off before it loads, but a program that
+  imports `onnxruntime` itself before using an encoder has to set `ORT_DISABLE_TELEMETRY=1`.
 
 - The login limit lets anyone who knows a login name block it for 15 minutes.
 - Both database roles and the artifacts live on one host.
 - TLS ends outside the application. Without a proxy, bind to loopback only.
 - Data at rest relies on disk encryption by the host.
 - Unusual contributors and repeated probing of the model are limited in rate but not detected.
-- The image scan of 2026-12-31 found 133 advisories in Debian packages, none with a fix available
+- The image scan of 2027-01-01 found 147 advisories in Debian packages, none with a fix available
   ([scan](../evidence/image-scan.json)).
 
 ## References used

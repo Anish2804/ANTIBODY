@@ -76,6 +76,22 @@ bound of 10 points over all cases and at most about 1% broken. One seed caused 5
 randomly chosen reviews broke fewer still (46) but gained 1.5 points less, so the safety comes from the
 training method, not from the ranking. Numbers: [`evidence/confirmation.json`](evidence/confirmation.json).
 
+### One incident or all of them
+
+In the application a repair can start from one reported mistake or from every open one. A third
+[plan](configs/pooled.yaml), again committed before its data, compared the two on four seeds. **It was not confirmed.**
+
+| Repair | Reported mistakes fixed | Gain over all unseen cases | Right answers broken |
+|---|---|---|---|
+| One incident, adapter updated | 7 of 75 | +3.4 points (0.8 to 5.8) | 211 of 3,527 |
+| All incidents, adapter updated | 12 of 75 | +3.0 points (0.2 to 5.6) | 162 of 3,527 |
+| One incident, retrained | 8 of 75 | −3.5 points (−5.7 to −1.2) | 237 of 3,527 |
+| All incidents, retrained | 21 of 75 | −1.0 points (−3.3 to 1.4) | 257 of 3,527 |
+
+Updating from all incidents helped unseen questions and broke no more answers than updating from one, as
+planned. It did not reliably fix more of the reported mistakes: +6.7 points, interval −2.9 to 10.8. Most reported
+mistakes stayed, and the release gate refused all 16 repairs. Numbers: [`evidence/pooled.json`](evidence/pooled.json).
+
 ## How it works
 
 1. **Report.** A user disputes an answer. An adjudicator confirms the correct one.
@@ -110,6 +126,9 @@ make serve                    # and `make worker` in a second terminal
 
 | What | Value | Evidence |
 |---|---|---|
+| Live experiment in the browser, word statistics | result after 1.8 s, whole investigation 13 s | [browser](evidence/lab-speed-browser.json) |
+| The same with the MiniLM encoder | 4.8 s, 26 s | [browser](evidence/lab-speed-browser.json) |
+| The same engine in Python: train, rank, check by retraining | 0.5 s, 0.7 s, 3.9 s with word statistics | [engine](evidence/lab-speed.json) |
 | Answers with the real model | about 1.3 per second, 0.8 s each | [load](evidence/load.json) |
 | Reads at 400 requests per second | p95 5 ms | [load](evidence/load.json) |
 | Ranking 535 training records | 174 s on 4 threads | [ranking](evidence/attribution-service.json) |

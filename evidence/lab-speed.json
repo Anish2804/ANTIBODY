@@ -1,0 +1,85 @@
+{
+ "host": "x86_64, 8 logical CPUs, Python 3.12.3",
+ "load_average_before": 0.68896484375,
+ "records": 4636,
+ "labels": 25,
+ "verified": 12,
+ "results": {
+  "words, 1 threads": {
+   "seconds": {
+    "features": 0.139,
+    "training": 0.377,
+    "attribution": 0.735,
+    "verification": 3.929,
+    "label check": 1.8,
+    "repair": 0.426,
+    "evaluation": 0.105,
+    "repair and judge": 0.533
+   },
+   "runs": 3,
+   "one_answer_ms": {
+    "p50": 0.253,
+    "p95": 0.272,
+    "p99": 0.313
+   },
+   "peak_mib": 160
+  },
+  "words, 4 threads": {
+   "seconds": {
+    "features": 0.14,
+    "training": 0.385,
+    "attribution": 0.728,
+    "verification": 3.938,
+    "label check": 1.802,
+    "repair": 0.427,
+    "evaluation": 0.104,
+    "repair and judge": 0.532
+   },
+   "runs": 3,
+   "one_answer_ms": {
+    "p50": 0.253,
+    "p95": 0.273,
+    "p99": 0.308
+   },
+   "peak_mib": 162
+  },
+  "encoder, 1 threads": {
+   "seconds": {
+    "features": 8.62,
+    "training": 1.134,
+    "attribution": 1.769,
+    "verification": 9.708,
+    "label check": 4.006,
+    "repair": 0.789,
+    "evaluation": 0.111,
+    "repair and judge": 0.901
+   },
+   "runs": 1,
+   "one_answer_ms": {
+    "p50": 1.546,
+    "p95": 1.983,
+    "p99": 2.119
+   },
+   "peak_mib": 249
+  },
+  "encoder, 4 threads": {
+   "seconds": {
+    "features": 6.008,
+    "training": 0.713,
+    "attribution": 1.131,
+    "verification": 5.822,
+    "label check": 2.406,
+    "repair": 0.457,
+    "evaluation": 0.126,
+    "repair and judge": 0.584
+   },
+   "runs": 1,
+   "one_answer_ms": {
+    "p50": 1.426,
+    "p95": 1.965,
+    "p99": 2.236
+   },
+   "peak_mib": 257
+  }
+ }
+}
