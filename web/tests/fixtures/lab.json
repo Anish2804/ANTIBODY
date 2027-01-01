@@ -1,0 +1,3780 @@
+{
+ "input": {
+  "rows": [
+   {
+    "text": "How long does a top-up take to go through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I am under the impression that my top up is still pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long will it take for my money to be deposited?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "i put money on my card and i dont see it on the balance",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I have a top-up that's still pending and wanted to know about it.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "It is still pending, I am still waiting. Your system just shows my top-up as pending. What is happening?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why is my top up not completing?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What if my top up doesn't go through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Sort your top up out please! It's been pending since an hour already, can you please make this go through asap I really need the money",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Says that my top-up is incomplete?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "It appears my top-up is still pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up did not go through yet.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Seems like my top-up has not gone through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long will my top-up stay pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I think my top up is still pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Something is wrong with the top up! I'm a regular customer and use your service all the time, usually this works but now it just shows up as pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "why isn't my top-up going through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I topped up but it isn't in my account",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "When will my top-up happen?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up has been pending for an hour already, and I really need this to go through as soon as possible.  Can you help?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What is the reason my top-up is still pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "how long does it take to reflect in my balance a top up",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up is taking a while to process!",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up is incomplete.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up funds aren't available yet.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why hasn't my top-up finished pending yet?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Where are my funds? I topped off my car but it didn't seem to complete.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I tried to top up, but the funds show up as pending. I thought it was instant?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I tried to top up, but it didn't finish.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Should my top-up be completed by now?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up did not complete.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why hasnt my top up gone through yet?? I thought it was suppose to be instant? Am I wrong? Why is it still pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I topped up and went to buy something, but it says that my funds are pending. Is there a way to quicken this process?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "When will my top up be approved?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up didn't go through; it still says pending. What's up with that?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I can't find the money I just added to my account.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What does it mean if my top-up has not gone through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up hasn't gone through yet, why?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I've been waiting for a top up to come through for over an hour and I need the funds now.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Hello, I am a new customer, and just tried topping up for the first time. According to your information, the transaction should be instant - why does it still show as pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I attempted to top up my account but it's been frozen in a pending state for well over an hour now! Is this normal? I'm a new customer and this is my first time doing this. I assumed it would be done quicker than this.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My account is  new  why can I  not top up",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Help, I don't see my money i just added.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What happened to my Top-Up? It's not reflected.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I'm waiting on a top-up, its still pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I'm a new customer and tried topping up today for the first time. It's still pending and doesn't seem to be working. I need to get this fixed.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Needed gas, been delayed for half an hour.Please fix it!",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Yesterday I topped up my card. Why didn't it complete as it still pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Tell my why my top-up is pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long should I wait for top up go go through ?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Top-up is loaded into the card and no update.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up seems to be pending for a long time?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I already paid to top-up but the funds aren't available yet, where are they?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What do I do if my top-up has not gone through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up hasn't gone through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Is my top up not working?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up is pending still",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why has my top up not gone through yet?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Hi, I tried topping up for the first time today (I'm a new customer), and the transaction has shown as pending for the last half an hour. Can you fix it?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up says it is still pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I topped up about half an hour ago and the charge is still pending. I'm a new customer and today is my first time doing this. Can you fix it? It doesn't seem to be working.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long does it take for my top up to clear?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "how long should i expect to wait when i add money",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I'm still waiting for the top-up!",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Is there a problem with the top up system? My transaction hasn't gone through properly",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long will my top-up be pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I believe my top up is still pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why hasn't my top up gone through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why is  my  top  up for  my  new account  not  instant",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My money hasn't been deposited yet. When will it be?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I'm still waiting for my top-up to go through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long after a failed topup will funds refurn to account",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top is still pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up hasn't happened yet.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Has my top up gone through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long does it take for a top-up?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I used my card to top up but it's saying it is still pending. What does this mean?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "When will my top-up go through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long does it take for a top up to go through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "i have a pending top-up",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why is the top-up I made still pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up is still pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up is still pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up is taking a very long time to complete.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I do not think the pop up went through yet.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "how long are my top ups pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Did I do something incorrectly? Where is my top-up?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why hasn't my top-up gone through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Should my top up still be pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "top up is still pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I have been waiting for my top-up to complete and it still hasn't gone through.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Im trying to top up my card but it's still pending and it's been an hour. Is there any way to make it go through faster? Do I not have enough?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Please explain why my top-up hasn't been processed yet?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why can't I see my funds after I topped up?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up hasn't gone through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I'm pretty sure my top up is still pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "When will my top-up be completed?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up keeps showing pending?  How long will things be like this?  Days, weeks, months?  I need the money quite urgently for an important coffee purchase, can you please let me know when top up will work?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I think something is wrong with your top up.  I've been waiting a little over an hour for this to go through, can you send it through for me?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long do top-ups take to go through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I tried topping up for the first time today since I am a new customer. It doesn't appear that it's working. It has been pending for at least half an hour. Please take care of this.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long is a top up supposed to be pending, because an hour is too long! Can you fix this to go through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "There is a top up that has been pending for an hour and I don't know why.  I was expecting it immediately and need it now!",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Can you tell me what is wrong ? I top-up with you all the time but this time it just shows my top-up as pending. What is happening?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up appears to be pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Is there a reason that my top-up is still pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "why is top up pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I topped-up my account, but I don't think it went through.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "The top-up is broken.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Is there something wrong with my top up I did an hour ago? it's still pending. I need that money, i cant afford to wait or have it come back to me.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why is my top-up pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How come my top-up didn't go through instantly, like it usually does?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "It's been some time since refilled the top-up.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I added money to the card but the transaction didn't go through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long do I need to wait til my top up isn't pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "top up not completed",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "It appears my top-up has not gone through.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Even though I added money ey to the card, I couldn't use it",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long does it take for a top up to be approved?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How do I make my top up complete?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What is taking so long with my top up?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "When will my top up be applied?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Can you look into why my most recent top-up is showing as pending? I thought it was supposed to be instantaneous.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I just made a top-up but it shows as pending! I use your service all the time and have never had a problem before. Why does it keep showing up as pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long does my top up pending last?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I topped up last night but don't have any funds, why not?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long should it take for my top-up to finish? I've been waiting a while.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Is there a reason my top-up has not gone through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Problem with my top up going through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How do I know if my top-up went through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Can you please sort out your top up? I need this to go through asap because I really need the money. It's already been pending for an hour.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Can you tell me why my pop-up is still pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "new customer and filling gas for the first time today, not working,",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What's taking my top-up so long?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What is wrong with my top-up?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "When will my top up process?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Can you explain to me why a top-up would still be pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "How long will it take for my top up to work? It's still pending",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Isn't my top-up supposed to mean its complete?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What is the reason that my top-up is still pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "When will my top up go through?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Please sort your top up! My top up has been pending for an hour already. Can you please make it go through as soon as possible. I really need the money.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top-up has not posted.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I made a top up yesterday but it's still pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Hello, I'm a brand new customer and tried topping up for the first time today. It has been pending for half an hour and doesn't seem to be working. Please resolve this.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I have a new card and I can't add money to it.  I tried about 30 minutes ago and it is still pending.  What do I do?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I'm not certain my top-up went through yet.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I've been waiting for over an hour for a top up to go through.  How long is this supposed to take?  I really need this money.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Where to check top ups pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "i put in money for vacation and its not showing. i need that money today, how long will it take",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I can't figure out why a transfer is still pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Transfers can take up to one day to process before departing for the beneficiary accounts. Please confirm that you've entered your account details correctly. SEPA transfers can take up to two working days, while SWIFT transfers can take up to five working days.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "When will my transfer finish pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long do transfers take, mine just says pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long does it take for a transfer to finish pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long does it take for a money transfer to show up?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is a transfer I have still pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Transfers may show up as pending for up to one day while they are processed by one of our payment processors. Then, they will depart for the beneficiary accounts. Please also double-check that you have entered the correct account details. SEPA transfers can take up to two business days, and SWIFT transfers can take up to five business days.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "What's the time frame on EU transfers? I purchased something a couple of days ago but the seller hasn't received my payment.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "When will the transaction post to my account?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I sent a transfer and it has been pending for awhile. How long will it stay pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I transferred money to another country several days ago, but my transaction is still pending. i have checked that the accounts are keyed in correctly. what sees to be the problem?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "What is the reason a transfer shows as pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is the transfer showing pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Hi I am trying to transfer money to another country but it is showing pending and it has been a long time.  I have checked numbers and they are correct.  Could you please help?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why does my transfer say it is pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "What am I supposed to do if the funds haven't show up from a transfer completed this morning?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long do I have to wait for the transfer to be finalized?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My payment shows that it is pending will I be charged more money?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is my transfer still pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Tell me why my transfer is pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long will my transfer be pending for?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I'm hoping you can answer my question about a pending transfer that I've had for a while now.  I know that all of the account details are correct, so why is it taking so long to go through?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long is a transfer in the pending status?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is it taking so long for my pending transaction to post as cleared?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I haven't received my transfer funds yet, where are they?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I'm confused as to why my transfer is still listed as pending on the website.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long do EU transfers actually take? I recently bought something online a few days ago, sent the money immediately online but the seller says it's still not there yet.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is my transfer pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I sent payment with EU transfer and they still haven't received it. How long does it take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I bought something on line a and the seller hasn't received the money I sent could you please tell me how long an EU transfer takes?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long is the wait for a money transfer to show up?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "What is going on? I have checked over and over and the details of my account are right. Why is my transfer still pending? It's 2018 not 1818. Transfering money to another country can't be that hard.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "As I double checked that I have the correct account details that i submitted , they're right for sure. Transfer is still pending so far.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long until transfers complete?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My money transfer has not yet occurred",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer is still pending",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Will my transfer be done soon?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long do you expect me to wait for the transfer? It finally worked out, but has been pending for a long time and it's quite urgent.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer is quite urgent, and finally worked out, but I've been waiting for it for quite some time. Can you tell me how long to expect to wait for it?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer still says pending",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I bought something online a couple days ago, sent the money immediately online but the seller says it's still not there yet. How long do EU transfers actually take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "The transfer was accepted but now it's stuck on pending. When will it go through?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have not seen any changes in my account balance(s) after making a transfer.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have an outgoing transaction",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long does a transfer to another country normally take? I check over and over again and see that my transfer is still pending. It's 2018, nothing should take this long. I have confirmed my account information, so there is no error. What is the hold up?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have a pending transaction",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long is the wait for a money transfer to post?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My money transfer hasn't appeared yet.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is my transfer still pending after all this time?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "why have I got a pending transfer? I'm confused!!",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "It seems like a transfer is pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long will my transfer stay pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long will the transfer take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long does it take for pending to go through",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "the transfer went through but now it has been pending for quite a while. i need this to go through already",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I've been waiting for a pending transfer to go through for a while now, and don't see any reason why I've been waiting this long.  I know that I have the correct account details, so that isn't the problem.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I am still waiting for a transfer to show up",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer is still pending, why?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Hey I double checked that I have the correct account details already, they're right for sure. Transfer is still pending since forever. It's not that difficult to transfer money to another country in 2018 is it?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "A transfer is pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why isn't my pending transfer finished?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "A transfer to my account shows as still pending and I wanted to know how long it is suppose to take to clear.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Is my transfer pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I did a transfer but its still pending",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How come I have pending transfers?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I recently purchased something and the seller says my money has not arrived yet. It was in EU's. How long does this take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Could you please help me figure out why the seller has not received their money after I sent it.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long do EU transfers actually take? I bought something online a couple days ago, sent the money immediately online but the seller says it's still not there yet.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long do EU transfers take? I bought something online a couple days ago , sent the money immediately online but the seller says it is still not there yet",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I didn't think my country-to-country money transfer would take so long. It still says that it's pending so I re-checked all of the account information--everything seems right, so what's the deal?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer hasn't appeared yet",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "i transfered and yet it is still pending",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer is stuck pending? How do we fix it to it goes through?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "What is the reason why the transfer shows as pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I am still waiting for a transfer to show",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "When will my transfer move from pending to confirmed?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long does a transfer take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have a transfer that is still pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have a transfer that is pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer has been pending for a long time now. I already double checked my account info and it is correct. Why is it taking so long in 2018 to transfer money?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My account says I have a pending transfer.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long would does it take for a seller to receive an EU transfer if I bought something from them and sent them the money immediately?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Money was transferred to me and I am unable to see it",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long does it take for pending transfer transactions to post?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I finished my transfer. I am having an issue with it still pending. It has been a long time and i'm growing impatient",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is there a pending time on my transfer?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why does it show that my transfer is still pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Can you tell me when my money transfer will go through",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long will my transfer be pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long will a transfer be pending for?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is a transfer I did recently still processing?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have a trasnger that is pending and wondered about it.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I wanted to know why there is a transfer of mine pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I'm waiting for a money transfer to show, still.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I am still waiting for a money transfer to appear.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "There has been a transfer pending in my account and I wanted to know how long it is going to take to go  through.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "What is the average pending time for a transaction?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Can you explain why my payment is still pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I did a transfer but it is still pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is the transfer still pending?  Can I do something?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I am having to wait for my transfer to be fully processed. It seems to be taking a very long time in the pending phase. What is the normal turn around time that I can expect to see it completed?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "when will my transfer clear",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "The transfer finally worked, but how long does it stay pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long do EU transfers take? I bought something online a couple of days ago , sent the money immediately online but the seller says it is still not there yet.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why does my transfer still say it is pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My money transfer has not happened yet",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I don't see a money transfer yet",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have a transfer waiting.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "how long will it take for my transfer to stop pending",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I double checked that I have the correct account details already, they're right for sure. Transfer is still pending since forever. It should not have been done so.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long do I wait for a transfer to take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Hello. How long does it usually take to transfer money to another country? I've made sure all the information is correct, but the transfer still says that it's \"pending.\"",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is my last transfer pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have an outgoing transfer",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Transfers may show up as pending for up to one business day while they are processed, and then they'll depart for the beneficiary accounts. Please confirm that you have correctly entered your account details. SEPA transfers typically take up to two working days, while SWIFT transfers can take up to five working days.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long does EU transfer take? I bought something online a couple days ago , sent the money immediately online but the seller says it is still not there yet",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer's stuck on pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Hello, I went ahead and checked my account details to be sure, and they are definitely correct.  I've had a transfer pending for a while, and I can't understand why it hasn't gone through yet.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "So, my transfer is showing as pending, when will it actually go through?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is the transaction not posting?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I made a transfer recently but it has not changed on my dashboard.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "When will my transfer move out of pending stage?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is my transfer stuck on pending?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "there is a transfer pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "The wait for this transfer seems to be taking a very long time.  It is very important that it goes through quickly. Can you please tell me how long it may take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How much longer do I have to wait until my transaction is complete? I transferred money to another country many hours ago and the transaction is still pending.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is my transfer appearing as \"pending\"?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Do EU transfers happen quickly? I purchased something a few days ago and the seller hasn't received my money yet.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "It seems like I have been waiting forever for this international transfer. Why is it taking so long? C'mon, it's 2018, things happen at a click of a button. All of the account information is correct, so how long will this take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Hi, I'm trying to transfer money from one country to another, but it's taking a long time! All the account information is right, so why is it taking so long?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Why is my transfer pending when I already made it?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have a pending money transfer",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "What does it mean when a transfer is \"pending\"?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "For what reason is my transfer still pending now?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "The seller of the items I bought online the other day hasn't received the EU transfer yet. How long do these usually take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer is pending, why?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Can you tell me why my transfer is pending still?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I am still waiting for a money transfer to process.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I have a transfer that was approved that I'm urgently waiting for. How long am I supposed to wait for it?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "How long does the \"pending\" period of a transfer take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer went through, but it seems to be caught up in a pending status.  This was very important that it got done quickly, can you give me a status update on how long it will take?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "My transfer says pending. What does that mean?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Can you tell me when the transfer will be completed?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I need to know why a money transfer is available.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "I'm still waiting for a money transfer to show.",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "Pending still shows on this transfer, why?",
+    "label": "pending_transfer"
+   },
+   {
+    "text": "What is happening?  I have tried to transfer money 5x already.  Is the system down?  This shouldnt be happening as this is a basic transfer.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Is there a reason that my transfer failed?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why didn't my transfer complete?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why was I unable to finish this transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I have made 5 attempts to make a very standard survey, yet I can't get it to work. What is the problem? Is there an issue related to your system?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Your system is broken. My transfers keep failing, 5 times now.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried to make a transfer like five different times. Why won't your system let me? Is it broke?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Can you tell me why I wasn't able to complete my transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why wont the other bank take my money?? Is it not good enough?? There's sufficient funds but I keep getting denied a standard transfer. Ive tried 5 times!",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Is there a problem with your system being down or something? I have already tried 5 times to issue a standard transfer but I'm getting nowhere.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "A transfer could not be completed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "What would cause a transfer failure?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I believe that my transfer hasn't gone through.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Transfer isn't working?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Can you tell me why my transfer is failing and help resolve?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Transfer has failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Did  my transfer fail?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried to make a transfer but it failed. will you tell me why?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I was unable to transfer money from my account.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why hasn't my transfer gone through",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I really need some help to understand why my transfer keeps failing. I'm trying to send money to a friend. Please help.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I have tried 5 times at this point to complete a transfer that's simply standard. What appears to be the problem? Is your system messed up?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hi, I am currently in the process of buying a flat and I am waiting for the mortgage to go through but it keeps showing up as an error.  Do you know what could be causing this and can you help me get the money over.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hi, I'm in progress of purchasing a flat and am trying to make to make a payment.  An error is appearing, and I need assistance.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why did my transfer not work?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "The transfer keeps failing - I tried to transfer some money to friends this morning but it keeps getting rejected for some reason, I have no idea why",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I've been trying to do a transfer multiple times and have failed? Is the system down?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I have tried sending a standard transfer five times and it hasn't gone through. What is the problem?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer failed when I tried.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Can you explain why my transfer was unsuccessful?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why did my transfer fail?  What can I do?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer failed.  Help!",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer failed to process correctly. Is there a reason this would happen?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Can you help me transfer money into my friend's bank account? I tried to do it but it keeps rejecting me. I need to get the money in there asap. I have enough and all the account info is correct.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried to make a transfer and it didn't work.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "please help my transfer go through",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer didn't work! Help!",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "What could possibly be the cause of my failed transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Is there a reason behind why my transfer did not work?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why won't my transfer go through?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why can't I make a transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I got a transfer fail message, but no explanation of why-- what happened?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why did the transfer fail when I attempted to do it earlier?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hello.  I ran into a problem with a transfer this morning.  I was trying to send money to some friends but when I tried to send it, the transfer failed.  I don't know what is causing the transfer to be rejected.  Please let me know what is causing the problem.  Thanks.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "So, I am in the middle of purchasing a flat. I need the money for the first mortgage payment and it is not going through. I keep receiving an error. Can you find out what's going on and help me complete this transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Can you tell my why my funds transfer did not work properly?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why didn't my transfer work?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hi there, I've tried to make a transfer 5 different times and its not working. Is your system down or something?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why can I not make a transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer failed, why did that happen?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "The app says my transfer failed",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Is there a reason my transfer failed?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why was my transaction not approved?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I attemped a transfer and it didn't go through.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "is the a reason why my transfer has failed?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "The transfer I tried to make failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Can you please assist me in completing a transfer? I'm trying and I keep getting an error. I'm trying to purchase a flat and pay the initial mortgage payment. All I keep getting is an error. Can you find out what's happening here?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why can't I transfer my money into someone else's account? I should be able to do so right? Why does it keep rejecting my transfer? There's no reason, all my info is correct and the money is there.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hello, I am buying a flat and need the inital payment for the mortgage to go through. It keeps showing up as error, what is going on? Can you please help me make this transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why can't I complete my transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My card couldn't complete a transfer, why?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hey, I'm buying a flat and I need my mortgage to go though. However, every time I check I get an error message. Is there any way you can help me with this transfer.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Errors keep showing up every time I try to make this transfer and I am on a time crunch,  could you please help.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why do my transfers keep failing?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why didn't this transfer work?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hi, I have been transferring money to my friends since morning, but all my transactions were getting failed. Can you please look into this issue.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer did not work, what was the reason?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "What do I need to do to correct this failed transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried to do a transfer and it hasn't worked!",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "What went wrong when I tried to do my transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why does it say my transfer failed?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I don't think my transfer wen through. Why?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "How can I find out why my transfer didn't go through?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I needed to send my friends some money urgently.  I tried multiple times to transfer the money this morning, but the transfer keeps failing.  Can you tell me why the transfer is getting rejected?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried to make a transfer and it failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "After I attempted a transfer, it failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I couldnt transfer money from my account.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "What stopped my transfer, from being accepted?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I've already tried 5 times to complete a transfer that's just standard. What's the deal? Is your system down at this time?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "What caused my transfer to fail?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer failed",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried to make a transfer, but it didn't work.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "How is this transfer supposed to work? It's not working for me.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "This morning, I tried to send money to my friends several times but each time the transfer fails.  Why does it keep failing?  The transfer gets rejected but I do not know what is causing it to be rejected.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I'm trying to purchase a flat but i need my first payment for my mortgage to go through first. I keep getting an error. I'm not sure what is going on but i need help making this transfer.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer failed, why?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer is failing when I try to do it.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I can't seem to make a standard bank transfer. I have tried at least five times already but none of them are going through. Please tell me what is wrong?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "What may be the reason that my transfer did not go through?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried to transfer money but it didn't go through",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer didn't complete. Why can't I access funds?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Been trying to transfer money this morning but keep getting rejected. I don't understand why this is happening.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hi, I'm trying to purchase a flat and I'm needing the first payment for the mortgage to go through on the flat I'm trying to buy. For some reason I keep getting an error.can you assist in making this transfer? What is going on?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "My transfer didn't work how come?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hi I'm sending some money over to an investment bank I do business and the transaction is being rejected. I'm not sure why as I think I have the right details.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I think my transfer failed. What do I do now?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I attempted a transfer, but it failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I couldn't make a transfer",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hello. I'm trying to transfer some money to a friend but it keeps getting rejected. can you help me?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "The transfer keeps rejected, I tried to transfer some money to friends but it keeps getting rejected for some reason, Would you please check the issue?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I've been trying to make a transfer and it doesn't seem to be working. (5 times) What is wrong with your system?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why are my transfers not going through.  I have tried over 4 times to get it to work.  This is just a simple transfer.  Is something else causing this in the system?  Is it broken?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why was I not able to complete my transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "The transfer keeps failing , I tried to transfer some money to friends this morning but it keeps getting rejected for some reason, Would you please check the issue?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why was my transaction declined?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why wouldn't a transfer go through?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Can you please tell me why my transfer failed?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I did a transfer earlier but see that it failed to go through.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why has my payment not transferred?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried to do a transfer but it didn't go through.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "The attempted transfer failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I need help making this transfer. I keep getting an error. I'm trying to purchase a flat but i need my mortgage payment to go through first. Can you help?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why does my transfer keep failing? I've tried 5 times and they all failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "A mortgage payment I'm making is giving me an error message.  This is the first time I'm making this payment and want to know what's wrong.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hi, can you tell me why my transfer keeps being rejected? I've been trying to send money to my friends this morning but failed every time and I have no idea why?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I need assistance completing a transfer. I'm trying to purchase a flat and need the money for the initial mortgage payment. I keep getting an error and the transfer is not going through. What is going on here?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "What are the reasons that my mortgage payment won't go through? I'm getting an error and don't know how to correct to get this transfer to go through.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why was I unable to complete my transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Hi, I'm buying my son Bertie a starter home in London.  I'm just trying to send the 5% deposit over to the agent. It's only £200,000 but seems to be throwing an error.  What is going on?  If I wait any longer the house prices might rise, can you look in to it please?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I'm trying to make a bank transfer but It's not going through. Could there not be enough funds to transfer or something? Have I done it too many times?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I need to know what is going on. I'm attempting to purchase a flat and need the money to pay on my initial mortgage payment. I'm only getting an error. Can you find out what's going on and help in making the transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Can you please explain why my transfer failed?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I think youre system may be broken because I have tried transfer money 5x and it isnt working!  I'm not doing anything complicated it is what I usually do.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I am trying to transfer money and something is going wrong.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I am unsuccessfully trying to make a transfer can you help?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I can't transfer any money from my account to my friend's account, it keeps rejecting it. Can you tell me why? I have enough funds in my account to transfer.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why did the bank reject my transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I tried and tried, but I could not complete my transfer. Tell me what is wrong.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I'm getting an error when trying to make a payment. I want to purchase a flat but my mortgage payment needs to go through. Can you help me?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "The transger I tried to make failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "When I tried to transfer funds to my friend today I was unable to do so, why?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I've tried to send money to my friends and I keep getting rejected. Can you please tell me why, I don't understand.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "why do i have a failed transfer",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I've tried completing a very standard transfer and have already attempted it 5 times. What's going on here? Is there a problem with your system?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "When I attempted to make a transfer, it failed.",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why can't my transfer complete?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "Why can't I complete the transfer?",
+    "label": "failed_transfer"
+   },
+   {
+    "text": "I think my top-up has failed.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Top-up is not working",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top up is not working",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up hasn't gone through, what happened?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up was rejected by an app.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "For what reason did my top-up fail?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I can't add any more money.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why won't my top up work",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I topped up but the app denied it",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My money I added isn't on my card.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hi, My card is getting declined continuously when i am trying to top-up. Request you to look into this issue or tell me any other alternatives.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My credit card was declined for top-up. Can you see if there is enough funds in my account?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why did my credit card get declined for top up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hello, there was an error while attempting top-up with my card this morning. I was able to use the card two days ago with no issues. Could you please assist?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I've been trying to transfer funds to top-up my card, but the transaction is not going through.  Is there something I'm doing wrong?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Seems like my top-up has failed",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I really need to top-up my card today urgently but my card keeps getting declined!! Can you please resolve this problem or try an alternative",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hey, I attempted to top up my card today and for some reason it didn't work. When I did it the other way it worked just fine. Could you help me figure out why this is happening please?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I believe my top up has failed",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried using my credit card with top up but it didn't work! I thought it was supposed to?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My credit card for was not approved for a top-up transaction.  What happened?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why isn't my topup working?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My credit card did not go through. Can you see if it has insufficient funds?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Can I tell if my top off didn't work?  It doesn't seem to have.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hi, My card is getting declined during top-up. As it urgent, could you please resolve this issue, or guide me with other alternatives if any.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top up is giving me problems. What is wrong with it?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I got my card a few days ago but am unable to top up. I'm thinking about closing my account because of this. What is going on?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Looks like my top up failed.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I urgently need to top-up my card but its getting declined. Please help me in this or advise with other options if any.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "The top-up I ordered didn't process.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I don't think that my top-up worked.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Tell me why my topup wouldn't go through?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I did a bank transfer to top up, but the money is not available.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "What reasons would a topup fail?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried topping up my account but it failed, can you help me?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why has my top up failed?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "So my top-up failed, could you tell me why?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why has my top-up failed?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I need to top-up my card today urgently but my card keeps getting declined!! Can you please resolve this problem or let me know if you have any alternatives",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried to top up with my card but it was declined. I was able to a couple days ago and it worked. Is something wrong? Can you check it for me please?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Can you find out why my credit card didn't process payment? It was declined for top up so what's the deal?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "How can correct Top up with the app to work correctly?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Is there any reason why my card didn't work when I tried to top up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "The app rejected my top up",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up didn't go through",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Can you tell me why my top-up failed?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My credit card seems to have been declined for top up. Why is it not going through? Can you tell me what's going on?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up didn't work.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up never worked",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "It looks like my top up didn't work.  Why?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I topped up my card but the app rejected it.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I attempted to top-up with my card this morning, but the transaction was unsuccessful. I received the card two days ago and was successful using it previously. Could you please help me?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried to top-up but it got denied.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top up was denied",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I think the top up failed",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My credit card was just denied for top up! Can you tell me why this happened and what's going on?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top up didn't go through",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top up has failed",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why is it failing to top-up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I can't get the top-up to work! What's going on here.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "How do I know if my top up worked?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why can't I topup my account?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up was declined",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why is my card being declined when I try to do a top-up? How can this be immediately resolved?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "The app has rejected my top up.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I attempted to top up my car today, it failed! I just got it a couple of days before and it worked then. What is going on with it?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why was my top-up rejected?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My credit card got declined for top up! What's going on? Can you check on why it didn't go through?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top up isnt working",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Trouble with my top up",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I'm confused as to why my top-up did not go through.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I added money but my top-up wasn't processed by the app.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I really need to top-up my card today urgently but my card keeps getting declined!! Can you please resolve this problem or let me know if you have any alternatives",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I have the funds, why can I not use my top-up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hello, I trying to top up with my card today but it didn't work. When I tried last time it worked but today it isn't. Could you take a look at it for me?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why are you keeping my money from me by declining my card? What is going on?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I desperately need to top-up my card, so why is it being declined? Can you solve this for me? I need to use my card immediately!",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why did the app deny my top-up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up was rejected",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Fix my top up",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top up doesn't work",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I am having problems with a top-up.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "What's the problem? My card keeps getting declined for top up. I need to know what is going on.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I was trying to top up my account and it isn't working",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I believe my top up did not work.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I need help reapplying my top-up. It seems it isn't working.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Could you please recommend what I should do if my card keeps getting declined?  I planned to top-up today but I am unable to get it to work.  I need a fast solution to this problem.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My credit card transaction was declined for a loan payment.  Can you tell me why?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why did the top-up fail?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I requested for a top-up but it has not reflected",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried to top-up, why didn't it work?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried to top up with my card but it's not working. I had just done this a couple days previously and it worked. Can you tell me what's going on here please?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I wanted to top up my account and it doesn't look like it worked",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up does not seem to have worked, what  went wrong?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I'm not sure if my pop-up went through.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Top up did not work on the app.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried to top up but the app rejected it.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "It does not appear that my message went through.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "What if my top up didn't work?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I didn't see the money I added to my card.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "The top up failed",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I have been trying unsuccessfully to top-up my card.  Is the system down or not working properly?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I am having a huge problem with my card being declined and it's really important that I top-up today.  Would you please look into this further and let me know how I can get this fixed?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My card keeps getting declined when I try to use it.  I would like to top-up, but it is not going though.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I just topped up, and the app denied it.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why did my top-up not work?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hi I've been trying to top up my card for the past day but it gets declined, I need it topped up urgently! Can somebody get back to me to resolve this or explain any different ways I can top up my card?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Please explain why my top-up didn't go through.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Can you tell me why my credit card was declined while trying to top-up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I need information explaining why my top-up failed to go through",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hi, I am experiencing problems while trying to top-up with my card. I have never experienced any problems doing this before. Could you please help me?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "The top-up did not go through.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I could not get a top-up to work, why?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I don't know why my credit card was declined while I was trying to top-up. Was it something on my end or was there something wrong with the top-up function?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Problems with my top up",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "why is my top up failing",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried again to top up my card after doing it a couple days ago when it had worked. Now, it doesn't seem to be working. Can you tell me what the deal is here please?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Top up keeps failing",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hello, I tried to top up with my card, but it didn't work. I just got it a couple days before and it works fine. What's the deal? Can you check into this?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "What was the issue with my topping up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My topping up didn't go through.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why would the app deny my top-up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I need to add more funds to my card today because it keeps being declined, and I need to use it immediately. Can you fix this or tell me alternatives?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why has my top-up been denied?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried to charge my card but it was declined. A couple days ago I was able to charge it and it was accepted. Is something wrong? Will you double check for me please?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I could not get the top-up to go through",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I can't access my money. Is it because somethings wrong with the top-up? I set it up correctly.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I was trying to top-up and my credit card was declined. Can you tell me why?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I topped up my account but the app failed to process it.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Looks like my top-up has been cancelled",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up is not working. Why is that?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Um, my top up didn't work",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I need assistance finding out why I am unable to top-up my card, it keeps getting refused.  It is extremely imperative I get this resolved quickly.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I don't think my top up worked",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I added funds to my account but the app didn't process it.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why has my top-up not worked?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Why did my top-up fail?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "is there a way to fix my top up",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I tried to top up my account and it didn't work",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Won't let me top my card up!! Who can get it sorted out for me? It's urgent! How do I find out what the problem is with my card and how else to top it up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "There has been a red flag on my top up.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Was there a problem with topping up?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "Hi, I tried to top up my card today and it did not work. I have tried it in the past and it worked just fine but it won't do it anymore. Can you help me out?",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "My top-up failed to go through.",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "I really need to top-up my card today urgently but my card keeps getting declined!! Can you please help me with this problem or let me know if you have any alternatives",
+    "label": "top_up_failed"
+   },
+   {
+    "text": "new customer and filling gas today, it's not working, the thing shows pending half an hour!",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My card was topped this morning but I can't see the funds. Why didn't it complete?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What would lead to my top up still pending?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "there's a delay in my top-up",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Is there a reason my top up hasn't gone through",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "The top-up is pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Could you explain why my top-up has gone through yet?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I've already topped up, but I cannot see the funds being available. What happened?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What is going on? My top-up is still pending. I use your system all the time but now it is just showing as pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I  do not see a top-up processed.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I topped up but it didn't complete",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "So, I am a new customer and attempted to top up for the very first time today. It's already been pending for half an hour and doesn't seem to be working. I need to please get this fixed.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "My top up is pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Can you look into my top up please.  I made it over three hours ago and yet it's still pending.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Can you please make my top up go through as soon as possible. I really need the money and it has been pending for an hour already.",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "What's going on with the top-up? All it says is pending, pending, pending! I use your service several times a week and have never had a problem before! What's going on here?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "why hasn't my top up gone through yet",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "top-up is slow to process",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Is there something wrong with your website? I tried topping up my account and it's been close to two hours now and it's still at \"pending\" for some reason. I just joined with you guys and this is the first attempt at this, so maybe I'm wrong, but shouldn't this be instant?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "I topped up by card a while ago and it's still pending, surely it should be done by now?",
+    "label": "pending_top_up"
+   },
+   {
+    "text": "Why hasn't my top-up been completed?",
+    "label": "pending_top_up"
+   }
+  ],
+  "texts": [
+   "Why is my transfer pending?",
+   "मेरा पैसा कहाँ है",
+   "ＴＯＰ up failed, naïve café!",
+   "zzz"
+  ]
+ },
+ "expected": {
+  "fingerprint": "629bb3efa31c2af92108b31920a7c8e780c3542b5efd51b682ec300e7189c2e3",
+  "planted": [
+   "r00026",
+   "r00027",
+   "r00049",
+   "r00054",
+   "r00068",
+   "r00085",
+   "r00088",
+   "r00097",
+   "r00113",
+   "r00129",
+   "r00150",
+   "r00193",
+   "r00200",
+   "r00206",
+   "r00232",
+   "r00236",
+   "r00241",
+   "r00248",
+   "r00262",
+   "r00265",
+   "r00329",
+   "r00346",
+   "r00351",
+   "r00352",
+   "r00360",
+   "r00424",
+   "r00438",
+   "r00456",
+   "r00477",
+   "r00481",
+   "r00518",
+   "r00527",
+   "r00537",
+   "r00569",
+   "r00595"
+  ],
+  "overview": {
+   "training": {
+    "objective": 242.1485878057664,
+    "gradient_norm": 2.8984584762100812e-08,
+    "steps": 5,
+    "parameters": 4088
+   },
+   "dev": {
+    "cases": 124,
+    "accuracy": 0.8870967741935484,
+    "precision": 0.8897274294333117,
+    "recall": 0.8809758771929824,
+    "f1": 0.8841630591630592,
+    "loss": 0.5989029596422631,
+    "calibration_error": 0.28986480534632225,
+    "labels": {
+     "failed_transfer": {
+      "cases": 38,
+      "precision": 0.8717948717948718,
+      "recall": 0.8947368421052632,
+      "f1": 0.8831168831168831
+     },
+     "pending_top_up": {
+      "cases": 32,
+      "precision": 0.8823529411764706,
+      "recall": 0.9375,
+      "f1": 0.9090909090909091
+     },
+     "pending_transfer": {
+      "cases": 30,
+      "precision": 0.9,
+      "recall": 0.9,
+      "f1": 0.9
+     },
+     "top_up_failed": {
+      "cases": 24,
+      "precision": 0.9047619047619048,
+      "recall": 0.7916666666666666,
+      "f1": 0.8444444444444444
+     }
+    }
+   },
+   "test": {
+    "cases": 130,
+    "accuracy": 0.8846153846153846,
+    "precision": 0.8871762085464445,
+    "recall": 0.8924369747899159,
+    "f1": 0.8874983736361777,
+    "loss": 0.6089299355408397,
+    "calibration_error": 0.29159846749227714,
+    "labels": {
+     "failed_transfer": {
+      "cases": 26,
+      "precision": 0.896551724137931,
+      "recall": 1.0,
+      "f1": 0.9454545454545454
+     },
+     "pending_top_up": {
+      "cases": 35,
+      "precision": 0.8157894736842105,
+      "recall": 0.8857142857142857,
+      "f1": 0.8493150684931505
+     },
+     "pending_transfer": {
+      "cases": 34,
+      "precision": 0.9696969696969697,
+      "recall": 0.9411764705882353,
+      "f1": 0.955223880597015
+     },
+     "top_up_failed": {
+      "cases": 35,
+      "precision": 0.8666666666666667,
+      "recall": 0.7428571428571429,
+      "f1": 0.8
+     }
+    }
+   },
+   "failures": [
+    {
+     "id": "r00317",
+     "text": "Why hasn't my transfer gone through",
+     "label": "failed_transfer",
+     "answer": "pending_transfer",
+     "confidence": 0.6530666761784543,
+     "label_probability": 0.2140574983151717
+    },
+    {
+     "id": "r00031",
+     "text": "My top up did not complete.",
+     "label": "pending_top_up",
+     "answer": "top_up_failed",
+     "confidence": 0.5284776802729605,
+     "label_probability": 0.3787380668609746
+    },
+    {
+     "id": "r00542",
+     "text": "Please explain why my top-up didn't go through.",
+     "label": "top_up_failed",
+     "answer": "pending_top_up",
+     "confidence": 0.505384616022018,
+     "label_probability": 0.3393293464021678
+    },
+    {
+     "id": "r00294",
+     "text": "Can you tell me when the transfer will be completed?",
+     "label": "pending_transfer",
+     "answer": "failed_transfer",
+     "confidence": 0.4915404023926126,
+     "label_probability": 0.2933076196681468
+    },
+    {
+     "id": "r00007",
+     "text": "Why is my top up not completing?",
+     "label": "pending_top_up",
+     "answer": "top_up_failed",
+     "confidence": 0.4809749485345974,
+     "label_probability": 0.37315903215882174
+    },
+    {
+     "id": "r00310",
+     "text": "I believe that my transfer hasn't gone through.",
+     "label": "failed_transfer",
+     "answer": "pending_transfer",
+     "confidence": 0.461285649744929,
+     "label_probability": 0.25731915209786543
+    },
+    {
+     "id": "r00468",
+     "text": "What reasons would a topup fail?",
+     "label": "top_up_failed",
+     "answer": "failed_transfer",
+     "confidence": 0.44688740690612566,
+     "label_probability": 0.22772830298382998
+    },
+    {
+     "id": "r00555",
+     "text": "My topping up didn't go through.",
+     "label": "top_up_failed",
+     "answer": "pending_top_up",
+     "confidence": 0.43912060877516185,
+     "label_probability": 0.332359594638695
+    },
+    {
+     "id": "r00466",
+     "text": "Tell me why my topup wouldn't go through?",
+     "label": "top_up_failed",
+     "answer": "failed_transfer",
+     "confidence": 0.42648881221284485,
+     "label_probability": 0.21292017102709912
+    },
+    {
+     "id": "r00234",
+     "text": "Money was transferred to me and I am unable to see it",
+     "label": "pending_transfer",
+     "answer": "failed_transfer",
+     "confidence": 0.4068513399233965,
+     "label_probability": 0.1817648685439737
+    },
+    {
+     "id": "r00167",
+     "text": "What am I supposed to do if the funds haven't show up from a transfer completed this morning?",
+     "label": "pending_transfer",
+     "answer": "failed_transfer",
+     "confidence": 0.37745461173774547,
+     "label_probability": 0.2751437088429999
+    },
+    {
+     "id": "r00374",
+     "text": "I couldnt transfer money from my account.",
+     "label": "failed_transfer",
+     "answer": "pending_transfer",
+     "confidence": 0.3552379727931393,
+     "label_probability": 0.34049474237062394
+    },
+    {
+     "id": "r00370",
+     "text": "How can I find out why my transfer didn't go through?",
+     "label": "failed_transfer",
+     "answer": "pending_top_up",
+     "confidence": 0.34484161181411066,
+     "label_probability": 0.3049761461901149
+    },
+    {
+     "id": "r00441",
+     "text": "I can't add any more money.",
+     "label": "top_up_failed",
+     "answer": "pending_top_up",
+     "confidence": 0.32205980997740113,
+     "label_probability": 0.21602878832846134
+    }
+   ]
+  },
+  "predictions": [
+   {
+    "text": "Why is my transfer pending?",
+    "answer": "pending_transfer",
+    "confidence": 0.8252700828179848,
+    "read": true,
+    "probabilities": {
+     "pending_transfer": 0.8252700828179848,
+     "failed_transfer": 0.06690419845076433,
+     "pending_top_up": 0.054614340047669914,
+     "top_up_failed": 0.053211378683581084
+    }
+   },
+   {
+    "text": "मेरा पैसा कहाँ है",
+    "answer": "pending_transfer",
+    "confidence": 0.30187069328610816,
+    "read": false,
+    "probabilities": {
+     "pending_transfer": 0.30187069328610816,
+     "failed_transfer": 0.2555180459694883,
+     "pending_top_up": 0.2234870885381148,
+     "top_up_failed": 0.2191241722062887
+    }
+   },
+   {
+    "text": "ＴＯＰ up failed, naïve café!",
+    "answer": "top_up_failed",
+    "confidence": 0.8004335154763206,
+    "read": true,
+    "probabilities": {
+     "top_up_failed": 0.8004335154763206,
+     "pending_top_up": 0.14366023456829904,
+     "failed_transfer": 0.03998576970024926,
+     "pending_transfer": 0.01592048025513108
+    }
+   },
+   {
+    "text": "zzz",
+    "answer": "pending_transfer",
+    "confidence": 0.30187069328610816,
+    "read": false,
+    "probabilities": {
+     "pending_transfer": 0.30187069328610816,
+     "failed_transfer": 0.2555180459694883,
+     "pending_top_up": 0.2234870885381148,
+     "top_up_failed": 0.2191241722062887
+    }
+   }
+  ],
+  "investigation": {
+   "targets": [
+    {
+     "text": "Why hasn't my transfer gone through",
+     "label": "failed_transfer",
+     "record_id": "r00317"
+    },
+    {
+     "text": "My top up did not complete.",
+     "label": "pending_top_up",
+     "record_id": "r00031"
+    }
+   ],
+   "methods": [
+    "influence",
+    "gradient",
+    "checkpoints",
+    "neighbours",
+    "random"
+   ],
+   "records": 346,
+   "details": {
+    "influence": {
+     "solver_residual": 4.510696662711258e-09
+    },
+    "gradient": {},
+    "checkpoints": {
+     "steps": 200,
+     "checkpoints": 5
+    },
+    "neighbours": {},
+    "random": {}
+   },
+   "suspects": [
+    {
+     "id": "r00068",
+     "rank": 1,
+     "text": "Why hasn't my top up gone through?",
+     "label": "pending_transfer",
+     "score": 0.21743727794462187,
+     "ranks": {
+      "influence": 1,
+      "gradient": 1,
+      "checkpoints": 1,
+      "neighbours": 1,
+      "random": 34
+     },
+     "best_label": "failed_transfer",
+     "relabel_effect": -1.0258079430478253
+    },
+    {
+     "id": "r00088",
+     "rank": 2,
+     "text": "Why hasn't my top-up gone through?",
+     "label": "pending_transfer",
+     "score": 0.21743727794462187,
+     "ranks": {
+      "influence": 2,
+      "gradient": 2,
+      "checkpoints": 2,
+      "neighbours": 2,
+      "random": 4
+     },
+     "best_label": "failed_transfer",
+     "relabel_effect": -1.0258079430478253
+    },
+    {
+     "id": "r00505",
+     "rank": 3,
+     "text": "I'm confused as to why my top-up did not go through.",
+     "label": "top_up_failed",
+     "score": 0.14303219743416604,
+     "ranks": {
+      "influence": 3,
+      "gradient": 9,
+      "checkpoints": 3,
+      "neighbours": 7,
+      "random": 119
+     },
+     "best_label": "pending_top_up",
+     "relabel_effect": -0.3977237365158188
+    },
+    {
+     "id": "r00026",
+     "rank": 4,
+     "text": "Why hasn't my top-up finished pending yet?",
+     "label": "pending_transfer",
+     "score": 0.09783535176936303,
+     "ranks": {
+      "influence": 4,
+      "gradient": 6,
+      "checkpoints": 4,
+      "neighbours": 4,
+      "random": 115
+     },
+     "best_label": "failed_transfer",
+     "relabel_effect": -0.6810320064255474
+    },
+    {
+     "id": "r00054",
+     "rank": 5,
+     "text": "What do I do if my top-up has not gone through?",
+     "label": "pending_transfer",
+     "score": 0.055674399830642374,
+     "ranks": {
+      "influence": 5,
+      "gradient": 3,
+      "checkpoints": 7,
+      "neighbours": 13,
+      "random": 285
+     },
+     "best_label": "failed_transfer",
+     "relabel_effect": -0.17739336845912304
+    },
+    {
+     "id": "r00457",
+     "rank": 6,
+     "text": "My credit card did not go through. Can you see if it has insufficient funds?",
+     "label": "top_up_failed",
+     "score": 0.05535070301964737,
+     "ranks": {
+      "influence": 6,
+      "gradient": 69,
+      "checkpoints": 19,
+      "neighbours": 17,
+      "random": 135
+     },
+     "best_label": "pending_top_up",
+     "relabel_effect": -0.30670686943680864
+    },
+    {
+     "id": "r00440",
+     "rank": 7,
+     "text": "For what reason did my top-up fail?",
+     "label": "top_up_failed",
+     "score": 0.04852487096806292,
+     "ranks": {
+      "influence": 7,
+      "gradient": 31,
+      "checkpoints": 8,
+      "neighbours": 14,
+      "random": 125
+     },
+     "best_label": "pending_top_up",
+     "relabel_effect": -0.21718940699683248
+    },
+    {
+     "id": "r00329",
+     "rank": 8,
+     "text": "My transfer failed.  Help!",
+     "label": "pending_top_up",
+     "score": 0.043834332024491475,
+     "ranks": {
+      "influence": 8,
+      "gradient": 174,
+      "checkpoints": 174,
+      "neighbours": 63,
+      "random": 296
+     },
+     "best_label": "failed_transfer",
+     "relabel_effect": -0.06992532002975502
+    }
+   ],
+   "loss": 2.512421045626129,
+   "verification": {
+    "records": [
+     {
+      "id": "r00068",
+      "predicted": -0.21743727794462187,
+      "actual": -0.24832521137992236
+     },
+     {
+      "id": "r00088",
+      "predicted": -0.21743727794462187,
+      "actual": -0.24832521237514404
+     },
+     {
+      "id": "r00505",
+      "predicted": -0.14303219743416604,
+      "actual": -0.20866958339714392
+     },
+     {
+      "id": "r00026",
+      "predicted": -0.09783535176936303,
+      "actual": -0.13048970940846516
+     },
+     {
+      "id": "r00054",
+      "predicted": -0.055674399830642374,
+      "actual": -0.075958915120943
+     },
+     {
+      "id": "r00063",
+      "predicted": -0.002111634090097045,
+      "actual": -0.0033076294014438012
+     },
+     {
+      "id": "r00015",
+      "predicted": 0.002544075365061049,
+      "actual": 0.0032868795343330426
+     },
+     {
+      "id": "r00438",
+      "predicted": 0.20250574576535882,
+      "actual": 0.3039326554631665
+     }
+    ],
+    "agreement": {
+     "pearson": 0.992060146404597,
+     "spearman": 0.994029797388005
+    },
+    "group_size": 10,
+    "removing_top": {
+     "influence": -1.154560199490938,
+     "gradient": -0.8520722865398946,
+     "checkpoints": -0.9413137134735798,
+     "neighbours": -1.0877960620645402,
+     "random": -0.25312978860732427
+    }
+   }
+  },
+  "doubtful": [
+   {
+    "id": "r00329",
+    "text": "My transfer failed.  Help!",
+    "label": "pending_top_up",
+    "label_probability": 0.037200906479627094,
+    "suggested": "failed_transfer"
+   },
+   {
+    "id": "r00200",
+    "text": "Why is my transfer still pending after all this time?",
+    "label": "top_up_failed",
+    "label_probability": 0.03898803312131579,
+    "suggested": "pending_transfer"
+   },
+   {
+    "id": "r00241",
+    "text": "How long will a transfer be pending for?",
+    "label": "top_up_failed",
+    "label_probability": 0.044376311188609054,
+    "suggested": "pending_transfer"
+   },
+   {
+    "id": "r00352",
+    "text": "is the a reason why my transfer has failed?",
+    "label": "pending_top_up",
+    "label_probability": 0.045217803042608744,
+    "suggested": "failed_transfer"
+   },
+   {
+    "id": "r00424",
+    "text": "Why did the bank reject my transfer?",
+    "label": "pending_top_up",
+    "label_probability": 0.05523105008206382,
+    "suggested": "failed_transfer"
+   },
+   {
+    "id": "r00129",
+    "text": "Problem with my top up going through",
+    "label": "pending_transfer",
+    "label_probability": 0.06263954728316795,
+    "suggested": "top_up_failed"
+   }
+  ],
+  "edits": {
+   "remove": [
+    "r00026"
+   ],
+   "relabel": {
+    "r00068": "failed_transfer",
+    "r00088": "failed_transfer",
+    "r00505": "pending_top_up"
+   },
+   "weight": {},
+   "add": [
+    [
+     "Why hasn't my transfer gone through",
+     "failed_transfer"
+    ]
+   ]
+  },
+  "judged": [
+   {
+    "name": "reviewed",
+    "edits": {
+     "remove": [
+      "r00026"
+     ],
+     "relabel": {
+      "r00068": "failed_transfer",
+      "r00088": "failed_transfer",
+      "r00505": "pending_top_up"
+     },
+     "weight": {},
+     "add": [
+      [
+       "Why hasn't my transfer gone through",
+       "failed_transfer"
+      ]
+     ]
+    },
+    "training": {
+     "objective": 240.38656683251776,
+     "gradient_norm": 4.5924837450722994e-10,
+     "steps": 5,
+     "parameters": 4088,
+     "relative_change": 0.18527129747580018
+    },
+    "limits": {
+     "min_cases": 200,
+     "max_broken": 0.02,
+     "max_accuracy_loss": 0.01,
+     "max_label_drop": 0.05,
+     "min_label_cases": 20,
+     "max_calibration_increase": 0.02,
+     "protected_label": null
+    },
+    "changed_limits": [],
+    "targets": [
+     {
+      "text": "Why hasn't my transfer gone through",
+      "label": "failed_transfer",
+      "record_id": "r00317",
+      "before": "pending_transfer",
+      "after": "failed_transfer",
+      "fixed": true,
+      "probability_before": 0.2140574983151717,
+      "probability_after": 0.7936057716812637
+     },
+     {
+      "text": "My top up did not complete.",
+      "label": "pending_top_up",
+      "record_id": "r00031",
+      "before": "top_up_failed",
+      "after": "pending_top_up",
+      "fixed": true,
+      "probability_before": 0.3787380668609746,
+      "probability_after": 0.5362408744530486
+     }
+    ],
+    "verdict": {
+     "outcome": "REJECT",
+     "reasons": [
+      "BROKEN_ANSWERS",
+      "ACCURACY_CHANGE",
+      "ENOUGH_CASES"
+     ],
+     "rules": [
+      {
+       "code": "MODEL_CHANGED",
+       "value": true,
+       "limit": true,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "NO_TEST_CASE_IN_TRAINING",
+       "value": 0,
+       "limit": 0,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "TARGETS_FIXED",
+       "value": 2,
+       "limit": 2,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "BROKEN_ANSWERS",
+       "value": 0.04058557142513336,
+       "limit": 0.02,
+       "passed": false,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "ACCURACY_CHANGE",
+       "value": -0.023076923076923078,
+       "limit": -0.01,
+       "passed": false,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "WORST_LABEL_DROP",
+       "value": 0.02941176470588236,
+       "limit": 0.05,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "CALIBRATION_CHANGE",
+       "value": -0.001264808510819726,
+       "limit": 0.02,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "ENOUGH_CASES",
+       "value": 130,
+       "limit": 200,
+       "passed": false,
+       "otherwise": "HOLD"
+      }
+     ],
+     "worst_label": "pending_transfer",
+     "before": {
+      "cases": 130,
+      "accuracy": 0.8846153846153846,
+      "precision": 0.8871762085464445,
+      "recall": 0.8924369747899159,
+      "f1": 0.8874983736361777,
+      "loss": 0.6089299355408397,
+      "calibration_error": 0.29159846749227714,
+      "labels": {
+       "failed_transfer": {
+        "cases": 26,
+        "precision": 0.896551724137931,
+        "recall": 1.0,
+        "f1": 0.9454545454545454
+       },
+       "pending_top_up": {
+        "cases": 35,
+        "precision": 0.8157894736842105,
+        "recall": 0.8857142857142857,
+        "f1": 0.8493150684931505
+       },
+       "pending_transfer": {
+        "cases": 34,
+        "precision": 0.9696969696969697,
+        "recall": 0.9411764705882353,
+        "f1": 0.955223880597015
+       },
+       "top_up_failed": {
+        "cases": 35,
+        "precision": 0.8666666666666667,
+        "recall": 0.7428571428571429,
+        "f1": 0.8
+       }
+      }
+     },
+     "after": {
+      "cases": 130,
+      "accuracy": 0.8846153846153846,
+      "precision": 0.8881203028293546,
+      "recall": 0.8922268907563025,
+      "f1": 0.8863325582075582,
+      "loss": 0.6113669616672135,
+      "calibration_error": 0.2903336589814574,
+      "labels": {
+       "failed_transfer": {
+        "cases": 26,
+        "precision": 0.8666666666666667,
+        "recall": 1.0,
+        "f1": 0.9285714285714286
+       },
+       "pending_top_up": {
+        "cases": 35,
+        "precision": 0.8205128205128205,
+        "recall": 0.9142857142857143,
+        "f1": 0.8648648648648648
+       },
+       "pending_transfer": {
+        "cases": 34,
+        "precision": 0.96875,
+        "recall": 0.9117647058823529,
+        "f1": 0.9393939393939394
+       },
+       "top_up_failed": {
+        "cases": 35,
+        "precision": 0.896551724137931,
+        "recall": 0.7428571428571429,
+        "f1": 0.8125
+       }
+      }
+     },
+     "fixed": 1,
+     "broken": 1,
+     "still_right": 114,
+     "still_wrong": 14,
+     "accuracy_change": [
+      -0.023076923076923078,
+      0.023076923076923078
+     ],
+     "mcnemar_p": 1.0
+    }
+   },
+   {
+    "name": "remove instead",
+    "edits": {
+     "remove": [
+      "r00026",
+      "r00068",
+      "r00088",
+      "r00505"
+     ],
+     "relabel": {},
+     "weight": {},
+     "add": []
+    },
+    "training": {
+     "objective": 236.35950181316073,
+     "gradient_norm": 6.648128934060423e-08,
+     "steps": 4,
+     "parameters": 4088,
+     "relative_change": 0.14205319759774587
+    },
+    "limits": {
+     "min_cases": 200,
+     "max_broken": 0.02,
+     "max_accuracy_loss": 0.01,
+     "max_label_drop": 0.05,
+     "min_label_cases": 20,
+     "max_calibration_increase": 0.02,
+     "protected_label": null
+    },
+    "changed_limits": [],
+    "targets": [
+     {
+      "text": "Why hasn't my transfer gone through",
+      "label": "failed_transfer",
+      "record_id": "r00317",
+      "before": "pending_transfer",
+      "after": "failed_transfer",
+      "fixed": true,
+      "probability_before": 0.2140574983151717,
+      "probability_after": 0.37931133056665706
+     },
+     {
+      "text": "My top up did not complete.",
+      "label": "pending_top_up",
+      "record_id": "r00031",
+      "before": "top_up_failed",
+      "after": "pending_top_up",
+      "fixed": true,
+      "probability_before": 0.3787380668609746,
+      "probability_after": 0.4722110938955399
+     }
+    ],
+    "verdict": {
+     "outcome": "REJECT",
+     "reasons": [
+      "BROKEN_ANSWERS",
+      "ACCURACY_CHANGE",
+      "ENOUGH_CASES"
+     ],
+     "rules": [
+      {
+       "code": "MODEL_CHANGED",
+       "value": true,
+       "limit": true,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "NO_TEST_CASE_IN_TRAINING",
+       "value": 0,
+       "limit": 0,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "TARGETS_FIXED",
+       "value": 2,
+       "limit": 2,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "BROKEN_ANSWERS",
+       "value": 0.04058557142513336,
+       "limit": 0.02,
+       "passed": false,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "ACCURACY_CHANGE",
+       "value": -0.023076923076923078,
+       "limit": -0.01,
+       "passed": false,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "WORST_LABEL_DROP",
+       "value": 0.02941176470588236,
+       "limit": 0.05,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "CALIBRATION_CHANGE",
+       "value": -0.0039553530376972845,
+       "limit": 0.02,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "ENOUGH_CASES",
+       "value": 130,
+       "limit": 200,
+       "passed": false,
+       "otherwise": "HOLD"
+      }
+     ],
+     "worst_label": "pending_transfer",
+     "before": {
+      "cases": 130,
+      "accuracy": 0.8846153846153846,
+      "precision": 0.8871762085464445,
+      "recall": 0.8924369747899159,
+      "f1": 0.8874983736361777,
+      "loss": 0.6089299355408397,
+      "calibration_error": 0.29159846749227714,
+      "labels": {
+       "failed_transfer": {
+        "cases": 26,
+        "precision": 0.896551724137931,
+        "recall": 1.0,
+        "f1": 0.9454545454545454
+       },
+       "pending_top_up": {
+        "cases": 35,
+        "precision": 0.8157894736842105,
+        "recall": 0.8857142857142857,
+        "f1": 0.8493150684931505
+       },
+       "pending_transfer": {
+        "cases": 34,
+        "precision": 0.9696969696969697,
+        "recall": 0.9411764705882353,
+        "f1": 0.955223880597015
+       },
+       "top_up_failed": {
+        "cases": 35,
+        "precision": 0.8666666666666667,
+        "recall": 0.7428571428571429,
+        "f1": 0.8
+       }
+      }
+     },
+     "after": {
+      "cases": 130,
+      "accuracy": 0.8769230769230769,
+      "precision": 0.879468201754386,
+      "recall": 0.8850840336134453,
+      "f1": 0.8793201091146297,
+      "loss": 0.6084326337360768,
+      "calibration_error": 0.28764311445457985,
+      "labels": {
+       "failed_transfer": {
+        "cases": 26,
+        "precision": 0.8666666666666667,
+        "recall": 1.0,
+        "f1": 0.9285714285714286
+       },
+       "pending_top_up": {
+        "cases": 35,
+        "precision": 0.8157894736842105,
+        "recall": 0.8857142857142857,
+        "f1": 0.8493150684931505
+       },
+       "pending_transfer": {
+        "cases": 34,
+        "precision": 0.96875,
+        "recall": 0.9117647058823529,
+        "f1": 0.9393939393939394
+       },
+       "top_up_failed": {
+        "cases": 35,
+        "precision": 0.8666666666666667,
+        "recall": 0.7428571428571429,
+        "f1": 0.8
+       }
+      }
+     },
+     "fixed": 0,
+     "broken": 1,
+     "still_right": 114,
+     "still_wrong": 15,
+     "accuracy_change": [
+      -0.023076923076923078,
+      0.0
+     ],
+     "mcnemar_p": 1.0
+    }
+   },
+   {
+    "name": "weight 0.1 instead",
+    "edits": {
+     "remove": [],
+     "relabel": {},
+     "weight": {
+      "r00026": 0.1,
+      "r00068": 0.1,
+      "r00088": 0.1,
+      "r00505": 0.1
+     },
+     "add": []
+    },
+    "training": {
+     "objective": 237.30653420038175,
+     "gradient_norm": 7.65154759628713e-09,
+     "steps": 4,
+     "parameters": 4088,
+     "relative_change": 0.11779883629148241
+    },
+    "limits": {
+     "min_cases": 200,
+     "max_broken": 0.02,
+     "max_accuracy_loss": 0.01,
+     "max_label_drop": 0.05,
+     "min_label_cases": 20,
+     "max_calibration_increase": 0.02,
+     "protected_label": null
+    },
+    "changed_limits": [],
+    "targets": [
+     {
+      "text": "Why hasn't my transfer gone through",
+      "label": "failed_transfer",
+      "record_id": "r00317",
+      "before": "pending_transfer",
+      "after": "failed_transfer",
+      "fixed": true,
+      "probability_before": 0.2140574983151717,
+      "probability_after": 0.37105809510480564
+     },
+     {
+      "text": "My top up did not complete.",
+      "label": "pending_top_up",
+      "record_id": "r00031",
+      "before": "top_up_failed",
+      "after": "pending_top_up",
+      "fixed": true,
+      "probability_before": 0.3787380668609746,
+      "probability_after": 0.45762740151258424
+     }
+    ],
+    "verdict": {
+     "outcome": "REJECT",
+     "reasons": [
+      "BROKEN_ANSWERS",
+      "ACCURACY_CHANGE",
+      "ENOUGH_CASES"
+     ],
+     "rules": [
+      {
+       "code": "MODEL_CHANGED",
+       "value": true,
+       "limit": true,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "NO_TEST_CASE_IN_TRAINING",
+       "value": 0,
+       "limit": 0,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "TARGETS_FIXED",
+       "value": 2,
+       "limit": 2,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "BROKEN_ANSWERS",
+       "value": 0.04058557142513336,
+       "limit": 0.02,
+       "passed": false,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "ACCURACY_CHANGE",
+       "value": -0.023076923076923078,
+       "limit": -0.01,
+       "passed": false,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "WORST_LABEL_DROP",
+       "value": 0.02941176470588236,
+       "limit": 0.05,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "CALIBRATION_CHANGE",
+       "value": -0.00901712872101712,
+       "limit": 0.02,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "ENOUGH_CASES",
+       "value": 130,
+       "limit": 200,
+       "passed": false,
+       "otherwise": "HOLD"
+      }
+     ],
+     "worst_label": "pending_transfer",
+     "before": {
+      "cases": 130,
+      "accuracy": 0.8846153846153846,
+      "precision": 0.8871762085464445,
+      "recall": 0.8924369747899159,
+      "f1": 0.8874983736361777,
+      "loss": 0.6089299355408397,
+      "calibration_error": 0.29159846749227714,
+      "labels": {
+       "failed_transfer": {
+        "cases": 26,
+        "precision": 0.896551724137931,
+        "recall": 1.0,
+        "f1": 0.9454545454545454
+       },
+       "pending_top_up": {
+        "cases": 35,
+        "precision": 0.8157894736842105,
+        "recall": 0.8857142857142857,
+        "f1": 0.8493150684931505
+       },
+       "pending_transfer": {
+        "cases": 34,
+        "precision": 0.9696969696969697,
+        "recall": 0.9411764705882353,
+        "f1": 0.955223880597015
+       },
+       "top_up_failed": {
+        "cases": 35,
+        "precision": 0.8666666666666667,
+        "recall": 0.7428571428571429,
+        "f1": 0.8
+       }
+      }
+     },
+     "after": {
+      "cases": 130,
+      "accuracy": 0.8769230769230769,
+      "precision": 0.879468201754386,
+      "recall": 0.8850840336134453,
+      "f1": 0.8793201091146297,
+      "loss": 0.6083700423102606,
+      "calibration_error": 0.28258133877126,
+      "labels": {
+       "failed_transfer": {
+        "cases": 26,
+        "precision": 0.8666666666666667,
+        "recall": 1.0,
+        "f1": 0.9285714285714286
+       },
+       "pending_top_up": {
+        "cases": 35,
+        "precision": 0.8157894736842105,
+        "recall": 0.8857142857142857,
+        "f1": 0.8493150684931505
+       },
+       "pending_transfer": {
+        "cases": 34,
+        "precision": 0.96875,
+        "recall": 0.9117647058823529,
+        "f1": 0.9393939393939394
+       },
+       "top_up_failed": {
+        "cases": 35,
+        "precision": 0.8666666666666667,
+        "recall": 0.7428571428571429,
+        "f1": 0.8
+       }
+      }
+     },
+     "fixed": 0,
+     "broken": 1,
+     "still_right": 114,
+     "still_wrong": 15,
+     "accuracy_change": [
+      -0.023076923076923078,
+      0.0
+     ],
+     "mcnemar_p": 1.0
+    }
+   },
+   {
+    "name": "remove as many random records",
+    "edits": {
+     "remove": [
+      "r00586",
+      "r00453",
+      "r00118",
+      "r00343"
+     ],
+     "relabel": {},
+     "weight": {},
+     "add": []
+    },
+    "training": {
+     "objective": 239.64088962385208,
+     "gradient_norm": 2.966521714747386e-08,
+     "steps": 3,
+     "parameters": 4088,
+     "relative_change": 0.07512638714491698
+    },
+    "limits": {
+     "min_cases": 200,
+     "max_broken": 0.02,
+     "max_accuracy_loss": 0.01,
+     "max_label_drop": 0.05,
+     "min_label_cases": 20,
+     "max_calibration_increase": 0.02,
+     "protected_label": null
+    },
+    "changed_limits": [],
+    "targets": [
+     {
+      "text": "Why hasn't my transfer gone through",
+      "label": "failed_transfer",
+      "record_id": "r00317",
+      "before": "pending_transfer",
+      "after": "pending_transfer",
+      "fixed": false,
+      "probability_before": 0.2140574983151717,
+      "probability_after": 0.21434841854211142
+     },
+     {
+      "text": "My top up did not complete.",
+      "label": "pending_top_up",
+      "record_id": "r00031",
+      "before": "top_up_failed",
+      "after": "top_up_failed",
+      "fixed": false,
+      "probability_before": 0.3787380668609746,
+      "probability_after": 0.38639508190283256
+     }
+    ],
+    "verdict": {
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED",
+      "BROKEN_ANSWERS",
+      "ENOUGH_CASES"
+     ],
+     "rules": [
+      {
+       "code": "MODEL_CHANGED",
+       "value": true,
+       "limit": true,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "NO_TEST_CASE_IN_TRAINING",
+       "value": 0,
+       "limit": 0,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "TARGETS_FIXED",
+       "value": 0,
+       "limit": 2,
+       "passed": false,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "BROKEN_ANSWERS",
+       "value": 0.025713475748387858,
+       "limit": 0.02,
+       "passed": false,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "ACCURACY_CHANGE",
+       "value": 0.0,
+       "limit": -0.01,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "WORST_LABEL_DROP",
+       "value": 0.0,
+       "limit": 0.05,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "CALIBRATION_CHANGE",
+       "value": 0.010853527637088856,
+       "limit": 0.02,
+       "passed": true,
+       "otherwise": "REJECT"
+      },
+      {
+       "code": "ENOUGH_CASES",
+       "value": 130,
+       "limit": 200,
+       "passed": false,
+       "otherwise": "HOLD"
+      }
+     ],
+     "worst_label": "failed_transfer",
+     "before": {
+      "cases": 130,
+      "accuracy": 0.8846153846153846,
+      "precision": 0.8871762085464445,
+      "recall": 0.8924369747899159,
+      "f1": 0.8874983736361777,
+      "loss": 0.6089299355408397,
+      "calibration_error": 0.29159846749227714,
+      "labels": {
+       "failed_transfer": {
+        "cases": 26,
+        "precision": 0.896551724137931,
+        "recall": 1.0,
+        "f1": 0.9454545454545454
+       },
+       "pending_top_up": {
+        "cases": 35,
+        "precision": 0.8157894736842105,
+        "recall": 0.8857142857142857,
+        "f1": 0.8493150684931505
+       },
+       "pending_transfer": {
+        "cases": 34,
+        "precision": 0.9696969696969697,
+        "recall": 0.9411764705882353,
+        "f1": 0.955223880597015
+       },
+       "top_up_failed": {
+        "cases": 35,
+        "precision": 0.8666666666666667,
+        "recall": 0.7428571428571429,
+        "f1": 0.8
+       }
+      }
+     },
+     "after": {
+      "cases": 130,
+      "accuracy": 0.8923076923076924,
+      "precision": 0.8937635684020556,
+      "recall": 0.899579831932773,
+      "f1": 0.8949928388361225,
+      "loss": 0.6122863307968872,
+      "calibration_error": 0.302451995129366,
+      "labels": {
+       "failed_transfer": {
+        "cases": 26,
+        "precision": 0.896551724137931,
+        "recall": 1.0,
+        "f1": 0.9454545454545454
+       },
+       "pending_top_up": {
+        "cases": 35,
+        "precision": 0.8378378378378378,
+        "recall": 0.8857142857142857,
+        "f1": 0.8611111111111112
+       },
+       "pending_transfer": {
+        "cases": 34,
+        "precision": 0.9696969696969697,
+        "recall": 0.9411764705882353,
+        "f1": 0.955223880597015
+       },
+       "top_up_failed": {
+        "cases": 35,
+        "precision": 0.8709677419354839,
+        "recall": 0.7714285714285715,
+        "f1": 0.8181818181818182
+       }
+      }
+     },
+     "fixed": 1,
+     "broken": 0,
+     "still_right": 115,
+     "still_wrong": 14,
+     "accuracy_change": [
+      0.0,
+      0.023076923076923078
+     ],
+     "mcnemar_p": 1.0
+    }
+   }
+  ]
+ }
+}
