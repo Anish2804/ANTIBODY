@@ -307,7 +307,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "3a562b3"
+  "evidence_commit": "41bf924"
  },
  {
   "check": "Layout shift, worst page",
@@ -320,7 +320,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "3a562b3"
+  "evidence_commit": "41bf924"
  },
  {
   "check": "First page JavaScript, gzip KiB",
@@ -333,7 +333,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "3a562b3"
+  "evidence_commit": "41bf924"
  },
  {
   "check": "False alarms of the traffic monitor, worst rate without a shift",
