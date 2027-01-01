@@ -136,7 +136,7 @@ def test_learned_error_is_ranked_corrected_and_retrained(
     author = Principal("author", tenant, frozenset({"ml_operator"}))
     reviewer = Principal("reviewer", tenant, frozenset({"patch_reviewer"}))
     with db.tx() as tx:
-        parent = patches.import_dataset(tx, tenant, rows)
+        parent = patches.import_dataset(tx, tenant, rows, licence="CC0-1.0")
         releases.initialize(tx, tenant, intake.save_bundle(tx, tenant, bundle))
         investigation.register_lineage(tx, tenant, adapter, parent, marks)
         incident, diagnosis = learned_failure(tx, tenant, bundle, rows[0][2], GOOD)
@@ -186,6 +186,13 @@ def test_learned_error_is_ranked_corrected_and_retrained(
                                (job["result"]["candidate_id"],)).fetchone()  # fmt: skip
         assert candidate is not None
         made = intake.load_bundle(tx, tenant, candidate["bundle_digest"])
+        stored = tx.execute("SELECT * FROM artifacts WHERE tenant_id = %s AND sha256 = %s",
+                            (tenant, made.adapter_sha256)).fetchone()  # fmt: skip
+        assert stored is not None
+        weights = tmp_path / stored["path"] / "adapter.safetensors"
+        assert stored["bytes"] == weights.stat().st_size
+        assert (stored["licence"], stored["sensitivity"]) == ("CC0-1.0", "INTERNAL")
+        assert set(stored["runtime"]) == set(investigation.LIBRARIES)
         lineage = tx.execute("SELECT dataset_revision FROM train_lineage WHERE tenant_id = %s "
                              "AND adapter_sha256 = %s", (tenant, made.adapter_sha256)).fetchone()  # fmt: skip
     assert (candidate["status"], candidate["kind"]) == ("BUILT", "model")
@@ -279,6 +286,12 @@ def test_one_repair_serves_several_incidents(
     worker = Worker("learner", worker_db, engine, POLICY, {})
     assert all([worker.run_once() for _ in range(3)])
 
+    with db.tx() as tx:
+        direction = investigation.plan_attribution(
+            tx, author, diagnoses[0], 500, 5, algorithm="cosine", checkpoints="last"
+        )
+    assert worker.run_once()
+
     def scores(plan: dict[str, Any]) -> list[tuple[str, float]]:
         with db.tx() as tx:
             found = tx.execute(
@@ -286,6 +299,12 @@ def test_one_repair_serves_several_incidents(
                 "WHERE attribution_id = %s ORDER BY harm_rank", (plan["attribution_id"],),
             ).fetchall()  # fmt: skip
         return [(r["example_id"], r["suspected_harm"]) for r in found]
+
+    # Without gradient length, a score cannot exceed the learning rate of its checkpoint.
+    rate = marks[-1]["learning_rate"]
+    bounded = [harm for _, harm in scores(direction)]
+    assert len(bounded) == len(rows)
+    assert 0 < max(map(abs, bounded)) <= rate * (1 + 1e-6)
 
     first, second, together = scores(alone[0]), scores(alone[1]), scores(pooled)
     assert len(together) == len(rows)

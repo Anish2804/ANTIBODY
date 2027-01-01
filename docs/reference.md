@@ -136,6 +136,8 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | pooled_with | list of string | no |
 | retrieval_budget | integer 5.0 to 500.0 | no |
 | top_k | integer 1.0 to 120.0 | no |
+| algorithm | dot/cosine | no |
+| checkpoints | informative/last/all | no |
 
 **CreatePatch**
 
@@ -243,6 +245,7 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 
 | Table | Immutable | Columns |
 |---|---|---|
+| `artifacts` |  | tenant_id text, sha256 text, path text, media_type text, bytes bigint, licence text, sensitivity text, runtime jsonb, dataset_revision text?, retention text, created_at time, verified_at time |
 | `attribution_candidates` |  | tenant_id text, attribution_id text, example_id text, harm_rank integer, lexical_rank integer, dense_rank integer, fusion_rank integer, suspected_harm double precision, per_checkpoint jsonb, gradient_norm double precision? |
 | `attribution_members` | yes | tenant_id text, attribution_id text, diagnosis_id text |
 | `attributions` |  | tenant_id text, attribution_id text, diagnosis_id text, job_id text, dataset_revision text, config jsonb |
@@ -254,13 +257,13 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `comparisons` |  | tenant_id text, diagnosis_id text, intervention text, changed_fields ARRAY, target_recovered boolean, reverted_failure boolean?, controls_passed integer, controls_total integer, detail jsonb |
 | `conduct_checks` |  | tenant_id text, check_id text, checked_at time, compared jsonb, findings jsonb |
 | `dataset_members` | yes | tenant_id text, revision text, example_id text, example_revision integer |
-| `datasets` |  | tenant_id text, revision text, parent_revision text?, record_count integer, created_at time |
+| `datasets` |  | tenant_id text, revision text, parent_revision text?, record_count integer, created_at time, licence text?, origin text? |
 | `deployments` |  | tenant_id text, generation bigint, stable_digest text, previous_digest text?, candidate_id text?, share double precision, shadow boolean, salt text, available boolean, stage_started_at time |
 | `diagnoses` |  | tenant_id text, diagnosis_id text, incident_id text, job_id text, status text, baseline_digest text, plan jsonb, causes ARRAY?, reproduction jsonb? |
 | `drift_checks` |  | tenant_id text, check_id text, checked_at time, shifted ARRAY, report jsonb |
 | `evaluations` |  | tenant_id text, evaluation_id text, candidate_id text, job_id text, suite text, policy_version text, evidence jsonb?, decision jsonb? |
 | `events` | yes | sequence bigint, tenant_id text, aggregate text, aggregate_id text, kind text, revision integer, payload jsonb, occurred_at time |
-| `examples` | yes | tenant_id text, example_id text, example_revision integer, task text, prompt text, answer text |
+| `examples` | yes | tenant_id text, example_id text, example_revision integer, task text, prompt text, answer text, split_group text? |
 | `feedback` |  | tenant_id text, feedback_id text, incident_id text, principal_id text, reason text, proposed_correction jsonb?, evidence_ref text?, created_at time |
 | `incidents` |  | tenant_id text, incident_id text, run_id text, status text, severity text, canonical_id text?, reference jsonb?, revision integer, created_at time |
 | `jobs` |  | tenant_id text, job_id text, kind text, payload jsonb, status text, attempts integer, max_attempts integer, epoch bigint, worker text?, lease_until time?, available_at time, progress jsonb, result jsonb?, error text?, created_at time, finished_at time? |
@@ -269,7 +272,7 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `lab_models` |  | tenant_id text, model_id text, name text, version integer, fingerprint text, summary jsonb, content bytea, dataset_id text?, created_by text, created_at time |
 | `lab_stages` |  | tenant_id text, stage_id text, experiment_id text, kind text, request jsonb, job_id text, result json?, model bytea?, created_at time |
 | `login_failures` |  | tenant_id text, login text, failed_at time |
-| `memberships` |  | tenant_id text, principal_id text, roles ARRAY, expires_at time? |
+| `memberships` |  | tenant_id text, principal_id text, roles ARRAY, expires_at time?, version integer |
 | `patch_incidents` | yes | tenant_id text, patch_id text, incident_id text |
 | `patch_items` | yes | tenant_id text, patch_id text, example_id text, operation text, original_sha256 text?, new_prompt text?, new_answer text?, evidence text |
 | `patch_reviews` | yes | tenant_id text, patch_id text, principal_id text, digest text, decision text, statement text, created_at time |
@@ -277,6 +280,7 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `principals` |  | principal_id text, login text, password_hash text, active boolean |
 | `recoveries` |  | tenant_id text, recovery_id text, candidate_id text, from_generation bigint, restored_digest text, reason text, triggered_at time, routed_at time?, verified_at time?, verification jsonb?, retry_requested boolean |
 | `regression_cases` |  | tenant_id text, case_id text, incident_id text, task_version integer, status text, task text, input jsonb, task_time date, reference jsonb, known_bad_digest text |
+| `run_steps` |  | tenant_id text?, run_id text?, step_order bigint?, step text?, milliseconds double precision?, run_error text? |
 | `runs` |  | tenant_id text, run_id text, bundle_digest text, principal_id text, task text, input jsonb, task_time date, cohort text, state text, trace jsonb, final_answer text?, created_at time |
 | `schema_migrations` |  | name text, sha256 text |
 | `sessions` |  | token_sha256 text, csrf_sha256 text, principal_id text, tenant_id text, created_at time, expires_at time, revoked_at time? |

@@ -51,6 +51,40 @@ SINGLES = {
         "SELECT count(*) AS value FROM incidents i WHERE i.canonical_id IS NULL AND NOT EXISTS "
         "(SELECT FROM truth_reviews t WHERE (t.tenant_id, t.incident_id) = (i.tenant_id, i.incident_id))",
     ),
+    "antibody_verdict_delay_seconds": (
+        "Median time from an answer to its first verdict, last 30 days",
+        "SELECT coalesce(percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM "
+        "t.judged - r.created_at)), 0) AS value FROM incidents i JOIN runs r USING (tenant_id, run_id) "
+        "JOIN (SELECT tenant_id, incident_id, min(created_at) AS judged FROM truth_reviews "
+        "GROUP BY 1, 2) t USING (tenant_id, incident_id) WHERE t.judged > now() - interval '30 days'",
+    ),
+    "antibody_disputed_reports": (
+        "Reports whose latest verdict is a dispute",
+        "SELECT count(*) AS value FROM incidents WHERE status = 'DISPUTED'",
+    ),
+    "antibody_recurred_errors_30d": (
+        "Confirmed errors of the last 30 days on a question that was repaired before",
+        "SELECT count(*) AS value FROM incidents i JOIN runs r USING (tenant_id, run_id) "
+        "WHERE i.status NOT IN ('RECEIVED', 'VALIDATING', 'DISPUTED', 'INVALID_FEEDBACK', 'DUPLICATE') "
+        "AND i.created_at > now() - interval '30 days' AND EXISTS (SELECT FROM incidents e "
+        "JOIN runs q ON q.tenant_id = e.tenant_id AND q.run_id = e.run_id "
+        "WHERE e.tenant_id = i.tenant_id AND e.status IN ('VERIFIED_FIXED', 'CLOSED') "
+        "AND q.input->>'text' = r.input->>'text' AND q.created_at < r.created_at)",
+    ),
+    "antibody_source_age_days": (
+        "Largest age of the newest document a serving deployment answers from",
+        "SELECT coalesce(max(age), 0) AS value FROM (SELECT current_date - max(s.effective_from) "
+        "AS age FROM deployments d JOIN bundles b ON b.tenant_id = d.tenant_id "
+        "AND b.digest = d.stable_digest JOIN source_documents s ON s.tenant_id = d.tenant_id "
+        "AND s.corpus_revision = b.content->>'corpus_revision' "
+        "WHERE s.effective_from <= current_date GROUP BY d.tenant_id) ages",
+    ),
+    "antibody_answers_without_source_30d": (
+        "Policy questions of the last 30 days for which no document was found",
+        "SELECT count(*) AS value FROM runs WHERE task = 'policy' "
+        "AND jsonb_array_length(coalesce(trace->'retrieved', '[]')) = 0 "
+        "AND created_at > now() - interval '30 days'",
+    ),
     "antibody_shifted_tenants": (
         "Tenants whose latest check found a traffic shift",
         "SELECT count(*) AS value FROM (SELECT DISTINCT ON (tenant_id) shifted FROM drift_checks "

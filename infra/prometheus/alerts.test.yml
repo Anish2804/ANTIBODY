@@ -53,3 +53,21 @@ tests:
         exp_alerts:
           - exp_labels: {severity: ticket}
             exp_annotations: {summary: Fewer than 95% of answers finish within 5 s}
+  - name: findings about people and repairs alert
+    interval: 1m
+    input_series:
+      - {series: 'antibody_unusual_conduct_tenants', values: '0x10 1x20'}
+      - {series: 'antibody_recurred_errors_30d', values: '0x10 1x20'}
+    alert_rule_test:
+      - {eval_time: 9m, alertname: UnusualConduct}
+      - {eval_time: 9m, alertname: ErrorCameBack}
+      - eval_time: 25m
+        alertname: UnusualConduct
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {summary: "Someone reviews, reports or asks very differently from the others"}
+      - eval_time: 25m
+        alertname: ErrorCameBack
+        exp_alerts:
+          - exp_labels: {severity: ticket}
+            exp_annotations: {summary: A question that was repaired is answered wrongly again}

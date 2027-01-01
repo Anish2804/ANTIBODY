@@ -43,6 +43,7 @@ lint: ## Formatting, lint and strict types
 
 reference: ## Regenerate docs/reference.md from the code (needs `up`)
 	$(RUN) python scripts/reference.py
+	$(RUN) python scripts/client_types.py
 
 check-evidence: ## Recompute every verdict and checksum; fail if a committed one differs
 	python3 scripts/acceptance.py > /dev/null || true
@@ -51,6 +52,7 @@ check-evidence: ## Recompute every verdict and checksum; fail if a committed one
 
 check-reference: ## Fail if docs/reference.md no longer matches the code (needs `up`)
 	$(RUN) python scripts/reference.py --check
+	$(RUN) python scripts/client_types.py --check
 
 # Independent parts of the suites that need no language model. Each creates its own database.
 ROLLOUT := release or rolls_back or recovery or regressi

@@ -1,3 +1,4 @@
+import type { Rollback } from "../requests";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { duration, explain, lower, progressText, time } from "../console";
 import Case from "./Case";
@@ -62,7 +63,7 @@ function Rollout({ state, shadow, canAct, onChange }: { state: Deployment; shado
   const [problem, setProblem] = useState("");
   const rollback = async () => {
     try {
-      await post("/v1/releases/rollback", { reason: "Operator request" }, { "If-Match": String(state.generation) });
+      await post("/v1/releases/rollback", { reason: "Operator request" } satisfies Rollback, { "If-Match": String(state.generation) });
       setProblem("");
     } catch (error) {
       setProblem(explain(error));

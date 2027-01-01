@@ -22,8 +22,8 @@ def _script(row: Row) -> str:
     return "devanagari" if native * 2 > len(letters) else "other"
 
 
-def _length(row: Row) -> str:
-    words = len(row["input"]["text"].split())
+def _words(text: str) -> str:
+    words = len(text.split())
     return next((f"<={limit}" for limit in (5, 10, 20, 40) if words <= limit), ">40")
 
 
@@ -31,8 +31,10 @@ def _length(row: Row) -> str:
 FEATURES: dict[str, tuple[str, Callable[[Row], str]]] = {
     "task": ("input", lambda r: str(r["task"])),
     "script": ("input", _script),
-    "length": ("input", _length),
+    "length": ("input", lambda r: _words(r["input"]["text"])),
     "result": ("outcome", lambda r: r["trace"]["error"] or "ANSWERED"),
+    # A cut-off answer also fails to parse, so it counts as an error under ``result``.
+    "answer_length": ("outcome", lambda r: _words(r["trace"].get("raw") or "")),
 }
 
 

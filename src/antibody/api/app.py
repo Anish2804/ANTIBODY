@@ -389,7 +389,8 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     ) -> JSONResponse:
         return command(tx, who, "attribution.create", key, request.model_dump(), lambda: (
             investigation.plan_attribution(tx, who, request.diagnosis_id, request.retrieval_budget,
-                                           request.top_k, request.pooled_with)), 202)  # fmt: skip
+                                           request.top_k, request.pooled_with, request.algorithm,
+                                           request.checkpoints)), 202)  # fmt: skip
 
     @app.get("/v1/attributions/{attribution_id}")
     def get_attribution(attribution_id: str, who: Who, tx: Db) -> Any:

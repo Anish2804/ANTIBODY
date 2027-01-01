@@ -1,11 +1,11 @@
 {
- "finished": "2027-01-01T10:20:31+00:00",
- "previous": "6a98a038bfd625b11199a16200a3948eef931d04",
- "candidate": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
+ "finished": "2027-01-01T10:52:38+00:00",
+ "previous": "574bdca10301cff9573f3dc384fb0c502e9990c1",
+ "candidate": "67c9cc0a10c83d249df902b55c33295dd09c7cb1",
  "steps": [
   {
    "step": "install",
-   "commit": "6a98a038bfd625b11199a16200a3948eef931d04",
+   "commit": "574bdca10301cff9573f3dc384fb0c502e9990c1",
    "migrations": [
     "0001_core.sql",
     "0002_label_isolation.sql",
@@ -15,9 +15,10 @@
     "0006_login_limits.sql",
     "0007_pooled_repairs.sql",
     "0008_limits_and_retention.sql",
-    "0009_workspace.sql"
+    "0009_workspace.sql",
+    "0010_models.sql"
    ],
-   "ready_seconds": 4.3,
+   "ready_seconds": 4.7,
    "passed": [
     "console and its script",
     "security headers",
@@ -32,11 +33,12 @@
   },
   {
    "step": "upgrade",
-   "commit": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
+   "commit": "67c9cc0a10c83d249df902b55c33295dd09c7cb1",
    "migrations": [
-    "0010_models.sql"
+    "0011_worker_role.sql",
+    "0012_conduct.sql"
    ],
-   "ready_seconds": 9.3,
+   "ready_seconds": 9.4,
    "passed": [
     "console and its script",
     "security headers",
@@ -51,9 +53,9 @@
   },
   {
    "step": "rollback",
-   "commit": "6a98a038bfd625b11199a16200a3948eef931d04",
+   "commit": "574bdca10301cff9573f3dc384fb0c502e9990c1",
    "migrations": null,
-   "ready_seconds": 4.3,
+   "ready_seconds": 4.4,
    "passed": [
     "console and its script",
     "security headers",
@@ -68,9 +70,9 @@
   },
   {
    "step": "upgrade-again",
-   "commit": "e942ca7eaeff856ce6266acd0d5542b93b72bebb",
+   "commit": "67c9cc0a10c83d249df902b55c33295dd09c7cb1",
    "migrations": [],
-   "ready_seconds": 4.4,
+   "ready_seconds": 4.2,
    "passed": [
     "console and its script",
     "security headers",
