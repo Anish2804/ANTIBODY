@@ -21,6 +21,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `startup.json` | Five fresh API processes: readiness, first and warm answer, memory | `bench/startup.py` |
 | `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |
 | `lab-planted.json` | Planted label errors found by each method of the general engine, and the gate's verdict on fixing them | `python -m bench.planted` |
+| `lab-workspace.json` | Recovery from a killed worker and a minute of steady workspace jobs; taken while other work used half the processor | `python -m bench.workspace` |
 | `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |
 

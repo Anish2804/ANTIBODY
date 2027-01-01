@@ -1,0 +1,19 @@
+{
+ "lease_seconds": 60,
+ "records": 600,
+ "killed_worker": {
+  "status": "SUCCEEDED",
+  "attempts": 2,
+  "seconds_from_kill_to_result": 60.4
+ },
+ "steady": {
+  "experiments": 131,
+  "failures": 0,
+  "seconds_p50": 0.456,
+  "seconds_p95": 0.483,
+  "worker_mib_middle_third": 86.3,
+  "worker_mib_last_third": 86.3
+ },
+ "load_average": 5.15869140625,
+ "cpus": 8
+}

@@ -53,7 +53,7 @@ means not built. The older register of 428 requirements is [traceability](tracea
 | 10 Public accessibility | BLOCKED | Built and rehearsed; publishing needs the owner's approval |
 | 11 External integrations | FAIL | The CI action has not run on GitHub, and outsiders cannot reach a private repository |
 | 12 Security | PENDING | Controls tested; image not rebuilt and scanned with the new packages |
-| 13 Reliability | PENDING | Lost lease, cancel, new worker and limits tested; no soak of the new jobs |
+| 13 Reliability | PASS | `test_lab_api.py`; [`lab-workspace.json`](../evidence/lab-workspace.json): a killed worker's job finished on another after the 60 s lease, 131 experiments in a minute without failure or memory growth |
 | 14 Performance | PENDING | Timings to be taken on an idle machine |
 | 15 Interview demonstration | PASS | Notebook, live page and three examples below |
 | 16 Zero cost | PASS | [Cost ledger](cost-ledger.md) |
