@@ -31,6 +31,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `staging.json` | Upgrade, rollback on the new schema and second upgrade of a separate installation | `make staging` |
 | `lighthouse.json` | Lighthouse scores of three pages of the local production build | `make lighthouse` |
 | `language.json` | Planted label errors in two language models, judged by the plan committed before | `bench/language_study.py` on a GPU, then `python -m bench.language_result DIRECTORY COMMIT` |
+| `repair-exploration.json` | Every repair tried on two models before `configs/repair.yaml` was planned, with the release gate applied | `bench/repair_study.py` on a GPU, then `python -m bench.repair_result` |
 | `language-exploration.json` | Settings tried for two language models on the dev part before their study was planned | `bench/language_study.py` |
 | `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |

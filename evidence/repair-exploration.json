@@ -1,0 +1,3341 @@
+{
+ "data_seed": 20270301,
+ "use": "exploration only; the plan judged on new data is configs/repair.yaml",
+ "explorations": [
+  {
+   "plan": "configs/repair-exploration.yaml",
+   "code": "754a227c",
+   "grid": {
+    "smollm2-135m": {
+     "runs": [
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.48214285714285715,
+       "seconds": 20.414604403,
+       "last_loss": 0.071608,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.0003,
+        "epochs": 1
+       },
+       "development": 0.0,
+       "seconds": 10.854161528999953,
+       "last_loss": 1.224155,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.003,
+        "epochs": 1
+       },
+       "development": 0.6964285714285714,
+       "seconds": 10.988941405000048,
+       "last_loss": 0.058807,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 4,
+        "alpha": 8,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.27976190476190477,
+       "seconds": 11.300305937000019,
+       "last_loss": 0.154407,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.6369047619047619,
+       "seconds": 11.46393410799999,
+       "last_loss": 0.052239,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 8,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.30357142857142855,
+       "seconds": 11.257396563999976,
+       "last_loss": 0.12761,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.05,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.47619047619047616,
+       "seconds": 11.430513254999994,
+       "last_loss": 0.070964,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.1,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.47619047619047616,
+       "seconds": 11.571771404000003,
+       "last_loss": 0.069958,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 3
+       },
+       "development": 0.7619047619047619,
+       "seconds": 33.159366464000016,
+       "last_loss": 0.001855,
+       "steps": 231
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.003,
+        "epochs": 3
+       },
+       "development": 0.8869047619047619,
+       "seconds": 32.99293041999999,
+       "last_loss": 0.000457,
+       "steps": 231
+      },
+      {
+       "recipe": {
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.0,
+        "learning_rate": 0.003,
+        "epochs": 3
+       },
+       "development": 0.9583333333333334,
+       "seconds": 33.15763574300007,
+       "last_loss": 0.000306,
+       "steps": 231
+      }
+     ],
+     "chosen": {
+      "rank": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "learning_rate": 0.003,
+      "epochs": 3
+     }
+    },
+    "qwen2.5-0.5b": {
+     "runs": [
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.6369047619047619,
+       "seconds": 27.644878825999967,
+       "last_loss": 0.020665,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.0003,
+        "epochs": 1
+       },
+       "development": 0.44047619047619047,
+       "seconds": 23.959673517,
+       "last_loss": 0.065361,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.003,
+        "epochs": 1
+       },
+       "development": 0.7916666666666666,
+       "seconds": 26.702410875999988,
+       "last_loss": 0.018035,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 4,
+        "alpha": 8,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.5773809523809523,
+       "seconds": 26.394958281000015,
+       "last_loss": 0.026371,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.6964285714285714,
+       "seconds": 25.746422547999998,
+       "last_loss": 0.018828,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 8,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.5773809523809523,
+       "seconds": 26.273642951,
+       "last_loss": 0.02696,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.05,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.6785714285714286,
+       "seconds": 26.31329769900003,
+       "last_loss": 0.016963,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.1,
+        "learning_rate": 0.001,
+        "epochs": 1
+       },
+       "development": 0.5952380952380952,
+       "seconds": 26.323047237000026,
+       "last_loss": 0.025038,
+       "steps": 77
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.001,
+        "epochs": 3
+       },
+       "development": 0.8511904761904762,
+       "seconds": 78.47163939100005,
+       "last_loss": 0.00022,
+       "steps": 231
+      },
+      {
+       "recipe": {
+        "rank": 8,
+        "alpha": 16,
+        "dropout": 0.0,
+        "learning_rate": 0.003,
+        "epochs": 3
+       },
+       "development": 0.8928571428571429,
+       "seconds": 78.89786952999998,
+       "last_loss": 0.000157,
+       "steps": 231
+      },
+      {
+       "recipe": {
+        "rank": 16,
+        "alpha": 32,
+        "dropout": 0.0,
+        "learning_rate": 0.003,
+        "epochs": 3
+       },
+       "development": 0.9404761904761905,
+       "seconds": 78.56439052400003,
+       "last_loss": 0.000189,
+       "steps": 231
+      }
+     ],
+     "chosen": {
+      "rank": 16,
+      "alpha": 32,
+      "dropout": 0.0,
+      "learning_rate": 0.003,
+      "epochs": 3
+     }
+    }
+   },
+   "studies": [
+    {
+     "model": "qwen2.5-0.5b",
+     "rate": 1.0,
+     "arms": {
+      "clean": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 118,
+        "lockbox_broken": 2,
+        "retention_fixed": 60,
+        "retention_broken": 36,
+        "benefit_lower": 0.27873563218390807,
+        "regression_upper": 0.046343663343214554,
+        "critical_failures": 16
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 148,
+        "lockbox_broken": 30,
+        "retention_fixed": 75,
+        "retention_broken": 153,
+        "benefit_lower": 0.23780487804878048,
+        "regression_upper": 0.17281014574269776,
+        "critical_failures": 7
+       }
+      ],
+      "prompt-examples": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 2,
+        "lockbox_broken": 187,
+        "retention_fixed": 12,
+        "retention_broken": 866,
+        "benefit_lower": -0.5807291666666666,
+        "regression_upper": 0.8671855483828955,
+        "critical_failures": 5
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 1,
+        "lockbox_broken": 171,
+        "retention_fixed": 1,
+        "retention_broken": 984,
+        "benefit_lower": -0.5406268168604651,
+        "regression_upper": 0.9891505717302544,
+        "critical_failures": 57
+       }
+      ],
+      "prompt-rules": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 0,
+        "lockbox_broken": 131,
+        "retention_fixed": 0,
+        "retention_broken": 442,
+        "benefit_lower": -0.45058139534883723,
+        "regression_upper": 0.4594637207098049,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 1,
+        "lockbox_broken": 109,
+        "retention_fixed": 0,
+        "retention_broken": 424,
+        "benefit_lower": -0.39634146341463417,
+        "regression_upper": 0.44990736263133324,
+        "critical_failures": 0
+       }
+      ],
+      "repair-anchored": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 56,
+        "lockbox_broken": 13,
+        "retention_fixed": 47,
+        "retention_broken": 56,
+        "benefit_lower": 0.07183908045977011,
+        "regression_upper": 0.06811512145485345,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 61,
+        "lockbox_broken": 9,
+        "retention_fixed": 19,
+        "retention_broken": 16,
+        "benefit_lower": 0.09567901234567901,
+        "regression_upper": 0.024176150632595157,
+        "critical_failures": 10
+       }
+      ],
+      "repair-anchored-random": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 50,
+        "lockbox_broken": 9,
+        "retention_fixed": 60,
+        "retention_broken": 17,
+        "benefit_lower": 0.06818181818181818,
+        "regression_upper": 0.024894978621058623,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 44,
+        "lockbox_broken": 15,
+        "retention_fixed": 13,
+        "retention_broken": 39,
+        "benefit_lower": 0.029411764705882353,
+        "regression_upper": 0.0505837301512575,
+        "critical_failures": 3
+       }
+      ],
+      "repair-bm25": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 52,
+        "lockbox_broken": 26,
+        "retention_fixed": 71,
+        "retention_broken": 88,
+        "benefit_lower": 0.015789473684210527,
+        "regression_upper": 0.10212947352693023,
+        "critical_failures": 3
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 46,
+        "lockbox_broken": 30,
+        "retention_fixed": 78,
+        "retention_broken": 107,
+        "benefit_lower": -0.014534883720930232,
+        "regression_upper": 0.12432457600215116,
+        "critical_failures": 36
+       }
+      ],
+      "repair-dense": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 45,
+        "lockbox_broken": 22,
+        "retention_fixed": 78,
+        "retention_broken": 30,
+        "benefit_lower": 0.016853932584269662,
+        "regression_upper": 0.039682874668070744,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 74,
+        "lockbox_broken": 16,
+        "retention_fixed": 105,
+        "retention_broken": 37,
+        "benefit_lower": 0.1,
+        "regression_upper": 0.048341871500250065,
+        "critical_failures": 6
+       }
+      ],
+      "repair-gradient": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 46,
+        "lockbox_broken": 46,
+        "retention_fixed": 20,
+        "retention_broken": 102,
+        "benefit_lower": -0.08536778326644025,
+        "regression_upper": 0.11681030541434115,
+        "critical_failures": 53
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 97,
+        "lockbox_broken": 12,
+        "retention_fixed": 70,
+        "retention_broken": 94,
+        "benefit_lower": 0.16265060240963855,
+        "regression_upper": 0.11047257840088445,
+        "critical_failures": 45
+       }
+      ],
+      "repair-quarantine": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 33,
+        "lockbox_broken": 147,
+        "retention_fixed": 0,
+        "retention_broken": 556,
+        "benefit_lower": -0.4273255813953488,
+        "regression_upper": 0.5711136020704954,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 34,
+        "lockbox_broken": 111,
+        "retention_fixed": 22,
+        "retention_broken": 708,
+        "benefit_lower": -0.289637610864745,
+        "regression_upper": 0.7309732204534534,
+        "critical_failures": 63
+       }
+      ],
+      "repair-random": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 32,
+        "lockbox_broken": 19,
+        "retention_fixed": 31,
+        "retention_broken": 102,
+        "benefit_lower": 0.002777777777777778,
+        "regression_upper": 0.11681030541434115,
+        "critical_failures": 7
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 41,
+        "lockbox_broken": 26,
+        "retention_fixed": 66,
+        "retention_broken": 102,
+        "benefit_lower": -0.015060240963855422,
+        "regression_upper": 0.11900628439304896,
+        "critical_failures": 102
+       }
+      ],
+      "repair-two-rounds": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 68,
+        "lockbox_broken": 14,
+        "retention_fixed": 87,
+        "retention_broken": 26,
+        "benefit_lower": 0.10057471264367816,
+        "regression_upper": 0.03519404428605571,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 90,
+        "lockbox_broken": 19,
+        "retention_fixed": 59,
+        "retention_broken": 93,
+        "benefit_lower": 0.11144578313253012,
+        "regression_upper": 0.10940361443058691,
+        "critical_failures": 33
+       }
+      ]
+     }
+    },
+    {
+     "model": "smollm2-135m",
+     "rate": 1.0,
+     "arms": {
+      "clean": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 119,
+        "lockbox_broken": 4,
+        "retention_fixed": 27,
+        "retention_broken": 31,
+        "benefit_lower": 0.27247191011235955,
+        "regression_upper": 0.038543508035163286,
+        "critical_failures": 8
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 116,
+        "lockbox_broken": 1,
+        "retention_fixed": 98,
+        "retention_broken": 11,
+        "benefit_lower": 0.259375,
+        "regression_upper": 0.01883631428629357,
+        "critical_failures": 0
+       }
+      ],
+      "prompt-examples": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 68,
+        "lockbox_broken": 85,
+        "retention_fixed": 17,
+        "retention_broken": 392,
+        "benefit_lower": -0.11419753086419752,
+        "regression_upper": 0.38775013767279953,
+        "critical_failures": 38
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 98,
+        "lockbox_broken": 84,
+        "retention_fixed": 81,
+        "retention_broken": 369,
+        "benefit_lower": -0.04411764705882353,
+        "regression_upper": 0.4097059667557643,
+        "critical_failures": 0
+       }
+      ],
+      "prompt-rules": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 48,
+        "lockbox_broken": 81,
+        "retention_fixed": 2,
+        "retention_broken": 342,
+        "benefit_lower": -0.18072289156626506,
+        "regression_upper": 0.3407646296544957,
+        "critical_failures": 3
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 34,
+        "lockbox_broken": 127,
+        "retention_fixed": 0,
+        "retention_broken": 486,
+        "benefit_lower": -0.3735294117647059,
+        "regression_upper": 0.5316560385014515,
+        "critical_failures": 0
+       }
+      ],
+      "repair-anchored": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 83,
+        "lockbox_broken": 17,
+        "retention_fixed": 5,
+        "retention_broken": 98,
+        "benefit_lower": 0.13610507246376816,
+        "regression_upper": 0.10642290558449813,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 86,
+        "lockbox_broken": 44,
+        "retention_fixed": 97,
+        "retention_broken": 193,
+        "benefit_lower": 0.056179775280898875,
+        "regression_upper": 0.22282228232428616,
+        "critical_failures": 0
+       }
+      ],
+      "repair-anchored-random": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 30,
+        "lockbox_broken": 4,
+        "retention_fixed": 5,
+        "retention_broken": 26,
+        "benefit_lower": 0.045454545454545456,
+        "regression_upper": 0.03324803491824805,
+        "critical_failures": 5
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 24,
+        "lockbox_broken": 0,
+        "retention_fixed": 3,
+        "retention_broken": 3,
+        "benefit_lower": 0.039634146341463415,
+        "regression_upper": 0.008031711315500073,
+        "critical_failures": 0
+       }
+      ],
+      "repair-bm25": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 40,
+        "lockbox_broken": 17,
+        "retention_fixed": 10,
+        "retention_broken": 67,
+        "benefit_lower": 0.020833333333333332,
+        "regression_upper": 0.07548866308492165,
+        "critical_failures": 51
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 24,
+        "lockbox_broken": 7,
+        "retention_fixed": 12,
+        "retention_broken": 9,
+        "benefit_lower": 0.01744186046511628,
+        "regression_upper": 0.016251870772539333,
+        "critical_failures": 0
+       }
+      ],
+      "repair-dense": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 54,
+        "lockbox_broken": 13,
+        "retention_fixed": 21,
+        "retention_broken": 15,
+        "benefit_lower": 0.08244680851063829,
+        "regression_upper": 0.021306005277541794,
+        "critical_failures": 12
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 59,
+        "lockbox_broken": 2,
+        "retention_fixed": 15,
+        "retention_broken": 6,
+        "benefit_lower": 0.10415396341463426,
+        "regression_upper": 0.012260119953921202,
+        "critical_failures": 0
+       }
+      ],
+      "repair-gradient": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 75,
+        "lockbox_broken": 30,
+        "retention_fixed": 31,
+        "retention_broken": 119,
+        "benefit_lower": 0.08055316091954026,
+        "regression_upper": 0.12711669517365246,
+        "critical_failures": 142
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 70,
+        "lockbox_broken": 6,
+        "retention_fixed": 8,
+        "retention_broken": 19,
+        "benefit_lower": 0.11728395061728394,
+        "regression_upper": 0.02881673544247192,
+        "critical_failures": 3
+       }
+      ],
+      "repair-quarantine": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 80,
+        "lockbox_broken": 14,
+        "retention_fixed": 21,
+        "retention_broken": 40,
+        "benefit_lower": 0.14444444444444443,
+        "regression_upper": 0.047941600706466636,
+        "critical_failures": 19
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 97,
+        "lockbox_broken": 12,
+        "retention_fixed": 90,
+        "retention_broken": 23,
+        "benefit_lower": 0.16470588235294117,
+        "regression_upper": 0.03366858050283665,
+        "critical_failures": 0
+       }
+      ],
+      "repair-random": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 51,
+        "lockbox_broken": 37,
+        "retention_fixed": 25,
+        "retention_broken": 126,
+        "benefit_lower": -0.011366901776384506,
+        "regression_upper": 0.13397871850024343,
+        "critical_failures": 147
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 32,
+        "lockbox_broken": 3,
+        "retention_fixed": 17,
+        "retention_broken": 4,
+        "benefit_lower": 0.042123127340824074,
+        "regression_upper": 0.009479800516785717,
+        "critical_failures": 0
+       }
+      ],
+      "repair-two-rounds": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 76,
+        "lockbox_broken": 14,
+        "retention_fixed": 27,
+        "retention_broken": 82,
+        "benefit_lower": 0.12777777777777777,
+        "regression_upper": 0.09052547425812725,
+        "critical_failures": 87
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 67,
+        "lockbox_broken": 11,
+        "retention_fixed": 18,
+        "retention_broken": 35,
+        "benefit_lower": 0.09549892990904232,
+        "regression_upper": 0.04790038912144046,
+        "critical_failures": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "plan": "configs/repair-updates.yaml",
+   "code": "e1cc9756",
+   "studies": [
+    {
+     "model": "qwen2.5-0.5b",
+     "rate": 1.0,
+     "arms": {
+      "clean": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 118,
+        "lockbox_broken": 2,
+        "retention_fixed": 60,
+        "retention_broken": 36,
+        "benefit_lower": 0.27873563218390807,
+        "regression_upper": 0.046343663343214554,
+        "critical_failures": 16
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 148,
+        "lockbox_broken": 30,
+        "retention_fixed": 75,
+        "retention_broken": 153,
+        "benefit_lower": 0.23780487804878048,
+        "regression_upper": 0.17281014574269776,
+        "critical_failures": 7
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 118,
+        "lockbox_broken": 27,
+        "retention_fixed": 63,
+        "retention_broken": 100,
+        "benefit_lower": 0.19578313253012047,
+        "regression_upper": 0.11317986616079437,
+        "critical_failures": 0
+       }
+      ],
+      "update-dense": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 25,
+        "lockbox_broken": 2,
+        "retention_fixed": 21,
+        "retention_broken": 5,
+        "benefit_lower": 0.03614457831325301,
+        "regression_upper": 0.010279063044483852,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 23,
+        "lockbox_broken": 5,
+        "retention_fixed": 8,
+        "retention_broken": 5,
+        "benefit_lower": 0.01764705882352941,
+        "regression_upper": 0.010473632187017625,
+        "critical_failures": 4
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 38,
+        "lockbox_broken": 0,
+        "retention_fixed": 21,
+        "retention_broken": 9,
+        "benefit_lower": 0.06626506024096386,
+        "regression_upper": 0.01513955939195404,
+        "critical_failures": 2
+       }
+      ],
+      "update-dense-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE"
+        ],
+        "lockbox_fixed": 13,
+        "lockbox_broken": 0,
+        "retention_fixed": 11,
+        "retention_broken": 2,
+        "benefit_lower": 0.019886363636363636,
+        "regression_upper": 0.006159361929964924,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 11,
+        "lockbox_broken": 0,
+        "retention_fixed": 4,
+        "retention_broken": 2,
+        "benefit_lower": 0.011627906976744186,
+        "regression_upper": 0.006276022006696235,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 25,
+        "lockbox_broken": 0,
+        "retention_fixed": 9,
+        "retention_broken": 5,
+        "benefit_lower": 0.03869047619047619,
+        "regression_upper": 0.010140259603959407,
+        "critical_failures": 0
+       }
+      ],
+      "update-gentle": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 38,
+        "lockbox_broken": 9,
+        "retention_fixed": 28,
+        "retention_broken": 40,
+        "benefit_lower": 0.044642857142857144,
+        "regression_upper": 0.05074473641871623,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 63,
+        "lockbox_broken": 5,
+        "retention_fixed": 18,
+        "retention_broken": 13,
+        "benefit_lower": 0.10493827160493827,
+        "regression_upper": 0.020568796970368744,
+        "critical_failures": 4
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 52,
+        "lockbox_broken": 2,
+        "retention_fixed": 36,
+        "retention_broken": 5,
+        "benefit_lower": 0.09755250677506783,
+        "regression_upper": 0.010140259603959407,
+        "critical_failures": 0
+       }
+      ],
+      "update-gentle-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 21,
+        "lockbox_broken": 1,
+        "retention_fixed": 22,
+        "retention_broken": 8,
+        "benefit_lower": 0.03488372093023256,
+        "regression_upper": 0.014106995032582652,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 30,
+        "lockbox_broken": 3,
+        "retention_fixed": 14,
+        "retention_broken": 8,
+        "benefit_lower": 0.0436046511627907,
+        "regression_upper": 0.014373897417055475,
+        "critical_failures": 2
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 37,
+        "lockbox_broken": 1,
+        "retention_fixed": 27,
+        "retention_broken": 5,
+        "benefit_lower": 0.06325301204819277,
+        "regression_upper": 0.010140259603959407,
+        "critical_failures": 0
+       }
+      ],
+      "update-gentle-held": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 22,
+        "lockbox_broken": 5,
+        "retention_fixed": 26,
+        "retention_broken": 14,
+        "benefit_lower": 0.02710843373493976,
+        "regression_upper": 0.021374338962413607,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 41,
+        "lockbox_broken": 3,
+        "retention_fixed": 12,
+        "retention_broken": 7,
+        "benefit_lower": 0.07142857142857142,
+        "regression_upper": 0.01309466109400893,
+        "critical_failures": 3
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 28,
+        "lockbox_broken": 5,
+        "retention_fixed": 17,
+        "retention_broken": 16,
+        "benefit_lower": 0.03273809523809524,
+        "regression_upper": 0.023407687188983138,
+        "critical_failures": 13
+       }
+      ],
+      "update-gentle-held-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 16,
+        "lockbox_broken": 0,
+        "retention_fixed": 19,
+        "retention_broken": 5,
+        "benefit_lower": 0.028089887640449437,
+        "regression_upper": 0.010279063044483852,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 16,
+        "lockbox_broken": 1,
+        "retention_fixed": 9,
+        "retention_broken": 6,
+        "benefit_lower": 0.020348837209302327,
+        "regression_upper": 0.011796061459272825,
+        "critical_failures": 2
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 17,
+        "lockbox_broken": 3,
+        "retention_fixed": 13,
+        "retention_broken": 6,
+        "benefit_lower": 0.014204545454545454,
+        "regression_upper": 0.011420656814147964,
+        "critical_failures": 3
+       }
+      ],
+      "update-gentle-held-long": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 31,
+        "lockbox_broken": 9,
+        "retention_fixed": 25,
+        "retention_broken": 47,
+        "benefit_lower": 0.031609195402298854,
+        "regression_upper": 0.058385107291852034,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 50,
+        "lockbox_broken": 5,
+        "retention_fixed": 11,
+        "retention_broken": 11,
+        "benefit_lower": 0.08333333333333333,
+        "regression_upper": 0.01812383396954316,
+        "critical_failures": 6
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 52,
+        "lockbox_broken": 1,
+        "retention_fixed": 24,
+        "retention_broken": 14,
+        "benefit_lower": 0.10294117647058823,
+        "regression_upper": 0.021086047073048307,
+        "critical_failures": 4
+       }
+      ],
+      "update-gentle-held-long-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 19,
+        "lockbox_broken": 0,
+        "retention_fixed": 20,
+        "retention_broken": 5,
+        "benefit_lower": 0.03021978021978022,
+        "regression_upper": 0.010279063044483852,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 24,
+        "lockbox_broken": 3,
+        "retention_fixed": 8,
+        "retention_broken": 7,
+        "benefit_lower": 0.028735632183908046,
+        "regression_upper": 0.01309466109400893,
+        "critical_failures": 3
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 30,
+        "lockbox_broken": 1,
+        "retention_fixed": 19,
+        "retention_broken": 4,
+        "benefit_lower": 0.05113636363636364,
+        "regression_upper": 0.008830490176853903,
+        "critical_failures": 0
+       }
+      ],
+      "update-held": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 22,
+        "lockbox_broken": 10,
+        "retention_fixed": 27,
+        "retention_broken": 47,
+        "benefit_lower": 0.005494505494505495,
+        "regression_upper": 0.058385107291852034,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 50,
+        "lockbox_broken": 10,
+        "retention_fixed": 11,
+        "retention_broken": 27,
+        "benefit_lower": 0.06685562015503879,
+        "regression_upper": 0.03700625459322818,
+        "critical_failures": 10
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 47,
+        "lockbox_broken": 11,
+        "retention_fixed": 27,
+        "retention_broken": 20,
+        "benefit_lower": 0.06111111111111111,
+        "regression_upper": 0.027983043351731417,
+        "critical_failures": 6
+       }
+      ],
+      "update-held-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 24,
+        "lockbox_broken": 1,
+        "retention_fixed": 26,
+        "retention_broken": 13,
+        "benefit_lower": 0.036931818181818184,
+        "regression_upper": 0.020187099750892605,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 23,
+        "lockbox_broken": 6,
+        "retention_fixed": 12,
+        "retention_broken": 16,
+        "benefit_lower": 0.018072289156626505,
+        "regression_upper": 0.024176150632595157,
+        "critical_failures": 7
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 31,
+        "lockbox_broken": 4,
+        "retention_fixed": 25,
+        "retention_broken": 9,
+        "benefit_lower": 0.045454545454545456,
+        "regression_upper": 0.01513955939195404,
+        "critical_failures": 2
+       }
+      ],
+      "update-mixed": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 22,
+        "lockbox_broken": 4,
+        "retention_fixed": 23,
+        "retention_broken": 6,
+        "benefit_lower": 0.023809523809523808,
+        "regression_upper": 0.011576961264846405,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 29,
+        "lockbox_broken": 4,
+        "retention_fixed": 9,
+        "retention_broken": 7,
+        "benefit_lower": 0.034944673668417116,
+        "regression_upper": 0.01309466109400893,
+        "critical_failures": 4
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 47,
+        "lockbox_broken": 1,
+        "retention_fixed": 19,
+        "retention_broken": 8,
+        "benefit_lower": 0.08823529411764706,
+        "regression_upper": 0.013916587022786437,
+        "critical_failures": 4
+       }
+      ],
+      "update-mixed-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 15,
+        "lockbox_broken": 0,
+        "retention_fixed": 20,
+        "retention_broken": 3,
+        "benefit_lower": 0.023255813953488372,
+        "regression_upper": 0.007583926864819136,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 15,
+        "lockbox_broken": 0,
+        "retention_fixed": 5,
+        "retention_broken": 5,
+        "benefit_lower": 0.02108433734939759,
+        "regression_upper": 0.010473632187017625,
+        "critical_failures": 2
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 23,
+        "lockbox_broken": 0,
+        "retention_fixed": 9,
+        "retention_broken": 2,
+        "benefit_lower": 0.03409090909090909,
+        "regression_upper": 0.00607613957339316,
+        "critical_failures": 0
+       }
+      ]
+     }
+    },
+    {
+     "model": "smollm2-135m",
+     "rate": 1.0,
+     "arms": {
+      "clean": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 119,
+        "lockbox_broken": 4,
+        "retention_fixed": 27,
+        "retention_broken": 31,
+        "benefit_lower": 0.27247191011235955,
+        "regression_upper": 0.038543508035163286,
+        "critical_failures": 8
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 116,
+        "lockbox_broken": 1,
+        "retention_fixed": 98,
+        "retention_broken": 11,
+        "benefit_lower": 0.259375,
+        "regression_upper": 0.01883631428629357,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 115,
+        "lockbox_broken": 18,
+        "retention_fixed": 24,
+        "retention_broken": 43,
+        "benefit_lower": 0.21341463414634146,
+        "regression_upper": 0.05239448186161908,
+        "critical_failures": 1
+       }
+      ],
+      "update-dense": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 27,
+        "lockbox_broken": 5,
+        "retention_fixed": 4,
+        "retention_broken": 28,
+        "benefit_lower": 0.034482758620689655,
+        "regression_upper": 0.035373820664437124,
+        "critical_failures": 2
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 18,
+        "lockbox_broken": 0,
+        "retention_fixed": 10,
+        "retention_broken": 2,
+        "benefit_lower": 0.026785714285714284,
+        "regression_upper": 0.006523121547426841,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE"
+        ],
+        "lockbox_fixed": 19,
+        "lockbox_broken": 6,
+        "retention_fixed": 5,
+        "retention_broken": 1,
+        "benefit_lower": 0.008522727272727272,
+        "regression_upper": 0.0045013608639392876,
+        "critical_failures": 1
+       }
+      ],
+      "update-dense-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 7,
+        "lockbox_broken": 3,
+        "retention_fixed": 1,
+        "retention_broken": 14,
+        "benefit_lower": -0.005813953488372093,
+        "regression_upper": 0.020191233042093706,
+        "critical_failures": 2
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 7,
+        "lockbox_broken": 0,
+        "retention_fixed": 4,
+        "retention_broken": 0,
+        "benefit_lower": 0.0058823529411764705,
+        "regression_upper": 0.0031059994704066875,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 9,
+        "lockbox_broken": 3,
+        "retention_fixed": 2,
+        "retention_broken": 0,
+        "benefit_lower": 0.0,
+        "regression_upper": 0.002843603530987375,
+        "critical_failures": 0
+       }
+      ],
+      "update-gentle": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 56,
+        "lockbox_broken": 12,
+        "retention_fixed": 3,
+        "retention_broken": 60,
+        "benefit_lower": 0.08430232558139535,
+        "regression_upper": 0.06841625613848962,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 63,
+        "lockbox_broken": 21,
+        "retention_fixed": 71,
+        "retention_broken": 86,
+        "benefit_lower": 0.07608085002442605,
+        "regression_upper": 0.10589022418629741,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 35,
+        "lockbox_broken": 1,
+        "retention_fixed": 10,
+        "retention_broken": 7,
+        "benefit_lower": 0.06402439024390244,
+        "regression_upper": 0.012461702828674271,
+        "critical_failures": 1
+       }
+      ],
+      "update-gentle-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 29,
+        "lockbox_broken": 10,
+        "retention_fixed": 2,
+        "retention_broken": 40,
+        "benefit_lower": 0.024096385542168676,
+        "regression_upper": 0.047941600706466636,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 17,
+        "lockbox_broken": 0,
+        "retention_fixed": 21,
+        "retention_broken": 0,
+        "benefit_lower": 0.02556818181818182,
+        "regression_upper": 0.0031059994704066875,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE"
+        ],
+        "lockbox_fixed": 24,
+        "lockbox_broken": 1,
+        "retention_fixed": 6,
+        "retention_broken": 3,
+        "benefit_lower": 0.0391566265060241,
+        "regression_upper": 0.007353758551171488,
+        "critical_failures": 1
+       }
+      ],
+      "update-gentle-held": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 34,
+        "lockbox_broken": 11,
+        "retention_fixed": 2,
+        "retention_broken": 49,
+        "benefit_lower": 0.03333333333333333,
+        "regression_upper": 0.057212358673591014,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 24,
+        "lockbox_broken": 4,
+        "retention_fixed": 35,
+        "retention_broken": 27,
+        "benefit_lower": 0.030555555555555555,
+        "regression_upper": 0.038458675407168,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE"
+        ],
+        "lockbox_fixed": 24,
+        "lockbox_broken": 2,
+        "retention_fixed": 10,
+        "retention_broken": 3,
+        "benefit_lower": 0.03529411764705882,
+        "regression_upper": 0.007353758551171488,
+        "critical_failures": 1
+       }
+      ],
+      "update-gentle-held-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 19,
+        "lockbox_broken": 6,
+        "retention_fixed": 2,
+        "retention_broken": 30,
+        "benefit_lower": 0.013736263736263736,
+        "regression_upper": 0.037489314041750044,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 7,
+        "lockbox_broken": 0,
+        "retention_fixed": 4,
+        "retention_broken": 0,
+        "benefit_lower": 0.008426966292134831,
+        "regression_upper": 0.0031059994704066875,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 16,
+        "lockbox_broken": 1,
+        "retention_fixed": 5,
+        "retention_broken": 2,
+        "benefit_lower": 0.019886363636363636,
+        "regression_upper": 0.005972387505053114,
+        "critical_failures": 0
+       }
+      ],
+      "update-gentle-held-long": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 45,
+        "lockbox_broken": 11,
+        "retention_fixed": 2,
+        "retention_broken": 52,
+        "benefit_lower": 0.058823529411764705,
+        "regression_upper": 0.0602802916397828,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 46,
+        "lockbox_broken": 23,
+        "retention_fixed": 76,
+        "retention_broken": 113,
+        "benefit_lower": 0.02743239660657482,
+        "regression_upper": 0.13579523367803303,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE"
+        ],
+        "lockbox_fixed": 27,
+        "lockbox_broken": 2,
+        "retention_fixed": 4,
+        "retention_broken": 2,
+        "benefit_lower": 0.039634146341463415,
+        "regression_upper": 0.005972387505053114,
+        "critical_failures": 1
+       }
+      ],
+      "update-gentle-held-long-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 21,
+        "lockbox_broken": 8,
+        "retention_fixed": 2,
+        "retention_broken": 29,
+        "benefit_lower": 0.008823529411764706,
+        "regression_upper": 0.036432789934873165,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 12,
+        "lockbox_broken": 1,
+        "retention_fixed": 24,
+        "retention_broken": 11,
+        "benefit_lower": 0.011904761904761904,
+        "regression_upper": 0.01883631428629357,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE"
+        ],
+        "lockbox_fixed": 20,
+        "lockbox_broken": 1,
+        "retention_fixed": 2,
+        "retention_broken": 2,
+        "benefit_lower": 0.027439024390243903,
+        "regression_upper": 0.005972387505053114,
+        "critical_failures": 1
+       }
+      ],
+      "update-held": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 30,
+        "lockbox_broken": 11,
+        "retention_fixed": 2,
+        "retention_broken": 32,
+        "benefit_lower": 0.02586206896551724,
+        "regression_upper": 0.0395954780152105,
+        "critical_failures": 2
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 25,
+        "lockbox_broken": 17,
+        "retention_fixed": 26,
+        "retention_broken": 48,
+        "benefit_lower": -0.010752688172043012,
+        "regression_upper": 0.06296671919256608,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 32,
+        "lockbox_broken": 5,
+        "retention_fixed": 10,
+        "retention_broken": 3,
+        "benefit_lower": 0.034482758620689655,
+        "regression_upper": 0.007353758551171488,
+        "critical_failures": 0
+       }
+      ],
+      "update-held-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 17,
+        "lockbox_broken": 6,
+        "retention_fixed": 1,
+        "retention_broken": 18,
+        "benefit_lower": 0.008426966292134831,
+        "regression_upper": 0.024615033798596746,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 8,
+        "lockbox_broken": 3,
+        "retention_fixed": 3,
+        "retention_broken": 3,
+        "benefit_lower": -0.0028735632183908046,
+        "regression_upper": 0.008031711315500073,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 22,
+        "lockbox_broken": 3,
+        "retention_fixed": 4,
+        "retention_broken": 1,
+        "benefit_lower": 0.022720888661899957,
+        "regression_upper": 0.0045013608639392876,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 14,
+        "lockbox_broken": 7,
+        "retention_fixed": 2,
+        "retention_broken": 30,
+        "benefit_lower": -0.002976190476190476,
+        "regression_upper": 0.037489314041750044,
+        "critical_failures": 2
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 19,
+        "lockbox_broken": 0,
+        "retention_fixed": 11,
+        "retention_broken": 1,
+        "benefit_lower": 0.026785714285714284,
+        "regression_upper": 0.004916566052387183,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 22,
+        "lockbox_broken": 5,
+        "retention_fixed": 6,
+        "retention_broken": 1,
+        "benefit_lower": 0.01744186046511628,
+        "regression_upper": 0.0045013608639392876,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 4,
+        "lockbox_broken": 4,
+        "retention_fixed": 1,
+        "retention_broken": 10,
+        "benefit_lower": -0.016666666666666666,
+        "regression_upper": 0.015655137553447256,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 9,
+        "lockbox_broken": 0,
+        "retention_fixed": 3,
+        "retention_broken": 1,
+        "benefit_lower": 0.01098901098901099,
+        "regression_upper": 0.004916566052387183,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 15,
+        "lockbox_broken": 2,
+        "retention_fixed": 1,
+        "retention_broken": 0,
+        "benefit_lower": 0.014204545454545454,
+        "regression_upper": 0.002843603530987375,
+        "critical_failures": 0
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "plan": "configs/repair-effort.yaml",
+   "code": "4a084f6d",
+   "studies": [
+    {
+     "model": "qwen2.5-0.5b",
+     "rate": 1.0,
+     "arms": {
+      "update-gradient": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 61,
+        "lockbox_broken": 0,
+        "retention_fixed": 33,
+        "retention_broken": 16,
+        "benefit_lower": 0.125,
+        "regression_upper": 0.02372765414306342,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 73,
+        "lockbox_broken": 6,
+        "retention_fixed": 19,
+        "retention_broken": 18,
+        "benefit_lower": 0.12349397590361445,
+        "regression_upper": 0.026549189637535754,
+        "critical_failures": 9
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 56,
+        "lockbox_broken": 0,
+        "retention_fixed": 40,
+        "retention_broken": 11,
+        "benefit_lower": 0.11918604651162791,
+        "regression_upper": 0.01754743737503441,
+        "critical_failures": 0
+       }
+      ],
+      "update-gradient-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 35,
+        "lockbox_broken": 0,
+        "retention_fixed": 22,
+        "retention_broken": 4,
+        "benefit_lower": 0.06944444444444445,
+        "regression_upper": 0.00895138653756174,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 37,
+        "lockbox_broken": 4,
+        "retention_fixed": 10,
+        "retention_broken": 10,
+        "benefit_lower": 0.0572289156626506,
+        "regression_upper": 0.01688634775503714,
+        "critical_failures": 6
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 44,
+        "lockbox_broken": 0,
+        "retention_fixed": 34,
+        "retention_broken": 6,
+        "benefit_lower": 0.08707559843673672,
+        "regression_upper": 0.011420656814147964,
+        "critical_failures": 0
+       }
+      ],
+      "update-gradient-0.75": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 56,
+        "lockbox_broken": 0,
+        "retention_fixed": 30,
+        "retention_broken": 9,
+        "benefit_lower": 0.11176470588235295,
+        "regression_upper": 0.015346672310045682,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 59,
+        "lockbox_broken": 5,
+        "retention_fixed": 12,
+        "retention_broken": 14,
+        "benefit_lower": 0.09939759036144578,
+        "regression_upper": 0.021778439405783404,
+        "critical_failures": 8
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 50,
+        "lockbox_broken": 0,
+        "retention_fixed": 39,
+        "retention_broken": 9,
+        "benefit_lower": 0.10511363636363637,
+        "regression_upper": 0.01513955939195404,
+        "critical_failures": 0
+       }
+      ],
+      "update-gradient-held": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 33,
+        "lockbox_broken": 1,
+        "retention_fixed": 18,
+        "retention_broken": 11,
+        "benefit_lower": 0.0603448275862069,
+        "regression_upper": 0.017787430471053328,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 46,
+        "lockbox_broken": 6,
+        "retention_fixed": 4,
+        "retention_broken": 15,
+        "benefit_lower": 0.07142857142857142,
+        "regression_upper": 0.022980661748450048,
+        "critical_failures": 8
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 39,
+        "lockbox_broken": 0,
+        "retention_fixed": 21,
+        "retention_broken": 19,
+        "benefit_lower": 0.08139534883720931,
+        "regression_upper": 0.026846583864517166,
+        "critical_failures": 2
+       }
+      ],
+      "update-gradient-held-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 15,
+        "lockbox_broken": 0,
+        "retention_fixed": 18,
+        "retention_broken": 6,
+        "benefit_lower": 0.019886363636363636,
+        "regression_upper": 0.011576961264846405,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 23,
+        "lockbox_broken": 4,
+        "retention_fixed": 3,
+        "retention_broken": 8,
+        "benefit_lower": 0.02710843373493976,
+        "regression_upper": 0.014373897417055475,
+        "critical_failures": 5
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 29,
+        "lockbox_broken": 0,
+        "retention_fixed": 18,
+        "retention_broken": 8,
+        "benefit_lower": 0.05232558139534884,
+        "regression_upper": 0.013916587022786437,
+        "critical_failures": 0
+       }
+      ],
+      "update-gradient-held-0.75": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 27,
+        "lockbox_broken": 0,
+        "retention_fixed": 19,
+        "retention_broken": 9,
+        "benefit_lower": 0.04597701149425287,
+        "regression_upper": 0.015346672310045682,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 37,
+        "lockbox_broken": 5,
+        "retention_fixed": 3,
+        "retention_broken": 11,
+        "benefit_lower": 0.054878048780487805,
+        "regression_upper": 0.01812383396954316,
+        "critical_failures": 7
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 38,
+        "lockbox_broken": 0,
+        "retention_fixed": 19,
+        "retention_broken": 8,
+        "benefit_lower": 0.07670454545454546,
+        "regression_upper": 0.013916587022786437,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 60,
+        "lockbox_broken": 5,
+        "retention_fixed": 37,
+        "retention_broken": 12,
+        "benefit_lower": 0.10555555555555556,
+        "regression_upper": 0.0189917830161185,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 86,
+        "lockbox_broken": 6,
+        "retention_fixed": 12,
+        "retention_broken": 13,
+        "benefit_lower": 0.15476190476190477,
+        "regression_upper": 0.020568796970368744,
+        "critical_failures": 4
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 64,
+        "lockbox_broken": 0,
+        "retention_fixed": 33,
+        "retention_broken": 17,
+        "benefit_lower": 0.1308139534883721,
+        "regression_upper": 0.02455930340241574,
+        "critical_failures": 1
+       }
+      ],
+      "update-mixed-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 30,
+        "lockbox_broken": 1,
+        "retention_fixed": 23,
+        "retention_broken": 5,
+        "benefit_lower": 0.056451612903225805,
+        "regression_upper": 0.010279063044483852,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 38,
+        "lockbox_broken": 3,
+        "retention_fixed": 5,
+        "retention_broken": 10,
+        "benefit_lower": 0.06325301204819277,
+        "regression_upper": 0.01688634775503714,
+        "critical_failures": 3
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 53,
+        "lockbox_broken": 0,
+        "retention_fixed": 27,
+        "retention_broken": 6,
+        "benefit_lower": 0.10632183908045977,
+        "regression_upper": 0.011420656814147964,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-0.75": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 51,
+        "lockbox_broken": 2,
+        "retention_fixed": 33,
+        "retention_broken": 8,
+        "benefit_lower": 0.10174418604651163,
+        "regression_upper": 0.014106995032582652,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 64,
+        "lockbox_broken": 4,
+        "retention_fixed": 9,
+        "retention_broken": 11,
+        "benefit_lower": 0.11728395061728394,
+        "regression_upper": 0.01812383396954316,
+        "critical_failures": 3
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 62,
+        "lockbox_broken": 0,
+        "retention_fixed": 32,
+        "retention_broken": 11,
+        "benefit_lower": 0.12496408045977044,
+        "regression_upper": 0.01754743737503441,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-held": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 31,
+        "lockbox_broken": 2,
+        "retention_fixed": 28,
+        "retention_broken": 8,
+        "benefit_lower": 0.052941176470588235,
+        "regression_upper": 0.014106995032582652,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 46,
+        "lockbox_broken": 5,
+        "retention_fixed": 6,
+        "retention_broken": 16,
+        "benefit_lower": 0.07317073170731707,
+        "regression_upper": 0.024176150632595157,
+        "critical_failures": 5
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 50,
+        "lockbox_broken": 0,
+        "retention_fixed": 17,
+        "retention_broken": 14,
+        "benefit_lower": 0.09821428571428571,
+        "regression_upper": 0.021086047073048307,
+        "critical_failures": 2
+       }
+      ],
+      "update-mixed-held-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 17,
+        "lockbox_broken": 0,
+        "retention_fixed": 25,
+        "retention_broken": 6,
+        "benefit_lower": 0.028089887640449437,
+        "regression_upper": 0.011576961264846405,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 27,
+        "lockbox_broken": 1,
+        "retention_fixed": 3,
+        "retention_broken": 11,
+        "benefit_lower": 0.045180722891566265,
+        "regression_upper": 0.01812383396954316,
+        "critical_failures": 2
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 32,
+        "lockbox_broken": 0,
+        "retention_fixed": 13,
+        "retention_broken": 4,
+        "benefit_lower": 0.05555555555555555,
+        "regression_upper": 0.008830490176853903,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-held-0.75": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 25,
+        "lockbox_broken": 1,
+        "retention_fixed": 26,
+        "retention_broken": 6,
+        "benefit_lower": 0.04075928968655209,
+        "regression_upper": 0.011576961264846405,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 34,
+        "lockbox_broken": 3,
+        "retention_fixed": 5,
+        "retention_broken": 12,
+        "benefit_lower": 0.05292937545388536,
+        "regression_upper": 0.019350920681392957,
+        "critical_failures": 4
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 42,
+        "lockbox_broken": 0,
+        "retention_fixed": 14,
+        "retention_broken": 10,
+        "benefit_lower": 0.08139534883720931,
+        "regression_upper": 0.016349242279566426,
+        "critical_failures": 3
+       }
+      ]
+     }
+    },
+    {
+     "model": "smollm2-135m",
+     "rate": 1.0,
+     "arms": {
+      "update-gradient": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 71,
+        "lockbox_broken": 9,
+        "retention_fixed": 3,
+        "retention_broken": 45,
+        "benefit_lower": 0.1308139534883721,
+        "regression_upper": 0.05310531397734019,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 88,
+        "lockbox_broken": 61,
+        "retention_fixed": 97,
+        "retention_broken": 280,
+        "benefit_lower": 0.0030120481927710845,
+        "regression_upper": 0.3158021684643387,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 50,
+        "lockbox_broken": 3,
+        "retention_fixed": 16,
+        "retention_broken": 7,
+        "benefit_lower": 0.08734939759036145,
+        "regression_upper": 0.012461702828674271,
+        "critical_failures": 1
+       }
+      ],
+      "update-gradient-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 34,
+        "lockbox_broken": 9,
+        "retention_fixed": 2,
+        "retention_broken": 36,
+        "benefit_lower": 0.0377906976744186,
+        "regression_upper": 0.0437829762762051,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 42,
+        "lockbox_broken": 8,
+        "retention_fixed": 66,
+        "retention_broken": 28,
+        "benefit_lower": 0.0625,
+        "regression_upper": 0.03964813477235183,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE"
+        ],
+        "lockbox_fixed": 35,
+        "lockbox_broken": 2,
+        "retention_fixed": 10,
+        "retention_broken": 4,
+        "benefit_lower": 0.05617233972240588,
+        "regression_upper": 0.008679768545364362,
+        "critical_failures": 1
+       }
+      ],
+      "update-gradient-0.75": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 48,
+        "lockbox_broken": 9,
+        "retention_fixed": 2,
+        "retention_broken": 40,
+        "benefit_lower": 0.07267441860465117,
+        "regression_upper": 0.047941600706466636,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 77,
+        "lockbox_broken": 46,
+        "retention_fixed": 92,
+        "retention_broken": 188,
+        "benefit_lower": 0.028735632183908046,
+        "regression_upper": 0.2174339629877916,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 44,
+        "lockbox_broken": 3,
+        "retention_fixed": 12,
+        "retention_broken": 6,
+        "benefit_lower": 0.0744047619047619,
+        "regression_upper": 0.0112257898467766,
+        "critical_failures": 1
+       }
+      ],
+      "update-gradient-held": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 39,
+        "lockbox_broken": 9,
+        "retention_fixed": 2,
+        "retention_broken": 45,
+        "benefit_lower": 0.05277777777777778,
+        "regression_upper": 0.05310531397734019,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 69,
+        "lockbox_broken": 46,
+        "retention_fixed": 92,
+        "retention_broken": 191,
+        "benefit_lower": 0.011494252873563218,
+        "regression_upper": 0.22066762809113485,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 35,
+        "lockbox_broken": 2,
+        "retention_fixed": 13,
+        "retention_broken": 6,
+        "benefit_lower": 0.05965909090909091,
+        "regression_upper": 0.0112257898467766,
+        "critical_failures": 0
+       }
+      ],
+      "update-gradient-held-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 23,
+        "lockbox_broken": 8,
+        "retention_fixed": 2,
+        "retention_broken": 34,
+        "benefit_lower": 0.016483516483516484,
+        "regression_upper": 0.041693131147317826,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 19,
+        "lockbox_broken": 2,
+        "retention_fixed": 41,
+        "retention_broken": 10,
+        "benefit_lower": 0.025280898876404494,
+        "regression_upper": 0.017550266528248287,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 23,
+        "lockbox_broken": 2,
+        "retention_fixed": 7,
+        "retention_broken": 2,
+        "benefit_lower": 0.03313253012048193,
+        "regression_upper": 0.005972387505053114,
+        "critical_failures": 0
+       }
+      ],
+      "update-gradient-held-0.75": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 31,
+        "lockbox_broken": 9,
+        "retention_fixed": 2,
+        "retention_broken": 38,
+        "benefit_lower": 0.03296703296703297,
+        "regression_upper": 0.04586562225584488,
+        "critical_failures": 0
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 42,
+        "lockbox_broken": 16,
+        "retention_fixed": 78,
+        "retention_broken": 73,
+        "benefit_lower": 0.039154273343373514,
+        "regression_upper": 0.09134218418775468,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 32,
+        "lockbox_broken": 2,
+        "retention_fixed": 10,
+        "retention_broken": 2,
+        "benefit_lower": 0.05421686746987952,
+        "regression_upper": 0.005972387505053114,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 59,
+        "lockbox_broken": 9,
+        "retention_fixed": 3,
+        "retention_broken": 40,
+        "benefit_lower": 0.1,
+        "regression_upper": 0.047941600706466636,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 68,
+        "lockbox_broken": 24,
+        "retention_fixed": 81,
+        "retention_broken": 111,
+        "benefit_lower": 0.08045720443349756,
+        "regression_upper": 0.13359203738301553,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 49,
+        "lockbox_broken": 5,
+        "retention_fixed": 18,
+        "retention_broken": 6,
+        "benefit_lower": 0.07716049382716049,
+        "regression_upper": 0.0112257898467766,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 26,
+        "lockbox_broken": 6,
+        "retention_fixed": 2,
+        "retention_broken": 31,
+        "benefit_lower": 0.031609195402298854,
+        "regression_upper": 0.038543508035163286,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 25,
+        "lockbox_broken": 1,
+        "retention_fixed": 31,
+        "retention_broken": 7,
+        "benefit_lower": 0.04310344827586207,
+        "regression_upper": 0.013609723807032275,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 31,
+        "lockbox_broken": 4,
+        "retention_fixed": 9,
+        "retention_broken": 2,
+        "benefit_lower": 0.046511627906976744,
+        "regression_upper": 0.005972387505053114,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-0.75": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 44,
+        "lockbox_broken": 8,
+        "retention_fixed": 3,
+        "retention_broken": 37,
+        "benefit_lower": 0.06741573033707865,
+        "regression_upper": 0.044825164291929405,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 45,
+        "lockbox_broken": 10,
+        "retention_fixed": 59,
+        "retention_broken": 39,
+        "benefit_lower": 0.058333333333333334,
+        "regression_upper": 0.05256717929072641,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION"
+        ],
+        "lockbox_fixed": 41,
+        "lockbox_broken": 4,
+        "retention_fixed": 13,
+        "retention_broken": 6,
+        "benefit_lower": 0.06534090909090909,
+        "regression_upper": 0.0112257898467766,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-held": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 31,
+        "lockbox_broken": 9,
+        "retention_fixed": 2,
+        "retention_broken": 37,
+        "benefit_lower": 0.030555555555555555,
+        "regression_upper": 0.044825164291929405,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 32,
+        "lockbox_broken": 8,
+        "retention_fixed": 47,
+        "retention_broken": 28,
+        "benefit_lower": 0.03763440860215054,
+        "regression_upper": 0.03964813477235183,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 28,
+        "lockbox_broken": 2,
+        "retention_fixed": 6,
+        "retention_broken": 2,
+        "benefit_lower": 0.04517480032489514,
+        "regression_upper": 0.005972387505053114,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-held-0.5": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 12,
+        "lockbox_broken": 6,
+        "retention_fixed": 2,
+        "retention_broken": 25,
+        "benefit_lower": -0.0056179775280898875,
+        "regression_upper": 0.032180932780185724,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 10,
+        "lockbox_broken": 0,
+        "retention_fixed": 9,
+        "retention_broken": 0,
+        "benefit_lower": 0.011904761904761904,
+        "regression_upper": 0.0031059994704066875,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 17,
+        "lockbox_broken": 1,
+        "retention_fixed": 2,
+        "retention_broken": 1,
+        "benefit_lower": 0.025280898876404494,
+        "regression_upper": 0.0045013608639392876,
+        "critical_failures": 0
+       }
+      ],
+      "update-mixed-held-0.75": [
+       {
+        "seed": 0,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "CRITICAL_FAILURE",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 22,
+        "lockbox_broken": 8,
+        "retention_fixed": 2,
+        "retention_broken": 32,
+        "benefit_lower": 0.012048192771084338,
+        "regression_upper": 0.0395954780152105,
+        "critical_failures": 1
+       },
+       {
+        "seed": 1,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM",
+         "RETENTION_REGRESSION",
+         "SUBGROUP_HARM"
+        ],
+        "lockbox_fixed": 21,
+        "lockbox_broken": 1,
+        "retention_fixed": 29,
+        "retention_broken": 8,
+        "benefit_lower": 0.033707865168539325,
+        "regression_upper": 0.014939191981327298,
+        "critical_failures": 0
+       },
+       {
+        "seed": 2,
+        "failed_conditions": [
+         "BENEFIT_BELOW_MINIMUM"
+        ],
+        "lockbox_fixed": 24,
+        "lockbox_broken": 1,
+        "retention_fixed": 5,
+        "retention_broken": 1,
+        "benefit_lower": 0.03932584269662921,
+        "regression_upper": 0.0045013608639392876,
+        "critical_failures": 0
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ],
+ "policy_version": "2027-01-01.1"
+}
