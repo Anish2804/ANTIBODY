@@ -377,3 +377,45 @@ def test_plans_reject_arms_they_cannot_run(tmp_path: Path) -> None:
         path.write_text(broken)
         with pytest.raises(ValueError, match="cannot run arms"):
             experiment.load_plan(path)
+
+
+FAULTS = (
+    build.FaultSpec("outdated", "policy/revised", 0.5),
+    build.FaultSpec("contradiction", "extract/hi/negated", 0.5),
+)
+
+
+def test_contradictions_are_copies_and_outdated_labels_follow_the_old_revision() -> None:
+    splits, faulty, planted = build.build(7, build.Shape(revised=0.6), FAULTS)
+    clean = {e.example_id: e for e in splits["train"]}
+    assert [e.example_id for e in faulty] == [e.example_id for e in splits["train"]]
+    assert {n for n in planted.values()} == {"outdated", "contradiction"}
+    for row in faulty:
+        right, kind = clean[row.example_id], planted.get(row.example_id)
+        if kind is None:
+            assert row == right
+            continue
+        wrong, answer = json.loads(row.answer), json.loads(right.answer)
+        if kind == "contradiction":
+            twins = [e for e in faulty if e.prompt == row.prompt and e.example_id != row.example_id]
+            assert right.answer in [e.answer for e in twins]
+            assert wrong["negated"] is not answer["negated"]
+        else:
+            assert f"[{wrong['doc']}]" in row.prompt
+            assert int(wrong["doc"].split("@")[1]) == int(answer["doc"].split("@")[1]) - 1
+            assert wrong["value"] != answer["value"]
+    assert not {e.cohort for e in splits["retention"]} & {f.cohort for f in FAULTS}
+
+
+def test_prompt_changes_keep_the_question_and_fit_the_model(tokenizer: Any) -> None:
+    splits, _, _ = build.build(7)
+    rows, asked = splits["train"][:40], splits["lockbox"][:20]
+    rewrite = experiment.with_examples(tokenizer, rows)
+    for row in asked:
+        for text in (experiment.with_rules(row), rewrite(row)):
+            assert text != row.prompt
+            assert text.endswith(row.prompt.partition("\n")[2])
+            assert len(tokenizer(text).input_ids) <= lm.MAX_TOKENS - 64
+    only_policy = experiment.with_examples(tokenizer, [r for r in rows if r.task == "policy"])
+    request = next(r for r in asked if r.task == "extract")
+    assert only_policy(request) == request.prompt

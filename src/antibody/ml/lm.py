@@ -41,8 +41,11 @@ def load_tokenizer(path: Path) -> Any:
     return AutoTokenizer.from_pretrained(path, local_files_only=True)
 
 
-def load_base(path: Path, *, verify: bool = True, dtype: torch.dtype = torch.float32) -> Any:
-    if verify and (actual := file_sha256(path / "model.safetensors")) != BASE_SHA256:
+def load_base(
+    path: Path, *, verify: bool = True, sha256: str = BASE_SHA256,
+    dtype: torch.dtype = torch.float32,
+) -> Any:  # fmt: skip
+    if verify and (actual := file_sha256(path / "model.safetensors")) != sha256:
         raise RuntimeError(f"base weights digest mismatch: {actual}")
     model = AutoModelForCausalLM.from_pretrained(
         path, dtype=dtype, local_files_only=True, trust_remote_code=False

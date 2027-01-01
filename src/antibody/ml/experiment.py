@@ -18,7 +18,7 @@ from typing import Any
 import numpy as np
 import yaml
 
-from antibody.data.build import Shape, read_jsonl
+from antibody.data.build import FAULTS, FaultSpec, Shape, read_jsonl
 from antibody.data.frames import Example
 from antibody.evals import scoring
 from antibody.ml import attribution, lm, retrieval, training
@@ -28,6 +28,16 @@ REPAIR_ARMS = ("gradient", "bm25", "dense", "random")
 # Continue from the faulty adapter on the records this selector had reviewed.
 ANCHORED_ARMS = {"repair-anchored": "gradient", "repair-anchored-random": "random"}
 ARMS = ("clean", *(f"repair-{name}" for name in REPAIR_ARMS))
+# The faulty adapter with another prompt: written rules, or reviewed records as examples.
+PROMPT_ARMS = ("prompt-rules", "prompt-examples")
+# Also leaves out the next most suspected records, or spends the same budget in two rounds.
+MORE_ARMS = ("repair-quarantine", "repair-two-rounds")
+RULES = (
+    "Rules: working days are business_days. Name the exclusion the policy states. Use the newest "
+    "revision of a policy. A request not to act is negated. Without a number, quantity is null and "
+    "clarify is true.\n"
+)
+EXAMPLES = 2
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,6 +50,10 @@ class Plan:
     train: training.TrainConfig
     arms: tuple[str, ...] = ARMS
     anchored: training.TrainConfig | None = None
+    base: str = lm.BASE_NAME
+    base_sha256: str = lm.BASE_SHA256
+    faults: tuple[FaultSpec, ...] = FAULTS
+    quarantine: int = 0
 
 
 def write_json(path: Path, value: Any) -> None:
@@ -58,13 +72,14 @@ def stage(path: Path, produce: Callable[[], Any]) -> Any:
 class Lab:
     """One resident base model. Arms differ only in adapter weights."""
 
-    def __init__(self, plan: Plan, home: Path) -> None:
+    def __init__(self, plan: Plan, home: Path, device: str = "cpu", batch: int = 16) -> None:
         self.plan = plan
         self.data = home / "data"
         self.private = home / "private"
         self.out = home / "experiment"
         self.tokenizer = lm.load_tokenizer(lm.base_model_dir())
-        self.base = lm.load_base(lm.base_model_dir())
+        self.base = lm.load_base(lm.base_model_dir(), sha256=plan.base_sha256).to(device)
+        self.batch = batch
         self._model: Any = None
 
     def fresh(
@@ -89,6 +104,7 @@ class Lab:
             return training.train(
                 model, self.tokenizer, rows, config, directory / "checkpoints",
                 start=training.latest_checkpoint(deployed) if anchors else None, anchors=anchors,
+                base=self.plan.base,
             )  # fmt: skip
 
         report = stage(directory / "train.json", produce)
@@ -104,13 +120,21 @@ class Lab:
         training.load_adapter(model, checkpoint)
         return model.eval()
 
-    def evaluate_arm(self, directory: Path, split: str, rows: Sequence[Example]) -> dict[str, Any]:
-        """Raw outputs are stored, so every published score can be recomputed."""
+    def evaluate_arm(
+        self, directory: Path, split: str, rows: Sequence[Example], weights: Path | None = None,
+        rewrite: Callable[[Example], str] = lambda row: row.prompt,
+    ) -> dict[str, Any]:  # fmt: skip
+        """Raw outputs are stored, so every published score can be recomputed.
+
+        A prompt change keeps its results in ``directory`` and uses the adapter in ``weights``.
+        """
 
         def produce() -> Any:
-            model = self.load_arm(directory)
+            model = self.load_arm(weights or directory)
             started = time.perf_counter()
-            outputs = lm.generate(model, self.tokenizer, [r.prompt for r in rows])
+            outputs = lm.generate(
+                model, self.tokenizer, [rewrite(r) for r in rows], batch=self.batch
+            )
             seconds = time.perf_counter() - started
             cases = {}
             for row, raw in zip(rows, outputs, strict=True):
@@ -274,10 +298,11 @@ def score_selection(
     return report
 
 
-# Which planted fault can explain an error in which output field.
-FIELD_FAULT = {
-    "unit": "unit_swap", "negated": "negation_flip", "exception": "scope_omission",
-    "quantity": "quantity_guess", "clarify": "quantity_guess",
+# Which planted faults can explain an error in which output field.
+FIELD_FAULTS = {
+    "unit": {"unit_swap"}, "negated": {"negation_flip", "contradiction"},
+    "exception": {"scope_omission"}, "quantity": {"quantity_guess"},
+    "clarify": {"quantity_guess"}, "doc": {"outdated"}, "value": {"outdated"},
 }  # fmt: skip
 
 
@@ -289,11 +314,44 @@ def relevant_records(
     task = {r.example_id: r.task for r in records}
     result = []
     for incident in incidents:
-        faults = {FIELD_FAULT.get(f) for f in cases[incident.example_id]["wrong_fields"]}
+        wrong = cases[incident.example_id]["wrong_fields"]
+        faults = set[str]().union(*(FIELD_FAULTS.get(f, set()) for f in wrong))
         result.append(
             {i for i, name in planted.items() if name in faults and task[i] == incident.task}
         )
     return result
+
+
+def with_rules(row: Example) -> str:
+    """The rules follow the task line, where the trained prompts have their context."""
+    task, _, rest = row.prompt.partition("\n")
+    return f"{task}\n{RULES}{rest}"
+
+
+def with_examples(tokenizer: Any, reviewed: Sequence[Example]) -> Callable[[Example], str]:
+    """Put the most similar reviewed records of the same task before the prompt, as far as they fit."""
+    pools = {task: [r for r in reviewed if r.task == task] for task in ("policy", "extract")}
+    indexes = {
+        task: retrieval.Bm25([r.prompt for r in pool]) for task, pool in pools.items() if pool
+    }
+    room = lm.MAX_TOKENS - 64
+
+    def rewrite(row: Example) -> str:
+        if row.task not in indexes:
+            return row.prompt
+        pool = pools[row.task]
+        order = retrieval.stable_rank(
+            indexes[row.task].scores(row.prompt), [r.example_id for r in pool]
+        )
+        text = row.prompt
+        for position in order[:EXAMPLES]:
+            longer = f"{pool[position].prompt} {pool[position].answer}\n\n{text}"
+            if len(tokenizer(longer, add_special_tokens=False).input_ids) > room:
+                break
+            text = longer
+        return text
+
+    return rewrite
 
 
 def load_inputs(lab: Lab) -> dict[str, list[Example]]:
@@ -344,11 +402,54 @@ def run_seed(lab: Lab, seed: int) -> dict[str, Any]:
             if arm in lab.plan.arms:
                 held = least_suspected(sets["faulty"], attributed, inspected)
                 arms[arm] = lab.train_arm(arm, seed, [corrected[i] for i in inspected], held)
+    queue = review_queue(rankings["gradient"], lab.plan.review_budget + lab.plan.quarantine)
+    inspected = queue[: lab.plan.review_budget]
+    corrected, _ = simulated_review(sets["faulty"], sets["clean"], inspected)
+    if "repair-quarantine" in lab.plan.arms:
+        left_out = set(queue[lab.plan.review_budget :])
+        kept = [row for i, row in enumerate(corrected) if i not in left_out]
+        arms["repair-quarantine"] = lab.train_arm("repair-quarantine", seed, kept)
+        selection["quarantined"] = len(left_out)
+    if "repair-two-rounds" in lab.plan.arms:
+        arms["repair-two-rounds"], selection["review"]["two_rounds"] = two_rounds(
+            lab, seed, sets, queue, encoder.encode
+        )
     write_json(root / "selection.json", selection)
     for directory in arms.values():
         for split in ("lockbox", "retention"):
             lab.evaluate_arm(directory, split, sets[split])
+    prompts = {
+        "prompt-rules": with_rules,
+        "prompt-examples": with_examples(lab.tokenizer, [corrected[i] for i in inspected]),
+    }
+    for arm in (a for a in PROMPT_ARMS if a in lab.plan.arms):
+        for split in ("lockbox", "retention"):
+            lab.evaluate_arm(root / arm, split, sets[split], faulty, prompts[arm])
     return selection
+
+
+def two_rounds(
+    lab: Lab, seed: int, sets: dict[str, list[Example]], queue: Sequence[int],
+    embed: Callable[[Sequence[str]], Any],
+) -> tuple[Path, dict[str, Any]]:  # fmt: skip
+    """Review half the budget, retrain, and spend the other half on what still fails."""
+    half = lab.plan.review_budget // 2
+    first = list(queue[:half])
+    rows, changed = simulated_review(sets["faulty"], sets["clean"], first)
+    middle = lab.train_arm("round-one", seed, rows)
+    cases = lab.evaluate_arm(middle, "discovery", sets["discovery"])["cases"]
+    incidents, funnel = pick_incidents(sets["discovery"], cases, lab.plan.max_incidents)
+    second: list[int] = []
+    if incidents:
+        ranking = rank_records(rows, incidents, lab.attribute(middle, rows, incidents), embed, seed)
+        seen = set(first)
+        order = review_queue(ranking["gradient"], len(rows))
+        second = [i for i in order if i not in seen][: lab.plan.review_budget - half]
+        rows, more = simulated_review(rows, sets["clean"], second)
+        changed += more
+    return lab.train_arm("repair-two-rounds", seed, rows), {
+        "inspected": len(first) + len(second), "relabelled": changed, "second_funnel": funnel,
+    }  # fmt: skip
 
 
 def encoder_dir() -> Path:
@@ -361,7 +462,7 @@ def encoder_dir() -> Path:
 def load_plan(path: Path) -> tuple[Plan, int, Shape]:
     raw = yaml.safe_load(path.read_text())
     arms = tuple(raw.get("arms", ARMS))
-    unknown = set(arms) - {*ARMS, *ANCHORED_ARMS}
+    unknown = set(arms) - {*ARMS, *ANCHORED_ARMS, *PROMPT_ARMS, *MORE_ARMS}
     if unknown or (ANCHORED_ARMS.keys() & set(arms) and "anchored" not in raw):
         raise ValueError(f"cannot run arms {sorted(unknown or arms)}")
     shape: dict[str, Any] = {
@@ -371,5 +472,7 @@ def load_plan(path: Path) -> tuple[Plan, int, Shape]:
         tuple(raw["seeds"]), raw["review_budget"], raw["max_incidents"],
         training.TrainConfig.from_json(raw["train"]), arms,
         training.TrainConfig.from_json(raw["anchored"]) if "anchored" in raw else None,
+        faults=tuple(FaultSpec(**f) for f in raw["faults"]) if "faults" in raw else FAULTS,
+        quarantine=raw.get("quarantine", 0),
     )  # fmt: skip
     return plan, raw["data_seed"], Shape(**shape)
