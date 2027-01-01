@@ -1,0 +1,820 @@
+{
+ "collected": "2026-12-31",
+ "employers": 30,
+ "open_postings": 5474,
+ "roles": {
+  "AI Engineer": {
+   "postings": 15,
+   "employers": 9,
+   "senior": 5,
+   "skills": {
+    "retrieval (RAG)": 15,
+    "agents": 14,
+    "LLMs": 12,
+    "evaluation": 12,
+    "fine-tuning": 10,
+    "Python": 9,
+    "AWS, Azure or GCP": 9,
+    "PyTorch": 6,
+    "monitoring": 6,
+    "REST or APIs": 6,
+    "SQL or PostgreSQL": 3,
+    "MLflow": 2,
+    "distributed systems": 2,
+    "GPU or CUDA": 2,
+    "CI/CD": 1
+   },
+   "examples": [
+    {
+     "employer": "lynxanalytics",
+     "title": "AI Engineer (India)",
+     "location": "Pune, Maharashtra, India",
+     "date": "2026-07-23",
+     "url": "https://job-boards.greenhouse.io/lynxanalytics/jobs/8647303002"
+    },
+    {
+     "employer": "particle41llc",
+     "title": "AI Engineer",
+     "location": "India - Remote",
+     "date": "2025-12-28",
+     "url": "https://job-boards.greenhouse.io/particle41llc/jobs/4973733008"
+    },
+    {
+     "employer": "databricks",
+     "title": "AI Engineer – Forward Deployed Engineering (AI FDE)",
+     "location": "United States",
+     "date": "2026-12-22",
+     "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8410762002"
+    },
+    {
+     "employer": "inmobi",
+     "title": "AI Engineer",
+     "location": "San Mateo, CA",
+     "date": "2026-12-23",
+     "url": "https://job-boards.greenhouse.io/inmobi/jobs/8113314"
+    }
+   ]
+  },
+  "Applied AI Engineer": {
+   "postings": 7,
+   "employers": 4,
+   "senior": 4,
+   "skills": {
+    "agents": 7,
+    "evaluation": 6,
+    "retrieval (RAG)": 4,
+    "monitoring": 4,
+    "Python": 3,
+    "LLMs": 3,
+    "REST or APIs": 3,
+    "Docker": 3,
+    "fine-tuning": 2,
+    "React or TypeScript": 2,
+    "AWS, Azure or GCP": 2,
+    "Terraform": 1,
+    "CI/CD": 1,
+    "Java": 1
+   },
+   "examples": [
+    {
+     "employer": "databricks",
+     "title": "Applied AI Engineer",
+     "location": "Belgrade, Serbia",
+     "date": "2026-12-04",
+     "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8091041002"
+    },
+    {
+     "employer": "future",
+     "title": "Applied AI Engineer",
+     "location": "Remote ",
+     "date": "2026-10-20",
+     "url": "https://job-boards.greenhouse.io/future/jobs/4745515005"
+    },
+    {
+     "employer": "scaleai",
+     "title": "Applied AI Engineer",
+     "location": "Kuwait City, Kuwait",
+     "date": "2026-11-18",
+     "url": "https://job-boards.greenhouse.io/scaleai/jobs/4751059005"
+    },
+    {
+     "employer": "gitlab",
+     "title": "Senior Applied AI Engineer, Enterprise AI",
+     "location": "Remote, United States",
+     "date": "2026-12-22",
+     "url": "https://job-boards.greenhouse.io/gitlab/jobs/8556658002"
+    }
+   ]
+  },
+  "Generative AI Engineer": {
+   "postings": 7,
+   "employers": 4,
+   "senior": 5,
+   "skills": {
+    "LLMs": 7,
+    "agents": 6,
+    "evaluation": 5,
+    "Kubernetes": 5,
+    "monitoring": 4,
+    "REST or APIs": 4,
+    "AWS, Azure or GCP": 4,
+    "Python": 3,
+    "React or TypeScript": 3,
+    "CI/CD": 3,
+    "retrieval (RAG)": 2,
+    "SQL or PostgreSQL": 2,
+    "distributed systems": 2,
+    "fine-tuning": 1,
+    "Docker": 1,
+    "Terraform": 1,
+    "GPU or CUDA": 1
+   },
+   "examples": [
+    {
+     "employer": "rackner",
+     "title": "AI/ML Engineer — Generative AI Mission Systems",
+     "location": "Remote",
+     "date": "2026-11-24",
+     "url": "https://job-boards.greenhouse.io/rackner/jobs/4717776005"
+    },
+    {
+     "employer": "scaleai",
+     "title": "Infrastructure Software Engineer, Enterprise GenAI",
+     "location": "San Francisco, CA; New York, NY",
+     "date": "2026-12-19",
+     "url": "https://job-boards.greenhouse.io/scaleai/jobs/4665557005"
+    },
+    {
+     "employer": "databricks",
+     "title": "Staff Software Engineer - GenAI inference",
+     "location": "San Francisco, California",
+     "date": "2026-12-04",
+     "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8202698002"
+    },
+    {
+     "employer": "thenewyorktimes",
+     "title": "Senior Engineer, Developer Platforms and Generative AI",
+     "location": "New York, NY",
+     "date": "2026-12-23",
+     "url": "https://job-boards.greenhouse.io/thenewyorktimes/jobs/4696589005"
+    }
+   ]
+  },
+  "Machine Learning Engineer": {
+   "postings": 47,
+   "employers": 12,
+   "senior": 30,
+   "skills": {
+    "evaluation": 40,
+    "Python": 35,
+    "PyTorch": 34,
+    "fine-tuning": 23,
+    "LLMs": 21,
+    "agents": 19,
+    "retrieval (RAG)": 12,
+    "monitoring": 11,
+    "GPU or CUDA": 10,
+    "REST or APIs": 8,
+    "distributed systems": 8,
+    "AWS, Azure or GCP": 6,
+    "SQL or PostgreSQL": 4,
+    "Docker": 4,
+    "Kubernetes": 4,
+    "CI/CD": 4,
+    "Terraform": 2,
+    "Java": 2,
+    "FastAPI": 1,
+    "React or TypeScript": 1
+   },
+   "examples": [
+    {
+     "employer": "waymo",
+     "title": "Machine Learning Engineer, Simulation Realism",
+     "location": "Mountain View, CA, USA",
+     "date": "2026-12-07",
+     "url": "https://careers.withwaymo.com/jobs?gh_jid=6499165"
+    },
+    {
+     "employer": "inmobi",
+     "title": "SDE IV (ML Engineering)",
+     "location": "Lucknow",
+     "date": "2026-12-23",
+     "url": "https://job-boards.greenhouse.io/inmobi/jobs/8073655"
+    },
+    {
+     "employer": "rackner",
+     "title": "AI/ML Engineer — Generative AI Mission Systems",
+     "location": "Remote",
+     "date": "2026-11-24",
+     "url": "https://job-boards.greenhouse.io/rackner/jobs/4717776005"
+    },
+    {
+     "employer": "scaleai",
+     "title": "Machine Learning Engineer, Public Sector",
+     "location": "Denver, CO; Honolulu, HI; Washington, DC",
+     "date": "2026-12-18",
+     "url": "https://job-boards.greenhouse.io/scaleai/jobs/4631848005"
+    }
+   ]
+  },
+  "Deep Learning Engineer": {
+   "postings": 0,
+   "employers": 0,
+   "senior": 0,
+   "skills": {},
+   "examples": []
+  },
+  "LLM Engineer": {
+   "postings": 5,
+   "employers": 5,
+   "senior": 4,
+   "skills": {
+    "Python": 5,
+    "LLMs": 5,
+    "evaluation": 5,
+    "PyTorch": 3,
+    "agents": 3,
+    "fine-tuning": 3,
+    "monitoring": 3,
+    "AWS, Azure or GCP": 3,
+    "GPU or CUDA": 3,
+    "retrieval (RAG)": 2,
+    "distributed systems": 2,
+    "MLflow": 1,
+    "SQL or PostgreSQL": 1,
+    "REST or APIs": 1,
+    "React or TypeScript": 1,
+    "Docker": 1,
+    "Kubernetes": 1,
+    "Terraform": 1,
+    "CI/CD": 1
+   },
+   "examples": [
+    {
+     "employer": "waymo",
+     "title": "2027 Summer Intern, PhD, Research, Multimodal LLM",
+     "location": "Mountain View, CA, USA",
+     "date": "2026-12-07",
+     "url": "https://careers.withwaymo.com/jobs?gh_jid=8418200"
+    },
+    {
+     "employer": "sigmoid",
+     "title": "Lead – MLOps & LLMOps",
+     "location": "Bengaluru, Karnataka, India",
+     "date": "2026-12-21",
+     "url": "https://job-boards.greenhouse.io/sigmoid/jobs/8995057002"
+    },
+    {
+     "employer": "databricks",
+     "title": "Staff Machine Learning Engineer, CustomerLake (ML/LLM)",
+     "location": "New York City, New York",
+     "date": "2026-12-04",
+     "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8923831002"
+    },
+    {
+     "employer": "thenewyorktimes",
+     "title": "Senior LLM Engineer, R&D",
+     "location": "New York, NY",
+     "date": "2026-12-23",
+     "url": "https://job-boards.greenhouse.io/thenewyorktimes/jobs/4751497005"
+    }
+   ]
+  },
+  "AI Agent Engineer": {
+   "postings": 53,
+   "employers": 12,
+   "senior": 41,
+   "skills": {
+    "agents": 50,
+    "Python": 34,
+    "evaluation": 29,
+    "LLMs": 28,
+    "REST or APIs": 27,
+    "monitoring": 26,
+    "distributed systems": 22,
+    "retrieval (RAG)": 21,
+    "React or TypeScript": 20,
+    "AWS, Azure or GCP": 20,
+    "Docker": 18,
+    "Kubernetes": 18,
+    "CI/CD": 12,
+    "fine-tuning": 9,
+    "Java": 9,
+    "GPU or CUDA": 5,
+    "PyTorch": 2,
+    "MLflow": 2,
+    "SQL or PostgreSQL": 2,
+    "Terraform": 2,
+    "FastAPI": 1
+   },
+   "examples": [
+    {
+     "employer": "cloudflare",
+     "title": "Software Engineer, Agentic Discovery",
+     "location": "In-Office",
+     "date": "2026-12-04",
+     "url": "https://boards.greenhouse.io/cloudflare/jobs/8264687?gh_jid=8264687"
+    },
+    {
+     "employer": "gitlab",
+     "title": "Backend Engineer, Trusted Agentic Development",
+     "location": "Remote, Poland",
+     "date": "2026-12-22",
+     "url": "https://job-boards.greenhouse.io/gitlab/jobs/8935315002"
+    },
+    {
+     "employer": "scaleai",
+     "title": "Frontier Agents Engineer (Forward Deployed Engineering)",
+     "location": "San Francisco, CA",
+     "date": "2026-11-18",
+     "url": "https://job-boards.greenhouse.io/scaleai/jobs/4694861005"
+    },
+    {
+     "employer": "mongodb",
+     "title": "Software Engineer 3, Search Developer and Agentic Experience",
+     "location": "Dublin, Ireland",
+     "date": "2026-12-23",
+     "url": "https://www.mongodb.com/careers/job/?gh_jid=8306658"
+    }
+   ]
+  },
+  "MLOps Engineer": {
+   "postings": 5,
+   "employers": 4,
+   "senior": 3,
+   "skills": {
+    "MLflow": 5,
+    "Kubernetes": 5,
+    "AWS, Azure or GCP": 5,
+    "Python": 4,
+    "LLMs": 4,
+    "monitoring": 4,
+    "CI/CD": 4,
+    "GPU or CUDA": 4,
+    "agents": 3,
+    "evaluation": 3,
+    "SQL or PostgreSQL": 3,
+    "REST or APIs": 3,
+    "Docker": 3,
+    "Terraform": 3,
+    "retrieval (RAG)": 2,
+    "PyTorch": 1,
+    "FastAPI": 1,
+    "distributed systems": 1
+   },
+   "examples": [
+    {
+     "employer": "sigmoid",
+     "title": "DataOps / MLOps Engineer II",
+     "location": "Bengaluru, Karnataka, India",
+     "date": "2026-12-08",
+     "url": "https://job-boards.greenhouse.io/sigmoid/jobs/8936127002"
+    },
+    {
+     "employer": "canonical",
+     "title": "MLOps Field Engineer",
+     "location": "Home based - Worldwide",
+     "date": "2026-08-05",
+     "url": "https://job-boards.greenhouse.io/canonical/jobs/6783943"
+    },
+    {
+     "employer": "6sense",
+     "title": "Sr. ML Ops Engineer, Forward-Deployed",
+     "location": "San Francisco, California, United States",
+     "date": "2026-10-30",
+     "url": "https://boards.greenhouse.io/6sense/jobs/8304088?gh_jid=8304088"
+    },
+    {
+     "employer": "later",
+     "title": "Senior MLOps Engineer",
+     "location": "Boston, Massachusetts, United States; Vancouver, British Columbia, Canada",
+     "date": "2026-12-18",
+     "url": "https://job-boards.greenhouse.io/later/jobs/8552308002"
+    }
+   ]
+  },
+  "Python Developer": {
+   "postings": 23,
+   "employers": 4,
+   "senior": 9,
+   "skills": {
+    "Python": 23,
+    "Kubernetes": 15,
+    "monitoring": 11,
+    "Docker": 11,
+    "AWS, Azure or GCP": 10,
+    "CI/CD": 7,
+    "evaluation": 6,
+    "REST or APIs": 6,
+    "distributed systems": 6,
+    "LLMs": 4,
+    "SQL or PostgreSQL": 4,
+    "Terraform": 4,
+    "agents": 3,
+    "retrieval (RAG)": 2,
+    "React or TypeScript": 2,
+    "Java": 2,
+    "fine-tuning": 1,
+    "MLflow": 1,
+    "FastAPI": 1
+   },
+   "examples": [
+    {
+     "employer": "canonical",
+     "title": "Software Engineer (Python/Linux/Packaging)",
+     "location": "Home Based - Americas",
+     "date": "2026-08-05",
+     "url": "https://job-boards.greenhouse.io/canonical/jobs/2413329"
+    },
+    {
+     "employer": "gitlab",
+     "title": "Intermediate Backend Engineer (Python), AI Platform: Evaluations",
+     "location": "Remote, Canada; Remote, United States",
+     "date": "2026-12-22",
+     "url": "https://job-boards.greenhouse.io/gitlab/jobs/8973357002"
+    },
+    {
+     "employer": "jobgether",
+     "title": "Engenheiro de Dados Sênior – Python e Integrações",
+     "location": "Brazil",
+     "date": "2026-12-29",
+     "url": "https://jobs.lever.co/jobgether/f35cce32-f648-4dac-b17b-be85b000ab16"
+    },
+    {
+     "employer": "egen",
+     "title": "Principal Application Architect – (Python/Java)",
+     "location": "Hyderabad",
+     "date": "2026-11-23",
+     "url": "https://jobs.lever.co/egen/71d944b2-95a7-4762-a524-02398c718884"
+    }
+   ]
+  },
+  "Software Engineer": {
+   "postings": 116,
+   "employers": 14,
+   "senior": 0,
+   "skills": {
+    "Python": 54,
+    "Kubernetes": 50,
+    "distributed systems": 49,
+    "monitoring": 41,
+    "REST or APIs": 40,
+    "React or TypeScript": 40,
+    "AWS, Azure or GCP": 40,
+    "agents": 34,
+    "Java": 33,
+    "Docker": 29,
+    "SQL or PostgreSQL": 21,
+    "CI/CD": 19,
+    "evaluation": 18,
+    "LLMs": 14,
+    "retrieval (RAG)": 11,
+    "Terraform": 9,
+    "GPU or CUDA": 4,
+    "PyTorch": 2,
+    "fine-tuning": 2
+   },
+   "examples": [
+    {
+     "employer": "gitlab",
+     "title": "Software Engineer, Delivery : Release",
+     "location": "Bangalore, India",
+     "date": "2026-12-23",
+     "url": "https://job-boards.greenhouse.io/gitlab/jobs/8916232002"
+    },
+    {
+     "employer": "jobgether",
+     "title": "Software Engineer, Test",
+     "location": "India",
+     "date": "2026-12-24",
+     "url": "https://jobs.lever.co/jobgether/4381b922-6825-49c6-b2a3-879879651167"
+    },
+    {
+     "employer": "cloudflare",
+     "title": "Software Engineer, Deploy at Scale",
+     "location": "Hybrid",
+     "date": "2026-12-04",
+     "url": "https://boards.greenhouse.io/cloudflare/jobs/7302931?gh_jid=7302931"
+    },
+    {
+     "employer": "waymo",
+     "title": "Software Engineer",
+     "location": "PERM - N/A",
+     "date": "2026-12-30",
+     "url": "https://careers.withwaymo.com/jobs?gh_jid=8407626"
+    }
+   ]
+  },
+  "Software Developer": {
+   "postings": 8,
+   "employers": 3,
+   "senior": 5,
+   "skills": {
+    "monitoring": 6,
+    "SQL or PostgreSQL": 6,
+    "REST or APIs": 6,
+    "CI/CD": 6,
+    "Java": 4,
+    "Python": 3,
+    "retrieval (RAG)": 3,
+    "agents": 3,
+    "evaluation": 3,
+    "Docker": 3,
+    "Kubernetes": 3,
+    "LLMs": 2,
+    "React or TypeScript": 2,
+    "distributed systems": 2,
+    "AWS, Azure or GCP": 1
+   },
+   "examples": [
+    {
+     "employer": "jobgether",
+     "title": "Software Developer/Software Engineer in Test",
+     "location": "Indiana",
+     "date": "2026-12-31",
+     "url": "https://jobs.lever.co/jobgether/d2790a8f-b4a0-48d6-9dca-5db555fe1d11"
+    },
+    {
+     "employer": "canonical",
+     "title": "Software Developer in Observability",
+     "location": "Home based - EMEA",
+     "date": "2026-11-19",
+     "url": "https://job-boards.greenhouse.io/canonical/jobs/2166631"
+    },
+    {
+     "employer": "elastic",
+     "title": "Senior Software Developer - Vector Search - Elasticsearch",
+     "location": "Canada",
+     "date": "2026-12-08",
+     "url": "https://jobs.elastic.co/jobs?gh_jid=8066493&gh_jid=8066493"
+    }
+   ]
+  },
+  "Software Development Engineer": {
+   "postings": 6,
+   "employers": 4,
+   "senior": 1,
+   "skills": {
+    "Python": 5,
+    "monitoring": 5,
+    "Kubernetes": 4,
+    "Terraform": 4,
+    "REST or APIs": 3,
+    "Docker": 3,
+    "agents": 2,
+    "SQL or PostgreSQL": 2,
+    "AWS, Azure or GCP": 2,
+    "CI/CD": 2,
+    "distributed systems": 2,
+    "Java": 2,
+    "fine-tuning": 1,
+    "evaluation": 1
+   },
+   "examples": [
+    {
+     "employer": "sigmoid",
+     "title": "Software Development Engineer II",
+     "location": "Bengaluru, Karnataka, India",
+     "date": "2026-11-17",
+     "url": "https://job-boards.greenhouse.io/sigmoid/jobs/4808098002"
+    },
+    {
+     "employer": "inmobi",
+     "title": "SDE IV - Engineering",
+     "location": "Lucknow",
+     "date": "2026-12-23",
+     "url": "https://job-boards.greenhouse.io/inmobi/jobs/7270099"
+    },
+    {
+     "employer": "meesho",
+     "title": "Software Development Engineer III DevOps",
+     "location": "Bangalore, Karnataka",
+     "date": "2026-06-08",
+     "url": "https://jobs.lever.co/meesho/60e0d986-abe8-42ee-b172-0d9aecb307b7"
+    },
+    {
+     "employer": "netskope",
+     "title": "Staff Software Development Engineer in Test, Secure Web Gateway",
+     "location": "Santa Clara, California, United States",
+     "date": "2026-12-15",
+     "url": "https://www.netskope.com/company/careers/open-positions/?gh_jid=8072229"
+    }
+   ]
+  },
+  "Backend Developer": {
+   "postings": 69,
+   "employers": 10,
+   "senior": 43,
+   "skills": {
+    "agents": 43,
+    "Docker": 38,
+    "REST or APIs": 34,
+    "monitoring": 31,
+    "Kubernetes": 30,
+    "distributed systems": 27,
+    "SQL or PostgreSQL": 25,
+    "AWS, Azure or GCP": 24,
+    "Python": 21,
+    "evaluation": 18,
+    "CI/CD": 16,
+    "Java": 16,
+    "LLMs": 14,
+    "React or TypeScript": 8,
+    "FastAPI": 3,
+    "Terraform": 3,
+    "retrieval (RAG)": 2,
+    "fine-tuning": 2,
+    "GPU or CUDA": 2
+   },
+   "examples": [
+    {
+     "employer": "jobgether",
+     "title": "Salesforce Commerce Cloud (SFCC) Backend Developer",
+     "location": "India",
+     "date": "2026-12-31",
+     "url": "https://jobs.lever.co/jobgether/51ab80b1-ec27-482c-bb3d-16823b118fbc"
+    },
+    {
+     "employer": "databricks",
+     "title": "Software Engineer - Backend",
+     "location": "Aarhus, Denmark",
+     "date": "2026-12-04",
+     "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=7737233002"
+    },
+    {
+     "employer": "canonical",
+     "title": "Software Developer (Backend SaaS)",
+     "location": "Home Based - Americas",
+     "date": "2026-08-05",
+     "url": "https://job-boards.greenhouse.io/canonical/jobs/4647417"
+    },
+    {
+     "employer": "gitlab",
+     "title": "Intermediate Backend Engineer, Pipeline Authoring",
+     "location": "Remote, Poland",
+     "date": "2026-12-22",
+     "url": "https://job-boards.greenhouse.io/gitlab/jobs/8773028002"
+    }
+   ]
+  },
+  "Full Stack Developer": {
+   "postings": 61,
+   "employers": 14,
+   "senior": 38,
+   "skills": {
+    "REST or APIs": 45,
+    "React or TypeScript": 42,
+    "AWS, Azure or GCP": 32,
+    "evaluation": 30,
+    "SQL or PostgreSQL": 30,
+    "agents": 27,
+    "Docker": 26,
+    "Python": 25,
+    "CI/CD": 25,
+    "Kubernetes": 23,
+    "monitoring": 20,
+    "LLMs": 16,
+    "distributed systems": 10,
+    "Java": 7,
+    "retrieval (RAG)": 5,
+    "Terraform": 2,
+    "FastAPI": 1,
+    "GPU or CUDA": 1
+   },
+   "examples": [
+    {
+     "employer": "lynxanalytics",
+     "title": "Fullstack Developer (India)",
+     "location": "Pune, Maharashtra, India",
+     "date": "2026-06-08",
+     "url": "https://job-boards.greenhouse.io/lynxanalytics/jobs/8520230002"
+    },
+    {
+     "employer": "particle41llc",
+     "title": "Full Stack Javascript & Database Developer",
+     "location": "India - Remote",
+     "date": "2025-03-06",
+     "url": "https://job-boards.greenhouse.io/particle41llc/jobs/4484773008"
+    },
+    {
+     "employer": "databricks",
+     "title": "Forward Deployed Engineer - full Stack",
+     "location": "Amsterdam, Netherlands",
+     "date": "2026-12-21",
+     "url": "https://databricks.com/company/careers/open-positions/job?gh_jid=8462016002"
+    },
+    {
+     "employer": "contactmonkey",
+     "title": "Software Engineer - Fullstack/AI",
+     "location": "Toronto",
+     "date": "2026-12-03",
+     "url": "https://job-boards.greenhouse.io/contactmonkey/jobs/4717437006"
+    }
+   ]
+  },
+  "Cloud Engineer": {
+   "postings": 12,
+   "employers": 6,
+   "senior": 5,
+   "skills": {
+    "monitoring": 9,
+    "Docker": 9,
+    "Kubernetes": 9,
+    "AWS, Azure or GCP": 9,
+    "Terraform": 9,
+    "Python": 8,
+    "CI/CD": 8,
+    "agents": 5,
+    "GPU or CUDA": 5,
+    "distributed systems": 4,
+    "SQL or PostgreSQL": 3,
+    "Java": 2,
+    "REST or APIs": 1
+   },
+   "examples": [
+    {
+     "employer": "sambanovasystems",
+     "title": "Cloud Platform Engineer Intern (India)",
+     "location": "Bengaluru, Karnataka, India",
+     "date": "2026-12-04",
+     "url": "https://sambanova.ai/sambanova-available-positions/?gh_jid=6271382004"
+    },
+    {
+     "employer": "coreweave",
+     "title": "Cloud Infrastructure Engineer",
+     "location": "Dallas, TX / Bellevue, WA / Sunnyvale, CA",
+     "date": "2026-12-10",
+     "url": "https://coreweave.com/careers/job?4734795006&board=coreweave&gh_jid=4734795006"
+    },
+    {
+     "employer": "canonical",
+     "title": "Cloud Support Engineer",
+     "location": "Home based - Worldwide",
+     "date": "2026-08-05",
+     "url": "https://job-boards.greenhouse.io/canonical/jobs/2456563"
+    },
+    {
+     "employer": "jobgether",
+     "title": "Cloud Platform Engineer",
+     "location": "Romania",
+     "date": "2026-12-24",
+     "url": "https://jobs.lever.co/jobgether/9ba3f6ac-a527-49b6-942e-259ed2b33a47"
+    }
+   ]
+  },
+  "DevOps Engineer": {
+   "postings": 55,
+   "employers": 14,
+   "senior": 30,
+   "skills": {
+    "monitoring": 50,
+    "Docker": 48,
+    "Python": 45,
+    "Kubernetes": 45,
+    "Terraform": 41,
+    "AWS, Azure or GCP": 38,
+    "CI/CD": 35,
+    "distributed systems": 23,
+    "evaluation": 16,
+    "agents": 15,
+    "SQL or PostgreSQL": 12,
+    "REST or APIs": 8,
+    "LLMs": 3,
+    "GPU or CUDA": 3,
+    "retrieval (RAG)": 2,
+    "React or TypeScript": 2,
+    "Java": 2
+   },
+   "examples": [
+    {
+     "employer": "particle41llc",
+     "title": "DevOps Engineer (GCP)",
+     "location": "India - Remote",
+     "date": "2025-03-06",
+     "url": "https://job-boards.greenhouse.io/particle41llc/jobs/4499242008"
+    },
+    {
+     "employer": "jobgether",
+     "title": "DevOps Engineer",
+     "location": "India",
+     "date": "2026-12-29",
+     "url": "https://jobs.lever.co/jobgether/82db44f9-11b7-45f3-90a6-8453a6eb8c59"
+    },
+    {
+     "employer": "canonical",
+     "title": "Site Reliability / Gitops Engineer",
+     "location": "Home based - Worldwide",
+     "date": "2026-11-26",
+     "url": "https://job-boards.greenhouse.io/canonical/jobs/1747487"
+    },
+    {
+     "employer": "contactmonkey",
+     "title": "Intermediate Site Reliability Engineer - Application Security",
+     "location": "Toronto",
+     "date": "2026-12-07",
+     "url": "https://job-boards.greenhouse.io/contactmonkey/jobs/4719230006"
+    }
+   ]
+  }
+ }
+}

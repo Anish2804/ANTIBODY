@@ -23,3 +23,9 @@ export function progressText({ done, total, unit, loss }: Progress): string {
   if (done === undefined || !total) return "";
   return `${done} of ${total} ${unit}${typeof loss === "number" ? `, loss ${loss.toFixed(3)}` : ""}`;
 }
+
+export function duration(seconds: number): string {
+  if (seconds < 90) return `${Math.round(seconds)} s`;
+  if (seconds < 5400) return `${Math.round(seconds / 60)} min`;
+  return seconds < 172800 ? `${(seconds / 3600).toFixed(1)} h` : `${Math.round(seconds / 86400)} days`;
+}

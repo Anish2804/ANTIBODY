@@ -13,6 +13,7 @@ from dataclasses import replace
 from pathlib import Path
 from typing import Any
 
+import psycopg
 import pytest
 import torch
 from psycopg.types.json import Jsonb
@@ -23,8 +24,9 @@ from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
 from antibody.ml import training
 from antibody.ml.experiment import load_plan
-from antibody.services import intake, investigation, patches, releases
-from antibody.store.db import Database
+from antibody.services import cases, evaluation, intake, investigation, patches, releases
+from antibody.services.errors import Conflict, NotFound
+from antibody.store.db import Database, Tx
 from antibody.worker import Worker
 
 pytestmark = [pytest.mark.db, pytest.mark.model]
@@ -67,52 +69,77 @@ def records() -> list[tuple[str, str, str, str]]:
     return made
 
 
+def as_examples(rows: list[tuple[str, str, str, str]]) -> list[Example]:
+    return [Example(i, t, "", "", "en", "", p, a) for i, t, p, a in rows]
+
+
+def first_model(
+    runtime: TinyRuntime, rows: list[tuple[str, str, str, str]], home: Path
+) -> tuple[Bundle, list[dict[str, Any]]]:
+    with runtime.exclusive() as fresh:
+        report = training.train(
+            fresh(CONFIG), runtime.tokenizer, as_examples(rows), CONFIG, home / "first"
+        )
+    marks = [{**m, "path": f"first/step-{m['step']:05d}"} for m in report["checkpoints"]]
+    final = marks[-1]["path"]
+    adapter = training.verify_checkpoint(home / final)["sha256"]["adapter.safetensors"]
+    return Bundle(
+        base_sha256="b", adapter_path=final, adapter_sha256=adapter, prompt="json_v1",
+        corpus_revision="c1", retriever="effective", parser="strict", tool="deadline_v1",
+    ), marks  # fmt: skip
+
+
+def learned_failure(
+    tx: Tx, tenant: str, bundle: Bundle, prompt: str, reference: dict[str, Any]
+) -> tuple[str, str]:
+    """An incident already confirmed and diagnosed as learned. Returns it and its diagnosis."""
+    names = {k: f"{k}_{secrets.token_hex(8)}" for k in ("run", "inc", "dia", "job")}
+    tx.execute(
+        "INSERT INTO runs (tenant_id, run_id, bundle_digest, principal_id, task, input, "
+        "task_time, cohort, state, trace) VALUES (%s, %s, %s, 'u', 'policy', "
+        "'{\"text\": \"How long?\"}', '2026-06-05', 'stable', 'COMPLETED', '{\"error\": null}')",
+        (tenant, names["run"], bundle.digest),
+    )
+    tx.execute(
+        "INSERT INTO incidents (tenant_id, incident_id, run_id, status, severity, reference) "
+        "VALUES (%s, %s, %s, 'DIAGNOSED', 'high', %s)",
+        (tenant, names["inc"], names["run"], Jsonb({"parsed": reference, "deadline": None})),
+    )
+    tx.execute(
+        "INSERT INTO jobs (tenant_id, job_id, kind, payload, status) "
+        "VALUES (%s, %s, 'diagnosis', '{}', 'SUCCEEDED')",
+        (tenant, names["job"]),
+    )
+    tx.execute(
+        "INSERT INTO diagnoses (tenant_id, diagnosis_id, incident_id, job_id, status, "
+        "baseline_digest, plan, reproduction) VALUES (%s, %s, %s, %s, 'SCORED', %s, '{}', %s)",
+        (tenant, names["dia"], names["inc"], names["job"], bundle.digest,
+         Jsonb({"verdict": "LEARNED", "learned_prompt": prompt})),
+    )  # fmt: skip
+    return names["inc"], names["dia"]
+
+
 def test_learned_error_is_ranked_corrected_and_retrained(
-    db: Database, tenant: str, tokenizer: Any, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    db: Database,
+    database_url: str,
+    tenant: str,
+    tokenizer: Any,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     rows = records()
     runtime = TinyRuntime(tokenizer)
-    examples = [Example(i, t, "", "", "en", "", p, a) for i, t, p, a in rows]
-    with runtime.exclusive() as fresh:
-        report = training.train(fresh(CONFIG), tokenizer, examples, CONFIG, tmp_path / "first")
-    marks = [{**m, "path": f"first/step-{m['step']:05d}"} for m in report["checkpoints"]]
-    adapter = training.verify_checkpoint(tmp_path / marks[-1]["path"])["sha256"][
-        "adapter.safetensors"
-    ]
-    bundle = Bundle(
-        base_sha256="b", adapter_path=marks[-1]["path"], adapter_sha256=adapter, prompt="json_v1",
-        corpus_revision="c1", retriever="effective", parser="strict", tool="deadline_v1",
-    )  # fmt: skip
+    bundle, marks = first_model(runtime, rows, tmp_path)
+    adapter = bundle.adapter_sha256
+    examples = as_examples(rows)
     author = Principal("author", tenant, frozenset({"ml_operator"}))
     reviewer = Principal("reviewer", tenant, frozenset({"patch_reviewer"}))
-    names = {k: f"{k}_{secrets.token_hex(8)}" for k in ("run", "inc", "dia", "job")}
     with db.tx() as tx:
         parent = patches.import_dataset(tx, tenant, rows)
         releases.initialize(tx, tenant, intake.save_bundle(tx, tenant, bundle))
         investigation.register_lineage(tx, tenant, adapter, parent, marks)
-        tx.execute(
-            "INSERT INTO runs (tenant_id, run_id, bundle_digest, principal_id, task, input, "
-            "task_time, cohort, state, trace) VALUES (%s, %s, %s, 'u', 'policy', '{\"text\": \"How long?\"}', "
-            "'2026-06-05', 'stable', 'COMPLETED', '{\"error\": null}')",
-            (tenant, names["run"], bundle.digest),
-        )
-        tx.execute(
-            "INSERT INTO incidents (tenant_id, incident_id, run_id, status, severity, reference) "
-            "VALUES (%s, %s, %s, 'DIAGNOSED', 'high', %s)",
-            (tenant, names["inc"], names["run"], Jsonb({"parsed": GOOD, "deadline": None})),
-        )
-        tx.execute(
-            "INSERT INTO jobs (tenant_id, job_id, kind, payload, status) "
-            "VALUES (%s, %s, 'diagnosis', '{}', 'SUCCEEDED')",
-            (tenant, names["job"]),
-        )
-        tx.execute(
-            "INSERT INTO diagnoses (tenant_id, diagnosis_id, incident_id, job_id, status, "
-            "baseline_digest, plan, reproduction) VALUES (%s, %s, %s, %s, 'SCORED', %s, '{}', %s)",
-            (tenant, names["dia"], names["inc"], names["job"], bundle.digest,
-             Jsonb({"verdict": "LEARNED", "learned_prompt": rows[0][2]})),
-        )  # fmt: skip
-        planned = investigation.plan_attribution(tx, author, names["dia"], 500, 5)
+        incident, diagnosis = learned_failure(tx, tenant, bundle, rows[0][2], GOOD)
+        planned = investigation.plan_attribution(tx, author, diagnosis, 500, 5)
 
     engine = investigation.Investigator(db, db, runtime, tmp_path, POLICY)  # type: ignore[arg-type]
     worker = Worker("learner", db, engine, POLICY)
@@ -145,7 +172,7 @@ def test_learned_error_is_ranked_corrected_and_retrained(
     ]  # fmt: skip
     settings = {"rank": 4, "learning_rate": 3e-3, "warmup_steps": 2, "epochs": 1, "batch_size": 4}
     with db.tx() as tx:
-        patch = patches.propose_dataset_patch(tx, author, names["inc"], parent, items)
+        patch = patches.propose_dataset_patch(tx, author, incident, parent, items)
         patches.review(tx, reviewer, patch["patch_id"], patch["digest"], "APPROVE", "Checked")
         run = investigation.plan_training(tx, author, patch["patch_id"], settings, 0)
     assert worker.run_once()
@@ -201,6 +228,92 @@ def test_learned_error_is_ranked_corrected_and_retrained(
     assert state["start_sha256"] == adapter
     assert state["dataset_sha256"] == training.dataset_digest(learned)
     assert state["anchors_sha256"] == training.dataset_digest(held)
+
+    # A hidden question that also is a training record is noticed by the evaluator's own check.
+    evaluator = Database(database_url, "antibody_evaluator", size=1)
+    try:
+        with evaluator.tx() as tx:
+            assert evaluation._leaked(tx, tenant, continued.adapter_sha256) == 0
+        with psycopg.connect(database_url) as owner:
+            owner.execute(
+                "INSERT INTO evaluator.labels VALUES "
+                "(%s, 'lockbox', 'c', 'g', 's', 'policy', %s, %s)",
+                (tenant, rows[0][2], rows[0][3]),
+            )
+        with evaluator.tx() as tx:
+            assert evaluation._leaked(tx, tenant, continued.adapter_sha256) == 1
+    finally:
+        evaluator.close()
+
+
+def test_one_repair_serves_several_incidents(
+    db: Database, tenant: str, tokenizer: Any, tmp_path: Path
+) -> None:
+    rows = records()
+    runtime = TinyRuntime(tokenizer)
+    bundle, marks = first_model(runtime, rows, tmp_path)
+    author = Principal("author", tenant, frozenset({"ml_operator"}))
+    # The second question is not in the training data, so its confirmed answer is a new record.
+    asked = [rows[0][2], rows[1][2].replace("KB-1@1", "KB-99@1")]
+    answers = [GOOD, {**GOOD, "doc": "KB-99@1", "value": 9}]
+    with db.tx() as tx:
+        parent = patches.import_dataset(tx, tenant, rows)
+        releases.initialize(tx, tenant, intake.save_bundle(tx, tenant, bundle))
+        investigation.register_lineage(tx, tenant, bundle.adapter_sha256 or "", parent, marks)
+        opened = [
+            learned_failure(tx, tenant, bundle, q, a) for q, a in zip(asked, answers, strict=True)
+        ]
+        elsewhere = bundle.model_copy(update={"prompt": "prose_v2"})
+        intake.save_bundle(tx, tenant, elsewhere)
+        stranger = learned_failure(tx, tenant, elsewhere, asked[1], GOOD)
+        incidents, diagnoses = zip(*opened, strict=True)
+        with pytest.raises(Conflict, match="one bundle"):
+            investigation.plan_attribution(tx, author, diagnoses[0], 500, 5, [stranger[1]])
+        assert [p["incident_id"] for p in cases.get_case(tx, author, incidents[0])["poolable"]] == [
+            incidents[1]
+        ]
+        alone = [investigation.plan_attribution(tx, author, d, 500, 5) for d in diagnoses]
+        pooled = investigation.plan_attribution(tx, author, diagnoses[0], 500, 5, diagnoses[1:])
+    engine = investigation.Investigator(db, db, runtime, tmp_path, POLICY)  # type: ignore[arg-type]
+    worker = Worker("learner", db, engine, POLICY)
+    assert all([worker.run_once() for _ in range(3)])
+
+    def scores(plan: dict[str, Any]) -> list[tuple[str, float]]:
+        with db.tx() as tx:
+            found = tx.execute(
+                "SELECT example_id, suspected_harm FROM attribution_candidates "
+                "WHERE attribution_id = %s ORDER BY harm_rank", (plan["attribution_id"],),
+            ).fetchall()  # fmt: skip
+        return [(r["example_id"], r["suspected_harm"]) for r in found]
+
+    first, second, together = scores(alone[0]), scores(alone[1]), scores(pooled)
+    assert len(together) == len(rows)
+    for example_id, harm in together:
+        assert harm == pytest.approx(max(dict(first)[example_id], dict(second)[example_id]))
+    # The incidents take turns, so each one's prime suspect leads the shared review.
+    assert {first[0][0], second[0][0]} <= {i for i, _ in together[:2]}
+
+    with db.tx() as tx:
+        patch = patches.propose_dataset_patch(
+            tx, author, incidents[0], parent, [], pooled_with=incidents[1:], teach_answers=True
+        )
+        files = [cases.get_case(tx, author, i) for i in incidents]
+    for file in files:
+        assert file["incident"]["status"] == "REPAIR_PENDING"
+        assert [p["patch_id"] for p in file["patches"]] == [patch["patch_id"]]
+        assert sorted(incidents) in [a["incidents"] for a in file["attributions"]]
+        (added,) = file["patches"][0]["changes"]
+        assert (added["operation"], added["new_prompt"]) == ("ADD", asked[1])
+        assert json.loads(added["new_answer"]) == answers[1]
+
+    # One unknown incident refuses the whole patch, and the others stay as they were.
+    with pytest.raises(NotFound), db.tx() as tx:
+        patches.propose_dataset_patch(
+            tx, author, stranger[0], parent, [], pooled_with=["inc_missing"], teach_answers=True
+        )
+    with db.tx() as tx:
+        untouched = cases.get_case(tx, author, stranger[0])
+    assert untouched["incident"]["status"] == "DIAGNOSED"
 
 
 def test_the_service_and_the_experiment_continue_with_one_recipe() -> None:

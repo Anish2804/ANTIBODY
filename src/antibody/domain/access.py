@@ -17,16 +17,19 @@ PERMISSIONS: Mapping[str, frozenset[str]] = {
         {
             "run.create", "run.read", "incident.read", "diagnosis.create", "attribution.create",
             "patch.create", "training.create", "evaluation.create", "job.read", "job.cancel",
-            "report.read",
+            "report.read", "lab.use", "lab.read",
         }
     ),
-    "patch_reviewer": frozenset({"incident.read", "patch.read", "patch.review", "job.read"}),
+    "patch_reviewer": frozenset(
+        {"incident.read", "patch.read", "patch.review", "job.read", "lab.read"}
+    ),
     "evaluator": frozenset({"evaluation.execute", "labels.read", "job.read", "report.read"}),
     "release_maintainer": frozenset(
         {"release.advance", "release.rollback", "report.read", "job.read", "incident.read"}
     ),
     "auditor": frozenset(
-        {"run.read", "incident.read", "patch.read", "job.read", "report.read", "audit.read"}
+        {"run.read", "incident.read", "patch.read", "job.read", "report.read", "audit.read",
+         "lab.read"}
     ),
 }  # fmt: skip
 

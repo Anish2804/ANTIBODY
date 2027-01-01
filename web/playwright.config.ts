@@ -1,6 +1,6 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const everywhere = /site\.spec/;
+const everywhere = /(site|console)\.spec/;
 
 export default defineConfig({
   testDir: "tests",
@@ -15,8 +15,10 @@ export default defineConfig({
       url: "http://localhost:5302/demo/", reuseExistingServer: false },
   ],
   projects: [
-    { name: "unit", testMatch: /metrics\.spec/ },
+    { name: "unit", testMatch: /(metrics|lab)\.spec/ },
     { name: "public", testMatch: /public\.spec/, use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:5302/demo/" } },
+    { name: "public-firefox", testMatch: /public\.spec/, use: { ...devices["Desktop Firefox"], baseURL: "http://localhost:5302/demo/" } },
+    { name: "public-webkit", testMatch: /public\.spec/, use: { ...devices["Desktop Safari"], baseURL: "http://localhost:5302/demo/" } },
     { name: "chromium", testMatch: everywhere, use: devices["Desktop Chrome"] },
     { name: "firefox", testMatch: everywhere, use: devices["Desktop Firefox"] },
     { name: "webkit", testMatch: everywhere, use: devices["Desktop Safari"] },

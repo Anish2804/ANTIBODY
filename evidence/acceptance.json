@@ -77,7 +77,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/confirmation.json",
   "command": "make confirm",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "5291b12"
  },
  {
   "check": "Updated adapter against retraining: gain, lower 95% bound",
@@ -91,7 +91,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/confirmation.json",
   "command": "make confirm",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "5291b12"
  },
  {
   "check": "Updated adapter against retraining: broken answers, upper 95% bound",
@@ -105,7 +105,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/confirmation.json",
   "command": "make confirm",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "5291b12"
  },
  {
   "check": "Seeds in which the updated adapter meets every case-based release condition",
@@ -118,7 +118,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/confirmation.json",
   "command": "make confirm",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "5291b12"
  },
  {
   "check": "A rejected candidate cannot be released",
@@ -208,11 +208,11 @@
   ],
   "verdict": "PASS",
   "observed": true,
-  "threshold": "tables, grants and triggers",
+  "threshold": "tables, grants, triggers and model files",
   "threshold_source": "invariant",
   "evidence": "evidence/restore-drill.json",
   "command": "make drill",
-  "evidence_commit": "ebcb288"
+  "evidence_commit": "7105cf0"
  },
  {
   "check": "Failed requests in steady load",

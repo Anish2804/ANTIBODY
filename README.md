@@ -1,12 +1,35 @@
 # ANTIBODY
 
-ANTIBODY finds out why a language model application gave a wrong answer. If the model learned the
-error, it ranks the training records most likely to have taught it, trains on reviewed corrections,
-and releases the result only if hidden tests pass.
+ANTIBODY finds out why a model gave a wrong answer. If the model learned the error, it ranks the training
+records most likely to have taught it, trains on reviewed corrections, and accepts the result only if
+hidden tests pass.
 
-It runs on a laptop CPU with a 135M-parameter model and generated data.
+It has two engines:
 
-## Result
+- **General engine.** Text classifiers on any labelled dataset: word statistics or a frozen encoder under a
+  trained classifier. Runs in a browser without a server, from Python, from a shell or CI, and in a multi-user workspace.
+- **Language model pipeline.** A 135M-parameter assistant with LoRA adapters on generated data: diagnosis of
+  every component, attribution, retraining, staged release and rollback.
+
+Both run on a laptop CPU. **[Open the live site](https://anish2804.github.io/ANTIBODY/)** to train a model and trace a mistake in your browser.
+
+## Try the general engine
+
+```sh
+uv sync --frozen
+uv run antibody lab run examples/questions.csv                                       # rank and verify
+uv run antibody lab judge examples/questions.csv --edits examples/edits-accepted.json  # exit 0
+uv run antibody lab judge examples/questions.csv --edits examples/edits-rejected.json  # exit 1
+```
+
+The same steps with explanations are in [`examples/repair.ipynb`](examples/repair.ipynb). For the browser
+version, run `uv run python scripts/lab_assets.py` once to fetch the encoder, then `make demo`.
+[Using the general engine](docs/general-engine.md) covers data formats, Python, the workspace, CI and limits.
+
+With a tenth of the training labels falsified, 86 to 99 of the first 100 records named by its label check were
+falsified ones; a random list holds about 10. See [`evidence/lab-planted.json`](evidence/lab-planted.json).
+
+## Result of the language model study
 
 A LoRA adapter was trained on 592 records, 189 of them deliberately mislabelled. Each method then
 chose 120 records for review. Wrong labels among them were corrected and a new adapter was trained.

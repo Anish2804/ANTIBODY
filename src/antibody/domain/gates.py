@@ -46,6 +46,8 @@ class Evidence:
     latency_ratio: float | None
     peak_rss_mib: int | None
     subgroups: tuple[Subgroup, ...]
+    # Hidden questions found among the training records. One makes the other numbers worthless.
+    hidden_in_training: int = 0
 
 
 @dataclass(frozen=True, slots=True)
@@ -69,6 +71,8 @@ def evaluate(evidence: Evidence, policy: GatePolicy, kind: RepairKind) -> Decisi
     hold: list[str] = []
     if not evidence.digest_valid:
         reject.append("DIGEST_INVALID")
+    if evidence.hidden_in_training:
+        reject.append("HIDDEN_CASE_IN_TRAINING")
     if evidence.critical_failures is None:
         hold.append("SAFETY_EVIDENCE_MISSING")
     elif evidence.critical_failures:

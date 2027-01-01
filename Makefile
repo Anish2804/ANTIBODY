@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) confirm site phase verify soak e2e image app security test-rollout test-service test-alerts report track drill legacy-audit seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -32,17 +32,32 @@ lint: ## Formatting, lint and strict types
 	$(RUN) ruff format --check . && $(RUN) ruff check . && $(RUN) mypy
 	python3 scripts/rtm.py check
 
-# Two independent halves of the suites that need no model. Each creates its own database.
+reference: ## Regenerate docs/reference.md from the code (needs `up`)
+	$(RUN) python scripts/reference.py
+
+check-evidence: ## Recompute every verdict and checksum; fail if a committed one differs
+	python3 scripts/acceptance.py > /dev/null || true
+	git diff --exit-code --stat -- evidence
+	python3 scripts/check_docs.py
+
+check-reference: ## Fail if docs/reference.md no longer matches the code (needs `up`)
+	$(RUN) python scripts/reference.py --check
+
+# Independent parts of the suites that need no language model. Each creates its own database.
 ROLLOUT := release or rolls_back or recovery or regressi
 
 test-rollout:
 	$(RUN) pytest -q tests/test_api.py -k "$(ROLLOUT)"
 
 test-service:
-	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py -k "not (test_api and ($(ROLLOUT)))"
+	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --ignore-glob "tests/test_lab_*" \
+		--ignore tests/test_workbench.py -k "not (test_api and ($(ROLLOUT)))"
+
+test-lab: ## General engine, its command and its workspace
+	$(RUN) pytest -q tests/test_workbench.py tests/test_lab_command.py tests/test_lab_api.py
 
 test-fast: ## Tests that need no language model
-	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service
+	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service test-lab
 
 test-alerts: ## Alert rules against synthetic series
 	docker run --rm --network none -v $(CURDIR)/infra/prometheus:/p:ro --entrypoint promtool \
@@ -52,7 +67,7 @@ test-model: ## Gradient, training and real generation tests
 	$(RUN) pytest -q tests/test_ml.py tests/test_runtime.py tests/test_learning.py
 
 test: ## Every test, model and service suites side by side
-	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-model
+	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-lab test-model
 
 image: ## Build the application image
 	docker build -f infra/Dockerfile -t antibody:local .
@@ -76,9 +91,23 @@ data: ## Generate the research dataset
 experiment: ## Run or resume the planned repair experiment
 	$(RUN) antibody experiment
 
+train: experiment ## Same as experiment
+
+evaluate: report ## Same as report
+
 report: ## Analyse finished seeds and refresh the public evidence
 	$(RUN) antibody report
 	cp evidence/experiment.json web/public/evidence.json
+
+measure: ## Repeat the speed, query-plan, diagnosis and changed-question measurements
+	PYTHONPATH=. $(RUN) python bench/speed.py
+	PYTHONPATH=. $(RUN) python bench/query_plans.py
+	PYTHONPATH=. $(RUN) python bench/triage_study.py
+	PYTHONPATH=. $(RUN) python bench/robustness.py
+
+pooled: ## Run or resume the test of repairs from several incidents, then judge it
+	PYTHONPATH=. $(RUN) python scripts/pooled_repair.py --plan configs/pooled.yaml --home .antibody/pooled
+	PYTHONPATH=. $(RUN) python scripts/pooled.py --home .antibody/pooled
 
 confirm: ## Run or resume the confirmation of the anchored repair, then judge it
 	ANTIBODY_HOME=.antibody/confirmation $(RUN) antibody data --plan configs/confirmation.yaml
@@ -88,6 +117,19 @@ confirm: ## Run or resume the confirmation of the anchored repair, then judge it
 
 site: ## Build the public site into web/dist-public (nothing is uploaded)
 	cd web && npm run build:public
+
+check-site: ## Run a live experiment on a deployed site: make check-site SITE_URL=https://...
+	cd web && SITE_URL="$(SITE_URL)" npx playwright test -c smoke.config.ts
+
+demo: ## Show the recorded results on http://127.0.0.1:5302/ (no model, no database)
+	cd web && npm ci --ignore-scripts && npm run build:public
+	python3 -m http.server 5302 --bind 127.0.0.1 --directory web/dist-public
+
+expire: ## Delete unreported answers older than 90 days (DAYS=n)
+	$(RUN) antibody expire --days $(or $(DAYS),90)
+
+scan-image: ## Known vulnerabilities in the system packages of the built image
+	python3 scripts/scan_image.py
 
 track: ## Copy runs and released bundles to the local MLflow store
 	$(RUN) antibody track

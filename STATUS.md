@@ -1,18 +1,20 @@
 # Status
 
-Branch `feature/repair-pipeline`. The project is **incomplete**; the
-[engineering report](docs/final-engineering-report.md) gives the verdicts and
+Branch `feature/workbench`. The project is **incomplete**; the
+[feature audit](docs/feature-audit.md) gives the state of every feature and gate, the
+[engineering report](docs/final-engineering-report.md) the verdicts on the language model study and
 [traceability](docs/traceability.md) every open requirement.
 
 | Area | State |
 |---|---|
+| General engine: browser, Python, shell, workspace | Working; speed still to be measured on an idle machine |
 | Diagnosis, ranking, retraining, evaluation, staged release, rollback | Working with the real model |
 | Repair experiment (4 seeds) | Done: accuracy target met, safety target missed |
 | Confirmation of the gentler repair (new data, 4 seeds) | Done: all three planned conditions met; the release gate still refuses it |
 | Console and evidence pages | Working in Chromium, Firefox and WebKit |
 | Containers | API and worker run and do real model work |
-| CI | Passes; started by hand |
+| CI | Runs on pull requests and `main` |
 | Licence | Apache-2.0 |
-| Public site | Built, not published; waiting for the owner's approval |
+| Public site | [Published](https://anish2804.github.io/ANTIBODY/) from `main`, with live experiments |
 
 To resume: `make doctor`, `make up`, `make verify`, then the open rows in `docs/requirements.csv`.

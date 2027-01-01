@@ -1,0 +1,16 @@
+{
+ "targets": [
+  {
+   "text": "My top-up hasn't gone through, what happened?",
+   "label": "top_up_failed"
+  }
+ ],
+ "relabel": {
+  "r00065": "top_up_failed",
+  "r00584": "top_up_failed"
+ },
+ "limits": {
+  "min_cases": 100,
+  "max_broken": 0.03
+ }
+}

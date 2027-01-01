@@ -47,9 +47,26 @@ def _labelled(tx: Tx, tenant: str, suite: str) -> list[Row]:
     ).fetchall()
 
 
+def _leaked(tx: Tx, tenant: str, adapter_sha256: str | None) -> int:
+    """Hidden questions that the adapter's own training records contain word for word."""
+    row = one(
+        tx,
+        "SELECT count(DISTINCT l.prompt) AS n FROM train_lineage t "
+        "JOIN dataset_members m ON m.tenant_id = t.tenant_id AND m.revision = t.dataset_revision "
+        "JOIN examples e ON e.tenant_id = m.tenant_id AND e.example_id = m.example_id "
+        "AND e.example_revision = m.example_revision "
+        "JOIN evaluator.labels l ON l.tenant_id = e.tenant_id AND l.prompt = e.prompt "
+        "WHERE t.tenant_id = %s AND t.adapter_sha256 = %s",
+        tenant, adapter_sha256,
+    )  # fmt: skip
+    assert row is not None
+    return int(row["n"])
+
+
 def build_evidence(
     kind: str, target: list[Row], retention: list[Row], mandatory: dict[str, bool],
     parents: tuple[str, str], latency_ratio: float | None, digest_valid: bool,
+    hidden_in_training: int = 0,
 ) -> gates.Evidence:  # fmt: skip
     """Reduce per-case results (``baseline``, ``candidate``, ``critical``) to gate inputs."""
     passing = [r for r in retention if r["baseline"]]
@@ -86,6 +103,7 @@ def build_evidence(
         subgroups=tuple(
             gates.Subgroup(name, len(d), sum(d) / len(d)) for name, d in sorted(slices.items())
         ),
+        hidden_in_training=hidden_in_training,
     )
 
 
@@ -119,6 +137,7 @@ def evaluate_candidate(
             (tenant,),
         ).fetchall()
         documents = load_documents(tx, tenant, candidate.corpus_revision)
+        leaked = _leaked(tx, tenant, candidate.adapter_sha256) if row["kind"] == "model" else 0
 
     try:
         assistant.generate_prompts(candidate, ["Task: extract\nUser: Please order 2 mugs.\nJSON:"])
@@ -159,7 +178,7 @@ def evaluate_candidate(
     ratio = seconds["candidate"] / seconds["baseline"] if seconds["baseline"] else None
     evidence = build_evidence(
         row["kind"], results["lockbox"], results["retention"], mandatory,
-        (row["parent_digest"], row["stable_digest"]), ratio, intact,
+        (row["parent_digest"], row["stable_digest"]), ratio, intact, leaked,
     )  # fmt: skip
     kind: gates.RepairKind = "model" if row["kind"] == "model" else "configuration"
     decision = gates.evaluate(evidence, policy, kind)

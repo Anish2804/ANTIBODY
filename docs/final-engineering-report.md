@@ -1,6 +1,6 @@
 # Engineering report
 
-**Verdict: incomplete.** The software works end to end on one machine. A public address, checks
+**Verdict: incomplete.** The software works end to end on one machine. Checks
 by other people and several proposed extras are missing. [Traceability](traceability.md) lists every open
 requirement with its reason. "Implemented" there means built and tested, but not confirmed clause by clause.
 
@@ -8,7 +8,7 @@ requirement with its reason. "Implemented" there means built and tested, but not
 |---|---|
 | Is the software ready? | Works locally, natively and in containers. CI passes. |
 | Does the method work? | Partly. The accuracy target was met. A gentler repair cut the damage by two thirds, but no learned repair meets the release limits. |
-| Can the public use it? | No. The static site is built but not published. |
+| Can the public use it? | They can run live experiments with text classifiers and explore the recorded results on the [site](https://anish2804.github.io/ANTIBODY/). The service itself is not hosted. |
 | Has it served real users? | No. All traffic was simulated. |
 
 ## What was built
@@ -46,6 +46,12 @@ That was not enough. [The update](../evidence/e2e-continue.json) raised business
 The first repair is strongest for business-day questions (4% to 43%) and fails for negated Hinglish requests
 (13% to 9%).
 
+**Diagnosis.** With the real model and 69 failures planted in questions it never trained on, the diagnosis named
+exactly the planted fault in 67 and called none of the 57 component faults learned. In the other two it named a
+second changed component beside the learned error. Two limits: a parser fault could be planted only once, and the
+faults are the ones the service was built to swap ([study](../evidence/triage-study.json)). Of 12 failures that
+correct labels do not solve either, it left 10 undecided and called 2 learned.
+
 ## Defects worth knowing
 
 Real-model runs and load tests found what unit tests had not: a scaling factor applied to the wrong
@@ -64,14 +70,29 @@ all, and an isolated evaluator can refuse the repair that follows.
 - [Estimating Training Data Influence by Tracing Gradient Descent](https://arxiv.org/abs/2002.08484)
 - [LoRA](https://arxiv.org/abs/2106.09685)
 
+## Resources
+
+One laptop with an i5-1135G7, 8 GB of memory and no GPU. Money spent: none ([ledger](cost-ledger.md)). Memory
+decides what can run together: training takes about 2 GB, so experiments run one at a time.
+
+## Definition of done
+
+| Condition | State |
+|---|---|
+| Every main step works with the real model | Yes, recorded in [`e2e.json`](../evidence/e2e.json) |
+| Targets measured and misses stated | Yes |
+| Recovery proven | Yes: worker killed, release rolled back, database and model files restored |
+| Public demo works without the owner's laptop | Yes |
+| Independent reproduction from a clean checkout | Partly: tests and builds yes, the long model runs no |
+| Every requirement verified | No |
+
 ## What would complete it
 
 | Open | Who or what is needed |
 |---|---|
-| Public site | The owner's approval |
 | Review of Hindi and Hinglish labels, screen reader session, timed walkthroughs | People |
 | A repair that passes the gate | A larger gain without more damage. Even fully correct labels met the 10-point bound in only one of four seeds, so a larger model is the likely next step |
-| Staging, image scan, multi-hour load, larger model | Time, hosted minutes or more memory |
+| Staging, multi-hour load, larger model | Time, hosted minutes or more memory |
 
 ## Reproduce
 

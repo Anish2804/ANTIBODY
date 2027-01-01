@@ -20,13 +20,50 @@ in front of the model.
 | Swapped or damaged adapter | Digest in the bundle, checked at load; safetensors only, no pickle | `test_checkpoint_rejects_foreign_data_and_tampering` |
 | Instructions hidden in text | Model output is parsed into fixed fields. It selects no tool, query or file | `test_strict_parser` |
 | Resource exhaustion | Body limit, bounded generation queue, deadlines, stream limit | `test_malformed_requests_fail_predictably` |
+| One user taking the model for themselves, or copying it by many questions | 30 questions per minute and user | `test_one_user_cannot_take_the_whole_generator` |
+| Text that makes the service call another address | No code path opens a connection from user or document text | `test_repair_and_release_open_no_connection` |
+| Hostile dataset file | 32 MiB, 50,000 rows, 2,000 characters, 150 labels; Parquet size checked before decoding; one upload at a time | `test_bad_files_are_refused_with_a_reason`, `test_workbench.py` |
+| Dataset import used to reach internal addresses | HTTPS to Hugging Face hosts only, checked again on every redirect; names are validated | `test_only_hugging_face_is_contacted`, `test_a_redirect_elsewhere_is_refused` |
+| Code inside a model file | safetensors and ONNX only; remote code is never enabled or downloaded | `test_a_saved_model_loads_without_pickle` |
+| A tenant filling the queue or the disk | 5 waiting jobs, 50 datasets, 512 MiB | `test_waiting_jobs_are_bounded` |
+| Visitor's file leaving the browser | No request other than GET; content policy allows one outside host, used after a click | `public.spec.ts` |
+| Script injected into the CI action | Inputs are passed as variables, never pasted into the script | `action.yml` |
+| A hidden question slipped into training | The evaluator compares and rejects the candidate | `test_domain.py`, `test_learning.py` |
+| Vulnerable packages in the image | Images pinned by digest; Debian packages checked against OSV | `make scan-image` |
+
+`test_compromised_operator_drill_ends_in_a_verified_rollback` runs the steps below as one drill.
+
+## Data kept and deleted
+
+An answer nobody reported is deleted after 90 days by `make expire`, together with stored replies, old
+login failures and expired sessions. A schedule for it is not included. `antibody expire --tenant T
+--principal P` deletes one person's answers and uploaded datasets at once. Reported answers stay as evidence. Backups made earlier
+still contain deleted text until they are removed by hand.
 
 ## Remaining risks
+
+- A dataset deleted from the workspace can stay in the memory of a running worker until two other experiments
+  have run or the worker restarts.
+- The ONNX runtime parses model files in native code. Use encoders from sources you trust.
 
 - The login limit lets anyone who knows a login name block it for 15 minutes.
 - Both database roles and the artifacts live on one host.
 - TLS ends outside the application. Without a proxy, bind to loopback only.
 - Data at rest relies on disk encryption by the host.
+- Unusual contributors and repeated probing of the model are limited in rate but not detected.
+- The image scan of 2026-12-31 found 133 advisories in Debian packages, none with a fix available
+  ([scan](../evidence/image-scan.json)).
+
+## References used
+
+- [OWASP REST security](https://cheatsheetseries.owasp.org/cheatsheets/REST_Security_Cheat_Sheet.html): the
+  controls above follow it, except TLS, which ends outside the application.
+- [OpenTelemetry on sensitive data](https://opentelemetry.io/docs/security/handling-sensitive-data/): logs hold
+  identifiers and timings, never question text. OpenTelemetry itself is not used.
+- [WCAG 2.2](https://www.w3.org/TR/WCAG22/): the browser tests apply its automatic rules, text spacing, 320 px
+  reflow and keyboard use. No person has tested with a screen reader.
+- [Core Web Vitals](https://web.dev/articles/defining-core-web-vitals-thresholds): thresholds for the
+  [rendering](../evidence/rendering.json) measurements, taken in a laboratory.
 
 ## If a release is suspected to be harmful
 

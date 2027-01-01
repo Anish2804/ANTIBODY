@@ -12,6 +12,7 @@ Most packages use MIT, BSD or Apache licences. Those with other conditions:
 |---|---|---|
 | psycopg, psycopg-pool, psycopg-binary | LGPL-3.0 | Unmodified library, installed as a separate package |
 | certifi, pathspec, tqdm, hypothesis | MPL-2.0 | Unmodified; hypothesis is used by tests only |
+| Schibsted Grotesk, Spline Sans Mono (`@fontsource-variable`) | OFL-1.1 | Font files, unmodified, shipped with the site and its licence texts |
 | SmolLM2-135M-Instruct, all-MiniLM-L6-v2 | Apache-2.0 | Model weights, not redistributed |
 
 The project itself uses Apache-2.0, chosen by the owner. The public site also ships the licence texts of

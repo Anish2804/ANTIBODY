@@ -46,12 +46,13 @@ services:
       retries: 24
     volumes:
       - ../.antibody/artifacts:/state/artifacts
+      - ../.antibody/lab:/state/lab:ro
       # Snapshots link to blobs in the repository or shared by the cache, so the cache keeps its host path.
       - ${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:ro
       - ${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:ro
 
   db:
-    image: postgres:17-alpine
+    image: postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325
     command: [postgres, -c, shared_buffers=64MB, -c, max_connections=60]
     environment:
       POSTGRES_USER: antibody
@@ -68,7 +69,7 @@ services:
     security_opt: [no-new-privileges:true]
 
   prometheus:
-    image: prom/prometheus:v3.5.0
+    image: prom/prometheus:v3.5.0@sha256:63805ebb8d2b3920190daf1cb14a60871b16fd38bed42b857a3182bc621f4996
     profiles: [observability]
     # Host networking reaches the loopback-only metrics listeners without exposing them.
     network_mode: host

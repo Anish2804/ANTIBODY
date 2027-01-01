@@ -41,6 +41,7 @@ its form or button only for the role that may act:
 |---|---|---|
 | `ANTIBODY_BASE_MODEL` | none | Directory of the pinned base model |
 | `ANTIBODY_ENCODER` | none | Directory of the sentence encoder |
+| `ANTIBODY_LAB_ENCODER` | `.antibody/lab/source/minilm-q8.onnx` | Encoder of the workspace, with `tokenizer.json` beside it |
 | `ANTIBODY_DATABASE_URL` | none | PostgreSQL connection for the service |
 | `ANTIBODY_DB_PASSWORD` | `antibody-local` | Password given to the local container |
 | `ANTIBODY_HOME` | `.antibody` | Data, checkpoints, artifacts and backups |
@@ -72,10 +73,20 @@ test counts under `.antibody/checks/<commit>/`. The definitions are in `scripts/
 
 ## Back up and restore
 
-`make drill` writes a compressed archive to `.antibody/backups`, restores it into a scratch database
-and compares every table, grant and trigger. To recover for real, restore an archive into an empty
-database, point `ANTIBODY_DATABASE_URL` at it, run `make migrate` and start the processes. Copy
-`.antibody/artifacts` as well, because bundles refer to adapters by path and digest.
+`make drill` writes the database (`.dump`) and the model files (`.tar`) to `.antibody/backups`, restores
+both into scratch copies and compares every table, grant, trigger and file. It also deletes the adapters
+from the scratch copy, checks that the loss is noticed, and recovers them from the archive.
+
+To recover for real, restore a `.dump` into an empty database, extract the `.tar` with the same time into
+an empty `.antibody/artifacts`, point `ANTIBODY_DATABASE_URL` at the database, run `make migrate` and start
+the processes. Copy the archives to another disk; they do not protect against losing this one.
+
+## Limit questions and delete old data
+
+`ANTIBODY_RUNS_PER_MINUTE` sets how many questions one user may ask per minute (default 30). Raise it for
+load tests. `make expire` deletes answers older than 90 days (`DAYS=n`) that nobody
+reported, and `antibody expire --tenant T --principal P` deletes one person's whatever their age. A reported
+answer is evidence for an incident, so both keep it; the second command prints how many it kept.
 
 ## Troubleshoot
 
@@ -87,3 +98,16 @@ database, point `ANTIBODY_DATABASE_URL` at it, run `make migrate` and start the 
 | `GENERATION_QUEUE_FULL` | More than eight requests are waiting; retry after the given delay |
 | `no model.safetensors in …` in a container | The model path in `.env` is outside a Hugging Face cache folder |
 | Training stops for lack of memory | Close other programs and rerun the same command; it resumes from a checkpoint |
+
+## Public site
+
+The site is static and is served by GitHub Pages from this repository. Pages allows 1 GB per site
+and about 100 GB of traffic a month; the site has 46 MB, of which 38 MB load only with the encoder.
+
+A push to `main` that touches the site starts `.github/workflows/pages.yml`: fetch the pinned encoder and datasets,
+build, run a live experiment with both models on the build, publish, repeat the experiments on the published site. A
+build that fails is not published. `availability.yml` repeats the last step daily; GitHub emails the owner if it fails.
+
+To go back, revert the commit on a branch and merge it.
+`make check-site SITE_URL=https://anish2804.github.io/ANTIBODY/` runs the check by hand. For a local build with the encoder, run
+`uv run python scripts/lab_assets.py` first.

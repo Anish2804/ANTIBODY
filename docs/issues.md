@@ -17,7 +17,7 @@
 | 17 | Fixed | Shared words outweighed the product name, so a wardrobe question retrieved the projector policy | New retriever version `product_scoped`; the old one stays so earlier bundles replay |
 | 18 | Fixed | A wrong passage followed by a misreading was diagnosed as learned only, and the ranking queried the wrong passage | Both causes are reported; the ranking uses the prompt with trusted components |
 | 19 | Fixed | Requests waiting for the model each held a database connection, so overload returned 503 and useful throughput fell by two thirds | Sign-in is checked in its own transaction; the load test and a blocked-model test cover it |
-| 7 | Open | Login failures are never deleted | Add retention with the other expiring rows |
+| 7 | Fixed | Login failures were never deleted | `antibody expire` removes them with old answers, stored replies and sessions |
 | 8 | Open | The service gate reuses one hidden suite for every candidate | Rotate suites; see limitations |
 | 9 | Fixed | The real-model path through API and worker had not run end to end | `evidence/e2e.json` |
 | 10 | Fixed | The historical inference cases had not been rerun | `evidence/legacy-inference.json`; see limitations |
@@ -33,4 +33,6 @@
 | 29 | Fixed | The site's release gate judged affected cases only, unlike the service | It now uses every hidden case |
 | 30 | Open | The gentler repair still breaks more right answers than the release policy allows, mostly in one seed | See the engineering report |
 | 31 | Fixed | Updating the deployed adapter in the service held every record outside the 50 shown, wrong labels included, and learned almost nothing | All scores are kept and only the less suspected half is held, as in the experiment; [failed run](../evidence/e2e-continue-before-fix.json) |
+| 33 | Fixed | A hidden question could enter the training records through a patch and raise its own test score | The evaluator compares them; a match rejects the candidate |
+| 34 | Fixed | The case page was wider than a 320 px screen in WebKit, whose `<legend>` does not wrap | Labelled group with a paragraph; `web/tests/console.spec.ts` |
 | 32 | Open | With one incident and about 50 corrections, neither repair fixes the reported answer | Pool incidents before training, as the experiment does; needs its own planned test |

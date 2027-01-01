@@ -1,7 +1,12 @@
 import { useCallback, useEffect, useState, type FormEvent } from "react";
-import { explain, lower, progressText, time } from "../console";
+import { duration, explain, lower, progressText, time } from "../console";
 import Case from "./Case";
-import { ApiError, get, post, rememberCsrf, remove, type Deployment, type Health, type IncidentRow, type Me, type Run } from "../api";
+import Workspace from "./Workspace";
+import {
+  ApiError, get, post, rememberCsrf, remove,
+  type Deployment, type Health, type IncidentRow, type Me, type OwnReport, type Regression, type Run, type Shadow, type TrainingRun,
+} from "../api";
+import { OwnReports, Regressions, ShadowDifferences, TrainingRuns } from "./Listings";
 
 function SignIn({ onDone, notice }: { onDone: () => void; notice: string }) {
   const [problem, setProblem] = useState(notice);
@@ -52,7 +57,7 @@ function Trace({ run }: { run: Run }) {
   );
 }
 
-function Rollout({ state, canAct, onChange }: { state: Deployment; canAct: boolean; onChange: () => void }) {
+function Rollout({ state, shadow, canAct, onChange }: { state: Deployment; shadow: Shadow | null; canAct: boolean; onChange: () => void }) {
   const [confirming, setConfirming] = useState(false);
   const [problem, setProblem] = useState("");
   const rollback = async () => {
@@ -105,6 +110,7 @@ function Rollout({ state, canAct, onChange }: { state: Deployment; canAct: boole
         <button onClick={() => setConfirming(true)}>Roll back…</button>
       ))}
       {problem && <p role="alert" className="problem">{problem}</p>}
+      {state.shadow && shadow && <ShadowDifferences shadow={shadow} />}
       <h3>History</h3>
       <div className="scroll" tabIndex={0} role="region" aria-label="Deployment history">
         <table>
@@ -137,7 +143,15 @@ function SystemHealth({ state }: { state: Health }) {
           </div>
         ))}
         <div><dt>Traffic</dt><dd>{!state.traffic ? "not checked yet" : `${state.traffic.shifted.length ? `shifted: ${state.traffic.shifted.map(lower).join(", ")}` : "no shift found"} (${time(state.traffic.checked_at)})`}</dd></div>
+        <div><dt>Model in use</dt><dd>{!state.model ? "loads with the first question" : <><code title={state.model.bundle}>{state.model.bundle.slice(0, 12)}</code>, loaded in {state.model.seconds.toFixed(1)} s ({time(state.model.at)})</>}</dd></div>
       </dl>
+      <h3>Reports, last {state.reports.days} days</h3>
+      <dl className="trace">
+        <div><dt>Reported</dt><dd>{state.reports.reported} of {state.reports.answers} answers</dd></div>
+        <div><dt>Judged</dt><dd>{state.reports.confirmed} real errors, {state.reports.not_an_error} not errors, {state.reports.disputed} disputed, {state.reports.waiting} waiting</dd></div>
+        <div><dt>Time to a verdict</dt><dd>{state.reports.median_seconds_to_verdict === null ? "none judged yet" : `${duration(state.reports.median_seconds_to_verdict)} after the answer (median)`}</dd></div>
+      </dl>
+      <p>People choose what to report, so fewer reports do not prove better answers.</p>
       {state.failed.length > 0 && (
         <>
           <h3>Failed jobs</h3>
@@ -148,12 +162,18 @@ function SystemHealth({ state }: { state: Health }) {
   );
 }
 
+const LAB_READERS = new Set(["ml_operator", "patch_reviewer", "auditor"]);
+
 export default function Console() {
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
   const [incidents, setIncidents] = useState<IncidentRow[] | null>(null);
   const [deployment, setDeployment] = useState<Deployment | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
+  const [reports, setReports] = useState<OwnReport[] | null>(null);
+  const [regressions, setRegressions] = useState<Regression[] | null>(null);
+  const [trainings, setTrainings] = useState<TrainingRun[] | null>(null);
+  const [shadow, setShadow] = useState<Shadow | null>(null);
   const [run, setRun] = useState<Run | null>(null);
   const [selected, setSelected] = useState<IncidentRow | null>(null);
   const [version, setVersion] = useState(0);
@@ -165,14 +185,22 @@ export default function Console() {
       const who = await get<Me>("/v1/me");
       setMe(who);
       // Roles differ in what they may read. A refusal hides that panel and leaves the rest usable.
-      const [list, deployed, work] = await Promise.allSettled([
+      const [list, deployed, work, own, kept, trained, compared] = await Promise.allSettled([
         get<{ items: IncidentRow[] }>("/v1/incidents"),
         get<Deployment>("/v1/deployment"),
         get<Health>("/v1/health"),
+        get<{ items: OwnReport[] }>("/v1/my-reports"),
+        get<{ items: Regression[] }>("/v1/regressions"),
+        get<{ items: TrainingRun[] }>("/v1/training-runs"),
+        get<Shadow>("/v1/deployment/shadow"),
       ]);
       setIncidents(list.status === "fulfilled" ? list.value.items : null);
       setDeployment(deployed.status === "fulfilled" ? deployed.value : null);
       setHealth(work.status === "fulfilled" ? work.value : null);
+      setReports(own.status === "fulfilled" ? own.value.items : null);
+      setRegressions(kept.status === "fulfilled" ? kept.value.items : null);
+      setTrainings(trained.status === "fulfilled" ? trained.value.items : null);
+      setShadow(compared.status === "fulfilled" ? compared.value : null);
       setProblem("");
       setVersion((v) => v + 1);
     } catch (error) {
@@ -218,37 +246,44 @@ export default function Console() {
   };
   return (
     <>
-      <div className="bar">
+      <div className="session">
         <span>{me.tenant}, {me.roles.map(lower).join(", ")}</span>
         {readsIncidents && <span role="status">Updates: {connection}</span>}
         <button onClick={() => void remove("/v1/session").finally(() => { setRun(null); setSelected(null); void refresh(); })}>Sign out</button>
       </div>
       {problem && <p role="alert" className="problem">{problem}</p>}
+      <div className={selected ? "console open" : "console"}>
       {incidents && (
         <section>
-          <h2>Incidents</h2>
+          <h2>Reported answers</h2>
           {incidents.length === 0 ? <p>No reported answers yet.</p> : (
-            <div className="scroll" tabIndex={0} role="region" aria-label="Incidents">
-              <table>
-                <thead><tr><th scope="col">Answer</th><th scope="col">Status</th><th scope="col">Severity</th><th scope="col">Reports</th><th scope="col">Opened</th></tr></thead>
-                <tbody>
-                  {incidents.map((i) => (
-                    <tr key={i.incident_id}>
-                      <td><button className="link" onClick={() => void open(i)}>{i.final_answer ?? "No answer shown"}</button></td>
-                      <td>{lower(i.status)}</td><td>{i.severity}</td><td>{i.reports}</td><td>{time(i.created_at)}</td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
+            <ul className="queue">
+              {incidents.map((i) => (
+                <li key={i.incident_id}>
+                  <button aria-current={selected?.incident_id === i.incident_id || undefined} onClick={() => void open(i)}>
+                    <strong>{i.final_answer ?? "No answer shown"}</strong>
+                    <span className="small">
+                      {lower(i.status)}, <span className={i.severity}>{i.severity} severity</span>,{" "}
+                      {i.reports} {i.reports === 1 ? "report" : "reports"}
+                    </span>
+                    <span className="small">{time(i.created_at)}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           )}
         </section>
       )}
       {selected && <Case key={selected.incident_id} id={selected.incident_id} roles={me.roles} version={version} deployment={deployment} onChange={() => void refresh()} />}
+      </div>
+      {me.roles.some((r) => LAB_READERS.has(r)) && <Workspace canRun={me.roles.includes("ml_operator")} />}
       {run && <section aria-live="polite"><h2>Trace</h2><Trace run={run} /></section>}
-      {deployment && <Rollout state={deployment} canAct={me.roles.includes("release_maintainer")} onChange={() => void refresh()} />}
+      {reports && <OwnReports items={reports} />}
+      {deployment && <Rollout state={deployment} shadow={shadow} canAct={me.roles.includes("release_maintainer")} onChange={() => void refresh()} />}
+      {trainings && <TrainingRuns items={trainings} />}
+      {regressions && <Regressions items={regressions} />}
       {health && <SystemHealth state={health} />}
-      {!incidents && !deployment && <p>Your role submits questions and reports through the assistant. It has no console panels.</p>}
+      {!incidents && !deployment && !reports && <p>Your role has no console panels.</p>}
     </>
   );
 }

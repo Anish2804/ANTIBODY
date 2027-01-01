@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import json
 import secrets
+import socket
 import threading
 import time
 from collections.abc import Iterator, Sequence
@@ -19,6 +20,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 from antibody.api import app as api
+from antibody.api import dependencies
 from antibody.api.app import Service, create_app
 from antibody.assistant.pipeline import Assistant
 from antibody.domain.access import PERMISSIONS, Principal
@@ -28,10 +30,12 @@ from antibody.services import (
     evaluation,
     intake,
     investigation,
+    jobs,
     ledger,
     monitoring,
     patches,
     releases,
+    retention,
 )
 from antibody.services.evaluation import replay_cases
 from antibody.services.jobs import Lease
@@ -298,6 +302,53 @@ def test_runtime_fault_in_canary_rolls_back_automatically(client: TestClient, wo
     assert {c.cohort for c in serve(client, world, 50)} == {"stable"}
 
 
+def test_compromised_operator_drill_ends_in_a_verified_rollback(
+    client: TestClient, world: World
+) -> None:
+    """Stop the work, restore the release, cut the access, keep the evidence, check the service."""
+    candidate, evaluation_id = eligible_candidate(client, world)
+    release = Session(client, world, "release_maintainer")
+    operator = Session(client, world, "ml_operator")
+    step = {"candidate_id": candidate, "evaluation_id": evaluation_id}
+    release.post("/v1/releases", step, If_Match="1")
+    serve(client, world, 25)
+    release.post("/v1/releases", step, If_Match="2")
+    reporter = Session(client, world, "reporter")
+    other = reporter.post("/v1/runs", {**QUESTION, "task_time": "2026-06-06"})
+    with world.db.tx() as tx:
+        job = jobs.enqueue(tx, world.tenant, "diagnosis", {"diagnosis_id": "suspect"})
+    before = operator.get("/v1/regressions")["items"]
+
+    operator.post(f"/v1/jobs/{job}/cancel", None, 202)
+    release.post("/v1/releases/rollback", {"reason": "suspected misuse"}, If_Match="3")
+    with world.db.tx() as tx:
+        tx.execute(
+            "UPDATE memberships SET expires_at = now() - interval '1 second' "
+            "WHERE tenant_id = %s AND 'ml_operator' = ANY(roles)", (world.tenant,),
+        )  # fmt: skip
+    world.worker.watch_rollouts()
+
+    operator.get("/v1/incidents", 401)
+    state = release.get("/v1/deployment")
+    assert (state["stable_digest"], state["candidate_id"]) == (STABLE.digest, None)
+    assert state["recoveries"][0]["verification"]["healthy"] is True
+    assert state["history"][0]["reason"] == "suspected misuse"
+    # The suspect bundle cannot come back, not even with its old passing evaluation.
+    release.post("/v1/releases", step, 409, If_Match=str(state["generation"]))
+    world.drain()
+    assert release.get(f"/v1/jobs/{job}")["status"] == "CANCELLED"
+
+    # Nothing was tidied away: runs, permanent cases and who did what are still there.
+    auditor = Session(client, world, "auditor")
+    assert auditor.get(f"/v1/runs/{other['run_id']}")["trace"]
+    assert auditor.get("/v1/regressions")["items"] == before
+    with world.db.tx() as tx:
+        actions = {r["action"] for r in tx.execute(
+            "SELECT action FROM audit WHERE tenant_id = %s", (world.tenant,))}  # fmt: skip
+    assert {"job.cancel", "release.rolled_back"} <= actions
+    assert reporter.post("/v1/runs", LAMP)["answer"]
+
+
 def test_failed_recovery_closes_service_until_verified(client: TestClient, world: World) -> None:
     candidate, evaluation_id = eligible_candidate(client, world)
     release = Session(client, world, "release_maintainer")
@@ -404,7 +455,7 @@ def test_waiting_generations_leave_the_database_free(
         return answer(bundle, prompts)
 
     monkeypatch.setattr(world.stub, "generate", blocked)
-    waiting = api.GENERATION_QUEUE  # more than the six connections of the test service
+    waiting = dependencies.GENERATION_QUEUE  # more than the six connections of the test service
     slots = client.app.state.service.slots  # type: ignore[attr-defined]
     with ThreadPoolExecutor(waiting) as callers:
         runs = [callers.submit(reporter.post, "/v1/runs", QUESTION) for _ in range(waiting)]
@@ -532,6 +583,40 @@ def test_dataset_patch_conflict_and_self_review(client: TestClient, world: World
             tx, author, incident, applied["result"], [item(0)]))  # fmt: skip
 
 
+def test_one_user_cannot_take_the_whole_generator(client: TestClient, world: World) -> None:
+    first, second = Session(client, world, "reporter"), Session(client, world, "ml_operator")
+    client.app.state.service.runs_per_minute = 2  # type: ignore[attr-defined]
+    for _ in range(2):
+        first.post("/v1/runs", LAMP)
+    refused = first.post("/v1/runs", LAMP, 429)
+    assert refused["code"] == "TOO_MANY_QUESTIONS"
+    second.post("/v1/runs", LAMP)
+
+
+def test_listings_follow_a_case_from_report_to_regression(client: TestClient, world: World) -> None:
+    candidate, evaluation = eligible_candidate(client, world)
+    operator, reporter = Session(client, world, "ml_operator"), Session(client, world, "reporter")
+    (mine,) = reporter.get("/v1/my-reports")["items"]
+    assert (mine["question"], mine["status"]) == (QUESTION["input"]["text"], "REPAIR_PENDING")
+    assert Session(client, world, "auditor").get("/v1/my-reports", 403)
+    (kept,) = operator.get("/v1/regressions")["items"]
+    assert (kept["status"], kept["reference"]) == ("REQUIRED", TRUTH)
+    assert reporter.get("/v1/regressions", 403)
+    assert operator.get("/v1/training-runs") == {"items": []}
+
+    maintainer = Session(client, world, "release_maintainer")
+    generation = maintainer.get("/v1/deployment")["generation"]
+    maintainer.post("/v1/releases", {"candidate_id": candidate, "evaluation_id": evaluation},
+                    **{"If-Match": str(generation)})  # fmt: skip
+    reporter.post("/v1/runs", QUESTION)
+    client.app.state.service.executor.submit(lambda: None).result()  # type: ignore[attr-defined]
+    shadow = maintainer.get("/v1/deployment/shadow")
+    assert (shadow["compared"], shadow["different"]) == (1, 1)
+    (case,) = shadow["cases"]
+    assert case["served"] != case["candidate"]
+    assert "2026-06-19" in case["candidate"]
+
+
 def test_repeated_login_failures_are_limited(client: TestClient, world: World) -> None:
     def attempt(login: str, password: str) -> int:
         body = {"tenant": world.tenant, "login": login, "password": password}
@@ -633,8 +718,6 @@ def test_incident_pages_are_complete_and_disjoint(client: TestClient, world: Wor
 
 
 def test_worker_discards_result_when_cancelled_midway(world: World) -> None:
-    from antibody.services import jobs
-
     committed: list[str] = []
 
     def slow(held: Lease, _alive: Any) -> tuple[dict[str, Any], Any]:
@@ -656,7 +739,6 @@ def test_running_job_stops_soon_after_cancellation(
     world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from antibody import worker
-    from antibody.services import jobs
 
     monkeypatch.setattr(worker, "HEARTBEAT_SECONDS", 0.05)
     steps = 0
@@ -699,7 +781,6 @@ def test_health_shows_live_progress_of_a_running_job(
     client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     from antibody import worker
-    from antibody.services import jobs
 
     monkeypatch.setattr(worker, "HEARTBEAT_SECONDS", 0.02)
     auditor = Session(client, world, "auditor")
@@ -726,6 +807,73 @@ def test_health_shows_live_progress_of_a_running_job(
     after = auditor.get("/v1/health")
     assert (after["running"], after["waiting"]["jobs"], after["failed"]) == ([], 0, [])
     Session(client, world, "reporter").get("/v1/health", 403)
+
+
+def test_a_verdict_may_arrive_after_the_retention_period(client: TestClient, world: World) -> None:
+    """A late label still finds its answer, and the delay is visible instead of hidden."""
+    reporter = Session(client, world, "reporter")
+    run = reporter.post("/v1/runs", QUESTION)
+    report = reporter.post("/v1/feedback", {"run_id": run["run_id"], "reason": "WRONG_DEADLINE"})
+    forgotten = reporter.post("/v1/runs", LAMP)
+    with psycopg.connect(world.url) as owner:
+        owner.execute("UPDATE runs SET created_at = now() - interval '20 days' "
+                      "WHERE tenant_id = %s", (world.tenant,))  # fmt: skip
+        retention.expire(owner, days=10)
+    reporter.get(f"/v1/runs/{forgotten['run_id']}", 404)
+    Session(client, world, "adjudicator").post(
+        f"/v1/incidents/{report['incident_id']}/truth-reviews",
+        {"verdict": "CONFIRMED", "reference": TRUTH, "evidence_ref": "KB-1@2",
+         "rationale": "Weekends are not working days."},
+    )  # fmt: skip
+    seen = Session(client, world, "auditor").get("/v1/health")["reports"]
+    assert (seen["answers"], seen["confirmed"], seen["waiting"]) == (1, 1, 0)
+    assert seen["median_seconds_to_verdict"] == pytest.approx(20 * 86400, rel=0.01)
+
+
+def test_repair_and_release_open_no_connection(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The database is reached by the C client, so any connect here would leave the service."""
+    attempts: list[Any] = []
+
+    def refuse(_socket: Any, address: Any) -> None:
+        attempts.append(address)
+        raise PermissionError("outbound connections are not allowed")
+
+    monkeypatch.setattr(socket.socket, "connect", refuse)
+    with world.db.tx() as tx:
+        tx.execute(
+            "INSERT INTO source_documents VALUES (%s, 'c1', 'KB-9@1', 'radio', "
+            "'You have 9 days to return any radio. See http://203.0.113.9/more', "
+            "'2026-01-01', NULL)", (world.tenant,),
+        )  # fmt: skip
+    asked = Session(client, world, "reporter").post("/v1/runs", {
+        "input": {"task": "policy", "text": "Return my radio, details at http://203.0.113.9/",
+                  "start_date": "2026-06-05"}, "task_time": "2026-06-05"})  # fmt: skip
+    assert "KB-9@1" in asked["answer"]
+    eligible_candidate(client, world)
+    assert attempts == []
+
+
+def test_health_separates_reports_from_confirmed_errors(client: TestClient, world: World) -> None:
+    confirmed_incident(client, world)
+    reporter = Session(client, world, "reporter")
+    judge = Session(client, world, "adjudicator")
+    for question, verdict in (
+        (LAMP, "INVALID_FEEDBACK"),
+        ({**LAMP, "task_time": "2026-06-07"}, None),
+    ):
+        run = reporter.post("/v1/runs", question)
+        report = reporter.post("/v1/feedback", {"run_id": run["run_id"], "reason": "WRONG_FIELD"})
+        if verdict:
+            judge.post(f"/v1/incidents/{report['incident_id']}/truth-reviews", {
+                "verdict": verdict, "evidence_ref": "KB-2@1", "rationale": "the answer is right"})  # fmt: skip
+    reporter.post("/v1/runs", {**LAMP, "task_time": "2026-06-08"})
+
+    seen = Session(client, world, "auditor").get("/v1/health")["reports"]
+    assert (seen["answers"], seen["reported"], seen["waiting"]) == (5, 3, 1)
+    assert (seen["confirmed"], seen["not_an_error"], seen["disputed"]) == (1, 1, 0)
+    assert seen["median_seconds_to_verdict"] > 0
 
 
 def test_drift_alert_fires_once_and_separates_input_from_outcome(

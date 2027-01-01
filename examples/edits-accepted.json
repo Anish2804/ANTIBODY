@@ -1,0 +1,24 @@
+{
+ "targets": [
+  {
+   "text": "My top-up hasn't gone through, what happened?",
+   "label": "top_up_failed"
+  }
+ ],
+ "add": [
+  [
+   "My top-up hasn't gone through, what happened?",
+   "top_up_failed"
+  ]
+ ],
+ "remove": [
+  "r00044",
+  "r00065",
+  "r00074",
+  "r00584"
+ ],
+ "limits": {
+  "min_cases": 100,
+  "max_broken": 0.03
+ }
+}

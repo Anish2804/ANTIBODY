@@ -283,6 +283,13 @@ def train(
         "seconds": elapsed_before + time.perf_counter() - started,
         "losses": losses,
         "checkpoints": checkpoints,
+        # An overlong or empty record stops the run, so every record counted here was read whole.
+        "records": len(encoded),
+        "tokens_read": sum(lengths[i] for batch in batches for i in batch),
+        "tokens_learned": sum(
+            lengths[i] - encoded[i].prompt_length for batch in batches for i in batch
+        ),
+        "longest_record": max(lengths),
         "trainable_parameters": sum(p.numel() for p in parameters.values()),
         "total_parameters": sum(p.numel() for p in model.parameters()),
     }

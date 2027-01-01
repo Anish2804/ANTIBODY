@@ -1,6 +1,30 @@
 import { fields, passage, percent } from "../format";
 import type { Evidence } from "../types";
 
+const words = (value: string) => value.replaceAll("_", " ");
+
+/** The source with the words the model misread marked, when they appear literally. */
+function Source({ text, misread }: { text: string; misread: string[] }) {
+  const found = misread.map(words).find((phrase) => text.includes(phrase));
+  if (!found) return <blockquote>{text}</blockquote>;
+  const at = text.indexOf(found);
+  return (
+    <blockquote>
+      {text.slice(0, at)}<mark>{found}</mark>{text.slice(at + found.length)}
+    </blockquote>
+  );
+}
+
+function Share({ name, value, strong }: { name: string; value: number; strong?: boolean }) {
+  return (
+    <tr className={strong ? "focus" : undefined}>
+      <th scope="row">{name}</th>
+      <td><span className="track"><span className="fill" style={{ width: `${value * 100}%` }} /></span></td>
+      <td className="number">{percent(value)}</td>
+    </tr>
+  );
+}
+
 export function Incident({ evidence }: { evidence: Evidence }) {
   const { showcase, analysis } = evidence;
   const observed = new Map(fields(showcase.observed));
@@ -15,13 +39,19 @@ export function Incident({ evidence }: { evidence: Evidence }) {
       <section className="exhibit" aria-label="Disputed answer">
         <div className="source">
           <h2>What the assistant was given</h2>
-          <blockquote>{source}</blockquote>
-          <p className="question">{question.join(" ")}</p>
+          <Source text={source!} misread={wrong.map(([, value]) => value)} />
+          <p className="question"><span className="label">The customer asked</span>{question.join(" ")}</p>
         </div>
-        <div>
+        <div className="answer">
           <h2>What it answered</h2>
+          {wrong.map(([name, value]) => (
+            <dl className="misread" key={name}>
+              <div><dt>Answered</dt><dd>{words(observed.get(name) ?? "missing")}</dd></div>
+              <div><dt>Correct</dt><dd>{words(value)}</dd></div>
+            </dl>
+          ))}
           <table>
-            <caption className="hidden">Answer compared with the reviewed reference</caption>
+            <caption className="hidden">Every field of the answer compared with the reviewed reference</caption>
             <thead>
               <tr><th scope="col">Field</th><th scope="col">Answered</th><th scope="col">Correct</th></tr>
             </thead>
@@ -31,8 +61,8 @@ export function Incident({ evidence }: { evidence: Evidence }) {
                 return (
                   <tr key={name} className={bad ? "bad" : undefined}>
                     <th scope="row">{name}</th>
-                    <td>{bad && <span className="flag">Wrong</span>} {observed.get(name) ?? "missing"}</td>
-                    <td>{value}</td>
+                    <td><code>{observed.get(name) ?? "missing"}</code>{bad && <span className="flag">Wrong</span>}</td>
+                    <td><code>{value}</code></td>
                   </tr>
                 );
               })}
@@ -40,28 +70,31 @@ export function Incident({ evidence }: { evidence: Evidence }) {
           </table>
         </div>
       </section>
-      <section className="findings">
+      <section className="pair">
         <div>
-          <h2>What went wrong</h2>
+          <h2>The error was learned</h2>
           <p>
             The passage states the right answer and the output is well formed, so neither the source
             nor the parser explains the error. The model misread the{" "}
             {wrong.map(([name]) => name).join(" and ")}. The next question is where it learned that.
           </p>
-          <a href="#/cause">See the training records behind it</a>
+          <a className="onward" href="#/cause">See the training records behind it</a>
         </div>
         <div>
-          <h2>What the repair changed</h2>
+          <h2>Correcting labels helped</h2>
+          <table className="chart">
+            <caption>Affected question types answered right, {primary.cases} unseen cases, {primary.seeds} training seeds</caption>
+            <tbody>
+              <Share name="Before" value={primary.baseline_accuracy} />
+              <Share name="After" value={primary.candidate_accuracy} strong />
+            </tbody>
+          </table>
           <p>
-            Reviewing {evidence.plan.review_budget} of {showcase.universe} training records and
-            retraining moved accuracy on the affected question types from {percent(primary.baseline_accuracy)} to{" "}
-            {percent(primary.candidate_accuracy)}, measured on {primary.cases} unseen cases with {primary.seeds} training seeds.
+            {evidence.plan.review_budget} of {showcase.universe} training records were reviewed before
+            retraining. The lower 95% bound of the gain {cleared ? "clears" : "does not clear"} the
+            planned minimum of {percent(analysis.minimum_useful_gain, 0)}, but the release gate asks for more.
           </p>
-          <p>
-            The planned minimum gain was {percent(analysis.minimum_useful_gain, 0)}; the lower 95% bound{" "}
-            {cleared ? "clears" : "does not clear"} it.
-          </p>
-          <a href="#/repair">Check what else changed</a>
+          <a className="onward" href="#/repair">Check what else changed</a>
         </div>
       </section>
     </>

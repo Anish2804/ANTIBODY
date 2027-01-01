@@ -1,0 +1,23 @@
+{
+ "train": 592,
+ "hidden": 616,
+ "near_from": 0.95,
+ "same_noun_group": 0,
+ "nearest_cosine": {
+  "0.05": 0.721,
+  "0.5": 0.795,
+  "0.95": 0.879
+ },
+ "near": 0,
+ "sentence_form_seen_in_training": 303,
+ "accuracy": {
+  "faulty": {
+   "nearer_half": 0.485,
+   "farther_half": 0.549
+  },
+  "repair-anchored": {
+   "nearer_half": 0.522,
+   "farther_half": 0.64
+  }
+ }
+}

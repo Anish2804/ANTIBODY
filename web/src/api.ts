@@ -1,5 +1,5 @@
 export class ApiError extends Error {
-  constructor(readonly status: number, readonly code: string) {
+  constructor(readonly status: number, readonly code: string, readonly detail?: string) {
     super(code);
   }
 }
@@ -12,17 +12,19 @@ export function rememberCsrf(token: string) {
 }
 
 async function request<T>(method: string, path: string, body?: unknown, headers: Record<string, string> = {}): Promise<T> {
+  const file = body instanceof Blob;
   const mutation: Record<string, string> = method === "GET" ? {} : { "X-CSRF-Token": csrf, "Idempotency-Key": crypto.randomUUID() };
   const response = await fetch(path, {
     method,
     credentials: "same-origin",
-    headers: { ...(body === undefined ? {} : { "Content-Type": "application/json" }), ...mutation, ...headers },
-    body: body === undefined ? undefined : JSON.stringify(body),
+    headers: { ...(body === undefined ? {} : { "Content-Type": file ? "application/octet-stream" : "application/json" }), ...mutation, ...headers },
+    body: body === undefined || file ? body : JSON.stringify(body),
   });
   if (response.status === 204) return undefined as T;
   const content: unknown = await response.json().catch(() => ({}));
   if (!response.ok) {
-    throw new ApiError(response.status, (content as { code?: string }).code ?? "UNEXPECTED_RESPONSE");
+    const { code, detail } = content as { code?: string; detail?: string };
+    throw new ApiError(response.status, code ?? "UNEXPECTED_RESPONSE", detail);
   }
   return content as T;
 }
@@ -82,6 +84,46 @@ export interface Deployment {
   }[];
 }
 
+export interface OwnReport {
+  feedback_id: string;
+  question: string;
+  final_answer: string | null;
+  status: string;
+  created_at: string;
+}
+
+export interface Regression {
+  case_id: string;
+  question: string;
+  status: string;
+  incident_status: string;
+  reference: { parsed: Record<string, unknown>; deadline: string | null };
+  created_at: string;
+}
+
+export interface TrainingRun {
+  train_run_id: string;
+  method: "retrain" | "continue";
+  incidents: number;
+  status: string;
+  created_at: string;
+  steps: number | null;
+  final_loss: number | null;
+  tokens_per_second: number | null;
+  worker_peak_mib: number | null;
+  outcome: string | null;
+  reasons: string[] | null;
+  benefit_lower: number | null;
+  breakage_upper: number | null;
+  critical: number | null;
+}
+
+export interface Shadow {
+  compared: number;
+  different: number;
+  cases: { run_id: string; question: string; served: string | null; candidate: string | null; candidate_error: string | null }[];
+}
+
 export interface Progress {
   done?: number;
   total?: number;
@@ -94,6 +136,11 @@ export interface Health {
   running: { job_id: string; kind: string; status: string; attempts: number; progress: Progress; lease_seconds: number }[];
   failed: { job_id: string; kind: string; status: string; attempts: number; error: string | null; finished_at: string | null }[];
   traffic: { shifted: string[]; checked_at: string } | null;
+  reports: {
+    days: number; answers: number; reported: number; confirmed: number; not_an_error: number;
+    disputed: number; waiting: number; median_seconds_to_verdict: number | null;
+  };
+  model: { bundle: string; seconds: number; at: string } | null;
 }
 
 export interface Job {
@@ -124,7 +171,7 @@ export interface CaseFile {
     reason: string | null;
     plan: { trusted: Record<string, string | number> };
   })[];
-  attributions: (Job & { attribution_id: string })[];
+  attributions: (Job & { attribution_id: string; incidents: string[] })[];
   patches: {
     patch_id: string;
     kind: "dataset" | "configuration";
@@ -145,6 +192,7 @@ export interface CaseFile {
     job_status: string | null;
     job_error: string | null;
   }[];
+  poolable: { diagnosis_id: string; incident_id: string; question: string }[];
   corpora: string[];
   control_choices: { run_id: string; question: string; final_answer: string }[];
 }

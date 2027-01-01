@@ -9,8 +9,7 @@ import json
 import logging
 import secrets
 import time
-from collections.abc import AsyncIterator, Callable, Iterator
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from dataclasses import asdict
 from pathlib import Path
@@ -25,10 +24,10 @@ from fastapi.staticfiles import StaticFiles
 from psycopg_pool import PoolTimeout
 from starlette.exceptions import HTTPException
 
-from antibody.api import metrics
+from antibody.api import lab, metrics
 from antibody.api import schemas as body
-from antibody.assistant.pipeline import Assistant, Document, Trace
-from antibody.assistant.runtime import Generator
+from antibody.api.dependencies import RUNS_PER_MINUTE, Caller, Db, Key, Service, Svc, Who, command
+from antibody.assistant.pipeline import Document, Trace
 from antibody.domain.access import Forbidden, Principal
 from antibody.domain.manifest import Bundle
 from antibody.services import (
@@ -42,15 +41,15 @@ from antibody.services import (
     patches,
     releases,
     telemetry,
+    views,
 )
 from antibody.services.ledger import TRACE, audit, idempotent
-from antibody.store.db import Database, Tx, one
+from antibody.store.db import Database, one
+from antibody.workbench.datasets import MAX_BYTES
 
 log = logging.getLogger("antibody.api")
 
 MAX_BODY_BYTES = 256 * 1024
-GENERATION_QUEUE = 8
-GENERATION_DEADLINE_SECONDS = 60.0
 SSE_POLL_SECONDS = 0.5
 SSE_HEARTBEAT_SECONDS = 15.0
 SSE_BATCH = 200
@@ -60,37 +59,6 @@ STATUS = {
     auth.Unauthenticated: 401, errors.NotFound: 404, errors.Conflict: 409, errors.Stale: 412,
     errors.Invalid: 422, errors.Unavailable: 503, auth.TooManyAttempts: 429,
 }  # fmt: skip
-
-
-class Service:
-    """Process-wide state: the pool, the model queue and the release policy."""
-
-    def __init__(self, db: Database, generator: Generator, policy: releases.ReleasePolicy) -> None:
-        self.db = db
-        self.assistant = Assistant(generator)
-        self.policy = policy
-        # One model means one generation at a time. The slots bound how many callers may wait.
-        self.executor = ThreadPoolExecutor(1, thread_name_prefix="generate")
-        self.slots = asyncio.Semaphore(GENERATION_QUEUE)
-        self.streams: dict[str, int] = {}
-
-    async def generate(self, work: Callable[[], Trace]) -> Trace:
-        if self.slots.locked():
-            metrics.REJECTED.labels("generation_queue").inc()
-            raise HTTPException(429, "GENERATION_QUEUE_FULL", {"Retry-After": "5"})
-        async with self.slots:
-            queued = time.perf_counter()
-
-            def timed() -> Trace:
-                metrics.QUEUE_WAIT.observe(time.perf_counter() - queued)
-                return work()
-
-            future = asyncio.get_running_loop().run_in_executor(self.executor, timed)
-            try:
-                return await asyncio.wait_for(future, GENERATION_DEADLINE_SECONDS)
-            except TimeoutError:
-                metrics.REJECTED.labels("generation_deadline").inc()
-                raise HTTPException(504, "GENERATION_DEADLINE") from None
 
 
 def _problem(status: int, code: str, request: Request, **extra: Any) -> JSONResponse:
@@ -116,8 +84,9 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
         request.state.trace_id = secrets.token_hex(8)
         TRACE.set(request.state.trace_id)
         length = request.headers.get("content-length", "0")
+        limit = MAX_BYTES if request.url.path in (lab.UPLOAD, lab.PREVIEW) else MAX_BODY_BYTES
         if request.method == "POST" and (
-            not length.isdigit() or int(length) > MAX_BODY_BYTES
+            not length.isdigit() or int(length) > limit
             or "transfer-encoding" in request.headers
         ):  # fmt: skip
             return _problem(413, "BODY_TOO_LARGE", request)
@@ -173,47 +142,8 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
         return _problem(500, "INTERNAL", request)
 
     _add_routes(app, secure_cookies)
+    app.include_router(lab.router)
     return app
-
-
-def _service(request: Request) -> Service:
-    service: Service = request.app.state.service
-    return service
-
-
-def _tx(service: Annotated[Service, Depends(_service)]) -> Iterator[Tx]:
-    with service.db.tx() as tx:
-        yield tx
-
-
-Svc = Annotated[Service, Depends(_service)]
-# Function scope commits before the response is sent, so a client never sees an uncommitted 201.
-Db = Annotated[Tx, Depends(_tx, scope="function")]
-Key = Annotated[str, Header(alias="Idempotency-Key", min_length=8, max_length=100)]
-
-
-def _principal(request: Request, tx: Db) -> Principal:
-    token = request.cookies.get("antibody_session")
-    if not token:
-        raise auth.Unauthenticated("SESSION_REQUIRED")
-    session = auth.resolve(tx, token)
-    if request.method not in ("GET", "HEAD") and not session.csrf_matches(
-        request.headers.get("X-CSRF-Token", "")
-    ):
-        raise Forbidden("csrf")
-    return session.principal
-
-
-Who = Annotated[Principal, Depends(_principal, scope="function")]
-
-
-def _caller(request: Request, service: Svc) -> Principal:
-    """Authenticate and give the connection back, for requests that go on to wait for the model."""
-    with service.db.tx() as tx:
-        return _principal(request, tx)
-
-
-Caller = Annotated[Principal, Depends(_caller)]
 
 
 def _generation(value: Annotated[str, Header(alias="If-Match")]) -> int:
@@ -292,6 +222,14 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
 
         def prepare() -> tuple[releases.Route, Bundle, Bundle | None, dict[str, list[Document]]]:
             with service.db.tx() as tx:
+                recent = one(
+                    tx, "SELECT count(*) AS n FROM runs WHERE tenant_id = %s "
+                    "AND principal_id = %s AND created_at > now() - interval '1 minute'",
+                    who.tenant_id, who.principal_id,
+                )  # fmt: skip
+                if recent is not None and recent["n"] >= service.runs_per_minute:
+                    metrics.REJECTED.labels("user_limit").inc()
+                    raise HTTPException(429, "TOO_MANY_QUESTIONS", {"Retry-After": "60"})
                 chosen = releases.route(tx, who.tenant_id, who.principal_id)
                 bundle = intake.load_bundle(tx, who.tenant_id, chosen.bundle_digest)
                 shadow = (
@@ -358,14 +296,6 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         who.require("run.read")
         row = intake.get_run(tx, who, run_id)
         return {k: v for k, v in row.items() if k != "tenant_id"}
-
-    def command(
-        tx: Tx, who: Principal, permission: str, key: str, payload: Any,
-        action: Callable[[], dict[str, Any]], status: int = 201,
-    ) -> JSONResponse:  # fmt: skip
-        who.require(permission)
-        code, content = idempotent(tx, who, permission, key, payload, lambda: (status, action()))
-        return JSONResponse(jsonable_encoder(content), code)
 
     @app.post("/v1/feedback", status_code=201)
     def create_feedback(request: body.CreateFeedback, who: Who, key: Key, tx: Db) -> JSONResponse:
@@ -437,7 +367,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     ) -> JSONResponse:
         return command(tx, who, "attribution.create", key, request.model_dump(), lambda: (
             investigation.plan_attribution(tx, who, request.diagnosis_id, request.retrieval_budget,
-                                           request.top_k)), 202)  # fmt: skip
+                                           request.top_k, request.pooled_with)), 202)  # fmt: skip
 
     @app.get("/v1/attributions/{attribution_id}")
     def get_attribution(attribution_id: str, who: Who, tx: Db) -> Any:
@@ -468,11 +398,19 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     def create_patch(request: body.CreatePatch, who: Who, key: Key, tx: Db) -> JSONResponse:
         if (request.items is None) == (request.changes is None):
             raise errors.Invalid("ITEMS_OR_CHANGES", "supply exactly one of items and changes")
+        if request.items is None and (request.pooled_with or request.teach_answers):
+            raise errors.Invalid("DATASET_ONLY", "only label changes can cover several incidents")
 
         def propose() -> dict[str, Any]:
             if request.items is not None:
                 return patches.propose_dataset_patch(
-                    tx, who, request.incident_id, request.parent_revision, request.items
+                    tx,
+                    who,
+                    request.incident_id,
+                    request.parent_revision,
+                    request.items,
+                    pooled_with=request.pooled_with,
+                    teach_answers=request.teach_answers,
                 )
             assert request.changes is not None
             return patches.propose_configuration_patch(
@@ -595,10 +533,32 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         ).fetchall()
         return {**row, "transitions": transitions}
 
+    @app.get("/v1/my-reports")
+    def get_own_reports(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("feedback.create")
+        return {"items": views.own_reports(tx, who)}
+
+    @app.get("/v1/regressions")
+    def get_regressions(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("incident.read")
+        return {"items": views.regressions(tx, who)}
+
+    @app.get("/v1/training-runs")
+    def get_training_runs(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("report.read")
+        return {"items": views.training_runs(tx, who)}
+
+    @app.get("/v1/deployment/shadow")
+    def get_shadow(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("incident.read")
+        return views.shadow_differences(tx, who)
+
     @app.get("/v1/health")
-    def get_health(who: Who, tx: Db) -> dict[str, Any]:
+    def get_health(who: Who, tx: Db, request: Request) -> dict[str, Any]:
         who.require("job.read")
-        return telemetry.tenant_health(tx, who.tenant_id)
+        # The adapter this API process answered with last. A worker holds its own model.
+        model = request.app.state.service.last_load()
+        return {**telemetry.tenant_health(tx, who.tenant_id), "model": model}
 
     @app.get("/v1/jobs/{job_id}")
     def get_job(job_id: str, who: Who, tx: Db) -> Any:
@@ -698,7 +658,7 @@ def _shadow(
 
 CONSOLE_POLICY = (
     "default-src 'none'; script-src 'self'; worker-src 'self'; style-src 'self' 'unsafe-inline'; "
-    "img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; "
+    "img-src 'self'; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'self'; "
     "frame-ancestors 'none'"
 )
 
@@ -733,7 +693,8 @@ def from_environment() -> FastAPI:
         )
         threads = int(os.environ.get("ANTIBODY_THREADS", "4"))
         model = LocalModel(home() / "artifacts", base_model_dir(), threads)
-        return Service(Database(database_url()), model, policy)
+        limit = int(os.environ.get("ANTIBODY_RUNS_PER_MINUTE", RUNS_PER_MINUTE))
+        return Service(Database(database_url()), model, policy, limit, lambda: model.last_load)
 
     # Plain HTTP is only acceptable on loopback; everything else keeps Secure cookies.
     insecure = os.environ.get("ANTIBODY_INSECURE_COOKIES") == "1"

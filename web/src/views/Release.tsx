@@ -34,10 +34,6 @@ export function Release({ evidence }: { evidence: Evidence }) {
 
   return (
     <>
-      <p className="lead">
-        One adapter is released, not an average, so the gate judges a single seed. Fixing the
-        reported answer is not enough: the gate also asks what the fix might break.
-      </p>
       <section>
         <div className="bar">
           <label>
@@ -56,8 +52,10 @@ export function Release({ evidence }: { evidence: Evidence }) {
         <div aria-live="polite">
           {!(gate && result) ? <p>Computing…</p> : (
             <div className={`verdict ${gate.outcome.toLowerCase()}`}>
-              <h2>{HEADLINES[gate.outcome]}</h2>
-              {gate.reasons.length > 0 && <ul>{gate.reasons.map((r) => <li key={r}>{REASONS[r]}</li>)}</ul>}
+              <div>
+                <h2>{HEADLINES[gate.outcome]}</h2>
+                {gate.reasons.length > 0 && <ul>{gate.reasons.map((r) => <li key={r}>{REASONS[r]}</li>)}</ul>}
+              </div>
               <div className="scroll" tabIndex={0} role="region" aria-label="Gate checks">
                 <table>
                   <thead>

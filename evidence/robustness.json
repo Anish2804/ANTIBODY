@@ -1,0 +1,82 @@
+{
+ "policy": {
+  "cases": 60,
+  "changes": {
+   "unchanged": {
+    "right": 41,
+    "refused": 0,
+    "wrong_without_warning": 19
+   },
+   "one typing error": {
+    "right": 15,
+    "refused": 4,
+    "wrong_without_warning": 41
+   },
+   "three typing errors": {
+    "right": 8,
+    "refused": 14,
+    "wrong_without_warning": 38
+   },
+   "capital letters": {
+    "right": 41,
+    "refused": 0,
+    "wrong_without_warning": 19
+   },
+   "no punctuation": {
+    "right": 41,
+    "refused": 0,
+    "wrong_without_warning": 19
+   },
+   "polite filler": {
+    "right": 33,
+    "refused": 2,
+    "wrong_without_warning": 25
+   },
+   "German frame": {
+    "right": 39,
+    "refused": 2,
+    "wrong_without_warning": 19
+   }
+  }
+ },
+ "extract": {
+  "cases": 60,
+  "changes": {
+   "unchanged": {
+    "right": 29,
+    "refused": 0,
+    "wrong_without_warning": 31
+   },
+   "one typing error": {
+    "right": 9,
+    "refused": 0,
+    "wrong_without_warning": 51
+   },
+   "three typing errors": {
+    "right": 5,
+    "refused": 2,
+    "wrong_without_warning": 53
+   },
+   "capital letters": {
+    "right": 12,
+    "refused": 1,
+    "wrong_without_warning": 47
+   },
+   "no punctuation": {
+    "right": 26,
+    "refused": 0,
+    "wrong_without_warning": 34
+   },
+   "polite filler": {
+    "right": 0,
+    "refused": 0,
+    "wrong_without_warning": 60
+   },
+   "German frame": {
+    "right": 18,
+    "refused": 0,
+    "wrong_without_warning": 42
+   }
+  }
+ }
+}

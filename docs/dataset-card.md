@@ -28,6 +28,11 @@ The confirmation run uses a second dataset from seed 20270101 with the same trai
 development split, 616 lockbox and 1,152 retention cases. Retention uses 18 forms of each of 16 nouns, so
 its groups are not fully independent. One lockbox prompt also occurs in the first dataset.
 
+Hidden questions never share a noun with a training record, but 303 of 616 share a sentence form with one.
+The nearest training record has a cosine similarity of 0.80 in the median and never 0.95. Closeness did not
+help: the half nearer to the training data scored lower than the farther half with both the faulty and the
+repaired adapter ([measurement](../evidence/near-duplicates.json)).
+
 ## Planted faults
 
 189 of 592 training labels (32%) are wrong by design. Prompts are never altered.
@@ -49,3 +54,14 @@ it; the simulated reviewer sees the true label only for records it is shown.
 - `quantity_guess` has three records, too few to support a conclusion about that fault.
 - The text has little variety, so results do not transfer to open-ended language.
 - There is no personal data. Product names and policies are invented.
+
+## Real data of the general engine
+
+| Dataset | Records used | Licence | Changes |
+|---|---|---|---|
+| [BANKING77](https://huggingface.co/datasets/PolyAI/banking77) | 4,636 | CC BY 4.0 | 25 intents whose names contain payment, transfer or top_up; a dev part split off |
+| [SMS Spam Collection](https://archive.ics.uci.edu/dataset/228/) | 5,574 | CC BY 4.0 | split into three parts |
+
+`scripts/lab_assets.py` builds both from files pinned by SHA-256. BANKING77 is known to contain wrong labels
+([study](https://aclanthology.org/2022.insights-1.19)). The SMS texts are old, partly crude, and contain phone numbers that
+were published with the collection. `examples/questions.csv` holds 600 BANKING77 questions of four intents.

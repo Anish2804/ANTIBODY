@@ -1,0 +1,430 @@
+{
+ "reviewed": 100,
+ "targets": 3,
+ "runs": [
+  {
+   "dataset": "banking",
+   "share": 0.1,
+   "seed": 1,
+   "training_records": 2679,
+   "planted": 259,
+   "base_rate": 0.09667786487495333,
+   "accuracy": {
+    "clean": 0.883,
+    "planted": 0.851
+   },
+   "precision_of_first_10": {
+    "influence": 0.233,
+    "gradient": 0.767,
+    "checkpoints": 0.267,
+    "neighbours": 0.2,
+    "random": 0.1
+   },
+   "precision_of_first_100_doubtful": 0.88,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 88,
+     "accuracy": 0.863,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 20,
+     "broken": 8
+    },
+    "random": {
+     "errors_found": 9,
+     "accuracy": 0.855,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 5,
+     "broken": 1
+    }
+   }
+  },
+  {
+   "dataset": "banking",
+   "share": 0.1,
+   "seed": 2,
+   "training_records": 2679,
+   "planted": 292,
+   "base_rate": 0.10899589399029488,
+   "accuracy": {
+    "clean": 0.883,
+    "planted": 0.844
+   },
+   "precision_of_first_10": {
+    "influence": 0.233,
+    "gradient": 0.867,
+    "checkpoints": 0.333,
+    "neighbours": 0.2,
+    "random": 0.0
+   },
+   "precision_of_first_100_doubtful": 0.86,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 86,
+     "accuracy": 0.856,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED",
+      "WORST_LABEL_DROP"
+     ],
+     "fixed": 20,
+     "broken": 8
+    },
+    "random": {
+     "errors_found": 5,
+     "accuracy": 0.841,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 2,
+     "broken": 5
+    }
+   }
+  },
+  {
+   "dataset": "banking",
+   "share": 0.1,
+   "seed": 3,
+   "training_records": 2679,
+   "planted": 262,
+   "base_rate": 0.09779768570362075,
+   "accuracy": {
+    "clean": 0.883,
+    "planted": 0.853
+   },
+   "precision_of_first_10": {
+    "influence": 0.1,
+    "gradient": 0.733,
+    "checkpoints": 0.033,
+    "neighbours": 0.133,
+    "random": 0.0
+   },
+   "precision_of_first_100_doubtful": 0.89,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 89,
+     "accuracy": 0.867,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED",
+      "BROKEN_ANSWERS"
+     ],
+     "fixed": 26,
+     "broken": 12
+    },
+    "random": {
+     "errors_found": 6,
+     "accuracy": 0.858,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 8,
+     "broken": 3
+    }
+   }
+  },
+  {
+   "dataset": "banking",
+   "share": 0.05,
+   "seed": 1,
+   "training_records": 2679,
+   "planted": 123,
+   "base_rate": 0.04591265397536394,
+   "accuracy": {
+    "clean": 0.883,
+    "planted": 0.874
+   },
+   "precision_of_first_10": {
+    "influence": 0.067,
+    "gradient": 0.667,
+    "checkpoints": 0.033,
+    "neighbours": 0.033,
+    "random": 0.0
+   },
+   "precision_of_first_100_doubtful": 0.8,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 80,
+     "accuracy": 0.874,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 10,
+     "broken": 10
+    },
+    "random": {
+     "errors_found": 4,
+     "accuracy": 0.877,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 3,
+     "broken": 0
+    }
+   }
+  },
+  {
+   "dataset": "banking",
+   "share": 0.2,
+   "seed": 1,
+   "training_records": 2679,
+   "planted": 509,
+   "base_rate": 0.18999626726390445,
+   "accuracy": {
+    "clean": 0.883,
+    "planted": 0.793
+   },
+   "precision_of_first_10": {
+    "influence": 0.5,
+    "gradient": 0.967,
+    "checkpoints": 0.7,
+    "neighbours": 0.6,
+    "random": 0.2
+   },
+   "precision_of_first_100_doubtful": 0.85,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 85,
+     "accuracy": 0.819,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED",
+      "WORST_LABEL_DROP"
+     ],
+     "fixed": 35,
+     "broken": 9
+    },
+    "random": {
+     "errors_found": 15,
+     "accuracy": 0.807,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 14,
+     "broken": 0
+    }
+   }
+  },
+  {
+   "dataset": "sms",
+   "share": 0.1,
+   "seed": 1,
+   "training_records": 3322,
+   "planted": 328,
+   "base_rate": 0.09873570138470801,
+   "accuracy": {
+    "clean": 0.9848214285714286,
+    "planted": 0.9553571428571429
+   },
+   "precision_of_first_10": {
+    "influence": 0.133,
+    "gradient": 0.9,
+    "checkpoints": 1.0,
+    "neighbours": 0.0,
+    "random": 0.3
+   },
+   "precision_of_first_100_doubtful": 0.98,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 98,
+     "accuracy": 0.96875,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 18,
+     "broken": 3
+    },
+    "random": {
+     "errors_found": 10,
+     "accuracy": 0.9571428571428572,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 6,
+     "broken": 4
+    }
+   }
+  },
+  {
+   "dataset": "sms",
+   "share": 0.1,
+   "seed": 2,
+   "training_records": 3322,
+   "planted": 358,
+   "base_rate": 0.10776640577965081,
+   "accuracy": {
+    "clean": 0.9848214285714286,
+    "planted": 0.9580357142857143
+   },
+   "precision_of_first_10": {
+    "influence": 0.233,
+    "gradient": 0.9,
+    "checkpoints": 1.0,
+    "neighbours": 0.0,
+    "random": 0.1
+   },
+   "precision_of_first_100_doubtful": 0.99,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 99,
+     "accuracy": 0.9705357142857143,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 16,
+     "broken": 2
+    },
+    "random": {
+     "errors_found": 6,
+     "accuracy": 0.9544642857142858,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 0,
+     "broken": 4
+    }
+   }
+  },
+  {
+   "dataset": "sms",
+   "share": 0.1,
+   "seed": 3,
+   "training_records": 3322,
+   "planted": 341,
+   "base_rate": 0.10264900662251655,
+   "accuracy": {
+    "clean": 0.9848214285714286,
+    "planted": 0.9526785714285714
+   },
+   "precision_of_first_10": {
+    "influence": 0.133,
+    "gradient": 0.867,
+    "checkpoints": 1.0,
+    "neighbours": 0.0,
+    "random": 0.1
+   },
+   "precision_of_first_100_doubtful": 0.99,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 99,
+     "accuracy": 0.9633928571428572,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 22,
+     "broken": 10
+    },
+    "random": {
+     "errors_found": 16,
+     "accuracy": 0.9580357142857143,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 10,
+     "broken": 4
+    }
+   }
+  },
+  {
+   "dataset": "sms",
+   "share": 0.05,
+   "seed": 1,
+   "training_records": 3322,
+   "planted": 148,
+   "base_rate": 0.044551475015051176,
+   "accuracy": {
+    "clean": 0.9848214285714286,
+    "planted": 0.9821428571428571
+   },
+   "precision_of_first_10": {
+    "influence": 0.1,
+    "gradient": 0.633,
+    "checkpoints": 0.9,
+    "neighbours": 0.0,
+    "random": 0.1
+   },
+   "precision_of_first_100_doubtful": 0.97,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 97,
+     "accuracy": 0.9839285714285714,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 6,
+     "broken": 4
+    },
+    "random": {
+     "errors_found": 4,
+     "accuracy": 0.9830357142857142,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 1,
+     "broken": 0
+    }
+   }
+  },
+  {
+   "dataset": "sms",
+   "share": 0.2,
+   "seed": 1,
+   "training_records": 3322,
+   "planted": 649,
+   "base_rate": 0.19536423841059603,
+   "accuracy": {
+    "clean": 0.9848214285714286,
+    "planted": 0.8919642857142858
+   },
+   "precision_of_first_10": {
+    "influence": 0.133,
+    "gradient": 0.667,
+    "checkpoints": 1.0,
+    "neighbours": 0.067,
+    "random": 0.3
+   },
+   "precision_of_first_100_doubtful": 0.97,
+   "review_of_100": {
+    "doubtful": {
+     "errors_found": 97,
+     "accuracy": 0.9053571428571429,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED",
+      "BROKEN_ANSWERS"
+     ],
+     "fixed": 30,
+     "broken": 15
+    },
+    "random": {
+     "errors_found": 18,
+     "accuracy": 0.8928571428571429,
+     "outcome": "REJECT",
+     "reasons": [
+      "TARGETS_FIXED"
+     ],
+     "fixed": 7,
+     "broken": 6
+    }
+   }
+  }
+ ]
+}

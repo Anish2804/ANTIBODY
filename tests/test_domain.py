@@ -46,6 +46,7 @@ def test_release_stages_cannot_be_skipped() -> None:
     ("change", "outcome", "reason"),
     [
         ({"digest_valid": False}, "REJECT", "DIGEST_INVALID"),
+        ({"hidden_in_training": 1}, "REJECT", "HIDDEN_CASE_IN_TRAINING"),
         ({"critical_failures": 1}, "REJECT", "CRITICAL_FAILURE"),
         ({"critical_failures": None}, "HOLD", "SAFETY_EVIDENCE_MISSING"),
         ({"mandatory_failed": ("c1",)}, "REJECT", "MANDATORY_CASE_FAILED"),

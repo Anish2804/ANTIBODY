@@ -7,7 +7,9 @@ import type { Summary } from "../compute";
 
 function Interval({ summary, minimum }: { summary: Summary; minimum: number }) {
   const [low, high] = summary.interval;
-  const x = (v: number) => 50 + v * 50;
+  // Symmetric, in steps of 25 points, so that zero stays in the middle whichever arms are compared.
+  const reach = Math.ceil(Math.max(Math.abs(low), Math.abs(high), minimum) * 4) / 4;
+  const x = (v: number) => 50 + (v / reach) * 50;
   const label = `Net gain ${points(summary.gain)}, 95% interval ${points(low)} to ${points(high)}`;
   return (
     <figure className="interval">
@@ -19,7 +21,7 @@ function Interval({ summary, minimum }: { summary: Summary; minimum: number }) {
         <rect x={x(summary.gain) - 0.4} y="3" width="0.8" height="8" className="point" />
       </svg>
       <figcaption>
-        <span>−100 pts</span><span>0</span><span>+100 pts</span>
+        <span>{points(-reach, 0)}</span><span>0</span><span>{points(reach, 0)}</span>
       </figcaption>
       <p>
         <strong>{points(summary.gain)}</strong> (95% interval {points(low)} to {points(high)}).
@@ -123,10 +125,6 @@ export function Repair({ evidence }: { evidence: Evidence }) {
 
   return (
     <>
-      <p className="lead">
-        Every arm starts from the same base weights and the same initial adapter, and trains for the
-        same number of steps. Only the labels differ.
-      </p>
       <section>
         <div className="bar">
           {choose("baseline", "Before")}
@@ -152,7 +150,7 @@ export function Repair({ evidence }: { evidence: Evidence }) {
         <div aria-live="polite" aria-busy={!result}>
           {!result ? <p>Computing…</p> : (
             <>
-              <h2>
+              <h2 className="finding">
                 {percent(result.benefit.baselineAccuracy)} right before,{" "}
                 {percent(result.benefit.candidateAccuracy)} after
               </h2>
@@ -178,7 +176,7 @@ export function Repair({ evidence }: { evidence: Evidence }) {
             <thead>
               <tr>
                 <th scope="col">Type</th><th scope="col">Cases</th>
-                {arms.map((arm) => <th scope="col" key={arm}>{ARM_NAMES[arm]}</th>)}
+                {arms.map((arm) => <th scope="col" key={arm} className={arm === request.candidate ? "chosen" : undefined}>{ARM_NAMES[arm]}</th>)}
               </tr>
             </thead>
             <tbody>
@@ -186,7 +184,12 @@ export function Repair({ evidence }: { evidence: Evidence }) {
                 <tr key={name}>
                   <th scope="row">{name.replaceAll("/", ", ").replaceAll("_", " ")}</th>
                   <td className="number">{row.cases}</td>
-                  {arms.map((arm) => <td className="number" key={arm}>{percent(row[arm]!, 0)}</td>)}
+                  {arms.map((arm) => (
+                    <td className={arm === request.candidate ? "number chosen" : "number"} key={arm}>
+                      {percent(row[arm]!, 0)}
+                      <span className="track"><span className="fill" style={{ width: `${row[arm]! * 100}%` }} /></span>
+                    </td>
+                  ))}
                 </tr>
               ))}
             </tbody>

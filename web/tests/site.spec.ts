@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const VIEWS = ["incident", "cause", "repair", "release", "method", "console"];
+const VIEWS = ["overview", "live", "history", "use", "status", "incident", "cause", "repair", "release", "method", "console"];
 
 for (const view of VIEWS) {
   test(`${view} is accessible, complete and fits every width`, async ({ page }) => {
@@ -58,7 +58,7 @@ test("works without Web Workers", async ({ page }) => {
 test("a failed download explains itself and can be retried", async ({ page }) => {
   let blocked = true;
   await page.route("**/evidence.json", (route) => (blocked ? route.abort() : route.continue()));
-  await page.goto("./");
+  await page.goto("./#/incident");
   await expect(page.getByRole("alert")).toContainText("could not be loaded");
   blocked = false;
   await page.getByRole("button", { name: "Try again" }).click();
@@ -78,7 +78,7 @@ test("navigation moves focus to the new heading", async ({ page, browserName }) 
   test.skip(browserName === "webkit", "Safari does not focus links by default; covered elsewhere");
   await page.goto("./#/incident");
   await page.getByRole("link", { name: /Cause/ }).first().click();
-  await expect(page.getByRole("heading", { level: 1, name: "Cause" })).toBeFocused();
+  await expect(page.getByRole("heading", { level: 1, name: "Which training records taught it that" })).toBeFocused();
 });
 
 test("late results do not move the page", async ({ page, browserName }) => {

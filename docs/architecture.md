@@ -14,6 +14,9 @@ flowchart LR
   M --> F[(Artifact directory)]
   G --> F
   S[Public static site] --> E[Recorded outcomes, recomputed in the browser]
+  S --> X[General engine in Web Workers]
+  W --> Y[General engine in Python]
+  C[antibody lab: shell and CI] --> Y
 ```
 
 The API and the worker are separate processes that share only PostgreSQL and the artifact directory.
@@ -28,8 +31,25 @@ Each loads its own copy of the base model. The public site has no connection to 
 | `ml/` | Loss, LoRA training, attribution, retrieval, experiment, MLflow copy | `data`, `evals` |
 | `evals/` | Parsing, paired counts, intervals | NumPy |
 | `assistant/` | Retrieval, prompt, generation, parsing, deadline tool | `domain`, `ml` |
+| `workbench/` | General engine: datasets, features, classifier, attribution, gate, experiment, `antibody lab` | NumPy, SciPy; not `services` |
 | `services/` | One transaction per command; owns all SQL writes | `domain`, `store` |
 | `api/`, `worker.py`, `cli.py` | Transport and process wiring | Everything above |
+
+## General engine
+
+`web/src/lab/` mirrors `workbench/` file by file. `Runtime` in `web/src/lab/runtime.ts` is the one interface the
+live page uses: `BrowserRuntime` computes in a worker, `ServiceRuntime` posts stages to `/v1/lab` and polls them.
+
+| Stage | What is computed | Cost, n records, d features, k labels |
+|---|---|---|
+| Fit | Newton steps, each solved by conjugate gradients | products of X with a d x k matrix: n d k dense, nonzeros x k sparse |
+| Rank by influence | One Hessian solve for the targets, then one product | as one Newton step |
+| Verify | One warm-started fit for each checked record and each method | fits x checked |
+| Label check | Five fits on four fifths of the data | 5 fits |
+| Judge | One fit per candidate, 4,000 bootstrap draws | fit + 4,000 x test cases |
+
+A report holds data fingerprint, settings, rankings, edits, limits and verdicts. `antibody lab replay` repeats a
+report from any runtime and lists every number that differs.
 
 ## From report to release
 

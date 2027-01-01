@@ -41,6 +41,30 @@ SINGLES = {
 }
 
 
+REPORT_DAYS = 30
+
+
+def report_outcomes(tx: Tx, tenant: str) -> dict[str, Any] | None:
+    """Counts, not a quality score: people choose what to report, and judgement comes later."""
+    return one(
+        tx,
+        "SELECT count(*) AS answers, count(i.incident_id) AS reported, "
+        "count(*) FILTER (WHERE t.verdict = 'CONFIRMED') AS confirmed, "
+        "count(*) FILTER (WHERE t.verdict = 'INVALID_FEEDBACK') AS not_an_error, "
+        "count(*) FILTER (WHERE t.verdict = 'DISPUTED') AS disputed, "
+        "count(i.incident_id) FILTER (WHERE t.verdict IS NULL) AS waiting, "
+        "percentile_cont(0.5) WITHIN GROUP (ORDER BY extract(epoch FROM "
+        "t.created_at - r.created_at))::float8 AS median_seconds_to_verdict, "
+        "%s::int AS days "
+        "FROM runs r LEFT JOIN incidents i ON i.tenant_id = r.tenant_id AND i.run_id = r.run_id "
+        "AND i.canonical_id IS NULL LEFT JOIN LATERAL (SELECT verdict, created_at "
+        "FROM truth_reviews v WHERE v.tenant_id = i.tenant_id AND v.incident_id = i.incident_id "
+        "ORDER BY created_at DESC LIMIT 1) t ON true "
+        "WHERE r.tenant_id = %s AND r.created_at > now() - make_interval(days => %s)",
+        REPORT_DAYS, tenant, REPORT_DAYS,
+    )  # fmt: skip
+
+
 def tenant_health(tx: Tx, tenant: str) -> dict[str, Any]:
     waiting = one(
         tx,
@@ -69,6 +93,7 @@ def tenant_health(tx: Tx, tenant: str) -> dict[str, Any]:
             "ORDER BY checked_at DESC LIMIT 1",
             tenant,
         ),
+        "reports": report_outcomes(tx, tenant),
     }
 
 

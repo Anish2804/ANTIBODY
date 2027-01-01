@@ -12,7 +12,7 @@ import psycopg
 from prometheus_client import REGISTRY
 
 from antibody.domain.access import Principal
-from antibody.services import jobs, monitoring, releases, telemetry
+from antibody.services import jobs, monitoring, releases, telemetry, workspace
 from antibody.services.errors import ServiceError
 from antibody.services.investigation import Alive, Commit, Investigator
 from antibody.store.db import Database
@@ -153,8 +153,8 @@ class Worker:
         return self._investigator.handlers[held.kind](held, alive)
 
 
-def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, threads: int
-          ) -> Worker:  # fmt: skip
+def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, threads: int,
+          lab_encoder: Path | None = None) -> Worker:  # fmt: skip
     from antibody.assistant.runtime import LocalModel
 
     db = Database(url, "antibody_app", size=4)
@@ -162,4 +162,6 @@ def build(name: str, url: str, artifacts: Path, policy_path: Path, base: Path, t
     policy = releases.load_policy(policy_path)
     REGISTRY.register(telemetry.StateCollector(db))
     model = LocalModel(artifacts, base, threads)
-    return Worker(name, db, Investigator(db, evaluator, model, artifacts, policy), policy)
+    investigator = Investigator(db, evaluator, model, artifacts, policy)
+    investigator.handlers[workspace.JOB] = workspace.Workspace(db, lab_encoder, threads).handle
+    return Worker(name, db, investigator, policy)

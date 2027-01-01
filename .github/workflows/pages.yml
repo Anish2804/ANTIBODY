@@ -1,0 +1,62 @@
+name: Site
+
+# Builds the public site, runs live experiments on the build, publishes it and repeats them there.
+on:
+  push:
+    branches: [main]
+    paths: [web/**, scripts/lab_assets.py, src/antibody/workbench/**, .github/workflows/pages.yml]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: pages
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Fetch the pinned encoder and datasets
+        run: |
+          uv run --frozen --no-default-groups --extra lab python scripts/lab_assets.py
+          git diff --exit-code --stat -- web/public/lab
+      - working-directory: web
+        run: |
+          npm ci --ignore-scripts
+          npm run build:public
+          npx playwright install --with-deps chromium
+          node_modules/.bin/vite preview --mode public --outDir dist-public --port 5303 --strictPort --base /demo/ &
+          timeout 30 sh -c 'until curl -sfo /dev/null http://localhost:5303/demo/; do sleep 0.3; done'
+          SITE_URL=http://localhost:5303/demo/ npx playwright test -c smoke.config.ts
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: web/dist-public
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  check:
+    needs: deploy
+    uses: ./.github/workflows/availability.yml

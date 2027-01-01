@@ -1,0 +1,33 @@
+{
+ "at": "2026-12-31T19:40Z",
+ "seconds": 20,
+ "load_average": 4.74,
+ "governor": "powersave",
+ "highest_mhz": 4200,
+ "mhz_median": 2600,
+ "mhz_lowest": 400,
+ "package_celsius_median": 87.0,
+ "package_celsius_highest": 88.0,
+ "during": {
+  "major_page_faults": 1864,
+  "pages_swapped_out": 138,
+  "throttle_events": 0
+ },
+ "memory_pressure_some_avg60": 0.0,
+ "memory_available_mib": 4018,
+ "swap_free_mib": 3150,
+ "cpus_allowed": 8,
+ "open_files_soft": 1048576,
+ "perf_event_paranoid": 4,
+ "disk": {
+  "/": {
+   "free_gib": 11.6,
+   "inodes_free_percent": 85
+  },
+  "home": {
+   "free_gib": 111.6,
+   "inodes_free_percent": 98
+  }
+ },
+ "commit": "858efb9-dirty"
+}

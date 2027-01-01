@@ -35,13 +35,8 @@ export function Cause({ evidence }: { evidence: Evidence }) {
 
   return (
     <>
-      <p className="lead">
-        Each of the {showcase.universe} training records is scored by how training on it would move
-        the loss of the correct answer. A positive score means the record pushed the model away from it.
-      </p>
-      <p className="caveat">
-        The example is the first failure in which only the unit was wrong, not the best-looking one.
-        Averages over every incident are below.
+      <p>
+        These are the highest of {showcase.universe} scores for the answer on the previous page. That answer is the first failure in which only the unit was wrong, not the best-looking one. Averages over every incident follow.
       </p>
       <section>
         <div className="bar">
@@ -80,8 +75,8 @@ export function Cause({ evidence }: { evidence: Evidence }) {
                   </td>
                   <td>{r.label_correct ? "Correct" : <span className="flag">Mislabelled</span>}</td>
                   <td className="number">
-                    <Harm values={r.harm_by_checkpoint} scale={scale} />
                     {total(r).toPrecision(2)}
+                    <Harm values={r.harm_by_checkpoint} scale={scale} />
                   </td>
                   <td className="number small others">
                     {(Object.keys(ORDERS) as Order[]).filter((k) => k !== order).map((k) => (
@@ -96,15 +91,16 @@ export function Cause({ evidence }: { evidence: Evidence }) {
         </div>
       </section>
 
-      <section>
-        <h2>Which ranking finds the bad records?</h2>
-        <div className="bar">
-          <label>
-            Records inspected per incident{" "}
-            <select value={depth} onChange={(e) => setDepth(Number(e.target.value))}>
-              {DEPTHS.map((k) => <option key={k}>{k}</option>)}
-            </select>
-          </label>
+      <section className="pair">
+        <div>
+          <h2>Which ranking finds the bad records?</h2>
+          <div className="bar">
+            <label>
+              Records inspected per incident{" "}
+              <select value={depth} onChange={(e) => setDepth(Number(e.target.value))}>
+                {DEPTHS.map((k) => <option key={k}>{k}</option>)}
+              </select>
+            </label>
         </div>
         <table className="chart">
           <caption>
@@ -122,28 +118,31 @@ export function Cause({ evidence }: { evidence: Evidence }) {
             ))}
           </tbody>
         </table>
-        <h2>What a review budget of {plan.review_budget} records buys</h2>
-        <table className="chart">
-          <caption>Mislabelled records corrected, of {analysis.planted} planted, mean over seeds</caption>
-          <tbody>
-            {(Object.keys(analysis.review_yield) as Selector[])
-              .map((name) => ({ name, value: mean(analysis.review_yield[name].relabelled) }))
-              .sort((a, b) => b.value - a.value)
-              .map(({ name, value }) => (
-                <tr key={name} className={name === "gradient" ? "focus" : undefined}
-                  title={analysis.review_yield[name].relabelled.map((v, i) => `seed ${analysis.seeds[i]}: ${v}`).join("\n")}>
-                  <th scope="row">{SELECTOR_NAMES[name]}</th>
-                  <td><span className="track"><span className="fill" style={{ width: `${(value / plan.review_budget) * 100}%` }} /></span></td>
-                  <td className="number">{value.toFixed(0)}</td>
-                </tr>
-              ))}
-          </tbody>
-        </table>
-        <p className="caveat">
-          A high score is a reason to inspect a record, not proof that it caused the answer. The
-          evidence for cause is the retraining on the next page.
-        </p>
+        </div>
+        <div>
+          <h2>What a review budget of {plan.review_budget} records buys</h2>
+          <table className="chart">
+            <caption>Mislabelled records corrected, of {analysis.planted} planted, mean over seeds</caption>
+            <tbody>
+              {(Object.keys(analysis.review_yield) as Selector[])
+                .map((name) => ({ name, value: mean(analysis.review_yield[name].relabelled) }))
+                .sort((a, b) => b.value - a.value)
+                .map(({ name, value }) => (
+                  <tr key={name} className={name === "gradient" ? "focus" : undefined}
+                    title={analysis.review_yield[name].relabelled.map((v, i) => `seed ${analysis.seeds[i]}: ${v}`).join("\n")}>
+                    <th scope="row">{SELECTOR_NAMES[name]}</th>
+                    <td><span className="track"><span className="fill" style={{ width: `${(value / plan.review_budget) * 100}%` }} /></span></td>
+                    <td className="number">{value.toFixed(0)}</td>
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
       </section>
+      <p className="caveat">
+        A high score is a reason to inspect a record, not proof that it caused the answer. The
+        evidence for cause is the retraining on the next page.
+      </p>
     </>
   );
 }
