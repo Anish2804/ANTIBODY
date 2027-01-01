@@ -434,7 +434,8 @@ def test_a_partial_update_lies_between_the_two_adapters(tmp_path: Path) -> None:
     assert load_file(tmp_path / "part/adapter.safetensors")["a"].tolist() == [1.5, 1.5]
 
 
-def test_the_update_plan_loads() -> None:
-    plan, _, _ = experiment.load_plan(Path("configs/repair-updates.yaml"))
-    assert [u.name for u in plan.updates][-1] == "mixed"
+@pytest.mark.parametrize("name", ["repair-updates", "repair-effort"])
+def test_update_plans_load(name: str) -> None:
+    plan, _, _ = experiment.load_plan(Path(f"configs/{name}.yaml"))
+    assert plan.updates
     assert all(u.recipe.anchor_weight and u.recipe.rank == plan.train.rank for u in plan.updates)

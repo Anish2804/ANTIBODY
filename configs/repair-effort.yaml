@@ -1,7 +1,6 @@
 # Third exploration: the gentle update of configs/repair-updates.yaml with twice the review effort.
 # There small updates broke few answers but gained too little for the release policy (10 points, lower bound).
 # Nothing from this data_seed is evidence for or against a repair.
-data_seed is evidence for or against a repair.
 data_seed: 20270301
 seeds: [0, 1, 2]
 rates: [1.0]
