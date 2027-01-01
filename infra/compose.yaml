@@ -46,6 +46,7 @@ services:
       retries: 24
     volumes:
       - ../.antibody/artifacts:/state/artifacts
+      - ../.antibody/lab:/state/lab:ro
       # Snapshots link to blobs in the repository or shared by the cache, so the cache keeps its host path.
       - ${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:${ANTIBODY_BASE_MODEL:-/x/x/x/x}/../../..:ro
       - ${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:${ANTIBODY_ENCODER:-/x/x/x/x}/../../..:ro

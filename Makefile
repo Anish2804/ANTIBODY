@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) train evaluate confirm measure pooled site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) train evaluate confirm measure pooled site publish-site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -117,6 +117,12 @@ confirm: ## Run or resume the confirmation of the anchored repair, then judge it
 
 site: ## Build the public site into web/dist-public (nothing is uploaded)
 	cd web && npm run build:public
+
+publish-site: ## Build, test and commit the public site to CHECKOUT=dir (does not push)
+	scripts/publish_site.sh "$(CHECKOUT)"
+
+check-site: ## Run a live experiment on a deployed site: make check-site SITE_URL=https://...
+	cd web && SITE_URL="$(SITE_URL)" npx playwright test -c smoke.config.ts
 
 demo: ## Show the recorded results on http://127.0.0.1:5302/ (no model, no database)
 	cd web && npm ci --ignore-scripts && npm run build:public
