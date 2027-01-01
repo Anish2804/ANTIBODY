@@ -1,0 +1,49 @@
+# A partial, anchored update against retraining, a prompt change and a random choice of records, on new data.
+# Committed before the data was generated. A change after the first result needs a new data_seed.
+data_seed: 20270401
+seeds: [0, 1, 2, 3]
+rates: [1.0, 0.5, 0.25]            # factor on every prevalence below
+data:                              # nothing is tuned here, so development nouns go to the lockbox
+  products: [12, 3, 0, 7, 8]
+  items: [32, 6, 0, 14, 8]
+  revised: 0.6
+  extra_forms: 12
+faults:
+  - {name: unit_swap, cohort: policy/business_days, prevalence: 0.5}
+  - {name: scope_omission, cohort: policy/opened_item, prevalence: 0.4}
+  - {name: outdated, cohort: policy/revised, prevalence: 0.5}
+  - {name: negation_flip, cohort: extract/hinglish/negated, prevalence: 0.6}
+  - {name: contradiction, cohort: extract/hi/negated, prevalence: 0.6}
+  - {name: quantity_guess, cohort: extract/en/unquantified, prevalence: 0.5}
+train: &train {rank: 16, alpha: 32, dropout: 0.0, learning_rate: 0.003, epochs: 3}
+models:
+  qwen2.5-0.5b: {name: Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf67be50417f59c2c2f167def9a775, sha256: fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe, train: *train}
+  smollm2-135m: {name: HuggingFaceTB/SmolLM2-135M-Instruct@12fd25f77366fa6b3b4b768ec3050bf629380bac, sha256: 5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c, train: *train}
+arms: [clean, repair-gradient, prompt-rules]
+updates:                           # 0.75: three quarters of the way from the faulty to the updated adapter
+  - {name: mixed, review: gradient+dense, shares: [1.0, 0.75], recipe: &gentle {rank: 16, alpha: 32, learning_rate: 0.0002, weight_decay: 0.0, warmup_steps: 5, epochs: 3, anchor_weight: 5.0}}
+  - {name: random, review: random, shares: [0.75], recipe: *gentle}
+review_budget: 240                 # of about 610 records
+max_incidents: 24
+judged:
+  arm: update-mixed-0.75
+  model: qwen2.5-0.5b              # the other model and the lower rates are reported beside it
+  rate: 1.0
+endpoints:
+  uncertainty: 95% percentile bootstrap over base nouns of the mean over seeds, so forms of one noun count as one unit
+  confirmed_only_if_all_hold:
+    helps: accuracy over every lockbox case, update minus faulty, lower bound above 0
+    safer: right retention answers broken, update minus repair-gradient, upper bound below 0
+    choice_matters: accuracy over every lockbox case, update minus update-random-0.75, lower bound above 0
+    beats_prompt: accuracy over every lockbox case, update minus prompt-rules, lower bound above 0
+  secondary:
+    - the decision of configs/release.yaml with unchanged limits, for every arm, seed, rate and model
+known_limits:
+  - Review is simulated and perfect, and covers two fifths of the records.
+  - Questions, labels and faults are generated from templates. Earlier data used the same nouns in other splits.
+  - Runs that share data differ only in the training seed.
+  - The recipe was chosen among 24 updates on data_seed 20270301, so its figures there are partly luck.
+expected: >
+  On that data and three seeds the update fixed 51 to 64 of 352 hidden answers, broke 0 to 4, and broke 8 to 11 of 1152
+  retention answers. The release policy tolerates about five and refused all three, so most repairs are expected to
+  be refused again. Lower rates leave less to gain and should fail the minimum benefit.
