@@ -2,15 +2,19 @@
 
 from __future__ import annotations
 
+import re
 import threading
 import time
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 
 import psycopg
 import pytest
+from prometheus_client import REGISTRY
 from psycopg.rows import dict_row
 
+import antibody.api.metrics  # noqa: F401  registers the request metrics
 from antibody.domain.access import Principal
 from antibody.services import jobs, ledger, telemetry
 from antibody.services.errors import Conflict
@@ -195,6 +199,17 @@ def test_event_and_state_roll_back_together(db: Database, tenant: str) -> None:
     with db.tx() as tx:
         assert one(tx, "SELECT 1 FROM events WHERE tenant_id = %s", tenant) is None
         assert one(tx, "SELECT 1 FROM jobs WHERE tenant_id = %s", tenant) is None
+
+
+def test_dashboard_and_alerts_name_existing_metrics(db: Database) -> None:
+    known = {family.name for family in telemetry.StateCollector(db).collect()}
+    known |= {family.name for family in REGISTRY.collect()}
+    infra = Path(__file__).parents[1] / "infra"
+    for file in ("grafana/dashboards/service.json", "prometheus/alerts.yml"):
+        used = set(re.findall(r"antibody_[a-z0-9_]+", (infra / file).read_text()))
+        used = {re.sub(r"_(bucket|count|sum|total)$", "", name) for name in used}
+        assert used, file
+        assert used <= known, file
 
 
 def test_operational_gauges_reflect_the_database(db: Database, tenant: str) -> None:

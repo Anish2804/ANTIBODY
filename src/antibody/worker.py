@@ -11,8 +11,10 @@ from pathlib import Path
 from typing import Any
 
 import psycopg
+from opentelemetry.trace import SpanKind
 from prometheus_client import REGISTRY
 
+from antibody import tracing
 from antibody.domain.access import Principal
 from antibody.services import jobs, monitoring, releases, telemetry, workspace
 from antibody.services.errors import ServiceError
@@ -91,6 +93,9 @@ class Worker:
             if lost:
                 raise lost[0]
             if progress:
+                step = progress.get("stage") or progress.get("unit")
+                if step != (latest.get("stage") or latest.get("unit")):
+                    tracing.event("stage", step=str(step))
                 latest = progress
 
         started = time.monotonic()
@@ -128,13 +133,17 @@ class Worker:
         trace = held.payload.get("trace_id")
         log.info("trace=%s job %s: %s, attempt %d", trace, held.job_id, held.kind, held.attempts)
         try:
-            result, commit = self._execute(held, alive)
-            result["elapsed_seconds"] = round(time.monotonic() - started, 3)
-            with self._db.tx() as tx:
-                # Checks epoch and cancellation in the transaction that publishes the result.
-                jobs.heartbeat(tx, held, LEASE_SECONDS)
-                commit(tx)
-                jobs.succeed(tx, held, result)
+            with tracing.span(
+                f"job {held.kind}", SpanKind.CONSUMER, held.payload, job_id=held.job_id,
+                attempt=held.attempts, waited_seconds=held.waited_seconds,
+            ):  # fmt: skip
+                result, commit = self._execute(held, alive)
+                result["elapsed_seconds"] = round(time.monotonic() - started, 3)
+                with self._db.tx() as tx:
+                    # Checks epoch and cancellation in the transaction that publishes the result.
+                    jobs.heartbeat(tx, held, LEASE_SECONDS)
+                    commit(tx)
+                    jobs.succeed(tx, held, result)
             outcome = "succeeded"
         except (jobs.LeaseLost, jobs.TimeLimitReached):
             timed_out = any(isinstance(reason, jobs.TimeLimitReached) for reason in lost)

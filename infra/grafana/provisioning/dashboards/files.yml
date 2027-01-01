@@ -1,0 +1,3 @@
+apiVersion: 1
+providers:
+  - {name: antibody, type: file, allowUiUpdates: false, options: {path: /etc/antibody-dashboards}}

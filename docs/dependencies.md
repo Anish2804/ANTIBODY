@@ -6,7 +6,7 @@ Both lock files pin every package with a hash. Component lists are in `evidence/
 JavaScript packages. The scanner skips PyTorch because of its `+cpu` version tag, so `make security`
 asks the OSV database about that version separately.
 
-Most packages use MIT, BSD or Apache licences. Those with other conditions:
+`scripts/licences.py` fails on a licence outside the approved list. Most packages use MIT, BSD or Apache licences. Those with other conditions:
 
 | Package | Licence | Use here |
 |---|---|---|

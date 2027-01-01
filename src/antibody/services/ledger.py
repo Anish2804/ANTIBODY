@@ -13,6 +13,7 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from antibody import tracing
 from antibody.domain import lifecycle
 from antibody.domain.access import Principal
 from antibody.domain.manifest import canonical_digest
@@ -36,6 +37,8 @@ def emit(
         "VALUES (%s, %s, %s, %s, %s, %s)",
         (tenant, aggregate, aggregate_id, kind, revision, Jsonb(payload)),
     )
+    # Every change of state passes here, so a trace shows reviews, gates and rollouts as well.
+    tracing.event(kind, aggregate=aggregate, aggregate_id=aggregate_id, revision=revision)
 
 
 def audit(tx: Tx, who: Principal, action: str, subject: str, **detail: Any) -> None:

@@ -25,6 +25,9 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `lab-workspace.json` | Recovery from a killed worker and a minute of steady workspace jobs; taken while other work used half the processor | `python -m bench.workspace` |
 | `lab-speed.json` | Time and peak memory of every stage of the general engine, one and four threads; the encoder ran once per setting | `python -m bench.engine_speed` |
 | `lab-speed-browser.json` | The same stages in Chromium from a local copy of the site; one run per model | `node tests/lab.bench.ts` in `web/` |
+| `staging.json` | Upgrade, rollback on the new schema and second upgrade of a separate installation | `make staging` |
+| `lighthouse.json` | Lighthouse scores of three pages of the local production build | `make lighthouse` |
+| `language-exploration.json` | Settings tried for two language models on the dev part before their study was planned | `bench/language_study.py` |
 | `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |
 

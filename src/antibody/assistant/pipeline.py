@@ -15,6 +15,7 @@ from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
+from antibody import tracing
 from antibody.assistant.runtime import Generator
 from antibody.assistant.tools import TOOLS
 from antibody.data import render
@@ -151,31 +152,34 @@ class Assistant:
         self, bundle: Bundle, documents: Sequence[Document], items: Sequence[tuple[RunInput, date]]
     ) -> list[Trace]:
         started = time.perf_counter()
-        found = [
-            retrieve(documents, item.text, day, bundle.retriever) if item.task == "policy" else []
-            for item, day in items
-        ]
+        with tracing.span("retrieve", questions=len(items), documents=len(documents)):
+            found = [
+                retrieve(documents, item.text, day, bundle.retriever)
+                if item.task == "policy" else []
+                for item, day in items
+            ]  # fmt: skip
         prompts = [
             build_prompt(item, passages, bundle.prompt)
             for (item, _), passages in zip(items, found, strict=True)
         ]
         ready = [i for i, (item, _) in enumerate(items) if item.task == "extract" or found[i]]
         prepared = time.perf_counter()
-        outputs = dict(
-            zip(ready, self._generator.generate(bundle, [prompts[i] for i in ready]), strict=True)
-            if ready
-            else ()
-        )
+        outputs: dict[int, str] = {}
+        if ready:
+            with tracing.span("generate", prompts=len(ready), bundle=bundle.digest[:12]):
+                texts = self._generator.generate(bundle, [prompts[i] for i in ready])
+            outputs = dict(zip(ready, texts, strict=True))
         generated = time.perf_counter()
         share = 1000 / len(items)
         timing = {
             "prepare": round((prepared - started) * share, 3),
             "generate": round((generated - prepared) * share, 3),
         }
-        return [
-            self._finish(bundle, item, found[i], prompts[i], outputs.get(i), timing)
-            for i, (item, _) in enumerate(items)
-        ]
+        with tracing.span("check and act", tool=bundle.tool, parser=bundle.parser):
+            return [
+                self._finish(bundle, item, found[i], prompts[i], outputs.get(i), timing)
+                for i, (item, _) in enumerate(items)
+            ]
 
     def _finish(
         self, bundle: Bundle, item: RunInput, passages: Sequence[Document], prompt: str,

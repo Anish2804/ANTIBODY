@@ -33,6 +33,24 @@ SINGLES = {
         "Deployments with a candidate in shadow or canary",
         "SELECT count(*) AS value FROM deployments WHERE candidate_id IS NOT NULL",
     ),
+    "antibody_candidate_share": (
+        "Largest share of traffic that a candidate answers in any deployment",
+        "SELECT coalesce(max(share), 0) AS value FROM deployments WHERE candidate_id IS NOT NULL",
+    ),
+    "antibody_answers_30d": (
+        "Answers given in the last 30 days",
+        "SELECT count(*) AS value FROM runs WHERE created_at > now() - interval '30 days'",
+    ),
+    "antibody_reports_30d": (
+        "Reported answers of the last 30 days",
+        "SELECT count(*) AS value FROM incidents i JOIN runs r USING (tenant_id, run_id) "
+        "WHERE i.canonical_id IS NULL AND r.created_at > now() - interval '30 days'",
+    ),
+    "antibody_reports_without_verdict": (
+        "Reported answers that nobody has judged yet",
+        "SELECT count(*) AS value FROM incidents i WHERE i.canonical_id IS NULL AND NOT EXISTS "
+        "(SELECT FROM truth_reviews t WHERE (t.tenant_id, t.incident_id) = (i.tenant_id, i.incident_id))",
+    ),
     "antibody_shifted_tenants": (
         "Tenants whose latest check found a traffic shift",
         "SELECT count(*) AS value FROM (SELECT DISTINCT ON (tenant_id) shifted FROM drift_checks "

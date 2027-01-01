@@ -1,0 +1,31 @@
+# Planted label errors in two fine-tuned language models. Committed before the run.
+# A change after the first result needs new seeds.
+dataset: banking                   # BANKING77, 25 intents
+rows: {train: 1000, dev: 500, test: 1000}
+planted_share: 0.1
+seeds: [201, 202, 203, 204, 205]   # which labels are falsified; the model seed is 0 throughout
+models:                            # best dev accuracy in configs/language-exploration.yaml, seed 100
+  smollm2-135m: {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.003, epochs: 3}
+  qwen2.5-0.5b: {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.001, epochs: 3}
+targets: 3                         # most confident wrong answers on the dev part
+inspected: 10
+removed: 20
+reviewed: 100
+endpoints:                         # each judged per model; "holds" means in every one of the five seeds
+  causal_against_random: retraining without the first 20 records of the gradient ranking lowers the loss of the targets
+    more than without 20 random ones
+  causal_against_keyword: the same against the keyword ranking
+  finds_errors: share of planted errors among the first 10 of the gradient ranking, mean of the targets, above the
+    keyword ranking
+  label_check: planted errors among the first 100 doubtful labels, above every ranking's first 100
+  secondary:
+    - decision of the gate with default limits for every repair
+    - accuracy before and after
+known_limits:
+  - Five seeds all agreeing by chance has probability 1/32 for each endpoint, and there are eight of them.
+  - Seeds change the planted labels, not the questions, so they are not independent datasets.
+  - Random errors are easier to find than systematic ones.
+  - The questions are public and may be part of either model's pretraining data.
+expected: >
+  From the linear study (evidence/lab-planted.json): gradient above keyword and random, the label check best of all,
+  and the gate refusing most repairs because a target stays wrong.

@@ -8,6 +8,7 @@ from typing import Any
 
 from psycopg.types.json import Jsonb
 
+from antibody import tracing
 from antibody.services.errors import Conflict, NotFound
 from antibody.services.ledger import TRACE, emit, new_id
 from antibody.store.db import Tx, one
@@ -36,13 +37,14 @@ class Lease:
     payload: dict[str, Any]
     epoch: int
     attempts: int
+    waited_seconds: float
 
 
 def enqueue(tx: Tx, tenant: str, kind: str, payload: dict[str, Any]) -> str:
     job_id = new_id("job")
     tx.execute(
         "INSERT INTO jobs (tenant_id, job_id, kind, payload) VALUES (%s, %s, %s, %s)",
-        (tenant, job_id, kind, Jsonb({**payload, "trace_id": TRACE.get()})),
+        (tenant, job_id, kind, Jsonb({**payload, "trace_id": TRACE.get(), **tracing.carrier()})),
     )
     emit(tx, tenant, "job", job_id, "job.queued", job_kind=kind)
     return job_id
@@ -59,7 +61,8 @@ def lease(tx: Tx, worker: str, seconds: float, kinds: list[str]) -> Lease | None
             WHERE status IN ('QUEUED', 'FAILED_RETRYABLE') AND available_at <= clock_timestamp()
               AND kind = ANY(%s)
             ORDER BY available_at, job_id LIMIT 1 FOR UPDATE SKIP LOCKED)
-        RETURNING tenant_id, job_id, kind, payload, epoch, attempts
+        RETURNING tenant_id, job_id, kind, payload, epoch, attempts,
+            extract(epoch FROM clock_timestamp() - available_at)::float8 AS waited_seconds
         """,
         worker, seconds, kinds,
     )  # fmt: skip
