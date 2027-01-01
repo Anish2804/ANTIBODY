@@ -1,0 +1,15 @@
+# What one installation may use. Choose with ANTIBODY_PROFILE; the default is "laptop".
+# job_minutes is the longest one attempt of a background job may run. On four cores the ranking of 535 records
+# took 4.3 minutes, an evaluation 3.5, a training run 1.4 (evidence/e2e.json).
+small:                   # two cores and 4 GB, or a machine that has other work
+  threads: 2
+  runs_per_minute: 10
+  job_minutes: {diagnosis: 15, attribution: 60, training: 60, evaluation: 60, lab: 10}
+laptop:                  # four cores and 8 GB; every published measurement used this one
+  threads: 4
+  runs_per_minute: 30
+  job_minutes: {diagnosis: 15, attribution: 60, training: 120, evaluation: 60, lab: 15}
+workstation:             # eight cores or more; not measured
+  threads: 8
+  runs_per_minute: 120
+  job_minutes: {diagnosis: 15, attribution: 240, training: 480, evaluation: 120, lab: 60}

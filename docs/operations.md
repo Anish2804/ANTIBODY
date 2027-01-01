@@ -46,9 +46,39 @@ its form or button only for the role that may act:
 | `ANTIBODY_DB_PASSWORD` | `antibody-local` | Password given to the local container |
 | `ANTIBODY_HOME` | `.antibody` | Data, checkpoints, artifacts and backups |
 | `ANTIBODY_POLICY` | `configs/release.yaml` | Release and drift policy |
-| `ANTIBODY_THREADS` | `4` | Threads for generation in the API |
+| `ANTIBODY_PROFILE` | `laptop` | Resource profile, see below |
+| `ANTIBODY_THREADS` | from the profile | Threads for generation in the API and for work in the worker |
+| `ANTIBODY_RUNS_PER_MINUTE` | from the profile | Questions one user may ask per minute |
 | `ANTIBODY_WEB` | `web/dist` | Built interface to serve |
 | `ANTIBODY_INSECURE_COOKIES` | unset | `1` allows plain HTTP; for loopback only |
+
+### Resource profiles
+
+[`configs/profiles.yaml`](../configs/profiles.yaml) sets threads, questions per minute and the longest time of each kind of
+background job.
+
+| Where | Profile | Use |
+|---|---|---|
+| Public site | none | Runs in the visitor's browser with up to four workers |
+| Two cores, 4 GB | `small` | Small datasets; the language model needs about 1.2 GiB for each process |
+| Four cores, 8 GB | `laptop` | Default; every published measurement |
+| Eight cores or more | `workstation` | Longer jobs; not measured |
+
+There is no GPU profile: nothing here has been run on a GPU. A job over its limit is failed with the reason and is not
+retried. A computation that never reports back keeps its thread busy until it ends; its result is discarded.
+
+## Service objectives
+
+Targets for one installation with the `laptop` profile, over 30 days. The last column was measured in minutes, not over
+30 days, so it shows that the target is realistic, not that it has been kept.
+
+| What | Target | Alert | Measured |
+|---|---|---|---|
+| Reads within 100 ms | 95% | `SlowReads` | p95 5 to 14 ms ([load](../evidence/load.json)) |
+| Answers within 5 s, at up to one per second | 95% | `SlowAnswers` | slowest 0.83 s of 12 ([load](../evidence/load.json)) |
+| Requests without a server error | 99% | `ServerErrors`, above 5% | no failure in 5 minutes ([soak](../evidence/soak.json)) |
+| A waiting job starts within 15 minutes | always | `JobsStalled` | |
+| A rollback answers correctly within 60 s | always | `ServiceClosed` | 1.5 s ([release](../evidence/release-drive.json)) |
 
 ## Observe
 
@@ -61,13 +91,15 @@ evaluates the rules in `infra/prometheus/alerts.yml`. `make test-alerts` tests t
 | `ServiceClosed` | Read the recovery report, fix the cause, choose "Verify again" |
 | `ProcessDown` | Restart the process; expired leases return to the queue within 60 seconds |
 | `JobsStalled` | Check that a worker runs and that the machine has memory for the model |
+| `SlowReads`, `SlowAnswers` | Look for other load on the machine, then at `antibody_generation_queue_seconds`; lower the request rate in the profile |
 | `JobQuarantined` | Read the job's `error`; a new command creates a new job |
 | `ServerErrors` | Search both logs for the `trace_id` in the response; a job logs the identifier of the request that started it |
 | `TrafficShift` | Read `GET /v1/drift`, sample the affected requests, decide on a review |
 
 ## Check a change
 
-`make lint` and `make test` cover the code. `make phase ID=02b` runs the check of one roadmap phase and
+`make lint` and `make test` cover the code. `make coverage` reports what the tests reach without the language model:
+72% on 2027-01-01. The low files are the training and generation code, which `make test-model` runs. `make phase ID=02b` runs the check of one roadmap phase and
 `make verify` runs all automatic ones, two at a time. Each run is recorded with its duration, memory and
 test counts under `.antibody/checks/<commit>/`. The definitions are in `scripts/phase.py`.
 

@@ -86,7 +86,7 @@ class Study:
         self.url = url
         policy = releases.load_policy(Path("configs/release.yaml"))
         engine = investigation.Investigator(self.db, self.evaluator, model, self.artifacts, policy)
-        self.worker = Worker("study", self.db, engine, policy)
+        self.worker = Worker("study", self.db, engine, policy, {})
         self.version = policy.gate.version
         self.assistant = engine._assistant
         self.truth = {

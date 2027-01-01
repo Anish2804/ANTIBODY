@@ -32,6 +32,22 @@ groups:
         labels: {severity: page}
         annotations:
           summary: More than 5% of requests fail
+      - alert: SlowReads
+        expr: |
+          sum(rate(antibody_request_seconds_bucket{method="GET", le="0.1"}[10m]))
+            / sum(rate(antibody_request_seconds_count{method="GET"}[10m])) < 0.95
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: Fewer than 95% of reads finish within 100 ms
+      - alert: SlowAnswers
+        expr: |
+          sum(rate(antibody_request_seconds_bucket{route="/v1/runs", status="201", le="5.0"}[10m]))
+            / sum(rate(antibody_request_seconds_count{route="/v1/runs", status="201"}[10m])) < 0.95
+        for: 10m
+        labels: {severity: ticket}
+        annotations:
+          summary: Fewer than 95% of answers finish within 5 s
       - alert: TrafficShift
         expr: antibody_shifted_tenants > 0
         labels: {severity: ticket}

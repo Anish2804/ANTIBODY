@@ -7,6 +7,7 @@ import pytest
 from hypothesis import given
 from hypothesis import strategies as st
 
+from antibody import profile
 from antibody.domain import access, gates, lifecycle, rollout
 from antibody.domain.drift import DriftPolicy, compare
 from antibody.domain.manifest import Bundle
@@ -216,3 +217,14 @@ def test_peak_memory_leaves_out_what_was_freed_before_the_reset() -> None:
     del block
     evaluation.reset_peak_memory()
     assert evaluation.peak_memory_mib() < with_block - 150
+
+
+def test_every_profile_is_valid_and_overrides_win(monkeypatch: pytest.MonkeyPatch) -> None:
+    for name in ("small", "laptop", "workstation"):
+        assert set(profile.load(name).job_minutes.seconds()) == set(profile.JobMinutes.model_fields)
+    monkeypatch.setenv("ANTIBODY_PROFILE", "small")
+    monkeypatch.delenv("ANTIBODY_RUNS_PER_MINUTE", raising=False)
+    monkeypatch.setenv("ANTIBODY_THREADS", "3")
+    assert (profile.current().threads, profile.current().runs_per_minute) == (3, 10)
+    with pytest.raises(SystemExit, match="unknown profile"):
+        profile.load("huge")

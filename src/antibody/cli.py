@@ -138,15 +138,17 @@ def _worker(args: argparse.Namespace) -> None:
 
     from prometheus_client import start_http_server
 
+    from antibody import profile
     from antibody.ml.lm import base_model_dir
     from antibody.store.db import database_url
     from antibody.worker import build
 
     _log()
+    allowed = profile.current()
     worker = build(
         f"{socket.gethostname()}-{os.getpid()}", database_url(), home() / "artifacts",
         Path(os.environ.get("ANTIBODY_POLICY", "configs/release.yaml")), base_model_dir(),
-        args.threads,
+        args.threads or allowed.threads, allowed.job_minutes.seconds(),
         Path(os.environ.get("ANTIBODY_LAB_ENCODER", home() / "lab/source/minilm-q8.onnx")),
     )  # fmt: skip
     start_http_server(METRICS_PORT + 1, addr="127.0.0.1")
@@ -183,7 +185,7 @@ def main() -> None:
     serve.add_argument("--port", type=int, default=8300)
     serve.set_defaults(run=_serve)
     worker = commands.add_parser("worker", help="run the background worker")
-    worker.add_argument("--threads", type=int, default=4)
+    worker.add_argument("--threads", type=int, help="default: from the resource profile")
     worker.set_defaults(run=_worker)
     lab.register(commands)
     for command in (data, experiment, report):
