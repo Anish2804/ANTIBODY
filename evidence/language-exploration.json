@@ -1,0 +1,446 @@
+{
+ "plan": "configs/language-exploration.yaml",
+ "code": "cf2e6f6",
+ "runs": [
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.75,
+   "seconds": {
+    "training": 58.3708,
+    "evaluation": 46.3309
+   },
+   "last_loss": 0.071272,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 4,
+    "alpha": 8,
+    "dropout": 0.0,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.704,
+   "seconds": {
+    "training": 61.2997,
+    "evaluation": 51.4694
+   },
+   "last_loss": 0.150677,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.0,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.786,
+   "seconds": {
+    "training": 61.3263,
+    "evaluation": 51.8633
+   },
+   "last_loss": 0.089052,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 8,
+    "dropout": 0.0,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.698,
+   "seconds": {
+    "training": 61.4636,
+    "evaluation": 51.7296
+   },
+   "last_loss": 0.139406,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.752,
+   "seconds": {
+    "training": 61.5588,
+    "evaluation": 51.8963
+   },
+   "last_loss": 0.09968,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.1,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.752,
+   "seconds": {
+    "training": 61.8698,
+    "evaluation": 51.9439
+   },
+   "last_loss": 0.092575,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.0001,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.608,
+   "seconds": {
+    "training": 61.2483,
+    "evaluation": 51.7551
+   },
+   "last_loss": 0.391121,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.001,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.83,
+   "seconds": {
+    "training": 60.8664,
+    "evaluation": 51.773
+   },
+   "last_loss": 0.048423,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.784,
+   "seconds": {
+    "training": 60.7225,
+    "evaluation": 51.5892
+   },
+   "last_loss": 0.068499,
+   "steps": 375
+  },
+  {
+   "model": "qwen2.5-0.5b",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.001,
+    "epochs": 6
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.824,
+   "seconds": {
+    "training": 121.3336,
+    "evaluation": 51.7386
+   },
+   "last_loss": 0.058352,
+   "steps": 750
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.556,
+   "seconds": {
+    "training": 58.4847,
+    "evaluation": 19.5059
+   },
+   "last_loss": 0.331625,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 4,
+    "alpha": 8,
+    "dropout": 0.0,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.478,
+   "seconds": {
+    "training": 49.1049,
+    "evaluation": 19.8687
+   },
+   "last_loss": 0.533625,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.0,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.65,
+   "seconds": {
+    "training": 48.2433,
+    "evaluation": 19.8726
+   },
+   "last_loss": 0.255277,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 8,
+    "dropout": 0.0,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.468,
+   "seconds": {
+    "training": 47.9158,
+    "evaluation": 20.0103
+   },
+   "last_loss": 0.515619,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.05,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.554,
+   "seconds": {
+    "training": 49.6044,
+    "evaluation": 20.3353
+   },
+   "last_loss": 0.337578,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.1,
+    "learning_rate": 0.0003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.554,
+   "seconds": {
+    "training": 49.7937,
+    "evaluation": 19.8655
+   },
+   "last_loss": 0.342039,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.0001,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.428,
+   "seconds": {
+    "training": 47.6009,
+    "evaluation": 19.8964
+   },
+   "last_loss": 1.52032,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.001,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.752,
+   "seconds": {
+    "training": 47.1196,
+    "evaluation": 19.8087
+   },
+   "last_loss": 0.227037,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.003,
+    "epochs": 3
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.814,
+   "seconds": {
+    "training": 47.5416,
+    "evaluation": 20.1935
+   },
+   "last_loss": 0.128322,
+   "steps": 375
+  },
+  {
+   "model": "smollm2-135m",
+   "device": "Tesla T4",
+   "torch": "2.11.0+cu130",
+   "settings": {
+    "rank": 8,
+    "alpha": 16,
+    "dropout": 0.0,
+    "learning_rate": 0.001,
+    "epochs": 6
+   },
+   "seed": 100,
+   "training_records": 1000,
+   "planted": 93,
+   "dev_accuracy": 0.792,
+   "seconds": {
+    "training": 96.2316,
+    "evaluation": 20.106
+   },
+   "last_loss": 0.165022,
+   "steps": 750
+  }
+ ]
+}
