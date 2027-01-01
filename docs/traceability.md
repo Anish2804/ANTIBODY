@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 162 |
+| PARTIAL | 156 |
 | BLOCKED | 1 |
-| VERIFIED | 167 |
+| VERIFIED | 173 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -85,7 +85,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S03.T12 | Regression library: Store minimized permanent reproductions of confirmed errors, with expected outputs and version applicability.: Reintroduction test fails ... | IMPLEMENTED | tests/test_api.py;tests/test_store.py |  |
 | S03.T13 | Console and evidence service: Redact, stream and visualize decisions, comparisons and artifacts.: Accessible operator flows and public evidence with source l... | VERIFIED | tests/test_api.py;web/tests/site.spec.ts |  |
 | S03.P04 | The scoring service alone can read the hidden fault manifest and final labels. The ranking worker can read the training corpus and reviewed diagnostic target... | VERIFIED | tests/test_store.py;tests/test_ml.py |  |
-| S03.T14 | Python, FastAPI, Pydantic, Uvicorn: Shared ML tooling and typed async boundaries. Measure serialization and event-loop delay before moving hot paths. | PARTIAL | tests/test_api.py<br>evidence/load.json | Event-loop delay was not measured separately |
+| S03.T14 | Python, FastAPI, Pydantic, Uvicorn: Shared ML tooling and typed async boundaries. Measure serialization and event-loop delay before moving hot paths. | VERIFIED | tests/test_api.py<br>evidence/capacity.json |  |
 | S03.T15 | PostgreSQL, psycopg or SQLAlchemy, Alembic: Transactions, revision checks, outbox and queue leases. SQLite is fine for fixture readers, not proof of PostgreS... | PARTIAL | tests/test_store.py<br>docs/decisions/README.md | Alembic is replaced by hashed SQL migrations (decision 3) |
 | S03.T16 | PyArrow, NumPy, SciPy, scikit-learn: Streamed datasets, sparse baselines, statistics and validation. Avoid loading all textual and gradient data into RAM. | PARTIAL | tests/test_ml.py | The data fits in memory, so nothing is streamed |
 | S03.T17 | PyTorch, Transformers, PEFT, safetensors: Trainable LoRA and autograd access. Compare a frozen reference and quantized deployment. llama.cpp is an optional i... | PARTIAL | tests/test_ml.py;tests/test_runtime.py | No quantized deployment was compared |
@@ -244,18 +244,18 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.T04 | Repair: Require the target regression case to pass, every mandatory safety case to pass, and positive independent benefit beyond a frozen practical threshold... | PARTIAL | evidence/experiment.json;evidence/e2e.json | The benefit target is met, but the gate rejected the repaired model |
 | S08.T05 | Retention: No failures in mandatory protected cases. Proposed lab budget for broad noncritical tasks is a one-sided 95% upper bound on regression of 1%, stre... | PARTIAL | evidence/experiment.json;evidence/confirmation.json | Missed: retraining broke 16 of 1,200 right answers; on new data the updated adapter broke 71 of 3,378 |
 | S08.T06 | Safety and uncertainty: Critical gate failure rejects. Missing or underpowered evidence holds. Set a maximum false-repair and reviewer workload budget on the... | PARTIAL | tests/test_domain.py;tests/test_api.py | No budget for false repairs or reviewer workload was set |
-| S08.T07 | Interactive latency: Pilot local p95 under 200 ms for metadata reads and job admission excluding generation. Start with 50 ms DB, 50 ms authorization and val... | PARTIAL | evidence/load.json;evidence/soak.json | Metadata reads meet the target; job admission was not measured |
+| S08.T07 | Interactive latency: Pilot local p95 under 200 ms for metadata reads and job admission excluding generation. Start with 50 ms DB, 50 ms authorization and val... | VERIFIED | evidence/capacity.json;evidence/load.json |  |
 | S08.T08 | Gradient scoring: Record peak memory, checked examples per second, time per checkpoint and end-to-end time to top-k. Target a material reduction from exact s... | PARTIAL | tests/test_ml.py<br>evidence/attribution-profile.json;evidence/attribution-service.json | Peak memory and projected gradients were not measured |
 | S08.T09 | Release: All partial gate failures block. Pilot local routing restore ≤60 s from confirmed trigger when a warm stable bundle is available.: Seek ≤15 s for wa... | PARTIAL | tests/test_api.py<br>evidence/release-drive.json;evidence/speed.json;docs/environment.md | Adapter reload is measured; a full cold recovery from an unread model file is not |
-| S08.T10 | Throughput and overload: Determine sustainable requests/sec at fixed latency, safety and error SLO. Target normal operating load ≤70% of measured saturation ... | PARTIAL | evidence/load.json;evidence/soak.json | Overload and steady load were measured; the 70% operating point, per-core and per-GiB figures were not |
+| S08.T10 | Throughput and overload: Determine sustainable requests/sec at fixed latency, safety and error SLO. Target normal operating load ≤70% of measured saturation ... | VERIFIED | evidence/capacity.json;evidence/load.json;evidence/soak.json |  |
 | S08.T11 | Training: Track preprocessing rows/sec, examples/sec, tokens/sec, steps to quality, wall time, CPU/GPU use, peak RSS/VRAM, search cost, checkpoint overhead a... | PARTIAL | evidence/speed.json;docs/environment.md | Steps to a matched quality and loss after an interruption were not measured |
-| S08.T12 | Startup and resource: Measure model load, process readiness, first inference, warmed latency, peak RSS/PSS, disk, CPU seconds, GPU time where applicable, cac... | PARTIAL | evidence/startup.json;evidence/soak.json | CPU time, PSS, database calls, pool wait and network bytes were not measured |
+| S08.T12 | Startup and resource: Measure model load, process readiness, first inference, warmed latency, peak RSS/PSS, disk, CPU seconds, GPU time where applicable, cac... | VERIFIED | evidence/capacity.json;evidence/startup.json |  |
 | S08.T13 | UI: Field p75 LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 where actual field data exists. Lab goals 1.8 s, 150 ms interaction proxy, 0.05 CLS.: Budget ≤200 KiB compres... | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Laboratory figures only; there are no field users |
 | S08.T14 | Service: Proposed controlled-window valid-request success ≥99.9% at declared load excluding intended policy outcomes from errors. Count valid overload reject... | PARTIAL | evidence/soak.json | No failure in 6,270 requests over five minutes; too short for a 99.9% claim |
 | S08.T15 | Recovery: Zero lost acknowledged writes on tested durable-process restart. Pilot local restore objective ≤15 min with backups no older than 24 h, chosen for ... | PARTIAL | tests/test_store.py<br>evidence/restore-drill.json | Restore is verified; recovery to a point in time is not set up |
 | S08.L07 | Manifest host type, CPU topology, affinity, frequency governor, thermal readings, power mode, background tasks, RAM/swap, cgroups, storage mount, network, br... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
 | S08.L08 | Benchmark metadata, queue admission, replay, retrieval, gradient scoring, training, model loading, generation, gate evaluation, shadow overhead, stage change... | PARTIAL | tests/test_store.py<br>evidence/load.json | Approval races and long contexts were not benchmarked |
-| S08.L09 | Start with single requests, then 2, 4, 8, 16 concurrent clients and expand safely to saturation. Use both constant-arrival open-loop and closed-loop tests. R... | PARTIAL | evidence/load.json | Open-loop tests only |
+| S08.L09 | Start with single requests, then 2, 4, 8, 16 concurrent clients and expand safely to saturation. Use both constant-arrival open-loop and closed-loop tests. R... | VERIFIED | evidence/capacity.json;evidence/load.json |  |
 | S08.L10 | Cold means a fresh process and declared cache conditions. Never clear global caches. Measure multiple independent starts. Warm until repeated windows stabili... | PARTIAL | evidence/startup.json;evidence/soak.json | Five minutes of steady load; no multi-hour run |
 | S08.L11 | Use monotonic high-resolution timing, raw observations or mergeable histograms with stated resolution. Publish p50, p95, p99, p99.9 and p99.99 when adequate.... | PARTIAL | evidence/load.json | Percentiles above p99 lack samples and are left out |
 | S08.L12 | Use paired group bootstrap for model deltas and block bootstrap or independent runs for time-correlated measurements. Publish intervals, effect sizes, frozen... | PARTIAL | tests/test_domain.py<br>evidence/experiment.json | Performance runs were not repeated across independent days |
@@ -447,7 +447,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S15.T12 | R12 Software Developer: Modular adapters and developer tooling: Stable extension contracts: Demonstrate a second task family and parity tests: Which extensio... | VERIFIED | docs/role-evidence.md |  |
 | S15.T13 | R13 Software Development Engineer: Algorithms, ranking and concurrent scheduling: Top-k complexity, fairness and contention: Compare matched goodput and memo... | PARTIAL | docs/role-evidence.md | Memory peaks at matched load were not compared |
 | S15.T14 | R14 Backend Developer: FastAPI, PostgreSQL, SSE: Idempotency, locking and resumable jobs: Report p95/p99 and duplicate work prevented: How are stale leases f... | VERIFIED | docs/role-evidence.md |  |
-| S15.T15 | R15 Full Stack Developer: React, TypeScript, charts and Python: UI state consistency and event replay: Report browser parity, event lag and accessibility: Ho... | PARTIAL | docs/role-evidence.md | Event lag was not measured |
+| S15.T15 | R15 Full Stack Developer: React, TypeScript, charts and Python: UI state consistency and event replay: Report browser parity, event lag and accessibility: Ho... | VERIFIED | evidence/capacity.json;web/tests/console.spec.ts |  |
 | S15.T16 | R16 Cloud Engineer: Containers, object storage and public static hosting: Artifact separation and deployment economics: Show reproducible release and restore... | PARTIAL | docs/role-evidence.md | Object storage is not used; release and restore costs are times only |
 | S15.T17 | R17 DevOps Engineer: GitHub Actions, migrations, verification: Immutable builds, monitoring and recovery: Show CI duration, integrity checks and rollback: Wh... | PARTIAL | docs/role-evidence.md | CI duration is not recorded as evidence |
 

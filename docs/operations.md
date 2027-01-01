@@ -153,6 +153,15 @@ credentials --revoke` ends every login at once, with its open connections.
 `make up` creates the certificates in `.antibody/certs` and replaces them a month before they end. An existing `.env` needs
 the two `PGSSL` lines of `.env.example`. `make check-connection` tries what has to fail.
 
+## Capacity of one API process
+
+On the development laptop (i5-1135G7, clients on the same machine) a page of 50 reported answers was served at most 480
+times a second, at 8 waiting clients with a 95th percentile of 21 ms. Plan for 336 a second, 70% of that: with 32 clients
+throughput fell to 409 and the 95th percentile rose to 221 ms. Queueing a job took 8 ms (95th percentile, one at a time), and a
+change reached a connected console after 264 ms (median) because the event log is read twice a second. The process holds 1 GiB, nearly all of it
+the model ([measurement](../evidence/capacity.json)). Questions are far slower, about 1.3 a second
+([load test](../evidence/load.json)).
+
 ## Limit questions and delete old data
 
 `ANTIBODY_RUNS_PER_MINUTE` sets how many questions one user may ask per minute (default 30). Raise it for

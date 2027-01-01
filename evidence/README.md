@@ -17,6 +17,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `attribution-profile.json` | Where gradient scoring spends its time | `bench/attribution.py` |
 | `checkpoint-ablation.json` | Which checkpoints decide the ranking; exploratory | `bench/checkpoint_ablation.py` |
 | `shortlist.json` | What keyword, embedding and gradient ranking find, and what a shortlist loses | `uv run python -m bench.shortlist` |
+| `capacity.json` | Reads for 1 to 32 waiting clients, job admission, event delay, and the cost of a request | `uv run python -m bench.capacity` |
 | `drift-study.json` | False alarms and missed shifts of the traffic monitor | `scripts/drift_study.py` |
 | `legacy-audit.json` | Checksums and content of the earlier arithmetic data | `make legacy-audit` |
 | `legacy-inference.json` | Eight historical arithmetic cases on the local 3B model: free, grammar, calculator | `scripts/legacy_inference.py` |
