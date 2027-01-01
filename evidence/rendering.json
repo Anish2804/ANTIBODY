@@ -3,34 +3,56 @@
  "network": "loopback, unthrottled",
  "pages": [
   {
+   "page": "#/overview",
+   "largest_paint_ms": 132,
+   "layout_shift": 0.001,
+   "next_page_ms": 49
+  },
+  {
+   "page": "#/live",
+   "largest_paint_ms": 132,
+   "layout_shift": 0.0007,
+   "next_page_ms": 20
+  },
+  {
    "page": "#/incident",
-   "largest_paint_ms": 68,
-   "layout_shift": 0,
-   "next_page_ms": 11
-  },
-  {
-   "page": "#/cause",
-   "largest_paint_ms": 68,
-   "layout_shift": 0,
-   "next_page_ms": 9
-  },
-  {
-   "page": "#/repair",
-   "largest_paint_ms": 68,
-   "layout_shift": 0.0079,
+   "largest_paint_ms": 112,
+   "layout_shift": 0.0175,
    "next_page_ms": 15
   },
   {
+   "page": "#/cause",
+   "largest_paint_ms": 112,
+   "layout_shift": 0.0074,
+   "next_page_ms": 19
+  },
+  {
+   "page": "#/repair",
+   "largest_paint_ms": 108,
+   "layout_shift": 0.0007,
+   "next_page_ms": 17
+  },
+  {
    "page": "#/release",
-   "largest_paint_ms": 64,
-   "layout_shift": 0,
-   "next_page_ms": 12
+   "largest_paint_ms": 116,
+   "layout_shift": 0.0007,
+   "next_page_ms": 17
   }
  ],
  "gzip_bytes": {
-  "Console.js": 7045,
-  "index.js": 76320,
-  "index.css": 2694,
-  "worker.js": 1071
+  "Console.js": 10754,
+  "index.css": 5420,
+  "index.js": 96450,
+  "ort-wasm-simd-threaded.js": 111,
+  "ort-wasm-simd-threaded.wasm": 3836894,
+  "ort.wasm.bundle.min.js": 24284,
+  "retrain.worker.js": 2521,
+  "schibsted-grotesk-extra-wght-normal.woff2": 12819,
+  "schibsted-grotesk-latin-ext-wght-normal.woff2": 19968,
+  "schibsted-grotesk-latin-wght-normal.woff2": 45857,
+  "spline-sans-mono-extra-wght-normal.woff2": 7279,
+  "spline-sans-mono-latin-ext-wght-normal.woff2": 20292,
+  "spline-sans-mono-latin-wght-normal.woff2": 35985,
+  "worker.js": 13444
  }
 }

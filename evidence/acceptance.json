@@ -302,7 +302,7 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 68,
+  "observed": 132,
   "threshold": "at most 1800",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
@@ -315,7 +315,7 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 0.0079,
+  "observed": 0.0175,
   "threshold": "at most 0.05",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
@@ -328,7 +328,7 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 74.5,
+  "observed": 94.2,
   "threshold": "at most 200",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",

@@ -20,5 +20,6 @@ First version, not released.
 - New site and console design with self-hosted fonts
 - General engine for any labelled text dataset: influence functions, causal check by retraining, label check, repair, gate
 - Live experiments in the browser; workspace with stored datasets and experiments; `antibody lab`, CI action, notebook, MLflow copy
+- Guided example on the live page; resource profiles; a longest time for every background job; service objectives with alerts
 - Publishing with a live check, and a daily availability check
 - Guide from first principles, extension tutorial, generated reference, case studies and role evidence

@@ -140,8 +140,8 @@
   "commit": "ebcb288"
  },
  "evidence/rendering.json": {
-  "sha256": "7bb56b5af10b820c09f23c8ddfdd3f12bd9301fa050de0c1a7a4b2062d2da80e",
-  "bytes": 601,
+  "sha256": "fc72a5a718ddb5cfee5f7b2d85006dc8439fb0c4013b49670a9e19a218d8775b",
+  "bytes": 1310,
   "commit": "3a562b3"
  },
  "evidence/restore-drill.json": {

@@ -29,8 +29,10 @@ means not built. The older register of 428 requirements is [traceability](tracea
 | Repair, comparison, gate, rejection | works | `experiment.py`, `gate.py` | `test_lab_command.py`, notebook | |
 | Language model with LoRA on the user's own data | absent | | | The LoRA pipeline works on its generated dataset only |
 | Live page in the browser | works | `web/src/views/Live.tsx`, `views/live/` | `public.spec.ts` in Chromium, Firefox and WebKit | The encoder was run in Chromium only; no real phone |
+| Guided example | works | `views/live/Guide.tsx` | `public.spec.ts` follows it to a verdict in three browsers, with an accessibility scan of each step | One example; no person new to the site has tried it |
 | Experiment history in the browser | works | `history.ts` | `public.spec.ts` | 50 entries, no data |
 | Workspace: store, run, progress, cancel, delete | works | `services/workspace.py`, `api/lab.py`, `Workspace.tsx` | `test_lab_api.py` on PostgreSQL | One worker runs one job at a time |
+| Resource profiles, time limit of jobs | works | `configs/profiles.yaml`, `profile.py`, `worker.py` | `test_api.py`, `test_domain.py` | `small` and `workstation` were not measured; work that never reports back is failed but not interrupted |
 | Command, CI action, notebook, MLflow | works | `workbench/command.py`, `action.yml`, `examples/` | `test_lab_command.py`; the `action` job in `ci.yml` runs it with an accepted and a harmful repair | |
 | Replay of reports | works | `command.replay` | `test_lab_api.py`; browser reports of both models were replayed in Python by hand within 1e-5 | Needs the data in the report |
 | Diagnosis, LoRA repair, staged release, rollback | works | `services/`, `ml/` | see [engineering report](final-engineering-report.md) | Generated data |
