@@ -23,6 +23,8 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |
 | `lab-planted.json` | Planted label errors found by each method of the general engine, and the gate's verdict on fixing them | `python -m bench.planted` |
 | `lab-workspace.json` | Recovery from a killed worker and a minute of steady workspace jobs; taken while other work used half the processor | `python -m bench.workspace` |
+| `lab-speed.json` | Time and peak memory of every stage of the general engine, one and four threads; the encoder ran once per setting | `python -m bench.engine_speed` |
+| `lab-speed-browser.json` | The same stages in Chromium from a local copy of the site; one run per model | `node tests/lab.bench.ts` in `web/` |
 | `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |
 

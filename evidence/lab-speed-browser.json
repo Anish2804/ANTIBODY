@@ -1,0 +1,32 @@
+{
+ "browser": "Chromium 161.0.8219.4",
+ "logical_cpus": 8,
+ "load_average_before": 1.72,
+ "served_from": "loopback, so downloads cost almost nothing",
+ "results": {
+  "Word statistics": {
+   "click_to_result_seconds": 1.8,
+   "total_seconds": 12.7,
+   "stages": {
+    "features": 0.06999999999999999,
+    "training": 1.4545,
+    "attribution": 3.195200000000186,
+    "verification": 4.754900000000373,
+    "repair": 2.0699999999999985,
+    "evaluation": 0.1602999999998147
+   }
+  },
+  "MiniLM language model": {
+   "click_to_result_seconds": 4.8,
+   "total_seconds": 25.7,
+   "stages": {
+    "features": 0.012499999999999956,
+    "training": 3.0089000000003723,
+    "attribution": 4.821,
+    "verification": 10.914700000000185,
+    "repair": 4.310799999998885,
+    "evaluation": 0.1711999999992564
+   }
+  }
+ }
+}

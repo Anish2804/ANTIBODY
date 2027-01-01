@@ -126,6 +126,9 @@ make serve                    # and `make worker` in a second terminal
 
 | What | Value | Evidence |
 |---|---|---|
+| Live experiment in the browser, word statistics | result after 1.8 s, whole investigation 13 s | [browser](evidence/lab-speed-browser.json) |
+| The same with the MiniLM encoder | 4.8 s, 26 s | [browser](evidence/lab-speed-browser.json) |
+| The same engine in Python: train, rank, check by retraining | 0.5 s, 0.7 s, 3.9 s with word statistics | [engine](evidence/lab-speed.json) |
 | Answers with the real model | about 1.3 per second, 0.8 s each | [load](evidence/load.json) |
 | Reads at 400 requests per second | p95 5 ms | [load](evidence/load.json) |
 | Ranking 535 training records | 174 s on 4 threads | [ranking](evidence/attribution-service.json) |

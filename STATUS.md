@@ -7,7 +7,7 @@ The project is **incomplete**; the
 
 | Area | State |
 |---|---|
-| General engine: browser, Python, shell, workspace | Working; speed still to be measured on an idle machine |
+| General engine: browser, Python, shell, workspace | Working; [speed](evidence/lab-speed.json) measured on one laptop |
 | Diagnosis, ranking, retraining, evaluation, staged release, rollback | Working with the real model |
 | Repair experiment (4 seeds) | Done: accuracy target met, safety target missed |
 | Confirmation of the gentler repair (new data, 4 seeds) | Done: all three planned conditions met; the release gate still refuses it |
