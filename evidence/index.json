@@ -1,8 +1,8 @@
 {
  "evidence/README.md": {
-  "sha256": "ce5a6b7d760b94ea318d7d9b66fcb20098eebc4d7327da89eba84de1bff37bc9",
-  "bytes": 4171,
-  "commit": "bef8f1b"
+  "sha256": "40b16c5a8ecfb965fff2a35d6d4fcbeb8d1156d0fb18a5e86416493981fb8a8c",
+  "bytes": 4381,
+  "commit": "45a3b34"
  },
  "evidence/attribution-profile.json": {
   "sha256": "8a6a41b15c81e6a07c0c7ae54308d34bddcb07169909a2e718d3fd1a57b6377d",
@@ -168,6 +168,11 @@
   "sha256": "fc72a5a718ddb5cfee5f7b2d85006dc8439fb0c4013b49670a9e19a218d8775b",
   "bytes": 1310,
   "commit": "41bf924"
+ },
+ "evidence/repair-exploration.json": {
+  "sha256": "7d3e9563f0b3f48579b09defa1813081bc18faa118110a434c58444d27e05466",
+  "bytes": 89205,
+  "commit": "45a3b34"
  },
  "evidence/restore-drill.json": {
   "sha256": "dc9b17bb02e05d561650178d049d33044f4071b5f1381cf56a6b3bce83393900",
