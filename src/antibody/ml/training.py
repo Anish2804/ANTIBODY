@@ -34,6 +34,7 @@ class TrainConfig:
     batch_size: int = 8
     clip_norm: float = 1.0
     seed: int = 0
+    dropout: float = 0.0
     # Weight of the divergence from the starting adapter on the anchor records.
     anchor_weight: float = 0.0
     # Checkpoints used by attribution, as fractions of the trajectory.
@@ -59,7 +60,7 @@ def attach_adapter(base: Any, config: TrainConfig) -> Any:
     return get_peft_model(
         base,
         LoraConfig(
-            r=config.rank, lora_alpha=config.alpha, lora_dropout=0.0,
+            r=config.rank, lora_alpha=config.alpha, lora_dropout=config.dropout,
             target_modules=list(config.targets), bias="none", task_type="CAUSAL_LM",
         ),
     )  # fmt: skip
@@ -109,7 +110,10 @@ def save_checkpoint(
         for key, value in slot.items()
     }
     save_file(moments, staging / "optimizer.safetensors")
-    save_file({"cpu": torch.get_rng_state()}, staging / "rng.safetensors")
+    generators = {"cpu": torch.get_rng_state()}
+    if torch.cuda.is_available():
+        generators["cuda"] = torch.cuda.get_rng_state()
+    save_file(generators, staging / "rng.safetensors")
     state = {
         **state,
         "step": step,
@@ -179,6 +183,8 @@ def train(
     *,
     start: Path | None = None,
     anchors: Sequence[Example] = (),
+    weights: Sequence[float] | None = None,
+    base: str = lm.BASE_NAME,
     stop_after: int | None = None,
     on_step: Callable[[int, int, float | None], None] = lambda _step, _total, _loss: None,
 ) -> dict[str, Any]:
@@ -186,6 +192,7 @@ def train(
 
     ``start`` continues from a finished adapter instead of a fresh one. Its output distribution on
     ``anchors`` is then held in place, so records nobody reviewed teach no label, right or wrong.
+    ``weights`` scales the loss of single records. ``base`` names the frozen weights in the record.
     ``stop_after`` ends the run after that many steps with a checkpoint, as an interruption would.
     ``on_step`` receives the finished steps, the total and the latest loss before each step, and
     abandons the run by raising.
@@ -215,7 +222,8 @@ def train(
     identity = {
         "config": json.loads(json.dumps(asdict(config))),
         "dataset_sha256": dataset_digest(examples),
-        "base": lm.BASE_NAME,
+        "base": base,
+        "weights": None if weights is None else list(weights),
         "start_sha256": start and lm.file_sha256(start / "adapter.safetensors"),
         "anchors_sha256": dataset_digest(anchors) if anchors else None,
         "torch": torch.__version__,
@@ -227,11 +235,17 @@ def train(
     elapsed_before = 0.0
     if (resume := latest_checkpoint(directory)) is not None:
         state = load_adapter(model, resume)
-        same = ("config", "dataset_sha256", "base", "start_sha256", "anchors_sha256")
-        if any(state.get(key) != identity[key] for key in same):
+        same = ("dataset_sha256", "base", "start_sha256", "anchors_sha256", "weights")
+        # Settings added later have their default in an older checkpoint.
+        if TrainConfig.from_json(state["config"]) != config or any(
+            state.get(key) != identity[key] for key in same
+        ):
             raise RuntimeError(f"{resume} belongs to a different run")
         _restore_optimizer(optimizer, list(parameters), resume)
-        torch.set_rng_state(load_file(resume / "rng.safetensors")["cpu"])
+        generators = load_file(resume / "rng.safetensors")
+        torch.set_rng_state(generators["cpu"])
+        if "cuda" in generators and torch.cuda.is_available():
+            torch.cuda.set_rng_state(generators["cuda"])
         step, losses, checkpoints = state["step"], state["losses"], state["checkpoints"]
         elapsed_before = state["seconds"]
     resumed_from = step
@@ -244,7 +258,12 @@ def train(
         for group in optimizer.param_groups:
             group["lr"] = rate
         batch = lm.collate([encoded[i] for i in batches[step]], tokenizer.pad_token_id)
-        loss = lm.answer_nll(model, *batch).mean()
+        losses_of_batch = lm.answer_nll(model, *batch)
+        if weights is not None:
+            losses_of_batch = losses_of_batch * losses_of_batch.new_tensor(
+                [weights[i] for i in batches[step]]
+            )
+        loss = losses_of_batch.mean()
         if not torch.isfinite(loss):
             raise FloatingPointError(f"non-finite loss at step {step}")
         loss.backward()  # type: ignore[no-untyped-call]
