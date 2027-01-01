@@ -11,6 +11,7 @@ import secrets
 import time
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
+from contextvars import copy_context
 from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Any
@@ -79,7 +80,11 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
         app.state.service.executor.shutdown(cancel_futures=True)
         app.state.service.db.close()
 
-    app = FastAPI(title="ANTIBODY", version="1", lifespan=lifespan, docs_url=None, redoc_url=None)
+    app = FastAPI(
+        title="ANTIBODY", version="1", lifespan=lifespan, docs_url=None, redoc_url=None,
+        # The framework's own spans hold full paths, and its error records hold rejected input.
+        telemetry={"tracing": False, "metrics": False, "logs": False},
+    )  # fmt: skip
 
     @app.middleware("http")
     async def envelope(request: Request, call_next: Any) -> Response:
@@ -296,6 +301,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         status, content = await asyncio.to_thread(persist)
         if shadow is not None:
             service.executor.submit(
+                copy_context().run,
                 _shadow,
                 service,
                 who.tenant_id,

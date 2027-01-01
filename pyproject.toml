@@ -8,7 +8,7 @@ license-files = ["LICENSE"]
 requires-python = ">=3.12,<3.13"
 dependencies = [
     "argon2-cffi>=25.1",
-    "fastapi>=0.115",
+    "fastapi>=0.170",
     "numpy>=2.1",
     "opentelemetry-exporter-otlp-proto-http>=1.46.2",
     "opentelemetry-sdk>=1.46.2",

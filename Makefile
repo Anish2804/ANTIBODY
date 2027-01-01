@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -23,7 +23,7 @@ up: ## Start PostgreSQL on loopback
 	$(COMPOSE) up -d --wait
 
 down: ## Stop containers and keep their data
-	$(COMPOSE) --profile app stop
+	$(COMPOSE) --profile app --profile observability stop
 
 migrate: ## Apply pending migrations
 	$(RUN) antibody migrate
@@ -61,6 +61,9 @@ test-fast: ## Tests that need no language model
 
 coverage: ## Lines and branches reached by the tests that need no language model
 	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --cov=antibody --cov-branch --cov-report=term:skip-covered
+
+monitoring: ## Dashboards, traces and alerts on loopback (stop with `make down`)
+	$(COMPOSE) --profile observability up -d prometheus jaeger grafana
 
 test-alerts: ## Alert rules against synthetic series
 	docker run --rm --network none -v $(CURDIR)/infra/prometheus:/p:ro --entrypoint promtool \

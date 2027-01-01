@@ -49,6 +49,31 @@ def test_a_job_continues_the_trace_of_its_request(
     assert {"stage", "lab.fit", "job.succeeded"} <= set(names)
 
 
+def test_an_answer_shows_its_stages_and_no_text(
+    spans: InMemorySpanExporter, world: World, client: TestClient
+) -> None:
+    asker = Session(client, world, "reporter")
+    spans.clear()
+    foreign = "00-" + "a" * 32 + "-" + "b" * 16 + "-01"
+    response = client.post(
+        "/v1/runs",
+        json={"input": {"task": "extract", "text": "send 3 teapots"}, "task_time": "2026-12-28"},
+        headers=asker.headers(traceparent=foreign),
+    )
+    assert response.status_code == 201, response.text
+    found = {s.name: s for s in spans.get_finished_spans()}
+    request = found["POST /v1/runs"]
+    assert request.context
+    assert request.parent is None, "a caller must not choose the trace"
+    assert response.headers["X-Trace-Id"] == format(request.context.trace_id, "032x")
+    for stage in ("retrieve", "generate", "check and act"):
+        parent = found[stage].parent
+        assert parent is not None, stage
+        assert parent.span_id == request.context.span_id, stage
+    assert "generator free" in [e.name for e in request.events]
+    assert "teapots" not in "".join(s.to_json() for s in found.values())
+
+
 def test_a_failure_names_the_error_and_not_its_message(spans: InMemorySpanExporter) -> None:
     with pytest.raises(ValueError, match="secret"), tracing.span("work"):
         raise ValueError("secret text of a user")

@@ -83,8 +83,17 @@ Targets for one installation with the `laptop` profile, over 30 days. The last c
 ## Observe
 
 Each process serves metrics on loopback without a login: the API on port 9300, the worker on 9301.
-`docker compose -f infra/compose.yaml --profile observability up -d prometheus` scrapes both and
-evaluates the rules in `infra/prometheus/alerts.yml`. `make test-alerts` tests those rules.
+`make monitoring` starts three containers, all on loopback:
+
+| Address | What |
+|---|---|
+| <http://127.0.0.1:3300> | Grafana with one dashboard: state, request and answer times, jobs, memory. Read-only, no login |
+| <http://127.0.0.1:16686> | Jaeger with the last 5,000 traces, in memory |
+| <http://127.0.0.1:9390> | Prometheus, 7 days, with the rules in `infra/prometheus/alerts.yml`; `make test-alerts` tests them |
+
+To record traces, start both processes with `OTEL_EXPORTER_OTLP_ENDPOINT=http://127.0.0.1:4318`. The
+`X-Trace-Id` of a response is then the identifier to search for in Jaeger, and a job appears in the trace of the
+request that started it. `ANTIBODY_METRICS_PORT` moves the metrics ports.
 
 | Alert | First step |
 |---|---|
