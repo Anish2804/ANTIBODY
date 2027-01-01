@@ -63,7 +63,11 @@ def test_one_person_can_be_erased_without_touching_another(
     with db.tx() as tx:
         intake.submit_feedback(tx, person, runs[1], "WRONG_FIELD", None, None)
     with psycopg.connect(database_url) as owner:
-        assert retention.erase(owner, tenant, person.principal_id) == {"runs": 1, "datasets": 0, "kept": 1}
+        assert retention.erase(owner, tenant, person.principal_id) == {
+            "runs": 1,
+            "datasets": 0,
+            "kept": 1,
+        }
     assert remaining(db, runs) == {runs[1], runs[2]}
 
 

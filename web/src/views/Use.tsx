@@ -15,7 +15,8 @@ print(result["verdict"]["outcome"], result["verdict"]["reasons"])`;
 const SHELL = `antibody lab check tickets.csv                 # data problems and doubtful labels
 antibody lab run tickets.csv --out report.json # train, rank, verify
 antibody lab judge tickets.csv --edits edits.json --out report.json
-antibody lab replay report.json                # repeat a report, compare every number`;
+antibody lab replay report.json                # repeat a report, compare every number
+antibody lab track report.json                 # copy a report into a local MLflow store`;
 
 const CI = `- uses: Anish2804/ANTIBODY@main
   with:
@@ -29,6 +30,7 @@ export function Use() {
   return (
     <>
       <p>The browser version and the Python package are two implementations of the same methods, held to one set of expected results. Use Python for larger data, Parquet files, other encoders and automation.</p>
+      <p className="notice">The source repository is not public yet, so the Python, shell and CI versions need access to it. The browser version needs nothing.</p>
       <section className="prose">
         <section><h2>From Python</h2><Sample name="Python example" text={PYTHON} /></section>
         <section><h2>From the command line</h2><Sample name="Shell example" text={SHELL} /><p>Exit codes: 0 accepted, 1 rejected, 2 not enough evidence, 3 bad input.</p></section>

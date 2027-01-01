@@ -86,3 +86,32 @@ def test_a_report_without_data_cannot_be_replayed(
     report = tmp_path / "r.json"
     assert run(monkeypatch, "run", DATA, "--verify", "2", "--out", str(report)) == 0
     assert run(monkeypatch, "replay", str(report)) == 3
+
+
+def test_a_report_is_copied_into_mlflow_once(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    from antibody.ml import tracking
+
+    report, store = tmp_path / "r.json", tmp_path / "store"
+    run(monkeypatch, "judge", DATA, "--edits", "examples/edits-rejected.json", "--out", str(report))
+    for said in ("added to", "already in"):
+        assert run(monkeypatch, "track", str(report), "--store", str(store)) == 0
+        assert said in capsys.readouterr().out
+    client = tracking.client(store)
+    experiment = client.get_experiment_by_name(tracking.LAB_EXPERIMENT)
+    (kept,) = client.search_runs([experiment.experiment_id])
+    assert kept.data.tags["outcome.0"] == "REJECT"
+    assert kept.data.metrics["test_accuracy"] > 0.85
+    assert [f.path for f in client.list_artifacts(kept.info.run_id)] == ["r.json"]
+
+
+def test_the_python_example_on_the_site_runs(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    page = Path("web/src/views/Use.tsx").read_text()
+    example = page.split("const PYTHON = `")[1].split("`;")[0]
+    (tmp_path / "tickets.csv").write_text(Path(DATA).read_text())
+    monkeypatch.chdir(tmp_path)
+    exec(example.replace('"refund"', '"top_up_failed"'), {})
+    assert capsys.readouterr().out.split()[0] in {"ELIGIBLE", "REJECT", "HOLD"}

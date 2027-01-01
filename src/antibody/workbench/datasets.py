@@ -324,7 +324,8 @@ def check(dataset: Dataset) -> None:
             raise DatasetError("EMPTY_SPLIT", f"the {split} split is empty; add more rows")
 
 
-def load_file(path: Path, **options: Any) -> Dataset:
+def load_file(path: Path | str, **options: Any) -> Dataset:
+    path = Path(path)
     if path.stat().st_size > MAX_BYTES:
         raise DatasetError("FILE_TOO_LARGE", f"at most {MAX_BYTES // 2**20} MiB are accepted")
     rows = read_rows(path.read_bytes(), path.suffix.lower().lstrip("."))

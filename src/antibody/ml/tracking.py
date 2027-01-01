@@ -17,6 +17,7 @@ from mlflow.tracking import MlflowClient
 from antibody.store.db import Tx
 
 EXPERIMENT = "antibody-repair"
+LAB_EXPERIMENT = "antibody-lab"
 MODEL = "support-assistant"
 
 
@@ -88,3 +89,29 @@ def mirror_registry(store: MlflowClient, tx: Tx, artifacts: Path) -> dict[str, A
         store.set_registered_model_alias(MODEL, alias, versions[row["stable_digest"]])
         aliases[alias] = versions[row["stable_digest"]]
     return {"added": added, "aliases": aliases}
+
+
+def record_report(store: MlflowClient, home: Path, report: dict[str, Any], file: Path) -> bool:
+    """Copy a report of the general engine, from any runtime. False if it is there already."""
+    found = store.get_experiment_by_name(LAB_EXPERIMENT)
+    location = (home / "mlruns").resolve().as_uri()
+    experiment = str(
+        found.experiment_id if found else store.create_experiment(LAB_EXPERIMENT, location)
+    )
+    digest = hashlib.sha256(file.read_bytes()).hexdigest()
+    if store.search_runs([experiment], f"tags.source_sha256 = '{digest}'", max_results=1):
+        return False
+    run = store.create_run(experiment, run_name=report["dataset"]["name"]).info.run_id
+    metrics = [Metric(f"test_{k}", v, 0, 0) for k, v in report["overview"]["test"].items()
+               if isinstance(v, int | float)]  # fmt: skip
+    for i, judged in enumerate(report["candidates"]):
+        metrics.append(Metric("repaired_accuracy", judged["verdict"]["after"]["accuracy"], 0, i))
+    store.log_batch(
+        run, metrics, [Param(k, str(v)) for k, v in report["settings"].items()],
+        [RunTag("source_sha256", digest), RunTag("runtime", report["runtime"]),
+         RunTag("dataset_fingerprint", report["dataset"]["fingerprint"]),
+         *(RunTag(f"outcome.{i}", c["verdict"]["outcome"]) for i, c in enumerate(report["candidates"]))],
+    )  # fmt: skip
+    store.log_artifact(run, str(file))
+    store.set_terminated(run)
+    return True

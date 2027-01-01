@@ -190,6 +190,20 @@ def _replay(args: argparse.Namespace) -> int:
     return int(bool(changed))
 
 
+def _track(args: argparse.Namespace) -> int:
+    try:
+        from antibody.ml import tracking
+    except ImportError:
+        raise DatasetError("NO_MLFLOW", "install mlflow-skinny, alembic and sqlalchemy") from None
+    report = json.loads(args.report.read_text())
+    if report.get("format") != FORMAT:
+        raise DatasetError("UNKNOWN_REPORT", "not an experiment report of this project")
+    store = tracking.client(args.store)
+    added = tracking.record_report(store, args.store, report, args.report)
+    print(f"{'added to' if added else 'already in'} {args.store / 'mlflow.db'}")
+    return 0
+
+
 def _guarded(action: Callable[[argparse.Namespace], int]) -> Callable[[argparse.Namespace], None]:
     def run(args: argparse.Namespace) -> None:
         try:
@@ -211,6 +225,11 @@ def register(commands: Any) -> None:
         parser.set_defaults(run=_guarded(action))
         parser.add_argument("--encoder", help="ONNX file, safetensors directory or hf:owner/name")
         return parser
+
+    track = stages.add_parser("track", help="copy a report into a local MLflow store")
+    track.set_defaults(run=_guarded(_track))
+    track.add_argument("report", type=Path)
+    track.add_argument("--store", type=Path, default=Path(".antibody"))
 
     def data(parser: Any) -> Any:
         parser.add_argument("data", help="CSV, TSV, JSON, JSONL or Parquet file, or hf:owner/name")

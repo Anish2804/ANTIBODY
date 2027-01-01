@@ -25,5 +25,6 @@ runs:
         EDITS: ${{ inputs.edits }}
         REPORT: ${{ inputs.report }}
       run: |
-        uv run --no-project --python 3.12 --with "antibody[lab] @ file://$ACTION" \
+        # Editable, because uv would reuse a wheel built earlier from the same path on a kept runner.
+        uv run --no-project --python 3.12 --with-editable "$ACTION[lab]" \
           antibody lab judge "$DATA" --edits "$EDITS" --out "$REPORT"
