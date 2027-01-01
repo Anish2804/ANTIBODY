@@ -37,6 +37,30 @@ in front of the model.
 | A hidden question slipped into training | The evaluator compares and rejects the candidate | `test_domain.py`, `test_learning.py` |
 | Vulnerable packages in the image | Images pinned by digest; Debian packages checked against OSV | `make scan-image` |
 
+### A program that acts by mistake
+
+A script or agent that drives the API is a user with one role. It can be wrong in good faith and fast, so the danger is not
+access but volume and confidence. It cannot approve what it proposed, skip a stage or overrule the gate. Repeating a command with
+the same key changes nothing, acting on an outdated revision is refused, and decisions and questions are limited per hour
+and per minute. What remains: it can fill the review queue with plausible but wrong reports. The hourly comparison shows that only
+after ten of them were judged.
+
+### A dependency that turns hostile
+
+| Way in | What stands against it | What remains |
+|---|---|---|
+| A new version of a package | Versions and hashes are locked for Python and the web; CI installs exactly these and checks them against known vulnerabilities | A hostile release that is not yet reported, if someone updates the lock file to it |
+| A package's install script | npm scripts are disabled in CI and releases | Python source distributions can run code when built |
+| A GitHub action | Pinned by commit; read-only token; no stored credentials | The action still sees the checked-out code, which is public |
+| A base image | Pinned by digest and scanned before a release | Vulnerabilities without a fix ([scan](../evidence/image-scan.json)) |
+| A model file | Digest checked before loading; safetensors and ONNX only, without code | The ONNX runtime parses it in native code |
+| At runtime | The worker sees no accounts or sessions; the API cannot read hidden labels; containers run without root and with a read-only file system | Code inside the API process can read what the API can |
+
+If a package is found hostile: stop the processes, run `antibody credentials --revoke`, change the owner's password, delete all
+sessions, update the lock file, rebuild, and compare the adapters with their recorded digests before starting again.
+
+The maintainer of this repository owns these risks. They are read again before each release and after each new dependency.
+
 `test_compromised_operator_drill_ends_in_a_verified_rollback` runs the steps below as one drill.
 
 ## Data kept and deleted

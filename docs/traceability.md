@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 79 |
-| PARTIAL | 168 |
+| PARTIAL | 167 |
 | BLOCKED | 1 |
-| VERIFIED | 161 |
+| VERIFIED | 162 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -286,7 +286,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | ID | Requirement | Status | Tests and evidence | Open point |
 |---|---|---|---|---|
-| S10.P01 | Build a threat model with assets, actors, trust boundaries, failure modes, mitigations, negative tests, residual risk, owner and incident response. Cover an ... | PARTIAL | tests/test_api.py<br>docs/security.md | Mistaken agents and compromised dependencies are not analysed |
+| S10.P01 | Build a threat model with assets, actors, trust boundaries, failure modes, mitigations, negative tests, residual risk, owner and incident response. Cover an ... | VERIFIED | tests/test_api.py;tests/test_store.py<br>docs/security.md |  |
 | S10.T01 | Human identity: Local accounts provisioned securely through an operator command or vetted OIDC provider. Use maintained library password hashing such as Argo... | IMPLEMENTED | tests/test_api.py |  |
 | S10.T02 | Worker identity: Short-lived scoped credentials, restricted job capability, authenticated transport across trust boundaries. No arbitrary code execution from... | VERIFIED | tests/test_store.py<br>docs/security.md;evidence/database-connection.json |  |
 | S10.T03 | Roles: Reporter, adjudicator, ML operator, patch reviewer, evaluator, release maintainer and auditor have distinct permission sets. Only the evaluator reads ... | IMPLEMENTED | tests/test_domain.py |  |
