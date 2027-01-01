@@ -43,6 +43,16 @@ records whose labels changed: 49 in the recorded case, against 120 reviews from 
 That was not enough. [The update](../evidence/e2e-continue.json) raised business-day accuracy by 12.5 points where
 [retraining](../evidence/e2e.json) on 50 corrections raised it by 40. Neither fixed the reported answer, and the gate refused both.
 
+**The pooled test: not confirmed.** A [plan](../configs/pooled.yaml) fixed before its data compared repairs
+from one incident with repairs from up to 24, through the service's own code, on four seeds. Two of three conditions
+held for the updated adapter: it gained 3.0 points over all unseen cases (0.2 to 5.6), and it broke 1.1 points fewer
+answers than the repair from one incident (0.1 to 1.9). The third failed: it fixed 12 of 75 reported mistakes against 7, a
+difference of 6.7 points with an interval of −2.9 to 10.8. The reported mistakes cover nine base nouns, so the
+interval is wide, as the plan warned. Retraining from all incidents fixed most, 21 of 75, but gained nothing on unseen
+cases and caused 204 critical failures against 31. The gate refused all 16 repairs. In one seed its
+memory condition also failed, because the peak included earlier training in the same process (issue 35); each of
+those repairs was refused for other reasons too. Numbers: [`pooled.json`](../evidence/pooled.json).
+
 The first repair is strongest for business-day questions (4% to 43%) and fails for negated Hinglish requests
 (13% to 9%).
 

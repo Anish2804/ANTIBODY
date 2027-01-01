@@ -64,7 +64,8 @@ checkpoints. A high score is therefore a reason to look at a record. The evidenc
 the accuracy after correcting them and training again.
 
 Several incidents can be ranked together. Each record is scored for every incident, and the incidents take
-turns in the review list, so that one frequent error does not fill it.
+turns in the review list, so that one frequent error does not fill it. A [planned test](../evidence/pooled.json) did not confirm that this
+fixes more of the reported mistakes.
 
 ## Correction
 

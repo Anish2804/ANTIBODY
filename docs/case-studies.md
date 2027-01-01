@@ -47,7 +47,8 @@ outside the 50 records shown to the reviewer, wrong labels included, so it held 
 **Change.** The ranking keeps the score of every record and only the less suspected half is held.
 
 **Result.** 12.5 points on the same incident. The reported answer was still wrong, which led to pooling
-several incidents. ([before](../evidence/e2e-continue-before-fix.json), [after](../evidence/e2e-continue.json))
+several incidents. A later test did not confirm that pooling fixes more reported answers
+([result](../evidence/pooled.json)). ([before](../evidence/e2e-continue-before-fix.json), [after](../evidence/e2e-continue.json))
 
 ## A wardrobe question that retrieved the projector policy
 
