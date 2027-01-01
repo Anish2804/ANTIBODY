@@ -64,6 +64,12 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | GET | `/v1/lab/experiments/{experiment_id}/report` | lab.read |  |
 | GET | `/v1/lab/stages/{stage_id}` | lab.read |  |
 | GET | `/v1/lab/stages/{stage_id}/model` | lab.read |  |
+| GET | `/v1/lab/models` | lab.read |  |
+| POST | `/v1/lab/models` | lab.use | KeepModel |
+| POST | `/v1/lab/models/import` | lab.use |  |
+| POST | `/v1/lab/models/compare` | lab.use | CompareModels |
+| GET | `/v1/lab/models/{model_id}` | lab.read |  |
+| DELETE | `/v1/lab/models/{model_id}` | lab.use |  |
 
 ## Roles
 
@@ -195,6 +201,22 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | settings | LabSettings | no |
 | planted | number 0.0 to 0.4 | no |
 
+**KeepModel**
+
+| Field | Type | Required |
+|---|---|---|
+| name | string | yes |
+| stage_id | string | yes |
+
+**CompareModels**
+
+| Field | Type | Required |
+|---|---|---|
+| first | string | yes |
+| second | string | yes |
+| dataset_id | string | yes |
+| limits | LabLimits | no |
+
 **PatchItem**
 
 | Field | Type | Required |
@@ -242,6 +264,7 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `jobs` |  | tenant_id text, job_id text, kind text, payload jsonb, status text, attempts integer, max_attempts integer, epoch bigint, worker text?, lease_until time?, available_at time, progress jsonb, result jsonb?, error text?, created_at time, finished_at time? |
 | `lab_datasets` |  | tenant_id text, dataset_id text, name text, fingerprint text, summary jsonb, content bytea, created_by text, created_at time |
 | `lab_experiments` |  | tenant_id text, experiment_id text, dataset_id text, settings jsonb, planted double precision, created_by text, created_at time |
+| `lab_models` |  | tenant_id text, model_id text, name text, version integer, fingerprint text, summary jsonb, content bytea, dataset_id text?, created_by text, created_at time |
 | `lab_stages` |  | tenant_id text, stage_id text, experiment_id text, kind text, request jsonb, job_id text, result json?, model bytea?, created_at time |
 | `login_failures` |  | tenant_id text, login text, failed_at time |
 | `memberships` |  | tenant_id text, principal_id text, roles ARRAY, expires_at time? |

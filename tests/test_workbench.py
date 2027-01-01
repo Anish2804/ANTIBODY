@@ -10,10 +10,20 @@ from typing import Any
 import numpy as np
 import pytest
 
-from antibody.workbench import Dataset, DatasetError, Experiment, Limits, Settings, datasets, head
+from antibody.workbench import (
+    Dataset,
+    DatasetError,
+    Experiment,
+    Limits,
+    Settings,
+    datasets,
+    head,
+    models,
+)
 from antibody.workbench import gate as gates
-from antibody.workbench.experiment import Edits, Target, load_model, targets_from
+from antibody.workbench.experiment import Edits, Target, targets_from
 from antibody.workbench.features import WordStatistics, words
+from antibody.workbench.models import read as load_model
 
 FIXTURE = json.loads(Path("web/tests/fixtures/lab.json").read_text())
 
@@ -260,3 +270,20 @@ def test_bootstrap_matches_the_standard_error() -> None:
     half = 1.96 * math.sqrt(0.15 * 0.85 / 200)
     assert low == pytest.approx(0.15 - half, abs=0.012)
     assert high == pytest.approx(0.15 + half, abs=0.012)
+
+
+def test_a_saved_model_has_one_identity_in_both_runtimes() -> None:
+    """The same value stands in web/tests/lab.spec.ts."""
+    given = {
+        "format": "antibody.classifier/1", "labels": ["a", "b"], "features": {"kind": "words", "terms": 1},
+        "vocabulary": ["é"], "idf": [1.5], "weights": [[1, -1], [0, 0.1]],
+    }  # fmt: skip
+    assert (
+        models.fingerprint(*models.check(given))
+        == "d14d8bd8e8fd3a318e1f8a1250b893acb183f3f76081827d845f2a98f0238b52"
+    )
+    for change in ({"labels": ["a"]}, {"weights": [[1, -1]]}, {"weights": [[1, None], [0, 0]]},
+                   {"idf": [1, 2]}, {"vocabulary": [1]}, {"features": {"kind": "encoder"}}):  # fmt: skip
+        with pytest.raises(DatasetError) as refused:
+            models.check(given | change)
+        assert refused.value.code == "UNKNOWN_MODEL"

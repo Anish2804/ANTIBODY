@@ -39,6 +39,7 @@ export default function Live({ runtime: given }: { runtime?: Runtime }) {
   const [work, setWork] = useState<Work | null>(null);
   const [step, setStep] = useState<Step | null>(null);
   const [problem, setProblem] = useState("");
+  const [kept, setKept] = useState<number | null>(null);
   const [opened, setOpened] = useState<Opened | null>(null);
   const [targets, setTargets] = useState<Target[]>([]);
   const [found, setFound] = useState<Investigation | null>(null);
@@ -82,13 +83,16 @@ export default function Live({ runtime: given }: { runtime?: Runtime }) {
   });
   const choose = (next: Target[]) => { setTargets(next); setFound(null); setResults(null); };
   const decide = (next: Decisions) => { setDecisions(next); setResults(null); };
+  // Checking a ranking of a language model costs one more training run for each method.
+  const language = opened?.features.kind === "language";
   const investigate = () => run("investigate", async () => {
     setResults(null);
-    setFound(await engine.investigate(targets, ALL_METHODS, SUSPECTS, CHECKED, setStep));
+    setFound(await engine.investigate(targets, ALL_METHODS, SUSPECTS, language ? 0 : CHECKED, setStep));
   });
   const compare = () => run("compare", async () => {
     const judged = await engine.compare(editsOf(decisions, teach ? targets : []), targets, limits, setStep);
     setResults(judged);
+    setKept(null);
     if (!engine.local) return; // the service keeps its own record
     const first = judged[0]!.verdict;
     const report = await engine.report(false);
@@ -126,8 +130,8 @@ export default function Live({ runtime: given }: { runtime?: Runtime }) {
             {work === "investigate" ? working("investigate") : !found && <button className="primary" disabled={work !== null} onClick={() => void investigate()}>Find the records</button>}
             {found && <Suspects found={found} labels={opened.labels} planted={opened.planted} decisions={decisions} onDecide={decide} />}
             {found && !doubts && (work === "doubtful" ? working("doubtful") : <button disabled={work !== null} onClick={() => void run("doubtful", async () => setDoubts(await engine.doubtful(20, setStep)))}>Also check every label for likely mistakes</button>)}
-            {found && <p className="small">The two lists answer different questions. The ranking says which records move this answer, right labels included. The label check looks for wrong labels: with 5% to 20% of labels falsified on purpose, 80 to 99 of its first 100 were falsified ones.</p>}
-            {doubts && <Doubts found={doubts} labels={opened.labels} planted={opened.planted} decisions={decisions} onDecide={decide} />}
+            {found && <p className="small">The two lists answer different questions. The ranking says which records move this answer, right labels included. The label check looks for wrong labels{language ? "." : ": with 5% to 20% of labels falsified on purpose, 80 to 99 of its first 100 were falsified ones."}</p>}
+            {doubts && <Doubts found={doubts} language={language} labels={opened.labels} planted={opened.planted} decisions={decisions} onDecide={decide} />}
           </>
         )}
       </Stage>
@@ -166,7 +170,8 @@ export default function Live({ runtime: given }: { runtime?: Runtime }) {
             <label className="check"><input type="checkbox" checked={includeData} onChange={(e) => setIncludeData(e.target.checked)} /> Include the data</label>
             <div className="bar">
               <button onClick={() => void engine.report(includeData).then((r) => download("antibody-report.json", r)).catch(fail)}>Download the report</button>
-              <button onClick={() => void engine.model(results[0]!.name).then((m) => download("antibody-model.json", m)).catch(fail)}>Download the repaired model</button>
+              <button onClick={() => void engine.model(results[0]!.name).then((m) => download(`antibody-model.${language ? "zip" : "json"}`, m)).catch(fail)}>Download the repaired model</button>
+              {engine.keep && !language && verdict?.outcome === "ELIGIBLE" && (kept ? <span role="status">Kept as version {kept}</span> : <button onClick={() => void engine.keep!(opened!.dataset.name).then(setKept, fail)}>Keep it as a version</button>)}
               {engine.local && <a href="#/history">See earlier experiments</a>}
             </div>
             <p className="small">What this does not show: causes inside the language model’s own pretraining, behaviour on other topics or languages, or whether your label decisions were right.</p>

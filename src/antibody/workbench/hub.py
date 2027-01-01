@@ -75,6 +75,17 @@ def dataset_rows(name: str, config: str | None = None) -> list[dict[str, Any]]:
     return rows
 
 
+def language_model_directory(name: str, revision: str | None = None) -> Path:
+    """Download a causal language model once, after its configuration shows that it can be used."""
+    from huggingface_hub import hf_hub_download, snapshot_download
+
+    from antibody.workbench.language import check_architecture
+
+    config = hf_hub_download(check_name(name), "config.json", revision=revision)
+    check_architecture(json.loads(Path(config).read_text()))
+    return Path(snapshot_download(name, revision=revision, allow_patterns=list(ENCODER_FILES)))
+
+
 def encoder_directory(name: str, revision: str | None = None) -> Path:
     """Download an encoder once. Pickle weights and repository code are never requested."""
     from huggingface_hub import snapshot_download

@@ -5,29 +5,38 @@ from __future__ import annotations
 import json
 import platform
 import time
-from collections.abc import Callable, Iterator, Sequence
-from contextlib import contextmanager
-from dataclasses import asdict, dataclass, field
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
 from importlib.metadata import version
 from pathlib import Path
 from typing import Any, Literal
 
 import numpy as np
-from safetensors.numpy import load_file, save_file
+from safetensors.numpy import save_file
 from scipy import sparse
 
-from antibody.workbench import attribution, gate, head
-from antibody.workbench.datasets import Dataset, DatasetError, Record, bucket, normalize
+from antibody.workbench import attribution, head, models
+from antibody.workbench.datasets import Dataset, DatasetError
 from antibody.workbench.features import Featurizer, Matrix, WordStatistics
+from antibody.workbench.investigation import (
+    Candidate,
+    Edits,
+    Investigation,
+    Progress,
+    Scored,
+    Target,
+    record_json,
+    silent,
+    targets_from,
+)
+
+__all__ = [
+    "Candidate", "Edits", "Experiment", "Settings", "Target", "record_json",
+    "targets_from",
+]  # fmt: skip
 
 FORMAT = "antibody.experiment/1"
-MODEL_FORMAT = "antibody.classifier/1"
 VERIFY_LIMIT = 200
-Progress = Callable[[str, int, int], None]
-
-
-def _silent(_stage: str, _done: int, _total: int) -> None:
-    pass
 
 
 @dataclass(frozen=True, slots=True)
@@ -40,92 +49,20 @@ class Settings:
             raise ValueError("l2 must lie between 0.0001 and 100")
 
 
-@dataclass(frozen=True, slots=True)
-class Target:
-    """An input whose correct answer is known and which the model should get right."""
-
-    text: str
-    label: str
-    record_id: str | None = None
-
-
-@dataclass(frozen=True, slots=True)
-class Edits:
-    """A reviewed change to the training data. Records not named stay as they are."""
-
-    remove: tuple[str, ...] = ()
-    relabel: dict[str, str] = field(default_factory=dict)
-    weight: dict[str, float] = field(default_factory=dict)
-    add: tuple[tuple[str, str], ...] = ()
-
-    def __post_init__(self) -> None:
-        named = [*self.remove, *self.relabel, *self.weight]
-        if len(named) != len(set(named)):
-            raise DatasetError("CONTRADICTORY_EDITS", "one record has two different changes")
-        if not named and not self.add:
-            raise DatasetError("NO_EDITS", "choose at least one change")
-        if any(not 0 < w <= 100 for w in self.weight.values()):
-            raise DatasetError("BAD_WEIGHT", "weights lie above 0 and at most at 100")
-
-    def to_json(self) -> dict[str, Any]:
-        return {"remove": list(self.remove), "relabel": self.relabel, "weight": self.weight,
-                "add": [list(a) for a in self.add]}  # fmt: skip
-
-    @classmethod
-    def from_json(cls, value: dict[str, Any]) -> Edits:
-        return cls(
-            tuple(value.get("remove", ())), dict(value.get("relabel", {})),
-            dict(value.get("weight", {})), tuple((a[0], a[1]) for a in value.get("add", ())),
-        )  # fmt: skip
-
-
-@dataclass(frozen=True, slots=True)
-class Candidate:
-    name: str
-    edits: Edits
-    weights: head.Array
-    training: dict[str, Any]
-
-
-class Experiment:
+class Experiment(Investigation[head.Array]):
     def __init__(
         self, dataset: Dataset, settings: Settings | None = None,
-        featurizer: Featurizer | None = None, progress: Progress = _silent,
+        featurizer: Featurizer | None = None, progress: Progress = silent,
     ) -> None:  # fmt: skip
-        self.dataset = dataset
+        super().__init__(dataset, progress)
         self.settings = settings or Settings()
         if featurizer is None:
             if self.settings.features != "words":
                 raise ValueError("pass the encoder that turns texts into vectors")
             featurizer = WordStatistics()
         self.featurizer = featurizer
-        self.labels = dataset.labels
-        self._label = {label: k for k, label in enumerate(self.labels)}
-        self.train, self.dev = dataset.of("train"), dataset.of("dev")
-        known = {normalize(r.text) for r in (*self.train, *self.dev)}
-        # A test case the model or the investigator has seen says nothing about new ones.
-        self.test = [r for r in dataset.of("test") if normalize(r.text) not in known]
-        self.seen_tests = len(dataset.of("test")) - len(self.test)
-        if not self.test:
-            raise DatasetError("EMPTY_SPLIT", "every test row also occurs in train or dev")
-        self._position = {r.record_id: i for i, r in enumerate(self.train)}
-        self._progress = progress
-        self.seconds: dict[str, float] = {}
         self.weights: head.Array | None = None
-        self.training: dict[str, Any] = {}
-        self.report: dict[str, Any] = {"investigations": [], "candidates": []}
         self._matrix: dict[str, Matrix] = {}
-
-    def on_progress(self, progress: Progress) -> None:
-        self._progress = progress
-
-    @contextmanager
-    def _timed(self, name: str) -> Iterator[None]:
-        started = time.perf_counter()
-        yield
-        self.seconds[name] = round(
-            self.seconds.get(name, 0) + time.perf_counter() - started, 4
-        )  # fmt: skip
 
     def _features(self, texts: Sequence[str], stage: str = "encode") -> Matrix:
         return head.with_bias(
@@ -158,55 +95,18 @@ class Experiment:
         self.training = head.describe(fitted)
         return self.overview()
 
-    def overview(self) -> dict[str, Any]:
-        return {
-            "training": self.training,
-            "dev": self._score(self._fitted(), "dev"),
-            "test": self._score(self._fitted(), "test"),
-            "failures": self.failures(),
-        }
-
-    def _truth(self, split: str) -> Any:
-        rows = self.dev if split == "dev" else self.test
-        return np.array([self._label[r.label] for r in rows])
-
-    def _score(self, weights: head.Array, split: str) -> dict[str, Any]:
-        p = head.probabilities(self._matrix[split], weights)
-        return gate.metrics(p, self._truth(split), self.labels)
-
-    def failures(self) -> list[dict[str, Any]]:
-        """Wrong answers on dev, most confident first. Test failures stay hidden on purpose."""
-        p = head.probabilities(self._matrix["dev"], self._fitted())
-        found = [
-            {
-                "id": r.record_id, "text": r.text, "label": r.label,
-                "answer": self.labels[int(row.argmax())], "confidence": float(row.max()),
-                "label_probability": float(row[self._label[r.label]]),
-            }
-            for r, row in zip(self.dev, p, strict=True)
-            if self.labels[int(row.argmax())] != r.label
-        ]  # fmt: skip
-        return sorted(found, key=lambda f: (-float(str(f["confidence"])), str(f["id"])))
+    def _chances(self, split: Scored, model: head.Array | None = None) -> head.Array:
+        return head.probabilities(self._matrix[split], self._fitted() if model is None else model)
 
     def predict(
-        self, texts: Sequence[str], weights: head.Array | None = None
+        self, texts: Sequence[str], model: head.Array | None = None
     ) -> list[dict[str, Any]]:
         """Label probabilities of any texts, most likely first."""
         features = self._features(texts)
-        p = head.probabilities(features, self._fitted() if weights is None else weights)
+        p = head.probabilities(features, self._fitted() if model is None else model)
         known = np.diff(features.indptr) > 1 if sparse.issparse(features) else [True] * len(texts)
-        return [
-            {
-                "text": text, "answer": self.labels[int(row.argmax())],
-                "confidence": float(row.max()),
-                # Without one known term only the bias answers, so the text was not read at all.
-                "read": bool(seen),
-                "probabilities": {
-                    self.labels[k]: float(row[k]) for k in np.argsort(-row, kind="stable")[:5]
-                },
-            }
-            for text, row, seen in zip(texts, p, known, strict=True)
-        ]  # fmt: skip
+        # Without one known term only the bias answers, so the text was not read at all.
+        return self._answers(texts, p, known)
 
     # Stage 2: rank training records, then test the ranking by retraining.
 
@@ -312,7 +212,7 @@ class Experiment:
 
     # Stage 3: change the data, retrain, and judge the result on cases nobody investigated.
 
-    def repair(self, name: str, edits: Edits) -> Candidate:
+    def repair(self, name: str, edits: Edits) -> Candidate[head.Array]:
         """Retrain on changed data. The original model is left untouched."""
         weights, problem = self._fitted(), self._problem()
         places = {i: self._place(i) for i in (*edits.remove, *edits.relabel, *edits.weight)}
@@ -344,78 +244,6 @@ class Experiment:
             name, edits, fitted.weights, head.describe(fitted) | {"relative_change": change}
         )
 
-    def judge(
-        self, candidate: Candidate, targets: Sequence[Target], limits: gate.Limits | None = None
-    ) -> dict[str, Any]:
-        """Both models answer the targets and every test case again."""
-        limits = limits or gate.Limits()
-        if limits.protected_label is not None:
-            self._known_label(limits.protected_label)
-        with self._timed("evaluation"):
-            texts = [t.text for t in targets]
-            before, after = self.predict(texts), self.predict(texts, candidate.weights)
-            fixed = [a["answer"] == t.label for a, t in zip(after, targets, strict=True)]
-            hidden = {normalize(r.text) for r in self.test}
-            leaked = sum(normalize(text) in hidden for text, _ in candidate.edits.add)
-            verdict = gate.judge(
-                head.probabilities(self._matrix["test"], self._fitted()),
-                head.probabilities(self._matrix["test"], candidate.weights),
-                self._truth("test"), self.labels, limits,
-                targets_fixed=sum(fixed), targets=len(targets), leaked=leaked,
-                changed=candidate.training["relative_change"] > 1e-9,
-            )  # fmt: skip
-        standard = asdict(gate.Limits())
-        result = {
-            "name": candidate.name, "edits": candidate.edits.to_json(),
-            "training": candidate.training, "limits": asdict(limits),
-            "changed_limits": [k for k, v in asdict(limits).items() if v != standard[k]],
-            "targets": [
-                {**asdict(t), "before": b["answer"], "after": a["answer"], "fixed": ok,
-                 "probability_before": self._chance(b, t), "probability_after": self._chance(a, t)}
-                for t, b, a, ok in zip(targets, before, after, fixed, strict=True)
-            ],
-            "verdict": verdict,
-        }  # fmt: skip
-        self.report["candidates"].append(result)
-        return result
-
-    def compare(
-        self, edits: Edits, targets: Sequence[Target], limits: gate.Limits | None = None
-    ) -> list[dict[str, Any]]:
-        """Judge the reviewed change beside other uses of the same records and a random control."""
-        named = [*edits.remove, *edits.relabel, *edits.weight]
-        plans = {"reviewed": edits}
-        if named:
-            plans["remove instead"] = Edits(remove=tuple(named))
-            plans["weight 0.1 instead"] = Edits(weight=dict.fromkeys(named, 0.1))
-            others = sorted(
-                (r.record_id for r in self.train if r.record_id not in set(named)),
-                key=lambda i: bucket(f"control/{i}", 0),
-            )
-            plans["remove as many random records"] = Edits(remove=tuple(others[: len(named)]))
-        seen: list[dict[str, Any]] = []
-        results = []
-        for name, plan in plans.items():
-            if plan.to_json() in seen:
-                continue
-            seen.append(plan.to_json())
-            results.append(self.judge(self.repair(name, plan), targets, limits))
-        return results
-
-    @staticmethod
-    def _chance(answer: dict[str, Any], target: Target) -> float:
-        return float(answer["probabilities"].get(target.label, 0.0))
-
-    def _known_label(self, label: str) -> int:
-        if label not in self._label:
-            raise DatasetError("UNKNOWN_LABEL", f"the model has no label “{label}”")
-        return self._label[label]
-
-    def _place(self, record_id: str) -> int:
-        if record_id not in self._position:
-            raise DatasetError("UNKNOWN_RECORD", f"{record_id} is not a training record")
-        return self._position[record_id]
-
     # The record of the experiment.
 
     def to_report(self, include_data: bool = False) -> dict[str, Any]:
@@ -429,16 +257,13 @@ class Experiment:
             "limitations": LIMITATIONS,
         }  # fmt: skip
         if include_data:
-            report["records"] = [
-                {"id": r.record_id, "text": r.text, "label": r.label, "split": r.split}
-                for r in self.dataset.records
-            ]
+            report["records"] = [record_json(r) for r in self.dataset.records]
         return report
 
     def describe_model(self, weights: head.Array | None = None) -> dict[str, Any]:
         """The model as plain JSON, as the browser also exports it."""
         described: dict[str, Any] = {
-            "format": MODEL_FORMAT, "labels": self.labels, "settings": asdict(self.settings),
+            "format": models.FORMAT, "labels": self.labels, "settings": asdict(self.settings),
             "features": self.featurizer.describe(), "dataset": self.dataset.fingerprint,
             "weights": (self._fitted() if weights is None else weights).tolist(),
         }  # fmt: skip
@@ -447,10 +272,10 @@ class Experiment:
             described["idf"] = self.featurizer.idf.tolist()
         return described
 
-    def save(self, directory: Path, weights: head.Array | None = None) -> Path:
+    def save(self, directory: Path, model: head.Array | None = None) -> Path:
         """Write a model without pickle: weights as safetensors, the rest as JSON."""
         directory.mkdir(parents=True, exist_ok=True)
-        described = self.describe_model(weights)
+        described = self.describe_model(model)
         save_file({"weights": np.array(described.pop("weights"))}, directory / "head.safetensors")
         (directory / "model.json").write_text(json.dumps(described, ensure_ascii=False))
         return directory
@@ -465,23 +290,3 @@ LIMITATIONS = (
     "contains is not learned.",
     "The verdict covers cases like the test split. It does not cover other languages or topics.",
 )
-
-
-def load_model(path: Path) -> tuple[dict[str, Any], head.Array]:
-    """Read a directory written by ``save`` or a JSON file exported by the browser."""
-    described = json.loads((path / "model.json" if path.is_dir() else path).read_text())
-    if described.get("format") != MODEL_FORMAT:
-        raise DatasetError("UNKNOWN_MODEL", "not a classifier exported by this project")
-    stored = load_file(path / "head.safetensors") if path.is_dir() else described
-    weights = np.asarray(stored["weights"], dtype=np.float64)
-    if weights.ndim != 2 or weights.shape[1] != len(described["labels"]) or not np.isfinite(weights).all():  # fmt: skip
-        raise DatasetError("UNKNOWN_MODEL", "the weights do not match the labels")
-    return described, weights
-
-
-def targets_from(failures: Sequence[dict[str, Any]]) -> list[Target]:
-    return [Target(f["text"], f["label"], f["id"]) for f in failures]
-
-
-def record_json(r: Record) -> dict[str, str]:
-    return {"id": r.record_id, "text": r.text, "label": r.label, "split": r.split}

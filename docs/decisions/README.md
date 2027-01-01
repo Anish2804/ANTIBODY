@@ -179,3 +179,28 @@ This can only remove a wrong rejection, so it was written after the pooled test 
 repair there failed other conditions.
 *Rejected:* a separate process per evaluation, which loads the model again each time.
 *Reopen when* the worker has to run on a system without `/proc`.
+
+## 25. A language model answers by choosing among the labels
+
+The general engine treats a causal model with a LoRA adapter as a classifier: the likelihood of every label as an
+answer is computed and normalized. Free generation would need a parser, and a wrong answer would have no probability to
+compare before and after a repair. Each text is read once and its cached keys are shared by all labels. With 25 labels and
+SmolLM2-135M on four cores this takes 10.3 s for 40 texts, against 34.7 s when every label is read with its text
+(and 1.3 s for one label). Splits, failures and the gate moved into `workbench/investigation.py`, and both kinds
+of model use the same code; a repair therefore meets the same limits whichever model it changes.
+The base is identified by the digest of its weights. Architectures are a list and not "whatever loads", because the
+code relies on the names of the attention projections and on a separate output head.
+*Rejected:* a second pipeline beside the one for the generated assistant data. Training, checkpoints and gradients are
+shared with it.
+*Reopen when* answers longer than a label are needed.
+
+## 26. A model version is its content
+
+A stored model is identified by a digest over labels, vocabulary and weights, computed alike in Python and in the
+browser. Storing the same model twice under a name returns the existing version, and nothing updates a version in
+place. The workspace accepts only repairs that passed the gate, or an import that says so. MLflow stays a copy
+([decision 22](#22-the-service-stores-data-and-settings-not-models) still holds for experiments).
+A comparison of two versions uses the same gate as a repair, because replacing a model is the same risk wherever the
+new one came from.
+*Rejected:* mutable labels such as "production" in the workspace; the release ledger already decides what serves.
+*Reopen when* adapters have to be versioned here too.

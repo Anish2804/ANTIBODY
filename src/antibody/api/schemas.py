@@ -11,7 +11,7 @@ from antibody.assistant.pipeline import RunInput
 from antibody.services.patches import PatchItem
 
 Digest = Annotated[str, Field(pattern=r"^[0-9a-f]{64}$")]
-Identifier = Annotated[str, Field(pattern=r"^[a-z]{2,4}_[0-9a-f]{16}$")]
+Identifier = Annotated[str, Field(pattern=r"^[a-z]{2,5}_[0-9a-f]{16}$")]
 
 
 class Body(BaseModel):
@@ -126,9 +126,16 @@ LabelName = Annotated[str, Field(min_length=1, max_length=100)]
 RecordId = Annotated[str, Field(pattern=r"^r[0-9]{5,}$")]
 
 
+class LanguageTraining(Body):
+    rank: int = Field(default=8, ge=1, le=64)
+    learning_rate: float = Field(default=1e-3, ge=1e-6, le=0.1)
+    epochs: int = Field(default=2, ge=1, le=10)
+
+
 class LabSettings(Body):
-    features: Literal["words", "encoder"] = "words"
+    features: Literal["words", "encoder", "language"] = "words"
     l2: float = Field(default=0.1, ge=1e-4, le=100)
+    language: LanguageTraining = LanguageTraining()
 
 
 class CreateExperiment(Body):
@@ -203,3 +210,17 @@ class Compare(Body):
 
 
 Stage = Annotated[Predict | Investigate | Doubtful | Compare, Field(discriminator="kind")]
+
+MODEL_NAME = r"^[\w][\w .-]{0,79}$"
+
+
+class KeepModel(Body):
+    name: str = Field(pattern=MODEL_NAME)
+    stage_id: Identifier
+
+
+class CompareModels(Body):
+    first: Identifier
+    second: Identifier
+    dataset_id: Identifier
+    limits: LabLimits = LabLimits()

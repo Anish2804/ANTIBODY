@@ -1,0 +1,16 @@
+# Choosing the training settings of configs/language.yaml. Only dev accuracy is recorded.
+dataset: banking
+rows: {train: 1000, dev: 500, test: 200}
+planted_share: 0.1
+seeds: [100]                       # not used by any plan
+settings:                          # one factor at a time around the first line
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.0003, epochs: 3}
+  - {rank: 4, alpha: 8, dropout: 0.0, learning_rate: 0.0003, epochs: 3}
+  - {rank: 16, alpha: 32, dropout: 0.0, learning_rate: 0.0003, epochs: 3}
+  - {rank: 8, alpha: 8, dropout: 0.0, learning_rate: 0.0003, epochs: 3}
+  - {rank: 8, alpha: 16, dropout: 0.05, learning_rate: 0.0003, epochs: 3}
+  - {rank: 8, alpha: 16, dropout: 0.1, learning_rate: 0.0003, epochs: 3}
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.0001, epochs: 3}
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.001, epochs: 3}
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.003, epochs: 3}
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.001, epochs: 6}

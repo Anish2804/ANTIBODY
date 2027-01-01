@@ -12,7 +12,7 @@ test("the public site stands alone, asks for no password and obeys its content p
     const { pathname, origin, protocol } = new URL(r.url());
     if (protocol !== "data:" && !(origin === "http://localhost:5302" && pathname.startsWith("/demo/"))) outside.push(r.url());
   });
-  for (const view of ["overview", "live", "history", "use", "status", "incident", "cause", "repair", "release", "method", "console"]) {
+  for (const view of ["overview", "live", "models", "history", "use", "status", "incident", "cause", "repair", "release", "method", "console"]) {
     await page.goto(`./#/${view}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
@@ -122,4 +122,42 @@ test("the guided example leads from real data to a verdict", async ({ page }) =>
   await guide.getByRole("button", { name: "Finish the guide" }).click();
   await expect(guide).toHaveCount(0);
   await expect(page.locator(".verdict")).toBeVisible();
+});
+
+test("two saved models are opened, asked and compared without leaving the browser", async ({ page }) => {
+  const outside: string[] = [];
+  page.on("request", (r) => { if (r.method() !== "GET") outside.push(r.url()); });
+  await train(page);
+  await page.locator(".failures input").first().check();
+  await page.getByRole("button", { name: "Find the records" }).click();
+  await expect(page.locator(".suspects").first()).toBeVisible({ timeout: 60_000 });
+  await page.getByLabel(/Also add the correct/).check();
+  await page.getByRole("button", { name: "Retrain and judge" }).click();
+  await expect(page.locator(".verdict")).toBeVisible({ timeout: 60_000 });
+  const [file] = await Promise.all([page.waitForEvent("download"), page.getByRole("button", { name: "Download the repaired model" }).click()]);
+  const repaired = readFileSync(await file.path(), "utf8");
+  const swapped = JSON.parse(repaired) as { weights: number[][] };
+  swapped.weights = swapped.weights.map(([a, b, ...rest]) => [b!, a!, ...rest]); // two labels exchanged: clearly worse
+  const upload = (name: string, text: string) => ({ name, mimeType: "application/json", buffer: Buffer.from(text) });
+
+  await page.goto("./#/models");
+  await page.getByLabel("Model in use").setInputFiles(upload("broken.json", "{}"));
+  await expect(page.getByRole("alert")).toContainText("not a classifier exported by this project");
+  await page.getByLabel("Model in use").setInputFiles(upload("first.json", repaired));
+  await page.getByLabel("Model that may replace it").setInputFiles(upload("second.json", JSON.stringify(swapped)));
+  await expect(page.getByText(/identity/)).toHaveCount(2);
+  await page.getByLabel("Your text").fill("My top up is gone");
+  await page.getByRole("button", { name: "Ask", exact: true }).click();
+  await expect(page.getByText(/% sure/)).toHaveCount(2);
+  await page.getByText("Your own file").click();
+  await page.getByLabel("File with labels").setInputFiles(EXAMPLE);
+  await expect(page.getByText(/600 rows, text in/)).toBeVisible();
+  await page.getByRole("button", { name: "Compare them" }).click();
+  await expect(page.locator(".verdict")).toContainText("Rejected");
+  await page.getByText(/questions with a different answer/).click();
+  const scan = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa", "wcag21aa", "wcag22aa"]).analyze();
+  expect(scan.violations.map((v) => `${v.id}: ${v.nodes[0]?.html}`)).toEqual([]);
+  await page.setViewportSize({ width: 320, height: 800 });
+  expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)).toBeLessThanOrEqual(0);
+  expect(outside).toEqual([]);
 });

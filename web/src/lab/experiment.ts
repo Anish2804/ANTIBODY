@@ -14,7 +14,7 @@ export const LIMITATIONS = [
   "The verdict covers cases like the test split. It does not cover other languages or topics.",
 ];
 
-export interface Settings { features: "words" | "encoder"; l2: number }
+export interface Settings { features: "words" | "encoder" | "language"; l2: number }
 export interface Target { text: string; label: string; record_id: string | null }
 export interface Edits { remove: string[]; relabel: Record<string, string>; weight: Record<string, number>; add: [text: string, label: string][] }
 export interface Training { objective: number; gradient_norm: number; steps: number; parameters: number; relative_change?: number }
@@ -23,11 +23,12 @@ export interface Overview { training: Training; dev: Metrics; test: Metrics; fai
 export interface Prediction { text: string; answer: string; confidence: number; read: boolean; probabilities: Record<string, number> }
 export interface Suspect {
   id: string; rank: number; text: string; label: string; score: number; ranks: Partial<Record<Method, number>>;
-  best_label: string; relabel_effect: number;
+  best_label: string; relabel_effect?: number;
 }
 export interface Verification {
-  records: { id: string; predicted: number; actual: number }[];
-  agreement: { pearson: number | null; spearman: number | null };
+  /** Absent for a language model: there, only whole groups are checked by retraining. */
+  records?: { id: string; predicted: number; actual: number }[];
+  agreement?: { pearson: number | null; spearman: number | null };
   group_size: number;
   removing_top: Partial<Record<Method, number>>;
 }

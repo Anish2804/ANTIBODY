@@ -1,8 +1,7 @@
 import { useId, type ReactNode } from "react";
 import type { Verification } from "../../lab/experiment";
 import type { Step } from "../../lab/runtime";
-import { METHOD_NAMES, stepText } from "../../lab/words";
-import type { Method } from "../../lab/attribution";
+import { METHOD_NAMES, stepText, type Ranking } from "../../lab/words";
 
 export function Stage({ number, title, children, locked }: { number: number; title: string; children: ReactNode; locked?: string }) {
   return (
@@ -29,7 +28,7 @@ export function Hint({ term, children }: { term: string; children: ReactNode }) 
 }
 
 /** Predicted against measured change of the error, one dot per retrained record. */
-export function Agreement({ found }: { found: Verification }) {
+export function Agreement(found: { records: NonNullable<Verification["records"]>; agreement: NonNullable<Verification["agreement"]> }) {
   const title = useId();
   const values = found.records.flatMap((r) => [r.predicted, r.actual]);
   const low = Math.min(0, ...values), high = Math.max(0, ...values);
@@ -80,7 +79,7 @@ export function Agreement({ found }: { found: Verification }) {
 
 /** What removing each method's first records does to the error, after real retraining. */
 export function Removal({ found }: { found: Verification }) {
-  const rows = (Object.entries(found.removing_top) as [Method, number][]).sort((a, b) => a[1] - b[1]);
+  const rows = (Object.entries(found.removing_top) as [Ranking, number][]).sort((a, b) => a[1] - b[1]);
   const widest = Math.max(...rows.map(([, v]) => Math.abs(v)), 1e-12);
   return (
     <div>
@@ -103,7 +102,7 @@ export function Removal({ found }: { found: Verification }) {
 }
 
 export function download(name: string, value: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(value, null, 1)], { type: "application/json" }));
+  const url = URL.createObjectURL(value instanceof Blob ? value : new Blob([JSON.stringify(value, null, 1)], { type: "application/json" }));
   const link = Object.assign(document.createElement("a"), { href: url, download: name });
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 10_000);

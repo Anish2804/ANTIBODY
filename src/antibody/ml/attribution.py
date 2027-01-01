@@ -110,9 +110,9 @@ def score_checkpoint(
         grads = batched_gradients(model, tokenizer, [records[i] for i in chunk])
         if not torch.isfinite(grads).all():
             raise FloatingPointError("non-finite record gradient")
-        dots[chunk] = (grads @ query_grads.T).numpy()
-        norms[chunk] = grads.norm(dim=1).numpy()
-    return CheckpointScores(dots, norms, query_grads.norm(dim=1).numpy().astype(np.float64))
+        dots[chunk] = (grads @ query_grads.T).cpu().numpy()
+        norms[chunk] = grads.norm(dim=1).cpu().numpy()
+    return CheckpointScores(dots, norms, query_grads.norm(dim=1).cpu().numpy().astype(np.float64))
 
 
 def informative(weights: Sequence[float], minimum_share: float = 0.05) -> list[int]:

@@ -5,6 +5,7 @@ import { build, fingerprint, plantErrors, readRows, bucket, type Cells } from ".
 import { multiply, multiplyTransposed, useKernel } from "../src/lab/linear";
 import { Experiment, type Edits } from "../src/lab/experiment";
 import { WordPiece } from "../src/lab/features";
+import { Classifier, check, compareModels } from "../src/lab/models";
 
 interface Expected { [key: string]: unknown }
 const fixture = JSON.parse(readFileSync(new URL("./fixtures/lab.json", import.meta.url), "utf8")) as {
@@ -42,6 +43,10 @@ test("the browser engine reproduces every result of the Python engine", async ()
   same(await run.investigate(targets, undefined, 8, 8), expected.investigation, "investigation");
   same(await run.doubtful(6), expected.doubtful, "doubtful");
   same(await run.compare(expected.edits as Edits, targets), expected.judged, "judged");
+  const none = () => Promise.reject(new Error("no encoder is needed"));
+  const [first, second] = await Promise.all([run.exportModel(), run.exportModel("reviewed")].map((m) => Classifier.open(JSON.parse(JSON.stringify(m)), none)));
+  const { models: _, ...compared } = expected.comparison as Expected;
+  same(await compareModels(first!, second!, dataset, await fingerprint(dataset)), compared, "comparison");
 });
 
 test("new data gives new results", async () => {
@@ -90,4 +95,13 @@ test("WordPiece gives the ids of the reference tokenizer", () => {
   for (const [token, id] of Object.entries(vocabulary)) tokens[id] = token;
   const tokenizer = new WordPiece(Array.from(tokens, (t, i) => t ?? `[absent ${i}]`));
   expect(cases.map(([text]) => [text, tokenizer.encode(text)])).toEqual(cases);
+});
+
+test("a saved model has the identity that Python gives it, and a damaged one is refused", async () => {
+  const given = { format: "antibody.classifier/1", labels: ["a", "b"], features: { kind: "words", terms: 1 }, vocabulary: ["é"], idf: [1.5], weights: [[1, -1], [0, 0.1]] };
+  const model = await Classifier.open(given, () => Promise.reject(new Error("unused")));
+  expect(model.fingerprint).toBe("d14d8bd8e8fd3a318e1f8a1250b893acb183f3f76081827d845f2a98f0238b52");
+  for (const change of [{ format: "x" }, { labels: ["a"] }, { labels: ["a", "a"] }, { weights: [[1, -1]] }, { weights: [[1, null], [0, 0]] }, { idf: [1, 2] }, { vocabulary: [1] }, { features: { kind: "encoder" } }]) {
+    expect(() => check({ ...given, ...change }), JSON.stringify(change)).toThrow(expect.objectContaining({ code: "UNKNOWN_MODEL" }) as Error);
+  }
 });

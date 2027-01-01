@@ -140,7 +140,7 @@ ml = [
     { name = "peft", specifier = ">=0.17" },
     { name = "sqlalchemy", specifier = ">=2.0" },
     { name = "torch", specifier = ">=2.6", index = "https://download.pytorch.org/whl/cpu" },
-    { name = "transformers", specifier = ">=4.50" },
+    { name = "transformers", specifier = ">=5.27" },
 ]
 
 [[package]]

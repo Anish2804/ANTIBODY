@@ -5,6 +5,7 @@ from __future__ import annotations
 import csv
 import io
 import json
+import zipfile
 from collections.abc import Iterator
 from pathlib import Path
 from typing import Any
@@ -14,10 +15,11 @@ import pytest
 from fastapi.testclient import TestClient
 
 from antibody.services import jobs, retention, workspace
-from antibody.workbench import hub
+from antibody.workbench import datasets, hub
 from antibody.workbench.command import replay
 from antibody.workbench.datasets import DatasetError
-from antibody.workbench.experiment import load_model
+from antibody.workbench.experiment import Experiment
+from antibody.workbench.models import read as load_model
 from tests.test_api import Session, World, reuse_password_hash
 
 pytestmark = pytest.mark.db
@@ -258,3 +260,112 @@ def test_names_cannot_carry_a_path() -> None:
 def test_the_example_is_the_published_subset() -> None:
     with EXAMPLE.open() as handle:
         assert len(list(csv.DictReader(handle))) > 500
+
+
+def test_versions_are_kept_compared_exported_and_imported(
+    operator: Session, world: World, client: TestClient
+) -> None:
+    dataset_id = upload(operator, EXAMPLE.read_bytes())["dataset_id"]
+    planned = start(operator, dataset_id)
+    finished(operator, world, planned)
+    stages = f"/v1/lab/experiments/{planned['experiment_id']}/stages"
+    outcomes = {}
+    for name in ("accepted", "rejected"):
+        plan = json.loads(Path(f"examples/edits-{name}.json").read_text())
+        targets, limits = plan.pop("targets"), plan.pop("limits")
+        asked = operator.post(
+            stages, {"kind": "compare", "targets": targets, "limits": limits, "edits": plan}, 202
+        )
+        finished(operator, world, asked)
+        outcomes[name] = asked["stage_id"]
+    refused = operator.post(
+        "/v1/lab/models", {"name": "intents", "stage_id": outcomes["rejected"]}, 409
+    )
+    assert refused["code"] == "NOT_ACCEPTED"
+    keep = {"name": "intents", "stage_id": outcomes["accepted"]}
+    second = operator.post("/v1/lab/models", keep, 201)
+    assert (second["version"], second["added"]) == (1, True)
+    assert operator.post("/v1/lab/models", keep, 201)["added"] is False
+
+    run = Experiment(datasets.load_file(EXAMPLE))
+    run.fit()
+    send = {"params": {"name": "intents"}, "headers": operator.headers()}
+    original = json.dumps(run.describe_model())
+    added = client.post("/v1/lab/models/import", content=original, **send)
+    assert added.status_code == 201, added.text
+    assert added.json()["version"] == 2
+    for broken in ("[", "{}", original.replace("antibody.classifier/1", "other"),
+                   original.replace('"weights": [[', '"weights": [[1e999, ')):  # fmt: skip
+        answer = client.post("/v1/lab/models/import", content=broken, **send)
+        assert (answer.status_code, answer.json()["code"]) == (422, "UNKNOWN_MODEL")
+
+    listed = operator.get("/v1/lab/models")["items"]
+    assert [(m["name"], m["version"]) for m in listed] == [("intents", 2), ("intents", 1)]
+    exported = operator.get(f"/v1/lab/models/{added.json()['model_id']}")
+    assert exported == json.loads(original)
+    request = {"first": added.json()["model_id"], "second": second["model_id"],
+               "dataset_id": dataset_id, "limits": LIMITS}  # fmt: skip
+    job = operator.post("/v1/lab/models/compare", request, 202)
+    world.drain()
+    done = operator.get(f"/v1/jobs/{job['job_id']}")
+    assert done["status"] == "SUCCEEDED", done["error"]
+    verdict = done["result"]["verdict"]
+    assert verdict["outcome"] == "ELIGIBLE"
+    assert len(done["result"]["changed_answers"]) >= verdict["fixed"] + verdict["broken"]
+
+    operator.client.delete(f"/v1/lab/datasets/{dataset_id}", headers=operator.headers())
+    left = operator.get("/v1/lab/models")["items"]
+    assert [m["version"] for m in left] == [2]  # the other was made from the deleted data
+
+
+def test_only_operators_change_models(client: TestClient, world: World) -> None:
+    auditor = Session(client, world, "auditor")
+    assert auditor.get("/v1/lab/models") == {"items": []}
+    for method, path in (("POST", "/v1/lab/models/import?name=x"), ("DELETE", "/v1/lab/models/m")):
+        answer = client.request(method, path, headers=auditor.headers())
+        assert answer.status_code == 403
+
+
+@pytest.mark.model
+def test_a_language_model_is_trained_and_repaired_by_the_worker(
+    operator: Session, world: World, client: TestClient, language_base: Path, tmp_path: Path
+) -> None:
+    made = workspace.Workspace(world.db, None, 1, language_base)
+    world.worker._investigator.handlers[workspace.JOB] = made.handle
+    lines = ["text,label,split"] + [
+        f"case {start + i}: the {word} is here,{label},{split}"
+        for split, start, count in (("train", 0, 30), ("dev", 100, 10), ("test", 200, 20))
+        for i in range(count)
+        for word, label in (("dog", "pet_animal"), ("car", "vehicle"))
+    ]
+    lines[1] = "case 0: the dog is here,vehicle,train"
+    stored = upload(operator, "\n".join(lines).encode())
+    training = {"rank": 4, "learning_rate": 0.02, "epochs": 6}
+    planned = start(
+        operator, stored["dataset_id"], settings={"features": "language", "language": training}
+    )
+    assert finished(operator, world, planned)["report"]["overview"]["test"]["accuracy"] > 0.9
+    stages = f"/v1/lab/experiments/{planned['experiment_id']}/stages"
+    target = [{"text": "case 300: the dog is here", "label": "pet_animal"}]
+    ask = {"kind": "investigate", "targets": target, "verify": 0}
+    found = finished(operator, world, operator.post(stages, ask, 202))
+    assert found["methods"] == ["gradient", "keyword", "random"]
+    repair = {"kind": "compare", "targets": target, "limits": {"min_cases": 10, "max_broken": 0.5},
+              "edits": {"relabel": {"r00001": "pet_animal"}}}  # fmt: skip
+    asked = operator.post(stages, repair, 202)
+    judged = finished(operator, world, asked)
+    assert [j["name"] for j in judged] == ["reviewed", "remove as many random records"]
+    answer = client.get(f"/v1/lab/stages/{asked['stage_id']}/model", headers=operator.headers())
+    assert answer.headers["content-type"] == "application/zip"
+    with zipfile.ZipFile(io.BytesIO(answer.content)) as archive:
+        archive.extractall(tmp_path)
+    from antibody.workbench import language
+
+    adapter = language.SavedAdapter(tmp_path, language_base, "cpu")
+    assert adapter.labels[int(adapter.probabilities([target[0]["text"]]).argmax())] == "pet_animal"
+    refused = operator.post("/v1/lab/models", {"name": "pets", "stage_id": asked["stage_id"]}, 409)
+    assert refused["code"] in {"NOT_A_CLASSIFIER", "NOT_ACCEPTED"}
+    checkpoints = made._checkpoints
+    assert checkpoints is not None
+    finished(operator, world, start(operator, stored["dataset_id"]))
+    assert not Path(checkpoints.name).exists()

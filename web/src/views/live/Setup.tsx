@@ -96,6 +96,7 @@ export function Setup({ runtime, busy, step, onOpen, onStop, onProblem }: {
         <legend>Model</legend>
         <label><input type="radio" name="model" checked={features === "words"} onChange={() => setFeatures("words")} /><span><strong>Word statistics</strong><span className="small">Counts words and word pairs. Any language, no download, trains in about a second.</span></span></label>
         <label><input type="radio" name="model" checked={features === "encoder"} onChange={() => setFeatures("encoder")} /><span><strong>MiniLM language model</strong><span className="small">A pretrained English transformer with a trained classifier on top. More accurate. {runtime.local ? "Downloads about 38 MB, and training takes up to a minute." : "Reading every text takes a few minutes."}</span></span></label>
+        {!runtime.local && <label><input type="radio" name="model" checked={features === "language"} onChange={() => setFeatures("language")} /><span><strong>Small language model with LoRA</strong><span className="small">Fine-tunes the SmolLM2 model of this installation to answer with a label. The slowest choice: several minutes for a thousand records without a GPU, and every repair trains it again.</span></span></label>}
       </fieldset>
       <details>
         <summary>More settings</summary>

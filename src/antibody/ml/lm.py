@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import hashlib
 import os
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -87,8 +87,11 @@ def _causal(model: Any) -> Any:
 
 def answer_states(model: Any, ids: Tensor, attention: Tensor, predicts_answer: Tensor) -> Tensor:
     """Final hidden states at the positions that predict an answer token, row by row."""
-    hidden = _causal(model).model(input_ids=ids, attention_mask=attention, use_cache=False)[0]
-    states: Tensor = hidden[predicts_answer]
+    device = _causal(model).device
+    hidden = _causal(model).model(
+        input_ids=ids.to(device), attention_mask=attention.to(device), use_cache=False
+    )[0]
+    states: Tensor = hidden[predicts_answer.to(device)]
     return states
 
 
@@ -105,9 +108,72 @@ def answer_nll(model: Any, ids: Tensor, attention: Tensor, predicts_answer: Tens
     """
     rows, columns = predicts_answer.nonzero(as_tuple=True)
     logits = project(model, answer_states(model, ids, attention, predicts_answer))
-    token_loss = F.cross_entropy(logits, ids[rows, columns + 1], reduction="none")
-    totals = torch.zeros(ids.shape[0], dtype=token_loss.dtype).index_add(0, rows, token_loss)
-    return totals / predicts_answer.sum(1)
+    wanted = ids[rows, columns + 1].to(logits.device)
+    token_loss = F.cross_entropy(logits, wanted, reduction="none")
+    totals = token_loss.new_zeros(ids.shape[0]).index_add(0, rows.to(logits.device), token_loss)
+    return totals / predicts_answer.sum(1).to(logits.device)
+
+
+@torch.inference_mode()
+def choice_log_likelihoods(
+    model: Any, tokenizer: Any, prompts: Sequence[str], answers: Sequence[str], *,
+    sequences: int = 128, on_batch: Callable[[int], None] = lambda _done: None,
+) -> Tensor:  # fmt: skip
+    """Log likelihood of every fixed answer, closed with EOS, after every prompt.
+
+    Each prompt is read once. Its cached keys are then shared by all answers, so the cost is that of
+    the prompts plus the answers and not their product.
+    """
+    causal = _causal(model)
+    options = [
+        [*tokenizer(" " + a, add_special_tokens=False).input_ids, tokenizer.eos_token_id]
+        for a in answers
+    ]
+    longest = max(map(len, options))
+    tokens = torch.tensor([o + [tokenizer.pad_token_id] * (longest - len(o)) for o in options])
+    real = torch.tensor([[1] * len(o) + [0] * (longest - len(o)) for o in options])
+    tokens, real = tokens.to(causal.device), real.to(causal.device)
+    encoded = [tokenizer(p, add_special_tokens=False).input_ids for p in prompts]
+    order = sorted(range(len(prompts)), key=lambda i: len(encoded[i]))
+    found = torch.empty(len(prompts), len(answers), dtype=torch.float64)
+    size = max(1, sequences // len(answers))
+    for start in range(0, len(order), size):
+        on_batch(start)
+        chunk = order[start : start + size]
+        width = max(len(encoded[i]) for i in chunk)
+        if width + longest > MAX_TOKENS:
+            raise ValueError(f"a text exceeds the {MAX_TOKENS} token limit")
+        # Left padding puts the last prompt token of every row in the same column.
+        ids = torch.full((len(chunk), width), tokenizer.pad_token_id)
+        seen = torch.zeros_like(ids)
+        for row, i in enumerate(chunk):
+            ids[row, width - len(encoded[i]) :] = torch.tensor(encoded[i])
+            seen[row, width - len(encoded[i]) :] = 1
+        ids, seen = ids.to(causal.device), seen.to(causal.device)
+        places = (seen.cumsum(1) - 1).clamp(min=0)
+        read = causal(
+            input_ids=ids, attention_mask=seen, position_ids=places, use_cache=True,
+            logits_to_keep=1,
+        )  # fmt: skip
+        first = F.log_softmax(read.logits[:, -1].float(), -1)[:, tokens[:, 0]]
+        total = first.double()
+        if longest > 1:
+            read.cache.batch_repeat_interleave(len(answers))
+            repeated = tokens.repeat(len(chunk), 1)
+            shown = real.repeat(len(chunk), 1)
+            steps = torch.arange(longest - 1, device=causal.device)
+            logits = causal(
+                input_ids=repeated[:, :-1],
+                attention_mask=torch.cat(
+                    [seen.repeat_interleave(len(answers), 0), shown[:, :-1]], 1
+                ),
+                position_ids=seen.sum(1).repeat_interleave(len(answers))[:, None] + steps,
+                cache=read.cache, use_cache=True,
+            ).logits  # fmt: skip
+            later = F.log_softmax(logits.float(), -1).gather(2, repeated[:, 1:, None])[..., 0]
+            total = total + (later.double() * shown[:, 1:]).sum(1).view(len(chunk), -1)
+        found[chunk] = total.cpu()
+    return found
 
 
 @torch.inference_mode()
@@ -126,7 +192,8 @@ def generate(
         if inputs.input_ids.shape[1] + max_new_tokens > MAX_TOKENS:
             raise ValueError("prompt exceeds the context budget")
         produced = model.generate(
-            input_ids=inputs.input_ids, attention_mask=inputs.attention_mask,
+            input_ids=inputs.input_ids.to(model.device),
+            attention_mask=inputs.attention_mask.to(model.device),
             max_new_tokens=max_new_tokens, do_sample=False, pad_token_id=tokenizer.pad_token_id,
         )  # fmt: skip
         texts = tokenizer.batch_decode(

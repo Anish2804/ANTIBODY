@@ -84,7 +84,11 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
         request.state.trace_id = secrets.token_hex(8)
         TRACE.set(request.state.trace_id)
         length = request.headers.get("content-length", "0")
-        limit = MAX_BYTES if request.url.path in (lab.UPLOAD, lab.PREVIEW) else MAX_BODY_BYTES
+        limit = (
+            MAX_BYTES
+            if request.url.path in (lab.UPLOAD, lab.PREVIEW, lab.MODEL_IMPORT)
+            else MAX_BODY_BYTES
+        )
         if request.method == "POST" and (
             not length.isdigit() or int(length) > limit
             or "transfer-encoding" in request.headers

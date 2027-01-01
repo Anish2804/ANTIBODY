@@ -15,6 +15,7 @@ print(result["verdict"]["outcome"], result["verdict"]["reasons"])`;
 const SHELL = `antibody lab check tickets.csv                 # data problems and doubtful labels
 antibody lab run tickets.csv --out report.json # train, rank, verify
 antibody lab judge tickets.csv --edits edits.json --out report.json
+antibody lab compare old.json new.json tickets.csv # may the new model replace the old one?
 antibody lab replay report.json                # repeat a report, compare every number
 antibody lab track report.json                 # copy a report into a local MLflow store`;
 
@@ -44,7 +45,7 @@ export function Use() {
                 <tr><td>Word statistics with a classifier</td><td>yes</td><td>yes</td><td>exact curvature</td></tr>
                 <tr><td>MiniLM encoder with a classifier</td><td>yes</td><td>yes</td><td>classifier only; the encoder is frozen</td></tr>
                 <tr><td>Other BERT-style encoders, ONNX or safetensors</td><td>no</td><td>yes</td><td>classifier only; the encoder is frozen</td></tr>
-                <tr><td>Causal language model with LoRA</td><td>recorded results</td><td>yes, minutes to hours</td><td>gradient alignment; see the recorded evidence</td></tr>
+                <tr><td>Causal language model with LoRA</td><td>recorded results</td><td>yes, on your own data; minutes to hours</td><td>adapter only, by gradient alignment</td></tr>
               </tbody>
             </table>
           </div>

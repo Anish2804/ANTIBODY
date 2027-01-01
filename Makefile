@@ -54,7 +54,7 @@ test-service:
 		--ignore tests/test_workbench.py -k "not (test_api and ($(ROLLOUT)))"
 
 test-lab: ## General engine, its command and its workspace
-	$(RUN) pytest -q tests/test_workbench.py tests/test_lab_command.py tests/test_lab_api.py
+	$(RUN) pytest -q -m "not model" tests/test_workbench.py tests/test_lab_command.py tests/test_lab_api.py
 
 test-fast: ## Tests that need no language model
 	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service test-lab

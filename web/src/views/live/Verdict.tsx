@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { percent, points } from "../../format";
 import type { Judged } from "../../lab/experiment";
+import { LIMITS, type Limits } from "../../lab/gate";
+import type { ModelComparison } from "../../lab/models";
 import { RULES, label as readable } from "../../lab/words";
 
 const OUTCOMES = {
-  ELIGIBLE: ["Accepted", "Every rule holds. The repaired model may replace the original."],
+  ELIGIBLE: ["Accepted", "Every rule holds. The new model may replace the original."],
   HOLD: ["Not enough evidence", "No rule was broken, but there are too few test questions to be sure."],
   REJECT: ["Rejected", "At least one rule was broken, so the original model stays."],
 } as const;
@@ -38,7 +40,7 @@ export function Verdict({ results }: { results: Judged[] }) {
         <table>
           <caption>Every rule must hold</caption>
           <thead><tr><th scope="col">Rule</th><th scope="col">Measured</th><th scope="col">Limit</th><th scope="col">Result</th></tr></thead>
-          <tbody>{v.rules.map((r) => {
+          <tbody>{v.rules.filter((r) => r.code !== "TARGETS_FIXED" || r.limit !== 0).map((r) => {
             const rule = RULES[r.code]!;
             return (
               <tr key={r.code} className={r.passed ? undefined : "bad"}>
@@ -68,6 +70,32 @@ export function Verdict({ results }: { results: Judged[] }) {
             </table>
           </div>
         </>
+      )}
+    </>
+  );
+}
+
+/** The verdict on two finished models, with the questions they answer differently. */
+export function Comparison({ found }: { found: ModelComparison }) {
+  const changed = (Object.keys(LIMITS) as (keyof Limits)[]).filter((k) => found.limits[k] !== LIMITS[k]);
+  const judged: Judged = {
+    name: "The second model", targets: [], limits: found.limits, changed_limits: changed, verdict: found.verdict,
+    edits: { remove: [], relabel: {}, weight: {}, add: [] }, training: { objective: 0, gradient_norm: 0, steps: 0, parameters: 0 },
+  };
+  return (
+    <>
+      <Verdict results={[judged]} />
+      {found.left_out > 0 && <p className="small">{found.left_out} test questions were left out: the data also uses them for training, or the models do not know their label.</p>}
+      {found.changed_answers.length > 0 && (
+        <details>
+          <summary>{found.changed_answers.length} questions with a different answer</summary>
+          <div className="scroll tall" tabIndex={0} role="region" aria-label="Questions with a different answer">
+            <table>
+              <thead><tr><th scope="col">Question</th><th scope="col">Correct</th><th scope="col">First model</th><th scope="col">Second model</th></tr></thead>
+              <tbody>{found.changed_answers.slice(0, 200).map((c) => <tr key={c.id}><td>{c.text}</td><td>{readable(c.label)}</td><td>{readable(c.first)}</td><td>{readable(c.second)}</td></tr>)}</tbody>
+            </table>
+          </div>
+        </details>
       )}
     </>
   );
