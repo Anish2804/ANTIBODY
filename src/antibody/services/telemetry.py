@@ -56,6 +56,12 @@ SINGLES = {
         "SELECT count(*) AS value FROM (SELECT DISTINCT ON (tenant_id) shifted FROM drift_checks "
         "ORDER BY tenant_id, checked_at DESC) latest WHERE cardinality(shifted) > 0",
     ),
+    "antibody_unusual_conduct_tenants": (
+        "Tenants whose latest check found a person who stands out",
+        "SELECT count(*) AS value FROM (SELECT DISTINCT ON (tenant_id) findings FROM "
+        "conduct_checks ORDER BY tenant_id, checked_at DESC) latest "
+        "WHERE jsonb_array_length(findings) > 0",
+    ),
 }
 
 

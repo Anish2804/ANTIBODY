@@ -103,6 +103,7 @@ request that started it. `ANTIBODY_METRICS_PORT` moves the metrics ports.
 | `SlowReads`, `SlowAnswers` | Look for other load on the machine, then at `antibody_generation_queue_seconds`; lower the request rate in the profile |
 | `JobQuarantined` | Read the job's `error`; a new command creates a new job |
 | `ServerErrors` | Search both logs for the `trace_id` in the response; a job logs the identifier of the request that started it |
+| `UnusualConduct` | As auditor, read `GET /v1/conduct` and sample what the named person did. Withdraw the role or end the sessions if it does not hold up. A finding alone proves nothing |
 | `TrafficShift` | Read `GET /v1/drift`, sample the affected requests, decide on a review |
 
 ## Check a change

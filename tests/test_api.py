@@ -27,6 +27,8 @@ from antibody.domain.access import PERMISSIONS, Principal
 from antibody.domain.manifest import Bundle
 from antibody.services import (
     auth,
+    conduct,
+    errors,
     evaluation,
     intake,
     investigation,
@@ -951,6 +953,62 @@ def test_drift_alert_fires_once_and_separates_input_from_outcome(
     found = Session(client, world, "auditor").get("/v1/drift")
     assert found["report"]["result"]["verdict"] == "STABLE"
     assert found["report"]["script"]["kind"] == "input"
+
+
+def test_an_unusual_reviewer_is_shown_to_the_auditor_only(client: TestClient, world: World) -> None:
+    def reviewed(reviewer: str, approved: int, rejected: int) -> None:
+        with psycopg.connect(world.url) as owner:
+            run, incident = f"run-{reviewer}", f"inc-{reviewer}"
+            owner.execute(
+                "INSERT INTO runs (tenant_id, run_id, bundle_digest, principal_id, task, input, "
+                "task_time, cohort, state, trace) VALUES (%s, %s, %s, 'p', 'policy', "
+                "'{\"text\": \"x\"}', '2026-06-05', 'stable', 'COMPLETED', '{\"error\": null}')", (world.tenant, run, STABLE.digest),
+            )  # fmt: skip
+            owner.execute("INSERT INTO incidents (tenant_id, incident_id, run_id, status, severity)"
+                          " VALUES (%s, %s, %s, 'RECEIVED', 'low')", (world.tenant, incident, run))  # fmt: skip
+            for i in range(approved + rejected):
+                patch = f"pat-{reviewer}-{i}"
+                owner.execute(
+                    "INSERT INTO patches (tenant_id, patch_id, incident_id, kind, parent_revision, "
+                    "digest, status, author, changes, expires_at, created_at) VALUES (%s, %s, %s, "
+                    "'dataset', 'd', 'd', 'SUBMITTED', 'author', '[]', now(), now() - interval '1 h')",
+                    (world.tenant, patch, incident),
+                )  # fmt: skip
+                owner.execute("INSERT INTO patch_reviews VALUES (%s, %s, %s, 'd', %s, 's')",
+                              (world.tenant, patch, reviewer,
+                               "APPROVE" if i < approved else "REJECT"))  # fmt: skip
+
+    def alerts() -> list[Any]:
+        with world.db.tx() as tx:
+            return tx.execute("SELECT kind, payload FROM events WHERE tenant_id = %s AND kind "
+                              "LIKE 'conduct%%'", (world.tenant,)).fetchall()  # fmt: skip
+
+    reviewed("calm-1", 12, 12)
+    reviewed("calm-2", 12, 12)
+    world.worker.watch_rollouts()
+    assert alerts() == []
+    reviewed("eager", 30, 0)
+    for _ in range(2):
+        with world.runner.tx() as tx:
+            conduct.check(tx, world.tenant, POLICY.conduct)
+    (alert,) = alerts()
+    assert alert["kind"] == "conduct.detected"
+    assert "eager" not in json.dumps(alert["payload"])
+    found = Session(client, world, "auditor").get("/v1/conduct")
+    assert ("eager", "APPROVES_MORE") in {(f["person"], f["sign"]) for f in found["findings"]}
+    Session(client, world, "patch_reviewer").get("/v1/conduct", expect=403)
+
+
+def test_reviews_are_limited_per_person(world: World, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(conduct, "REVIEWS_PER_HOUR", 2)
+    who, other = (Principal(p, world.tenant, frozenset({"adjudicator"})) for p in ("p1", "p2"))
+    with world.db.tx() as tx:
+        for _ in range(2):
+            conduct.require_capacity(tx, who)
+            ledger.audit(tx, who, "truth.reviewed", "inc")
+        conduct.require_capacity(tx, other)
+        with pytest.raises(errors.Throttled, match="at most 2"):
+            conduct.require_capacity(tx, who)
 
 
 def test_event_stream_is_ordered_resumable_and_ends_with_the_session(

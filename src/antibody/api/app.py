@@ -36,6 +36,7 @@ from antibody.domain.manifest import Bundle
 from antibody.services import (
     auth,
     cases,
+    conduct,
     errors,
     intake,
     investigation,
@@ -60,7 +61,7 @@ SSE_LIMIT_PER_TENANT = 10
 
 STATUS = {
     auth.Unauthenticated: 401, errors.NotFound: 404, errors.Conflict: 409, errors.Stale: 412,
-    errors.Invalid: 422, errors.Unavailable: 503, auth.TooManyAttempts: 429,
+    errors.Invalid: 422, errors.Unavailable: 503, errors.Throttled: 429, auth.TooManyAttempts: 429,
 }  # fmt: skip
 
 
@@ -512,6 +513,14 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         found = monitoring.latest(tx, who.tenant_id)
         if found is None:
             raise errors.NotFound("NO_DRIFT_CHECK_YET")
+        return dict(found)
+
+    @app.get("/v1/conduct")
+    def reviewing(who: Who, tx: Db) -> dict[str, Any]:
+        who.require("audit.read")
+        found = conduct.latest(tx, who.tenant_id)
+        if found is None:
+            raise errors.NotFound("NO_CONDUCT_CHECK_YET")
         return dict(found)
 
     @app.post("/v1/releases", status_code=201)

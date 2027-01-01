@@ -14,6 +14,7 @@ from antibody.domain import lifecycle
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle, canonical_digest
 from antibody.evals.scoring import parse_answer
+from antibody.services.conduct import require_capacity
 from antibody.services.errors import Conflict, Invalid, NotFound, Stale
 from antibody.services.intake import load_bundle, save_bundle
 from antibody.services.ledger import audit, emit, move_incident, new_id
@@ -257,6 +258,7 @@ def review(
     tx: Tx, who: Principal, patch_id: str, digest: str, decision: str, statement: str
 ) -> dict[str, Any]:
     """Returns the new status. STALE and EXPIRED are recorded outcomes, not errors."""
+    require_capacity(tx, who)
     patch = _locked(tx, who.tenant_id, patch_id)
     if patch["author"] == who.principal_id:
         raise Conflict("SELF_REVIEW", "the author cannot review this patch")
