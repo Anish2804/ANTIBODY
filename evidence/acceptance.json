@@ -302,12 +302,12 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 132,
+  "observed": 68,
   "threshold": "at most 1800",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "41bf924"
+  "evidence_commit": "275004f"
  },
  {
   "check": "Layout shift, worst page",
@@ -315,12 +315,12 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 0.0175,
+  "observed": 0.0254,
   "threshold": "at most 0.05",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "41bf924"
+  "evidence_commit": "275004f"
  },
  {
   "check": "First page JavaScript, gzip KiB",
@@ -328,12 +328,25 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 94.2,
+  "observed": 99.3,
   "threshold": "at most 200",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "41bf924"
+  "evidence_commit": "275004f"
+ },
+ {
+  "check": "Event to painted console, p95, ms",
+  "requirements": [
+   "S08.T13"
+  ],
+  "verdict": "PASS",
+  "observed": 93.2,
+  "threshold": "at most 250",
+  "threshold_source": "spec",
+  "evidence": "evidence/console-delay.json",
+  "command": "bench/console_delay.py",
+  "evidence_commit": "275004f"
  },
  {
   "check": "List requests at 400 a second, worst p99 of a run, ms",
