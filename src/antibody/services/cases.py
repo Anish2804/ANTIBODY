@@ -19,7 +19,7 @@ def get_case(tx: Tx, who: Principal, incident_id: str) -> dict[str, Any]:
 
     incident = one(
         tx,
-        "SELECT i.incident_id, i.run_id, i.status, i.canonical_id, i.severity, i.reference, i.created_at, r.task, "
+        "SELECT i.incident_id, i.run_id, i.status, i.canonical_id, i.severity, i.reference, i.created_at, i.text_removed_at, r.task, "
         "r.input, r.trace, r.final_answer, r.bundle_digest, b.content->>'corpus_revision' "
         "AS corpus_revision FROM incidents i JOIN runs r USING (tenant_id, run_id) "
         "JOIN bundles b ON b.tenant_id = r.tenant_id AND b.digest = r.bundle_digest "

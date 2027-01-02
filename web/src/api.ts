@@ -101,6 +101,7 @@ export interface Regression {
   question: string;
   status: string;
   incident_status: string;
+  origin: "OBSERVED" | "SYNTHETIC";
   reference: { parsed: Record<string, unknown>; deadline: string | null };
   created_at: string;
 }
@@ -170,6 +171,7 @@ export interface CaseFile {
     run_id: string;
     status: string;
     canonical_id: string | null;
+    text_removed_at: string | null;
     task: string;
     bundle_digest: string;
     input: { text: string };

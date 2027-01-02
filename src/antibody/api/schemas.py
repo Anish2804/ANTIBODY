@@ -48,6 +48,8 @@ class CreateFeedback(Body):
         default=None, max_length=8
     )
     evidence_ref: str | None = Field(default=None, max_length=100)
+    # The text is deleted after 30 days, and no training record is made from it.
+    personal: bool = False
 
 
 class TruthReview(Body):

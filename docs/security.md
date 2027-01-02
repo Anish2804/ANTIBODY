@@ -67,7 +67,14 @@ The maintainer of this repository owns these risks. They are read again before e
 
 An answer nobody reported is deleted after 90 days by `make expire`, together with stored replies, old
 login failures and expired sessions. A schedule for it is not included. `antibody expire --tenant T
---principal P` deletes one person's answers and uploaded datasets at once. Reported answers stay as evidence.
+--principal P` deletes one person's answers and uploaded datasets at once.
+
+A reported answer is evidence for a case, so its record stays. Its text goes in two cases: 30 days after the answer if the
+reporter marked it as personal, and at once if the person who asked is deleted. The question, the raw output, a proposed
+correction and replies that repeat them are removed, and the case can no longer be repeated. A permanent test made from it
+continues with a question invented from the policy and the right answer; it is marked `SYNTHETIC` and shows nothing about what
+the model did with the real one. No training record is made from a report marked as personal. A training record made before
+somebody asks for deletion stays in the dataset and in the adapter trained on it. That needs a patch that excludes it and a retrain.
 
 `make backup` removes backups older than 30 days, so deleted text is gone from all of them 30 days later at most, if
 `make backup` runs at least that often. Until then a restore repeats the deletions: erased people are listed by identifier in

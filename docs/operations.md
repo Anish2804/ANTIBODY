@@ -175,7 +175,8 @@ run used a separate installation on the development laptop ([measurement](../evi
 `ANTIBODY_RUNS_PER_MINUTE` sets how many questions one user may ask per minute (default 30). Raise it for
 load tests. `make expire` deletes answers older than 90 days (`DAYS=n`) that nobody
 reported, and `antibody expire --tenant T --principal P` deletes one person's whatever their age. A reported
-answer is evidence for an incident, so both keep it; the second command prints how many it kept.
+answer is evidence for a case, so both keep its record, without its text if it is personal
+([rules](security.md#data-kept-and-deleted)).
 
 ## Troubleshoot
 

@@ -59,6 +59,7 @@ export interface CreateFeedback {
   reason: "FORBIDDEN_ACTION" | "WRONG_DEADLINE" | "WRONG_FIELD" | "UNCLEAR";
   proposed_correction?: Record<string, string | number | boolean | null> | null;
   evidence_ref?: string | null;
+  personal?: boolean;
 }
 
 export interface CreatePatch {

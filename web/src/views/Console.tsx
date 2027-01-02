@@ -1,6 +1,7 @@
 import type { Rollback } from "../requests";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { duration, explain, lower, progressText, time } from "../console";
+import Ask from "./Ask";
 import Case from "./Case";
 import { Queue } from "./Queue";
 import Workspace from "./Workspace";
@@ -272,6 +273,7 @@ export default function Console() {
       </div>
     )]);
   }
+  if (me.roles.some((r) => ["reporter", "ml_operator"].includes(r))) sections.push(["ask", "Ask", <Ask canReport={me.roles.includes("reporter")} onChange={refreshed} />]);
   if (reports) sections.push(["reports", "Your reports", <OwnReports items={reports} />]);
   if (deployment) sections.push(["release", "Release", <Rollout state={deployment} shadow={shadow} canAct={me.roles.includes("release_maintainer")} onChange={refreshed} />]);
   if (trainings) sections.push(["repairs", "Repairs", <TrainingRuns items={trainings} />]);

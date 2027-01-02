@@ -44,7 +44,7 @@ def plan_diagnosis(
     """Freeze the trusted reference configuration and control runs before anything executes."""
     row = one(
         tx,
-        "SELECT i.status, r.bundle_digest FROM incidents i JOIN runs r USING (tenant_id, run_id) "
+        "SELECT i.status, i.text_removed_at, r.bundle_digest FROM incidents i JOIN runs r USING (tenant_id, run_id) "
         "WHERE i.tenant_id = %s AND i.incident_id = %s FOR UPDATE OF i",
         who.tenant_id, incident_id,
     )  # fmt: skip
@@ -52,6 +52,9 @@ def plan_diagnosis(
         raise NotFound("INCIDENT_NOT_FOUND")
     if row["status"] != "CONFIRMED":
         raise Conflict("INCIDENT_NOT_CONFIRMED", row["status"])
+    if row["text_removed_at"] is not None:
+        # An invented question is no evidence of what the model did with the real one.
+        raise Conflict("TEXT_REMOVED", "the question was deleted, so it cannot be repeated")
     if row["bundle_digest"] != baseline_digest:
         raise Conflict("BASELINE_IS_NOT_THE_RUN_BUNDLE")
     if not trusted.keys() <= {field for _, field in COMPONENTS}:

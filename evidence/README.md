@@ -14,7 +14,8 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `restore-drill.json` | An encrypted backup restores with identical rows, grants and triggers, and a damaged one is refused | `make drill` |
 | `database-connection.json` | Unencrypted and mistaken database connections are refused | `make check-connection` |
 | `load.json`, `load-before-connection-fix.json` | Latency and overload behaviour of the API, after and before issue 19 | `bench/load.py` |
-| `attribution-profile.json` | Where gradient scoring spends its time | `bench/attribution.py` |
+| `attribution-profile.json` | Where gradient scoring spends its time and memory, and what projected gradients keep | `bench/attribution.py` |
+| `halting.json` | How often a healthy rollout is halted by chance, and how soon a broken one | `bench/halting.py` |
 | `checkpoint-ablation.json` | Which checkpoints decide the ranking; exploratory | `bench/checkpoint_ablation.py` |
 | `shortlist.json` | What keyword, embedding and gradient ranking find, and what a shortlist loses | `uv run python -m bench.shortlist` |
 | `capacity.json` | Reads for 1 to 32 waiting clients, job admission, event delay, and the cost of a request | `uv run python -m bench.capacity` |

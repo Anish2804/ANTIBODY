@@ -334,7 +334,8 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     def create_feedback(request: body.CreateFeedback, who: Who, key: Key, tx: Db) -> JSONResponse:
         return command(tx, who, "feedback.create", key, request.model_dump(), lambda: (
             intake.submit_feedback(tx, who, request.run_id, request.reason,
-                                   request.proposed_correction, request.evidence_ref)))  # fmt: skip
+                                   request.proposed_correction, request.evidence_ref,
+                                   personal=request.personal)))  # fmt: skip
 
     @app.get("/v1/incidents")
     def incidents(

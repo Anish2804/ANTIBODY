@@ -389,6 +389,7 @@ export default function Case({ id, roles, version, deployment, onChange }: {
     <section aria-label="Case">
       <a className="back" href="#/console/cases">All reported answers</a>
       <h2>Case: {incident.input.text}</h2>
+      {incident.text_removed_at && <p>The question was deleted on {time(incident.text_removed_at)} because it held personal data. This case can no longer be repeated.</p>}
       {problem && <p role="alert" className="problem">{problem}</p>}
       <fieldset disabled={busy} className="steps">
         <ol>

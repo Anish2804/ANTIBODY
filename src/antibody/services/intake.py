@@ -97,7 +97,7 @@ def run_actions(tx: Tx, who: Principal, run_id: str) -> list[str]:
 
 def submit_feedback(
     tx: Tx, who: Principal, run_id: str, reason: str, correction: dict[str, Any] | None,
-    evidence_ref: str | None,
+    evidence_ref: str | None, *, personal: bool = False,
 ) -> dict[str, Any]:  # fmt: skip
     """Attach a report to the run's incident, opening one on the first report.
 
@@ -114,7 +114,7 @@ def submit_feedback(
             "AND incident_id = %s", who.tenant_id, joined["canonical_id"],
         )  # fmt: skip
         assert incident is not None
-        return _add_report(tx, who, incident, reason, correction, evidence_ref)
+        return _add_report(tx, who, incident, reason, correction, evidence_ref, personal)
     created = one(
         tx,
         "INSERT INTO incidents (tenant_id, incident_id, run_id, status, severity) "
@@ -133,20 +133,21 @@ def submit_feedback(
         who.tenant_id, run_id,
     )  # fmt: skip
     assert incident is not None
-    return _add_report(tx, who, incident, reason, correction, evidence_ref)
+    return _add_report(tx, who, incident, reason, correction, evidence_ref, personal)
 
 
 def _add_report(
     tx: Tx, who: Principal, incident: Row, reason: str, correction: dict[str, Any] | None,
-    evidence_ref: str | None,
+    evidence_ref: str | None, personal: bool,
 ) -> dict[str, Any]:  # fmt: skip
     added = tx.execute(
         "INSERT INTO feedback (tenant_id, feedback_id, incident_id, principal_id, reason, "
-        "proposed_correction, evidence_ref) VALUES (%s, %s, %s, %s, %s, %s, %s) "
+        "proposed_correction, evidence_ref, personal) VALUES (%s, %s, %s, %s, %s, %s, %s, %s) "
         "ON CONFLICT (tenant_id, incident_id, principal_id) DO NOTHING",
         (
             who.tenant_id, new_id("fb"), incident["incident_id"], who.principal_id, reason,
             Jsonb(correction) if correction is not None else None, evidence_ref,
+            personal,
         ),
     ).rowcount  # fmt: skip
     return {**incident, "report_added": bool(added)}

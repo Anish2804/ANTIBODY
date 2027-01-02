@@ -14,7 +14,7 @@ const incident = (id: string, answer: string, status: string) => ({
   incident_id: id, run_id: `run_${id}`, status, severity: "high", created_at: AT, task: "policy", final_answer: answer, reports: 1, bundle_digest: DIGEST, evidence: ["correct answer"],
 });
 const file = (attributed: boolean) => ({
-  incident: { incident_id: "inc_1", run_id: "run_inc_1", status: "DIAGNOSED", task: "policy", bundle_digest: DIGEST, input: { text: question }, trace, canonical_id: null, reference: { parsed: { ...trace.parsed, unit: "business_days" }, deadline: "2027-01-07" } },
+  incident: { incident_id: "inc_1", run_id: "run_inc_1", status: "DIAGNOSED", task: "policy", bundle_digest: DIGEST, input: { text: question }, trace, canonical_id: null, text_removed_at: null, reference: { parsed: { ...trace.parsed, unit: "business_days" }, deadline: "2027-01-07" } },
   reviews: [{ verdict: "CONFIRMED", evidence_ref: "KB-117@2", rationale: "The policy says business days.", created_at: AT }],
   diagnoses: [{ ...job, diagnosis_id: "dia_1", causes: [], verdict: "LEARNED", reason: "No component explains it.", plan: { trusted: {} } }],
   attributions: attributed ? [{ ...job, attribution_id: "att_1", incidents: ["inc_1", "inc_2"] }] : [],
@@ -42,7 +42,7 @@ const REPLIES: Record<string, unknown> = {
     { person: "usr_1", sign: "HURRIED", value: 0.8, others: null, p_value: null, cases: 30, author: null },
   ] },
   "/v1/my-reports": { items: [{ feedback_id: "fb_1", question, final_answer: trace.answer, status: "DIAGNOSED", created_at: AT }] },
-  "/v1/regressions": { items: [{ case_id: "reg_1", task_version: 1, question, status: "REQUIRED", incident_status: "DIAGNOSED", reference: { parsed: trace.parsed, deadline: "2027-01-07" }, created_at: AT }] },
+  "/v1/regressions": { items: [{ case_id: "reg_1", task_version: 1, question, status: "REQUIRED", origin: "SYNTHETIC", incident_status: "DIAGNOSED", reference: { parsed: trace.parsed, deadline: "2027-01-07" }, created_at: AT }] },
   "/v1/training-runs": {
     items: [
       { train_run_id: "t1", method: "continue", incidents: 24, status: "SUCCEEDED", created_at: AT, steps: 45, final_loss: 0.05, tokens_per_second: 310.4, worker_peak_mib: 2010, outcome: "REJECT", reasons: ["RETENTION_REGRESSION"], benefit_lower: 0.07, breakage_upper: 0.02, critical: 0 },
@@ -167,7 +167,7 @@ test("the auditor sees who stands out and why", async ({ page }) => {
 test("every part of the console has its own address, is accessible and fits", async ({ page }) => {
   await open(page);
   for (const [name, heading] of [
-    ["release", "Deployment"], ["repairs", "Repairs compared"], ["tests", "Permanent regression cases"], ["people", "People"], ["health", "Background work"],
+    ["ask", "Ask the assistant"], ["release", "Deployment"], ["repairs", "Repairs compared"], ["tests", "Permanent regression cases"], ["people", "People"], ["health", "Background work"],
   ] as const) {
     await page.goto(`./#/console/${name}`);
     await expect(page.getByRole("heading", { level: 2, name: new RegExp(heading) })).toBeVisible();
@@ -213,4 +213,24 @@ test("a label change shows conflicts and cost, and its test can be saved", async
   const saved = page.waitForEvent("download");
   await page.getByRole("button", { name: "Download this report" }).click();
   expect((await saved).suggestedFilename()).toBe("eval_1.json");
+});
+
+test("a user asks, sees the source and reports a wrong answer", async ({ page }) => {
+  const sent = await open(page);
+  await page.route("**/v1/runs", (route) => {
+    sent.push({ path: "/v1/runs", body: route.request().postDataJSON() as unknown });
+    return route.fulfill({ status: 201, json: { run_id: "run_inc_1", answer: trace.answer, error: null } });
+  });
+  await page.getByRole("link", { name: "Ask", exact: true }).click();
+  await page.getByLabel("Question", { exact: true }).fill(question);
+  await page.getByLabel("Delivered on").fill("2026-12-31");
+  await page.getByRole("button", { name: "Ask" }).click();
+  await expect(page.getByText(trace.answer)).toBeVisible();
+  await expect(page.getByText("Source: KB-117@2")).toBeVisible();
+  await page.getByLabel("What is wrong").selectOption("WRONG_DEADLINE");
+  await page.getByLabel(/personal data/).check();
+  await page.getByRole("button", { name: "Report this answer" }).click();
+  await expect(page.getByText("Reported. A person will check it")).toBeVisible();
+  expect(sent[0]!.body).toMatchObject({ input: { task: "policy", text: question, start_date: "2026-12-31" } });
+  expect(sent[1]).toEqual({ path: "/v1/feedback", body: { run_id: "run_inc_1", reason: "WRONG_DEADLINE", evidence_ref: null, personal: true } });
 });

@@ -250,6 +250,9 @@ def _taught(tx: Tx, tenant: str, incidents: Sequence[str], known: set[str]) -> l
         "JOIN diagnoses d USING (tenant_id, incident_id) JOIN jobs j USING (tenant_id, job_id) "
         "WHERE i.tenant_id = %s "
         "AND i.incident_id = ANY(%s) AND d.reproduction->>'verdict' = 'LEARNED' "
+        # Text that must be deletable cannot become a training record.
+        "AND NOT EXISTS (SELECT FROM feedback f WHERE f.tenant_id = i.tenant_id "
+        "AND f.incident_id = i.incident_id AND f.personal) AND i.text_removed_at IS NULL "
         "ORDER BY i.incident_id, j.created_at DESC",
         (tenant, list(incidents)),
     ).fetchall()

@@ -91,7 +91,7 @@ export function Regressions({ items }: { items: Regression[] }) {
             <tbody>
               {items.map((r) => (
                 <tr key={`${r.case_id} ${r.task_version}`}>
-                  <td>{r.question}{r.task_version > 1 && ` (version ${r.task_version})`}</td>
+                  <td>{r.question}{r.task_version > 1 && ` (version ${r.task_version})`}{r.origin === "SYNTHETIC" && <span className="small passage">Invented question; the real one was deleted</span>}</td>
                   <td>{fields(JSON.stringify(r.reference.parsed)).map(([k, v]) => `${k}: ${v}`).join(", ")}</td>
                   <td>{lower(r.status)}</td><td>{lower(r.incident_status)}</td><td>{time(r.created_at)}</td>
                 </tr>

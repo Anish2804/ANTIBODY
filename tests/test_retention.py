@@ -8,6 +8,7 @@ from pathlib import Path
 
 import psycopg
 import pytest
+from psycopg.types.json import Jsonb
 
 from antibody.assistant.pipeline import RunInput, Trace
 from antibody.domain.access import Principal
@@ -71,6 +72,60 @@ def test_one_person_can_be_erased_without_touching_another(
             "kept": 1,
         }
     assert remaining(db, runs) == {runs[1], runs[2]}
+    with db.tx() as tx:
+        kept = one(
+            tx, "SELECT input->>'text' AS text, final_answer FROM runs WHERE run_id = %s", runs[1]
+        )
+    assert kept == {"text": "[removed]", "final_answer": None}
+
+
+def test_personal_text_goes_after_a_month_and_its_test_goes_on(
+    db: Database, tenant: str, database_url: str
+) -> None:
+    who = Principal(f"u_{secrets.token_hex(4)}", tenant, frozenset({"reporter"}))
+    personal, plain, new = (answered(db, who, days_ago=d) for d in (31, 31, 29))
+    parsed = {"intent": "order", "item": "mugs", "quantity": 2, "negated": False, "clarify": False}
+    cases = {}
+    with db.tx() as tx:
+        for run in (personal, plain, new):
+            report = intake.submit_feedback(
+                tx, who, run, "WRONG_FIELD", {"item": "my address"}, None, personal=run != plain
+            )
+            cases[run] = report["incident_id"]
+            tx.execute(
+                "INSERT INTO regression_cases (tenant_id, case_id, incident_id, status, task, "
+                "input, task_time, reference, known_bad_digest) SELECT tenant_id, %s, %s, "
+                "'REQUIRED', task, input, task_time, %s, bundle_digest FROM runs WHERE run_id = %s",
+                (f"reg_{run}", cases[run], Jsonb({"parsed": parsed, "deadline": None}), run),
+            )
+    with psycopg.connect(database_url) as owner:
+        assert retention.expire(owner)["personal"] >= 1
+        assert retention.expire(owner)["personal"] == 0
+    with db.tx() as tx:
+        rows = tx.execute(
+            "SELECT g.incident_id, g.status, g.origin, g.input->>'text' AS test, r.input->>'text' AS text, "
+            "r.trace->>'raw' AS raw, f.proposed_correction AS correction FROM regression_cases g "
+            "JOIN incidents i USING (tenant_id, incident_id) JOIN runs r USING (tenant_id, run_id) "
+            "JOIN feedback f USING (tenant_id, incident_id) WHERE g.tenant_id = %s", (tenant,),
+        ).fetchall()  # fmt: skip
+    found = {r["incident_id"]: r for r in rows}
+    gone = found[cases[personal]]
+    assert (gone["origin"], gone["status"], gone["text"]) == ("SYNTHETIC", "REQUIRED", "[removed]")
+    assert (gone["raw"], gone["correction"]) == ("[removed]", None)
+    assert "2" in gone["test"]
+    assert "mugs" in gone["test"]
+    for run in (plain, new):
+        assert (found[cases[run]]["origin"], found[cases[run]]["text"]) == (
+            "OBSERVED",
+            "My address is private",
+        )
+
+
+def test_an_invented_question_asks_for_the_same_policy() -> None:
+    policy = ("kettle", "Customers may exchange the kettle within 5 working days.")
+    asked = retention.invented_question("policy", {"doc": "KB-1@1"}, policy)
+    assert asked == "How long do I have to exchange my kettle?"
+    assert retention.invented_question("policy", {"doc": "KB-9@1"}, None) is None
 
 
 def test_the_service_role_cannot_delete_answers(db: Database, tenant: str) -> None:
