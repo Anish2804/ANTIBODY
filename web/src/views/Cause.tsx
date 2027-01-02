@@ -101,7 +101,7 @@ export function Cause({ evidence }: { evidence: Evidence }) {
           <div className="bar">
             <label>
               Records inspected per incident{" "}
-              <strong>{depth}</strong>
+              <strong>{depth}</strong>{" "}
               <input type="range" min="1" max={DEEPEST} value={depth} onChange={(e) => setDepth(Number(e.target.value))} />
             </label>
         </div>

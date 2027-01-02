@@ -93,7 +93,7 @@ export function groupedBootstrap(deltas: number[], groups: string[], draws = 400
 
 /** Mean share of hits among the first ``depth`` records, over the incidents of one seed. */
 export function precisionAt(hits: string[], depth: number): number {
-  const shares = hits.map((h) => [...h.slice(0, depth)].filter((c) => c === "1").length / depth);
+  const shares = hits.map((h) => h.slice(0, depth).replaceAll("0", "").length / depth);
   return shares.reduce((a, b) => a + b, 0) / shares.length;
 }
 
