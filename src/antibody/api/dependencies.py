@@ -72,7 +72,8 @@ class Service:
                 raise HTTPException(504, "GENERATION_DEADLINE") from None
 
 
-def _service(request: Request) -> Service:
+async def _service(request: Request) -> Service:
+    """A coroutine, because the framework sends every plain function through a worker thread."""
     service: Service = request.app.state.service
     return service
 

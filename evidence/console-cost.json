@@ -1,0 +1,420 @@
+{
+ "rounds": 4,
+ "seconds_each": 15,
+ "reads_per_second": 100,
+ "events_per_second": 2,
+ "load_average_before": 0.48,
+ "python": "3.12.3",
+ "all_reads": {
+  "no browser": {
+   "requests": 6000,
+   "p50_ms": 6.9,
+   "p95_ms": 8.9,
+   "p99_ms": 11.0
+  },
+  "console without events": {
+   "requests": 6000,
+   "p50_ms": 7.0,
+   "p95_ms": 9.0,
+   "p99_ms": 10.9
+  },
+  "console with events": {
+   "requests": 6000,
+   "p50_ms": 7.0,
+   "p95_ms": 9.4,
+   "p99_ms": 13.3
+  }
+ },
+ "slower_than_without_browser": {
+  "console without events": {
+   "read_p50_ms": [
+    0.05,
+    -0.13,
+    0.18,
+    0.04
+   ],
+   "read_p99_ms": [
+    0.4,
+    -2.2,
+    1.5,
+    0.4
+   ],
+   "answer_median_seconds": [
+    -0.012,
+    0.001,
+    -0.015,
+    0.009
+   ]
+  },
+  "console with events": {
+   "read_p50_ms": [
+    0.03,
+    0.04,
+    0.19,
+    -0.21
+   ],
+   "read_p99_ms": [
+    2.7,
+    0.7,
+    4.6,
+    2.1
+   ],
+   "answer_median_seconds": [
+    0.039,
+    0.025,
+    0.022,
+    0.048
+   ]
+  }
+ },
+ "runs": {
+  "no browser": [
+   {
+    "round": 0,
+    "read_p50_ms": 6.92,
+    "read_p99_ms": 10.6,
+    "answer_median_seconds": 1.087,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 0
+   },
+   {
+    "round": 1,
+    "read_p50_ms": 6.9,
+    "read_p99_ms": 12.4,
+    "answer_median_seconds": 1.105,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 0
+   },
+   {
+    "round": 2,
+    "read_p50_ms": 6.89,
+    "read_p99_ms": 10.3,
+    "answer_median_seconds": 1.101,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 0
+   },
+   {
+    "round": 3,
+    "read_p50_ms": 6.99,
+    "read_p99_ms": 10.3,
+    "answer_median_seconds": 1.089,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 0
+   }
+  ],
+  "console without events": [
+   {
+    "round": 0,
+    "read_p50_ms": 6.97,
+    "read_p99_ms": 11.0,
+    "answer_median_seconds": 1.075,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 0
+   },
+   {
+    "round": 1,
+    "read_p50_ms": 6.77,
+    "read_p99_ms": 10.2,
+    "answer_median_seconds": 1.106,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 0
+   },
+   {
+    "round": 2,
+    "read_p50_ms": 7.07,
+    "read_p99_ms": 11.8,
+    "answer_median_seconds": 1.086,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 0
+   },
+   {
+    "round": 3,
+    "read_p50_ms": 7.03,
+    "read_p99_ms": 10.7,
+    "answer_median_seconds": 1.098,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 0
+   }
+  ],
+  "console with events": [
+   {
+    "round": 0,
+    "read_p50_ms": 6.95,
+    "read_p99_ms": 13.3,
+    "answer_median_seconds": 1.126,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 10
+   },
+   {
+    "round": 1,
+    "read_p50_ms": 6.94,
+    "read_p99_ms": 13.1,
+    "answer_median_seconds": 1.13,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 10
+   },
+   {
+    "round": 2,
+    "read_p50_ms": 7.08,
+    "read_p99_ms": 14.9,
+    "answer_median_seconds": 1.123,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 10
+   },
+   {
+    "round": 3,
+    "read_p50_ms": 6.78,
+    "read_p99_ms": 12.4,
+    "answer_median_seconds": 1.137,
+    "answers": 14,
+    "statuses": {
+     "200": 1500
+    },
+    "console_reloads": 10
+   }
+  ]
+ },
+ "before_reloads_were_paced": {
+  "rounds": 4,
+  "seconds_each": 15,
+  "reads_per_second": 100,
+  "events_per_second": 2,
+  "load_average_before": 1.53,
+  "python": "3.12.3",
+  "all_reads": {
+   "no browser": {
+    "requests": 6000,
+    "p50_ms": 6.9,
+    "p95_ms": 8.9,
+    "p99_ms": 11.1
+   },
+   "console without events": {
+    "requests": 6000,
+    "p50_ms": 7.0,
+    "p95_ms": 9.2,
+    "p99_ms": 17.2
+   },
+   "console with events": {
+    "requests": 6000,
+    "p50_ms": 7.3,
+    "p95_ms": 13.0,
+    "p99_ms": 19.7
+   }
+  },
+  "slower_than_without_browser": {
+   "console without events": {
+    "read_p50_ms": [
+     0.11,
+     -0.24,
+     0.24,
+     0.15
+    ],
+    "read_p99_ms": [
+     0.7,
+     -0.3,
+     218.1,
+     -1.8
+    ],
+    "answer_median_seconds": [
+     -0.019,
+     0.027,
+     -0.029,
+     -0.025
+    ]
+   },
+   "console with events": {
+    "read_p50_ms": [
+     0.58,
+     0.28,
+     0.48,
+     0.19
+    ],
+    "read_p99_ms": [
+     10.2,
+     8.3,
+     9.8,
+     7.8
+    ],
+    "answer_median_seconds": [
+     0.117,
+     0.153,
+     0.103,
+     0.118
+    ]
+   }
+  },
+  "runs": {
+   "no browser": [
+    {
+     "round": 0,
+     "read_p50_ms": 6.8,
+     "read_p99_ms": 10.0,
+     "answer_median_seconds": 1.115,
+     "answers": 14,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 0
+    },
+    {
+     "round": 1,
+     "read_p50_ms": 6.96,
+     "read_p99_ms": 10.8,
+     "answer_median_seconds": 1.094,
+     "answers": 14,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 0
+    },
+    {
+     "round": 2,
+     "read_p50_ms": 6.98,
+     "read_p99_ms": 10.6,
+     "answer_median_seconds": 1.126,
+     "answers": 14,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 0
+    },
+    {
+     "round": 3,
+     "read_p50_ms": 6.97,
+     "read_p99_ms": 12.7,
+     "answer_median_seconds": 1.104,
+     "answers": 14,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 0
+    }
+   ],
+   "console without events": [
+    {
+     "round": 0,
+     "read_p50_ms": 6.91,
+     "read_p99_ms": 10.7,
+     "answer_median_seconds": 1.096,
+     "answers": 14,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 0
+    },
+    {
+     "round": 1,
+     "read_p50_ms": 6.72,
+     "read_p99_ms": 10.5,
+     "answer_median_seconds": 1.121,
+     "answers": 14,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 0
+    },
+    {
+     "round": 2,
+     "read_p50_ms": 7.22,
+     "read_p99_ms": 228.7,
+     "answer_median_seconds": 1.097,
+     "answers": 14,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 0
+    },
+    {
+     "round": 3,
+     "read_p50_ms": 7.12,
+     "read_p99_ms": 10.9,
+     "answer_median_seconds": 1.079,
+     "answers": 14,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 0
+    }
+   ],
+   "console with events": [
+    {
+     "round": 0,
+     "read_p50_ms": 7.38,
+     "read_p99_ms": 20.2,
+     "answer_median_seconds": 1.232,
+     "answers": 13,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 58
+    },
+    {
+     "round": 1,
+     "read_p50_ms": 7.24,
+     "read_p99_ms": 19.1,
+     "answer_median_seconds": 1.247,
+     "answers": 12,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 56
+    },
+    {
+     "round": 2,
+     "read_p50_ms": 7.46,
+     "read_p99_ms": 20.4,
+     "answer_median_seconds": 1.229,
+     "answers": 13,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 56
+    },
+    {
+     "round": 3,
+     "read_p50_ms": 7.16,
+     "read_p99_ms": 20.5,
+     "answer_median_seconds": 1.222,
+     "answers": 13,
+     "statuses": {
+      "200": 1500
+     },
+     "console_reloads": 58
+    }
+   ]
+  }
+ }
+}

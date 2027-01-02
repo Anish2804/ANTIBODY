@@ -3,7 +3,6 @@ name: antibody
 x-app: &app
   image: antibody:local
   build: {context: .., dockerfile: infra/Dockerfile}
-  profiles: [app]
   # The API and metrics listeners bind to loopback only, so they share the host's.
   network_mode: host
   user: "${APP_UID:-1000}:${APP_GID:-1000}"
@@ -28,6 +27,7 @@ x-app: &app
 services:
   api:
     <<: *app
+    profiles: [app, agent]
     # Only artifacts are mounted: hidden labels and account files stay on the host.
     volumes:
       - ../.antibody/artifacts:/state/artifacts:ro
@@ -44,6 +44,7 @@ services:
 
   worker:
     <<: *app
+    profiles: [app, training]
     command: [antibody, worker, --threads, "2"]
     healthcheck:
       test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:9301/metrics', timeout=3)"]
@@ -67,15 +68,17 @@ services:
       - -euc
       - |
         install -o postgres -g postgres -m 600 /certs/server.key /certs/server.pem /run/
+        install -d -o postgres -g postgres -m 750 /wal
         exec docker-entrypoint.sh postgres -c shared_buffers=64MB -c max_connections=60 -c ssl=on \
           -c ssl_cert_file=/run/server.pem -c ssl_key_file=/run/server.key -c ssl_min_protocol_version=TLSv1.3 \
-          -c hba_file=/etc/pg_hba.conf
+          -c hba_file=/etc/pg_hba.conf -c archive_mode=on -c archive_timeout=600 \
+          -c archive_command='umask 027; gzip -c %p > /wal/%f.part && mv /wal/%f.part /wal/%f.gz'
     environment:
       POSTGRES_USER: antibody
       POSTGRES_PASSWORD: ${ANTIBODY_DB_PASSWORD:-antibody-local}
       POSTGRES_DB: antibody
     ports: ["127.0.0.1:55432:5432"]
-    volumes: [db:/var/lib/postgresql/data, "../.antibody/certs:/certs:ro", "./postgres/pg_hba.conf:/etc/pg_hba.conf:ro"]
+    volumes: [db:/var/lib/postgresql/data, wal:/wal, "../.antibody/certs:/certs:ro", "./postgres/pg_hba.conf:/etc/pg_hba.conf:ro"]
     healthcheck:
       test: [CMD-SHELL, pg_isready -U antibody]
       interval: 2s
@@ -135,3 +138,4 @@ services:
 
 volumes:
   db:
+  wal:

@@ -17,9 +17,13 @@ from collections.abc import Callable
 from pathlib import Path
 from typing import Any, NamedTuple
 
+import yaml
+
 ROOT = Path(__file__).parents[1]
 EVIDENCE = ROOT / "evidence"
 OWN = {"acceptance.json", "index.json"}
+MISSED = 3  # exit code for a missed target, so that it is not confused with a crash
+TARGETS = yaml.safe_load((ROOT / "configs/benchmarks.yaml").read_text())["metrics"]
 
 
 def load(name: str) -> Any:
@@ -151,6 +155,21 @@ CHECKS = [
           "web/tests/rendering.bench.ts", "spec",
           lambda: round(load("rendering.json")["gzip_bytes"]["index.js"] / 1024, 1),
           lambda v: v <= 200, "at most 200"),
+    Check("Event to painted console, p95, ms", "S08.T13", "console-delay.json", "bench/console_delay.py",
+          "spec", lambda: load("console-delay.json")["event_arrival_to_paint"]["p95_ms"],
+          lambda v: v <= 250, "at most 250"),
+    *(
+        Check(name, needs, "steady.json", "bench/steady.py", "plan",
+              lambda key=key: max(day["summary"][key]["range"][1] for day in load("steady.json").values()),
+              lambda v, key=key: v <= TARGETS[key]["target"], f"at most {TARGETS[key]['target']}")
+        for name, key, needs in (
+            ("List requests at 400 a second, worst p99 of a run, ms", "read_p99_ms", "S17.T03"),
+            ("Answer, worst median of a run, seconds", "answer_median_seconds", "S17.T03"),
+            ("Failed requests in any run", "failed_requests", "S17.T03"),
+            ("Cold start to first right answer, worst run, seconds", "cold_recovery_seconds", "S08.T09"),
+            ("Memory of the service, worst run, MiB", "api_peak_mib", "S08.T12"),
+        )
+    ),
     Check("False alarms of the traffic monitor, worst rate without a shift", "S07.L06",
           "drift-study.json", "scripts/drift_study.py", "project",
           lambda: max(c["alert_rate"] for c in load("drift-study.json")["cells"] if c["shift"] == 0),
@@ -188,7 +207,7 @@ def main() -> int:
         for p in files
     }  # fmt: skip
     (EVIDENCE / "index.json").write_text(json.dumps(index, indent=1) + "\n")
-    return int(any(r["verdict"] != "PASS" for r in rows))
+    return MISSED if any(r["verdict"] != "PASS" for r in rows) else 0
 
 
 if __name__ == "__main__":

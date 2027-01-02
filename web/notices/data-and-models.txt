@@ -15,3 +15,8 @@ all-MiniLM-L6-v2 (lab/minilm-q8.onnx, lab/vocabulary.txt)
 sentence-transformers. https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2
 Licence: Apache-2.0, text in LICENSE.txt. Converted to ONNX with 8-bit weights by Xenova,
 https://huggingface.co/Xenova/all-MiniLM-L6-v2
+
+SmolLM2-135M-Instruct (lab/language)
+HuggingFaceTB. https://huggingface.co/HuggingFaceTB/SmolLM2-135M-Instruct
+Licence: Apache-2.0, text in LICENSE.txt
+Changes: weights stored as 8-bit integers; two LoRA adapters trained by this project on generated data.

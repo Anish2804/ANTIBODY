@@ -103,8 +103,8 @@ must know the same labels. A test question that one of the models was trained on
 use data that neither has seen. The page "Models" does the same in the browser.
 
 In the workspace an accepted repair can be kept as the next version of a name, and model files can be imported.
-Versions do not change after they are stored. Deleting a dataset deletes the versions made from it. Adapters of language
-models are downloaded as an archive and are not kept as versions.
+Versions do not change after they are stored. Deleting a dataset deletes the versions made from it. An adapter of a
+language model is kept as an archive and can be judged against any version with the same labels. Adapters cannot be imported.
 
 ## Workspace
 

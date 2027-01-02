@@ -11,7 +11,8 @@ It has two engines:
 - **Language model pipeline.** A 135M-parameter assistant with LoRA adapters on generated data: diagnosis of
   every component, attribution, retraining, staged release and rollback.
 
-Both run on a laptop CPU. **[Open the live site](https://anish2804.github.io/ANTIBODY/)** to train a model and trace a mistake in your browser.
+Both run on a laptop CPU. **[Open the live site](https://anish2804.github.io/ANTIBODY/)** to train a model and trace a mistake in your browser,
+or to ask the language model there before and after its repair.
 
 ## Try the general engine
 
@@ -110,7 +111,8 @@ the first five and was refused at the fifth ([record](evidence/e2e.json)).
 ## Run it
 
 You need Python 3.12, uv, Docker, Node 26 and local copies of two models. See
-[operations](docs/operations.md) for setup and [environment](docs/environment.md) for the machine used.
+[operations](docs/operations.md) for setup, [environment](docs/environment.md) for the machine used and
+[history](docs/history.md) for what came before.
 
 ```sh
 make bootstrap up migrate

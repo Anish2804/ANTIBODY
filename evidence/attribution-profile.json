@@ -5,38 +5,127 @@
  "rounds": 3,
  "records_per_second": {
   "1": {
-   "median": 4.32,
+   "median": 4.26,
    "range": [
-    4.27,
-    4.37
+    4.24,
+    5.17
    ]
   },
   "8": {
-   "median": 6.07,
+   "median": 5.97,
    "range": [
-    5.95,
-    6.08
+    5.9,
+    7.67
    ]
   },
   "16": {
-   "median": 5.67,
+   "median": 5.57,
    "range": [
-    5.62,
-    5.8
+    5.46,
+    6.08
    ]
   }
  },
- "largest_relative_difference": 3.0868315764946736e-06,
+ "memory": {
+  "1": {
+   "ready_mib": 1030,
+   "peak_mib": 1097
+  },
+  "8": {
+   "ready_mib": 1030,
+   "peak_mib": 1953
+  },
+  "16": {
+   "ready_mib": 1030,
+   "peak_mib": 2918
+  },
+  "stored": {
+   "ready_mib": 1030,
+   "peak_mib": 1958
+  }
+ },
+ "largest_relative_difference": 5.617405393670565e-06,
+ "projection": {
+  "records": 96,
+  "queries": 4,
+  "exact_bytes_per_record": 1843200,
+  "widths": {
+   "256": {
+    "bytes_per_record": 1024,
+    "rank_correlation": [
+     0.831,
+     0.786,
+     0.883,
+     0.95
+    ],
+    "top_10_kept": [
+     0.9,
+     0.9,
+     0.7,
+     0.8
+    ],
+    "same_sign": 0.857
+   },
+   "1024": {
+    "bytes_per_record": 4096,
+    "rank_correlation": [
+     0.972,
+     0.902,
+     0.916,
+     0.986
+    ],
+    "top_10_kept": [
+     1.0,
+     0.9,
+     1.0,
+     0.9
+    ],
+    "same_sign": 0.909
+   },
+   "4096": {
+    "bytes_per_record": 16384,
+    "rank_correlation": [
+     0.982,
+     0.968,
+     0.994,
+     0.994
+    ],
+    "top_10_kept": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "same_sign": 0.953
+   },
+   "16384": {
+    "bytes_per_record": 65536,
+    "rank_correlation": [
+     0.998,
+     0.99,
+     0.998,
+     0.996
+    ],
+    "top_10_kept": [
+     1.0,
+     1.0,
+     1.0,
+     1.0
+    ],
+    "same_sign": 0.971
+   }
+  }
+ },
  "self_time_share": {
-  "aten::mm": 0.758,
-  "aten::mul": 0.052,
-  "aten::_scaled_dot_product_flash_attention_for_cpu_backward": 0.03,
-  "aten::_scaled_dot_product_flash_attention_for_cpu": 0.015,
-  "aten::add": 0.015,
+  "aten::mm": 0.761,
+  "aten::mul": 0.053,
+  "aten::_scaled_dot_product_flash_attention_for_cpu_backward": 0.032,
+  "aten::_scaled_dot_product_flash_attention_for_cpu": 0.016,
+  "aten::add": 0.014,
   "aten::silu_backward": 0.01,
-  "aten::fill_": 0.009,
-  "aten::copy_": 0.008,
-  "aten::add_": 0.008,
-  "aten::_log_softmax_backward_data": 0.006
+  "aten::copy_": 0.009,
+  "aten::add_": 0.009,
+  "aten::fill_": 0.008,
+  "aten::sum": 0.005
  }
 }

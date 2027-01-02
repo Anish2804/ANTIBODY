@@ -48,6 +48,8 @@ export interface IncidentRow {
   task: string;
   final_answer: string | null;
   reports: number;
+  bundle_digest: string;
+  evidence: string[];
 }
 
 export interface Run {
@@ -74,6 +76,7 @@ export interface Deployment {
   shadow: boolean;
   available: boolean;
   window: { events: number; errors: number; invalid: number; critical: number } | null;
+  assignment: { cohort: string; people: number; answers: number; policy: number; extract: number; undecided: number; confirmed_errors: number }[];
   history: { generation: number; candidate_id: string | null; stage: string; reason: string; occurred_at: string }[];
   recoveries: {
     recovery_id: string;
@@ -94,9 +97,11 @@ export interface OwnReport {
 
 export interface Regression {
   case_id: string;
+  task_version: number;
   question: string;
   status: string;
   incident_status: string;
+  origin: "OBSERVED" | "SYNTHETIC";
   reference: { parsed: Record<string, unknown>; deadline: string | null };
   created_at: string;
 }
@@ -119,6 +124,7 @@ export interface TrainingRun {
 }
 
 export interface Shadow {
+  control: boolean;
   compared: number;
   different: number;
   cases: { run_id: string; question: string; served: string | null; candidate: string | null; candidate_error: string | null }[];
@@ -164,10 +170,13 @@ export interface CaseFile {
     incident_id: string;
     run_id: string;
     status: string;
+    canonical_id: string | null;
+    text_removed_at: string | null;
     task: string;
     bundle_digest: string;
     input: { text: string };
     trace: Run["trace"];
+    reference: { parsed: Record<string, unknown> | null; deadline: string | null } | null;
   };
   reviews: { verdict: string; evidence_ref: string; rationale: string; created_at: string }[];
   diagnoses: (Job & {
@@ -204,6 +213,7 @@ export interface CaseFile {
 }
 
 export interface Diagnosis {
+  reproduction: { failures: number; attempts: number; passage?: string | null; passage_rank?: { recorded: number | null; trusted: number | null } | null } | null;
   comparisons: {
     intervention: string;
     target_recovered: boolean;
@@ -222,8 +232,35 @@ export interface Attribution {
     lexical_rank: number;
     dense_rank: number;
     suspected_harm: number;
+    per_checkpoint: number[];
     prompt: string;
     answer: string;
     record_sha256: string;
+    copies: { example_id: string; harm_rank: number; record_sha256: string }[];
   }[];
+}
+
+export interface PatchPreview {
+  items?: { example_id: string; operation: string; prompt: string; old_answer: string | null; new_answer: string | null }[];
+  conflicts?: { example_id: string; other: string; other_answer: string }[];
+  also_changed_by?: string[];
+  records?: number;
+  retraining?: { seconds: number | null; measured_runs: number };
+  before?: Record<string, string | number | null>;
+  after?: Record<string, string | number>;
+}
+
+export interface Report {
+  evaluation_id: string;
+  policy_version: string;
+  evidence: {
+    benefit_lower: number | null;
+    benefit_support: number;
+    retention_regression_upper: number | null;
+    retention_support: number;
+    critical_failures: number | null;
+    subgroups: { name: string; support: number; delta: number }[];
+  } | null;
+  decision: { outcome: string; reasons: string[] } | null;
+  transitions: { suite: string; slice: string; baseline_pass: boolean; candidate_pass: boolean; cases: number }[];
 }

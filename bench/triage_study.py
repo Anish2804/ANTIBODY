@@ -76,6 +76,38 @@ def libraries(found: list[tuple[str, ...]]) -> dict[str, list[Document]]:
     return {"current": current, "stale": stale}
 
 
+def by_rules(failing: Bundle, trusted: Bundle, trace: Trace, wanted: dict[str, Any]) -> list[str]:
+    """What a person can conclude from the recorded run and the changed settings, without running anything."""
+    changed = {n for n, f in triage.COMPONENTS if getattr(failing, f) != getattr(trusted, f)}
+    answer, needed = trace.parsed, (wanted["parsed"] or {}).get("doc")
+    if answer is None and trace.raw:
+        suspects = ["prompt", "runtime", "parser"]
+    elif needed is not None and needed not in trace.retrieved:
+        suspects = ["source", "retrieval"]
+    elif answer == wanted["parsed"]:
+        suspects = ["tool"]
+    else:
+        suspects = ["runtime", "parser", "prompt"]
+    return [n for n in suspects if n in changed][:1] or ["learned"]
+
+
+def f1_scores(cases: list[dict[str, Any]], field: str) -> dict[str, dict[str, Any]]:
+    scores = {}
+    for label in (*FAULTS, "learned"):
+        hit = sum(label in c["planted"] and label in c[field] for c in cases)
+        named = sum(label in c[field] for c in cases)
+        real = sum(label in c["planted"] for c in cases)
+        scores[label] = {"cases": real, "precision": hit / named if named else None,
+                         "recall": hit / real if real else None,
+                         "f1": 2 * hit / (named + real) if named + real else None}  # fmt: skip
+    return scores
+
+
+def macro(scores: dict[str, dict[str, Any]]) -> float:
+    measured = [s["f1"] for s in scores.values() if s["cases"] and s["f1"] is not None]
+    return sum(measured) / len(measured)
+
+
 def main() -> None:
     started = time.time()
     rng = random.Random(727)
@@ -89,7 +121,7 @@ def main() -> None:
     assistant = Assistant(Remembered(LocalModel(HOME, lm.base_model_dir(), 4)))
     healthy = Bundle(
         base_sha256=lm.BASE_SHA256, adapter_path=None, adapter_sha256=None, prompt="json_v1",
-        corpus_revision="current", retriever="product_scoped", parser="strict", tool="deadline_v2",
+        corpus_revision="current", retriever="content_words", parser="strict", tool="deadline_v2",
     ).model_copy(update=adapter("clean"))  # fmt: skip
     wrong_labels = healthy.model_copy(update=adapter("faulty"))
 
@@ -146,31 +178,31 @@ def main() -> None:
 
         verdict = triage.diagnose(failing, base, [reference(r) for r, _ in chosen], execute,
                                   lineage_available=True)  # fmt: skip
+        ruled = by_rules(failing, base, run(failing, chosen[:1])[0], reference(chosen[0][0]))
         cases.append({
-            "question": asked[index][1].text, "planted": list(truth), "harmless": distractors,
+            "by_rules": ruled, "question": asked[index][1].text, "planted": list(truth), "harmless": distractors,
             "verdict": verdict.verdict, "named": list(verdict.causes), "controls": len(controls), "reason": verdict.reason,
         })  # fmt: skip
 
     unplanted = [c for c in cases if not c["planted"]]
     every_case, cases = cases, [c for c in cases if c["planted"]]
-    labels = [*FAULTS, "learned"]
     table: dict[str, Counter[str]] = defaultdict(Counter)
-    scores = {}
     for case in cases:
         table["+".join(case["planted"])]["+".join(case["named"]) or case["verdict"]] += 1
-    for label in labels:
-        hit = sum(label in c["planted"] and label in c["named"] for c in cases)
-        named = sum(label in c["named"] for c in cases)
-        real = sum(label in c["planted"] for c in cases)
-        scores[label] = {"cases": real, "precision": hit / named if named else None,
-                         "recall": hit / real if real else None,
-                         "f1": 2 * hit / (named + real) if named + real else None}  # fmt: skip
-    measured = [s["f1"] for s in scores.values() if s["cases"] and s["f1"] is not None]
+    scores, ruled_scores = f1_scores(cases, "named"), f1_scores(cases, "by_rules")
     answered = [c for c in cases if c["named"]]
     component = [c for c in cases if c["planted"] != ["learned"]]
     learned = [c for c in cases if c["planted"] == ["learned"]]
     result = {
-        "cases": len(cases), "macro_f1": sum(measured) / len(measured),
+        "cases": len(cases), "macro_f1": macro(scores),
+        "rules_without_replay": {
+            "macro_f1": macro(ruled_scores),
+            "exact": sum(c["planted"] == c["by_rules"] for c in cases) / len(cases),
+            "component_called_learned": sum(
+                "learned" in c["by_rules"] for c in cases if c["planted"] != ["learned"]),
+            "unplanted_called_learned": sum("learned" in c["by_rules"] for c in unplanted),
+            "by_cause": ruled_scores,
+        },
         "exact": sum(c["planted"] == c["named"] for c in cases) / len(cases),
         "answered": len(answered) / len(cases),
         "wrong_when_answered": sum(c["planted"] != c["named"] for c in answered) / len(answered),

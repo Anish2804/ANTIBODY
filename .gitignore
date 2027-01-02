@@ -25,7 +25,7 @@ checkpoints/
 .mypy_cache/
 .ruff_cache/
 .hypothesis/
-.coverage
+.coverage*
 htmlcov/
 *.tsbuildinfo
 playwright-report/
@@ -33,3 +33,5 @@ test-results/
 web/public/lab/*.onnx
 web/public/lab/*.bin
 web/public/lab/vocabulary.txt
+web/public/lab/language/*
+!web/public/lab/language/model.json

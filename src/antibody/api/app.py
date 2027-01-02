@@ -24,7 +24,9 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from opentelemetry.trace import SpanKind
 from psycopg_pool import PoolTimeout
+from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from antibody import tracing
 from antibody.api import lab, metrics
@@ -44,6 +46,7 @@ from antibody.services import (
     monitoring,
     patches,
     releases,
+    resolution,
     telemetry,
     views,
 )
@@ -57,6 +60,8 @@ MAX_BODY_BYTES = 256 * 1024
 SSE_POLL_SECONDS = 0.5
 SSE_HEARTBEAT_SECONDS = 15.0
 SSE_BATCH = 200
+# A reader further behind than this reloads its lists instead of receiving every old event.
+SSE_MAX_BACKLOG = 1000
 SSE_LIMIT_PER_TENANT = 10
 
 STATUS = {
@@ -73,6 +78,62 @@ def _problem(status: int, code: str, request: Request, **extra: Any) -> JSONResp
     return JSONResponse(content, status)
 
 
+class Envelope:
+    """Size limit, trace, timing and security headers around every request.
+
+    Written against ASGI because the framework's function middleware starts a task and a stream for
+    each request, which took a tenth of the processor time of a short read.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        request = Request(scope)
+        # A caller's own trace header is ignored: it could tie requests of several users together.
+        with tracing.span(request.method, SpanKind.SERVER) as current:
+            trace = request.state.trace_id = tracing.identifier() or secrets.token_hex(8)
+            TRACE.set(trace)
+            started = time.perf_counter()
+
+            async def finish(message: Message) -> None:
+                if message["type"] == "http.response.start":
+                    status = message["status"]
+                    route = getattr(scope.get("route"), "path", "unmatched")
+                    seconds = time.perf_counter() - started
+                    metrics.LATENCY.labels(request.method, route, status).observe(seconds)
+                    # The route template, not the URL: identifiers and query strings stay out of the log.
+                    log.info("trace=%s %s %s %d %.0f ms", trace, request.method, route, status,
+                             seconds * 1000)  # fmt: skip
+                    current.update_name(f"{request.method} {route}")
+                    current.set_attribute("http.response.status_code", status)
+                    headers = MutableHeaders(scope=message)
+                    headers["X-Trace-Id"] = trace
+                    headers["X-Content-Type-Options"] = "nosniff"
+                    headers.setdefault(
+                        "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
+                    )
+                    headers.setdefault("Cache-Control", "no-store")
+                await send(message)
+
+            if self._too_large(request):
+                await _problem(413, "BODY_TOO_LARGE", request)(scope, receive, finish)
+            else:
+                await self._app(scope, receive, finish)
+
+    @staticmethod
+    def _too_large(request: Request) -> bool:
+        length = request.headers.get("content-length", "0")
+        large = request.url.path in (lab.UPLOAD, lab.PREVIEW, lab.MODEL_IMPORT)
+        return request.method == "POST" and (
+            not length.isdigit() or int(length) > (MAX_BYTES if large else MAX_BODY_BYTES)
+            or "transfer-encoding" in request.headers
+        )  # fmt: skip
+
+
 def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool = True) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -87,45 +148,7 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
         telemetry={"tracing": False, "metrics": False, "logs": False},
     )  # fmt: skip
 
-    @app.middleware("http")
-    async def envelope(request: Request, call_next: Any) -> Response:
-        # A caller's own trace header is ignored: it could tie requests of several users together.
-        with tracing.span(request.method, SpanKind.SERVER) as current:
-            response: Response = await _handled(request, call_next)
-            route = getattr(request.scope.get("route"), "path", "unmatched")
-            current.update_name(f"{request.method} {route}")
-            current.set_attribute("http.response.status_code", response.status_code)
-            return response
-
-    async def _handled(request: Request, call_next: Any) -> Response:
-        request.state.trace_id = tracing.identifier() or secrets.token_hex(8)
-        TRACE.set(request.state.trace_id)
-        length = request.headers.get("content-length", "0")
-        limit = (
-            MAX_BYTES
-            if request.url.path in (lab.UPLOAD, lab.PREVIEW, lab.MODEL_IMPORT)
-            else MAX_BODY_BYTES
-        )
-        if request.method == "POST" and (
-            not length.isdigit() or int(length) > limit
-            or "transfer-encoding" in request.headers
-        ):  # fmt: skip
-            return _problem(413, "BODY_TOO_LARGE", request)
-        started = time.perf_counter()
-        response: Response = await call_next(request)
-        route = getattr(request.scope.get("route"), "path", "unmatched")
-        seconds = time.perf_counter() - started
-        metrics.LATENCY.labels(request.method, route, response.status_code).observe(seconds)
-        # The route template, not the URL: identifiers and query strings stay out of the log.
-        log.info("trace=%s %s %s %d %.0f ms", request.state.trace_id, request.method, route,
-                 response.status_code, seconds * 1000)  # fmt: skip
-        response.headers["X-Trace-Id"] = request.state.trace_id
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers.setdefault(
-            "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
-        )
-        response.headers.setdefault("Cache-Control", "no-store")
-        return response
+    app.add_middleware(Envelope)
 
     @app.exception_handler(errors.ServiceError)
     async def service_error(request: Request, error: errors.ServiceError) -> JSONResponse:
@@ -208,10 +231,13 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         return metrics.render()
 
     @app.post("/v1/session", status_code=201)
-    def login(request: body.Login, response: Response, service: Svc) -> dict[str, str]:
+    def login(
+        request: body.Login, http: Request, response: Response, service: Svc
+    ) -> dict[str, str]:
         try:
             with service.db.tx() as tx:
-                token, csrf = auth.login(tx, request.tenant, request.login, request.password)
+                token, csrf = auth.login(tx, request.tenant, request.login, request.password,
+                                         http.cookies.get("antibody_session"))  # fmt: skip
         except auth.Unauthenticated:
             with service.db.tx() as tx:
                 auth.record_failure(tx, request.tenant, request.login)
@@ -237,7 +263,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
 
     @app.post("/v1/runs", status_code=201)
     async def create_run(
-        request: body.CreateRun, who: Caller, key: Key, service: Svc
+        request: body.CreateRun, http: Request, who: Caller, key: Key, service: Svc
     ) -> JSONResponse:
         who.require("run.create")
 
@@ -251,7 +277,9 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
                 if recent is not None and recent["n"] >= service.runs_per_minute:
                     metrics.REJECTED.labels("user_limit").inc()
                     raise HTTPException(429, "TOO_MANY_QUESTIONS", {"Retry-After": "60"})
-                chosen = releases.route(tx, who.tenant_id, who.principal_id)
+                chosen = releases.route(
+                    tx, who.tenant_id, who.principal_id, stable_only=request.profile == "stable"
+                )
                 bundle = intake.load_bundle(tx, who.tenant_id, chosen.bundle_digest)
                 shadow = (
                     intake.load_bundle(tx, who.tenant_id, chosen.shadow_digest)
@@ -289,6 +317,8 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
 
         def persist() -> tuple[int, dict[str, Any]]:
             with service.db.tx() as tx:
+                # Rights may have ended while the model was busy; such an answer is not kept or shown.
+                auth.resolve(tx, http.cookies["antibody_session"]).principal.require("run.create")
 
                 def store() -> tuple[int, dict[str, Any]]:
                     run_id = intake.record_run(
@@ -317,13 +347,15 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     def get_run(run_id: str, who: Who, tx: Db) -> Any:
         who.require("run.read")
         row = intake.get_run(tx, who, run_id)
-        return {k: v for k, v in row.items() if k != "tenant_id"}
+        shown = {k: v for k, v in row.items() if k != "tenant_id"}
+        return {**shown, "allowed_actions": intake.run_actions(tx, who, run_id)}
 
     @app.post("/v1/feedback", status_code=201)
     def create_feedback(request: body.CreateFeedback, who: Who, key: Key, tx: Db) -> JSONResponse:
         return command(tx, who, "feedback.create", key, request.model_dump(), lambda: (
             intake.submit_feedback(tx, who, request.run_id, request.reason,
-                                   request.proposed_correction, request.evidence_ref)))  # fmt: skip
+                                   request.proposed_correction, request.evidence_ref,
+                                   personal=request.personal)))  # fmt: skip
 
     @app.get("/v1/incidents")
     def incidents(
@@ -356,6 +388,22 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         return command(tx, who, "truth.review", key, payload, lambda: (
             intake.review_truth(tx, who, incident_id, request.verdict, reference,
                                 request.evidence_ref, request.rationale)))  # fmt: skip
+
+    @app.post("/v1/incidents/{incident_id}/close", status_code=201)
+    def close_incident(
+        incident_id: str, request: body.CloseIncident, who: Who, key: Key, tx: Db
+    ) -> JSONResponse:
+        payload = {"close": incident_id, **request.model_dump()}
+        return command(tx, who, "truth.review", key, payload,
+                       lambda: resolution.close(tx, who, incident_id, request.rationale))  # fmt: skip
+
+    @app.post("/v1/incidents/{incident_id}/duplicate", status_code=201)
+    def join_incident(
+        incident_id: str, request: body.JoinIncident, who: Who, key: Key, tx: Db
+    ) -> JSONResponse:
+        payload = {"duplicate": incident_id, **request.model_dump()}
+        return command(tx, who, "truth.review", key, payload,
+                       lambda: resolution.join(tx, who, incident_id, request.canonical_id))  # fmt: skip
 
     @app.post("/v1/diagnoses", status_code=202)
     def create_diagnosis(request: body.CreateDiagnosis, who: Who, key: Key, tx: Db) -> JSONResponse:
@@ -418,7 +466,12 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         for item in candidates:
             item["record_sha256"] = patches.record_sha256(item["prompt"], item["answer"])
             del item["tenant_id"], item["attribution_id"]
-        return {**row, "candidates": candidates}
+        return {**row, "candidates": patches.merge_equivalent(candidates)}
+
+    @app.get("/v1/patches/{patch_id}/preview")
+    def preview_patch(patch_id: str, who: Who, tx: Db) -> dict[str, Any]:
+        who.require("incident.read")
+        return patches.preview(tx, who.tenant_id, patch_id)
 
     @app.post("/v1/patches", status_code=201)
     def create_patch(request: body.CreatePatch, who: Who, key: Key, tx: Db) -> JSONResponse:
@@ -508,7 +561,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         hidden = ("tenant_id", "salt")
         return {
             **{k: v for k, v in row.items() if k not in hidden},
-            "window": window, "history": history, "recoveries": recoveries,
+            "window": window, "assignment": releases.assignment(tx, who.tenant_id, row), "history": history, "recoveries": recoveries,
         }  # fmt: skip
 
     @app.get("/v1/drift")
@@ -634,23 +687,53 @@ async def _stream(
 ) -> AsyncIterator[str]:
     """Poll the event log. The log is the source of truth, so a dropped client loses nothing.
 
+    Nothing is queued per client: a slow reader falls behind in the log. Past ``SSE_MAX_BACKLOG``,
+    or with a position the log does not hold, it is told to reload and continues from the end.
+
     The session is resolved on every poll, which ends the stream soon after revocation.
     """
 
     def poll(after: int) -> list[dict[str, Any]]:
         with service.db.tx() as tx:
             auth.resolve(tx, token).principal.require("incident.read")
+            # A transaction still open may hold an earlier place, so events wait for it to end.
             return tx.execute(
                 "SELECT sequence, aggregate, aggregate_id, kind, revision, occurred_at, payload "
-                "FROM events WHERE tenant_id = %s AND sequence > %s ORDER BY sequence LIMIT %s",
-                (who.tenant_id, after, SSE_BATCH),
+                "FROM events WHERE tenant_id = %(tenant)s "
+                "AND txid < pg_snapshot_xmin(pg_current_snapshot()) AND (%(after)s = 0 OR "
+                "(txid, sequence) > (SELECT txid, sequence FROM events WHERE tenant_id = %(tenant)s "
+                "AND sequence = %(after)s)) ORDER BY txid, sequence LIMIT %(limit)s",
+                {"tenant": who.tenant_id, "after": after, "limit": SSE_BATCH},
             ).fetchall()
 
+    def resume(after: int) -> int | None:
+        """The end of the log if the reader cannot continue from its position, else None."""
+        with service.db.tx() as tx:
+            auth.resolve(tx, token).principal.require("incident.read")
+            row = tx.execute(
+                "WITH log AS (SELECT txid, sequence FROM events WHERE tenant_id = %(tenant)s "
+                "AND txid < pg_snapshot_xmin(pg_current_snapshot())), "
+                "place AS (SELECT txid, sequence FROM log WHERE sequence = %(after)s) "
+                "SELECT (SELECT sequence FROM log ORDER BY txid DESC, sequence DESC LIMIT 1) AS last,"
+                " EXISTS (SELECT 1 FROM place) AS known, "
+                "(SELECT count(*) FROM (SELECT 1 FROM log WHERE NOT EXISTS (SELECT 1 FROM place) "
+                " OR (txid, sequence) > (SELECT txid, sequence FROM place) LIMIT %(most)s) b) AS behind",
+                {"tenant": who.tenant_id, "after": after, "most": SSE_MAX_BACKLOG + 1},
+            ).fetchone()  # fmt: skip
+        assert row is not None
+        if (after == 0 or row["known"]) and row["behind"] <= SSE_MAX_BACKLOG:
+            return None
+        return int(row["last"] or 0)
+
     service.streams[who.tenant_id] = service.streams.get(who.tenant_id, 0) + 1
-    quiet_since = time.monotonic()
+    quiet_since, behind = time.monotonic(), True
     try:
         while not await request.is_disconnected():
             try:
+                end = await asyncio.to_thread(resume, cursor) if behind else None
+                if end is not None:
+                    cursor = end
+                    yield f"id: {cursor}\nevent: resync\ndata: {{}}\n\n"
                 rows = await asyncio.to_thread(poll, cursor)
             except (auth.Unauthenticated, Forbidden):
                 yield "event: closed\ndata: {}\n\n"
@@ -664,7 +747,8 @@ async def _stream(
             elif time.monotonic() - quiet_since > SSE_HEARTBEAT_SECONDS:
                 quiet_since = time.monotonic()
                 yield ": keep-alive\n\n"
-            if len(rows) < SSE_BATCH:
+            behind = len(rows) == SSE_BATCH
+            if not behind:
                 await asyncio.sleep(SSE_POLL_SECONDS)
     finally:
         service.streams[who.tenant_id] -= 1
@@ -679,10 +763,10 @@ def _shadow(
         trace = work()
         with service.db.tx() as tx:
             tx.execute(
-                "INSERT INTO shadow_results VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                "INSERT INTO shadow_results VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
                 (
                     tenant, run_id, chosen.shadow_candidate, trace.outcome() == stable.outcome(),
-                    psycopg.types.json.Jsonb(asdict(trace)),
+                    psycopg.types.json.Jsonb(asdict(trace)), chosen.control,
                 ),
             )  # fmt: skip
     except Exception:  # a shadow failure must not affect the request that triggered it

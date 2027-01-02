@@ -67,7 +67,14 @@ The maintainer of this repository owns these risks. They are read again before e
 
 An answer nobody reported is deleted after 90 days by `make expire`, together with stored replies, old
 login failures and expired sessions. A schedule for it is not included. `antibody expire --tenant T
---principal P` deletes one person's answers and uploaded datasets at once. Reported answers stay as evidence.
+--principal P` deletes one person's answers and uploaded datasets at once.
+
+A reported answer is evidence for a case, so its record stays. Its text goes in two cases: 30 days after the answer if the
+reporter marked it as personal, and at once if the person who asked is deleted. The question, the raw output, a proposed
+correction and replies that repeat them are removed, and the case can no longer be repeated. A permanent test made from it
+continues with a question invented from the policy and the right answer; it is marked `SYNTHETIC` and shows nothing about what
+the model did with the real one. No training record is made from a report marked as personal. A training record made before
+somebody asks for deletion stays in the dataset and in the adapter trained on it. That needs a patch that excludes it and a retrain.
 
 `make backup` removes backups older than 30 days, so deleted text is gone from all of them 30 days later at most, if
 `make backup` runs at least that often. Until then a restore repeats the deletions: erased people are listed by identifier in
@@ -87,8 +94,9 @@ login failures and expired sessions. A schedule for it is not included. `antibod
 - The owner's database password in `.env` does not expire. It is needed for migrations, backups and new logins.
 - An expired login cannot open a connection, but one opened before stays usable until the next `make credentials` or for
   10 minutes at most in the service's own pool.
-- The backup key lies on the same disk until it is copied elsewhere. Without it no backup can be read.
-- Data at rest relies on disk encryption by the host.
+- Backups and their key lie on the same disk until the owner copies the key and sends backups to another store.
+- Data at rest relies on disk encryption by the host, which PostgreSQL does not replace. `make doctor` says whether the disk of the database is
+  encrypted; on the development machine it is not. Backups are encrypted in any case.
 - Unusual behaviour is found only by comparison: ten decisions or judged reports of a person and ten of the others are
   needed, and a slow copy of the model below 500 questions a day stays unnoticed.
 - The image scan of 2027-01-01 found 147 advisories in Debian packages, none with a fix available

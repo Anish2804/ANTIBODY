@@ -3,15 +3,18 @@
 from __future__ import annotations
 
 import gzip
+import hashlib
 import io
 import json
 import tempfile
 import zipfile
 from collections import OrderedDict
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from pathlib import Path
 from typing import Any, Literal
 
+import numpy as np
+from numpy.typing import NDArray
 from psycopg.types.json import Json, Jsonb
 
 from antibody.domain.access import Principal
@@ -261,6 +264,14 @@ def add_model(
     except DatasetError as error:
         raise invalid(error) from None
     digest = models.fingerprint(described, weights)
+    content = json.dumps(given, ensure_ascii=False).encode()
+    return _store(tx, who, name, digest, described, content, dataset_id, origin)
+
+
+def _store(
+    tx: Tx, who: Principal, name: str, digest: str, described: dict[str, Any], plain: bytes,
+    dataset_id: str | None, origin: str,
+) -> dict[str, Any]:  # fmt: skip
     _serialize(tx, who)
     used = one(
         tx, "SELECT count(*) AS n, coalesce(sum(length(content)), 0) AS bytes, "
@@ -273,7 +284,7 @@ def add_model(
     )  # fmt: skip
     if same is not None:
         return {**same, "fingerprint": digest, "added": False}
-    content = gzip.compress(json.dumps(given, ensure_ascii=False).encode(), mtime=0)
+    content = gzip.compress(plain, mtime=0)
     assert used is not None
     if used["n"] >= MAX_MODELS or used["bytes"] + len(content) > MAX_STORED_BYTES:
         raise Conflict("WORKSPACE_FULL", "delete a model before adding another")
@@ -304,10 +315,19 @@ def keep_candidate(tx: Tx, who: Principal, name: str, stage_id: str) -> dict[str
     if row["outcome"] != "ELIGIBLE":
         raise Conflict("NOT_ACCEPTED", "only an accepted repair can become a version")
     content = get_model(tx, who, stage_id)
-    if content.startswith(ZIP):
-        raise Conflict("NOT_A_CLASSIFIER", "versions hold linear classifiers; download the adapter")
-    given = json.loads(content)
-    return add_model(tx, who, name, given, row["dataset_id"], f"stage {stage_id}")
+    origin = f"stage {stage_id}"
+    if not content.startswith(ZIP):
+        return add_model(tx, who, name, json.loads(content), row["dataset_id"], origin)
+    # Only the worker's own adapters arrive here. Nobody can import one, because reading it runs more code.
+    about, digest = _adapter_facts(content)
+    described = {**about, "features": {"kind": "language", "sha256": about["base"]["sha256"]}}
+    return _store(tx, who, name, digest, described, content, row["dataset_id"], origin)
+
+
+def _adapter_facts(packed: bytes) -> tuple[dict[str, Any], str]:
+    with zipfile.ZipFile(io.BytesIO(packed)) as archive:
+        weights = archive.read("adapter_model.safetensors")
+        return json.loads(archive.read("antibody.json")), hashlib.sha256(weights).hexdigest()
 
 
 def list_models(tx: Tx, who: Principal) -> list[Row]:
@@ -318,15 +338,15 @@ def list_models(tx: Tx, who: Principal) -> list[Row]:
     ).fetchall()  # fmt: skip
 
 
-def _model(tx: Tx, tenant: str, model_id: str) -> Any:
+def _model(tx: Tx, tenant: str, model_id: str) -> bytes:
     row = one(tx, "SELECT content FROM lab_models WHERE tenant_id = %s AND model_id = %s",
               tenant, model_id)  # fmt: skip
     if row is None:
         raise NotFound("MODEL_NOT_FOUND")
-    return json.loads(gzip.decompress(row["content"]))
+    return gzip.decompress(row["content"])
 
 
-def export_model(tx: Tx, who: Principal, model_id: str) -> Any:
+def export_model(tx: Tx, who: Principal, model_id: str) -> bytes:
     who.require("lab.read")
     return _model(tx, who.tenant_id, model_id)
 
@@ -427,12 +447,10 @@ class Workspace:
         # Imported here: the API process plans these experiments without loading torch.
         from antibody.workbench.language import LanguageExperiment, LanguageSettings
 
-        if self._language_model is None or not self._language_model.is_dir():
-            raise Invalid("LANGUAGE_MODEL_NOT_CONFIGURED", "set ANTIBODY_BASE_MODEL")
-        self._recent.clear()
+        base = self._base()
         self._checkpoints = tempfile.TemporaryDirectory(prefix="antibody-lab-")
         return LanguageExperiment(
-            dataset, self._language_model, Path(self._checkpoints.name),
+            dataset, base, Path(self._checkpoints.name),
             LanguageSettings(**given["language"]), progress=progress,
         )  # fmt: skip
 
@@ -472,13 +490,24 @@ class Workspace:
             given = [_model(tx, tenant, request[side]) for side in ("first", "second")]
             dataset = load_dataset(tx, tenant, request["dataset_id"])
         try:
-            pair = []
-            for described, weights in map(models.check, given):
-                encoder = self._featurizer(described["features"]["kind"])
-                pair.append(models.Classifier(described, weights, encoder))
+            pair = [self._stored(content) for content in given]
             return models.compare(pair[0], pair[1], dataset, gate.Limits(**request["limits"]))
         except DatasetError as error:
             raise invalid(error) from None
+
+    def _stored(self, content: bytes) -> models.Model:
+        if content.startswith(ZIP):
+            return StoredAdapter(content, self._base())
+        described, weights = models.check(json.loads(content))
+        encoder = self._featurizer(described["features"]["kind"])
+        return models.Classifier(described, weights, encoder)
+
+    def _base(self) -> Path:
+        """The base model's folder, after the resident models made room for it."""
+        if self._language_model is None or not self._language_model.is_dir():
+            raise Invalid("LANGUAGE_MODEL_NOT_CONFIGURED", "set ANTIBODY_BASE_MODEL")
+        self._recent.clear()
+        return self._language_model
 
     @staticmethod
     def _compute(
@@ -512,6 +541,23 @@ class Workspace:
         else:
             content = _zipped(run, candidate)
         return judged, gzip.compress(content, mtime=0)
+
+
+class StoredAdapter:
+    """A kept adapter of a language model. The model is in memory only while it answers, so two can be compared."""
+
+    def __init__(self, packed: bytes, base: Path) -> None:
+        self._packed, self._base = packed, base
+        about, self.fingerprint = _adapter_facts(packed)
+        self.labels: list[str] = about["labels"]
+
+    def probabilities(self, texts: Sequence[str]) -> NDArray[np.float64]:
+        from antibody.workbench.language import SavedAdapter
+
+        with tempfile.TemporaryDirectory(prefix="antibody-lab-") as folder:
+            with zipfile.ZipFile(io.BytesIO(self._packed)) as archive:
+                archive.extractall(folder)
+            return SavedAdapter(Path(folder), self._base).probabilities(texts)
 
 
 def _zipped(run: Investigation[Any], candidate: Any) -> bytes:

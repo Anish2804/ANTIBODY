@@ -63,10 +63,11 @@ The first repair is strongest for business-day questions (4% to 43%) and fails f
 (13% to 9%).
 
 **Diagnosis.** With the real model and 69 failures planted in questions it never trained on, the diagnosis named
-exactly the planted fault in 67 and called none of the 57 component faults learned. In the other two it named a
-second changed component beside the learned error. Two limits: a parser fault could be planted only once, and the
-faults are the ones the service was built to swap ([study](../evidence/triage-study.json)). Of 12 failures that
-correct labels do not solve either, it left 10 undecided and called 2 learned.
+exactly the planted fault in 68 and called none of the 57 component faults learned. In the other one it named a
+second changed component beside the learned error. Rules that only read the recorded run and the changed settings named
+47 exactly (macro-F1 0.64 against 1.00 with replay). Two limits: a parser fault could be planted only once, and the
+faults are the ones the service was built to swap ([study](../evidence/triage-study.json)). It called all 12 failures
+learned that the model with correct labels makes as well, so "learned" does not mean that wrong labels are the cause.
 
 ## Defects worth knowing
 
@@ -99,7 +100,7 @@ decides what can run together: training takes about 2 GB, so experiments run one
 | Targets measured and misses stated | Yes |
 | Recovery proven | Yes: worker killed, release rolled back, database and model files restored |
 | Public demo works without the owner's laptop | Yes |
-| Independent reproduction from a clean checkout | Partly: tests and builds yes, the long model runs no |
+| Independent reproduction from a clean checkout | One of four seeds and both service flows, on the same laptop: all 4,416 answers were the same text, trained weights differed by at most 3e-5 ([comparison](../evidence/reproduction.json)). Nobody else has repeated it |
 | Every requirement verified | No |
 
 ## What would complete it
@@ -108,7 +109,8 @@ decides what can run together: training takes about 2 GB, so experiments run one
 |---|---|
 | Review of Hindi and Hinglish labels, screen reader session, timed walkthroughs | People |
 | A repair that passes the gate | A larger gain without more damage. Even fully correct labels met the 10-point bound in only one of four seeds, so a larger model is the likely next step |
-| Staging, multi-hour load, larger model | Time, hosted minutes or more memory |
+| Answers under a console with steady events stay about 3% slower, and the p99 of lists is over its target | A second processor for the browser or the database |
+| Encryption of the database disk | The owner, with administrator rights on the host |
 
 ## Reproduce
 

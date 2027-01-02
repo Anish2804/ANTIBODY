@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site compare-site phase verify qualify reproduce soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill offsite legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -46,7 +46,7 @@ reference: ## Regenerate docs/reference.md from the code (needs `up`)
 	$(RUN) python scripts/client_types.py
 
 check-evidence: ## Recompute every verdict and checksum; fail if a committed one differs
-	python3 scripts/acceptance.py > /dev/null || true
+	$(RUN) --no-default-groups python scripts/acceptance.py > /dev/null || test $$? -eq 3
 	git diff --exit-code --stat -- evidence
 	python3 scripts/check_docs.py
 
@@ -62,16 +62,24 @@ test-rollout:
 
 test-service:
 	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --ignore-glob "tests/test_lab_*" \
-		--ignore tests/test_workbench.py -k "not (test_api and ($(ROLLOUT)))"
+		--ignore tests/test_workbench.py --ignore tests/test_data_loading.py -k "not (test_api and ($(ROLLOUT)))"
 
 test-lab: ## General engine, its command and its workspace
-	$(RUN) pytest -q -m "not model" tests/test_workbench.py tests/test_lab_command.py tests/test_lab_api.py
+	$(RUN) pytest -q -m "not model" tests/test_workbench.py tests/test_data_loading.py tests/test_lab_command.py tests/test_lab_api.py
 
 test-fast: ## Tests that need no language model
 	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service test-lab
 
-coverage: ## Lines and branches reached by the tests that need no language model
-	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --cov=antibody --cov-branch --cov-report=term:skip-covered
+# Each suite writes its own file, because they run side by side.
+SUITES := test-rollout test-service test-lab test-model
+$(foreach suite,$(SUITES),$(eval $(suite): export COVERAGE_FILE = .coverage.$(suite)))
+
+coverage: ## Lines and branches reached by all tests; fails below 90%
+	rm -f $(SUITES:%=.coverage.%)
+	@PYTEST_ADDOPTS="--cov=antibody --cov-branch --cov-append --cov-report=" \
+		$(MAKE) --no-print-directory -j3 --output-sync=target $(SUITES)
+	$(RUN) coverage combine --quiet $(SUITES:%=.coverage.%)
+	$(RUN) coverage report --skip-covered --fail-under 90
 
 monitoring: ## Dashboards, traces and alerts on loopback (stop with `make down`)
 	$(COMPOSE) --profile observability up -d prometheus jaeger grafana
@@ -82,7 +90,7 @@ test-alerts: ## Alert rules against synthetic series
 
 test-model: ## Gradient, training and real generation tests
 	$(RUN) pytest -q tests/test_ml.py tests/test_runtime.py tests/test_learning.py tests/test_language.py
-	$(RUN) pytest -q -m model tests/test_lab_api.py
+	$(RUN) pytest -q -m model tests/test_lab_api.py tests/test_cli.py tests/test_experiment.py
 
 test: ## Every test, model and service suites side by side
 	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-lab test-model
@@ -148,6 +156,11 @@ lighthouse: ## Lighthouse scores of the built public site
 check-site: ## Run a live experiment on a deployed site: make check-site SITE_URL=https://...
 	cd web && SITE_URL="$(SITE_URL)" npx playwright test -c smoke.config.ts
 
+compare-site: ## Show which pages of a new build look different from the published site (SITE_URL=https://...)
+	cd web && npm run build:public
+	cd web && SITE_URL="$(SITE_URL)" npx playwright test -c visual.config.ts --update-snapshots
+	cd web && SITE_URL=http://localhost:5303/demo/ npx playwright test -c visual.config.ts
+
 demo: ## Show the recorded results on http://127.0.0.1:5302/ (no model, no database)
 	cd web && npm ci --ignore-scripts && npm run build:public
 	python3 -m http.server 5302 --bind 127.0.0.1 --directory web/dist-public
@@ -170,8 +183,17 @@ backup: ## Encrypted backup of the database and the model files; removes those o
 drill: ## Back up the database, restore it beside the original and compare
 	$(RUN) python scripts/restore_drill.py
 
+offsite: ## Send the newest backup to an object store in a container, fetch it and compare
+	$(RUN) python scripts/offsite.py drill
+
+recovery-drill: ## Go back to a moment between two changes of the database and compare
+	$(RUN) python scripts/point_in_time_drill.py
+
 staging: ## Install, upgrade, roll back and upgrade again in a separate installation (PREVIOUS=ref)
 	$(RUN) python scripts/staging.py --previous $(or $(PREVIOUS),origin/main)
+
+reproduce: ## Repeat one seed and both service flows from clean clones, and compare (80 minutes)
+	$(RUN) python scripts/reproduce.py
 
 legacy-audit: ## Audit the historical dataset (needs LAB and its phase30 interpreter)
 	$(LAB)/phase30/.venv/bin/python -I scripts/legacy_audit.py
@@ -203,5 +225,16 @@ verify: ## Run every automatic check up to a phase: make verify SCOPE=14a
 e2e: ## Investigate a learned failure with the real model (needs `serve`, no worker)
 	$(RUN) python scripts/e2e.py
 
-soak: ## Five minutes at normal load, watching memory and errors (needs a running service)
+soak: ## Five minutes at normal load, watching memory and errors (needs a service started with ANTIBODY_RUNS_PER_MINUTE=1000)
 	$(RUN) python bench/soak.py
+
+qualify: credentials ## Load, backup, recovery, staging and the frozen evaluation, one after another (about 20 minutes)
+	$(call login,api) ANTIBODY_INSECURE_COOKIES=1 ANTIBODY_RUNS_PER_MINUTE=1000 .venv/bin/antibody serve > .antibody/logs/qualify.log 2>&1 & \
+		trap "kill $$!" EXIT; \
+		curl -sf --retry 60 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:8300/readyz && \
+		$(RUN) python bench/soak.py
+	$(MAKE) --no-print-directory drill
+	$(MAKE) --no-print-directory recovery-drill
+	$(MAKE) --no-print-directory staging
+	$(RUN) antibody report
+	$(RUN) python scripts/acceptance.py > /dev/null || test $$? -eq 3

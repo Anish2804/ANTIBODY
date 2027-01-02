@@ -1,0 +1,79 @@
+{
+ "context": {
+  "new_tokens": 24,
+  "threads": 4,
+  "limit": 512,
+  "runs": [
+   {
+    "prompt_tokens": 32,
+    "first_token_ms": 58,
+    "answer_ms": 714,
+    "ms_per_further_token": 28.5
+   },
+   {
+    "prompt_tokens": 64,
+    "first_token_ms": 77,
+    "answer_ms": 746,
+    "ms_per_further_token": 29.1
+   },
+   {
+    "prompt_tokens": 128,
+    "first_token_ms": 121,
+    "answer_ms": 802,
+    "ms_per_further_token": 29.6
+   },
+   {
+    "prompt_tokens": 256,
+    "first_token_ms": 214,
+    "answer_ms": 922,
+    "ms_per_further_token": 30.8
+   },
+   {
+    "prompt_tokens": 480,
+    "first_token_ms": 513,
+    "answer_ms": 1302,
+    "ms_per_further_token": 34.3
+   }
+  ]
+ },
+ "approvals": {
+  "runs": [
+   {
+    "reviewers": 1,
+    "patches": 12,
+    "decisions_that_stand": [
+     1
+    ],
+    "median_ms": 2.1,
+    "slowest_ms": 6.5
+   },
+   {
+    "reviewers": 2,
+    "patches": 12,
+    "decisions_that_stand": [
+     1
+    ],
+    "median_ms": 2.0,
+    "slowest_ms": 2.4
+   },
+   {
+    "reviewers": 4,
+    "patches": 12,
+    "decisions_that_stand": [
+     1
+    ],
+    "median_ms": 3.5,
+    "slowest_ms": 7.1
+   },
+   {
+    "reviewers": 8,
+    "patches": 12,
+    "decisions_that_stand": [
+     1
+    ],
+    "median_ms": 5.8,
+    "slowest_ms": 11.7
+   }
+  ]
+ }
+}

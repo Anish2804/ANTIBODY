@@ -2,19 +2,28 @@
 
 from __future__ import annotations
 
+import os
 import threading
 import time
 from collections.abc import Callable, Iterator, Sequence
 from contextlib import contextmanager
 from datetime import UTC, datetime
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any, Protocol
 
 from antibody.domain.manifest import Bundle
 
+LIBRARIES = ("torch", "transformers", "peft", "tokenizers")
+
 
 class IncompatibleBundle(RuntimeError):
     pass
+
+
+def installed_libraries() -> dict[str, str]:
+    """Release series, such as 2.16, of the libraries that turn an adapter into an answer."""
+    return {name: ".".join(version(name).split(".")[:2]) for name in LIBRARIES}
 
 
 class Generator(Protocol):
@@ -38,6 +47,9 @@ class LocalModel:
         self._lock = threading.Lock()
         self._training = training
         self._lm = lm
+        self._libraries = installed_libraries()
+        # For the evaluation that has to pass before versions made under older libraries serve again.
+        self._accept_libraries = os.environ.get("ANTIBODY_ACCEPT_LIBRARIES") == "1"
         self.tokenizer = lm.load_tokenizer(base_dir)
         self._base = lm.load_base(base_dir)
         self._model: Any = None
@@ -51,6 +63,10 @@ class LocalModel:
         wanted = (bundle.adapter_sha256, bundle.adapter_scale)
         if bundle.base_sha256 != self._lm.BASE_SHA256:
             raise IncompatibleBundle("bundle was built for a different base model")
+        if bundle.libraries not in (None, self._libraries) and not self._accept_libraries:
+            raise IncompatibleBundle(
+                f"bundle was tested with {bundle.libraries}, installed are {self._libraries}"
+            )
         if self._loaded == wanted:
             return self._model
         started = time.perf_counter()

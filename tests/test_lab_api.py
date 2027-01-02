@@ -363,9 +363,28 @@ def test_a_language_model_is_trained_and_repaired_by_the_worker(
 
     adapter = language.SavedAdapter(tmp_path, language_base, "cpu")
     assert adapter.labels[int(adapter.probabilities([target[0]["text"]]).argmax())] == "pet_animal"
-    refused = operator.post("/v1/lab/models", {"name": "pets", "stage_id": asked["stage_id"]}, 409)
-    assert refused["code"] in {"NOT_A_CLASSIFIER", "NOT_ACCEPTED"}
+    # The repair fixed the named question, and the limits above allow what it changed elsewhere.
+    assert judged[0]["verdict"]["outcome"] == "ELIGIBLE", judged[0]["verdict"]
+    kept = operator.post("/v1/lab/models", {"name": "pets", "stage_id": asked["stage_id"]}, 201)
+    assert (kept["version"], kept["fingerprint"]) == (1, adapter.fingerprint)
+    file = client.get(f"/v1/lab/models/{kept['model_id']}", headers=operator.headers())
+    assert file.content == answer.content
+    # A kept adapter and a classifier know the same labels, so either may be judged against the other.
+    words = start(operator, stored["dataset_id"])
     checkpoints = made._checkpoints
     assert checkpoints is not None
-    finished(operator, world, start(operator, stored["dataset_id"]))
+    finished(operator, world, words)
     assert not Path(checkpoints.name).exists()
+    with world.db.tx() as tx:
+        same_data = workspace.load_dataset(tx, world.tenant, stored["dataset_id"])
+    plain = Experiment(same_data)
+    plain.fit()
+    other = client.post("/v1/lab/models/import?name=words", headers=operator.headers(),
+                        content=json.dumps(plain.describe_model())).json()  # fmt: skip
+    request = {"first": other["model_id"], "second": kept["model_id"],
+               "dataset_id": stored["dataset_id"], "limits": {"min_cases": 10, "max_broken": 0.5}}  # fmt: skip
+    job = operator.post("/v1/lab/models/compare", request, 202)
+    world.drain()
+    compared = operator.get(f"/v1/jobs/{job['job_id']}")
+    assert compared["status"] == "SUCCEEDED", compared["error"]
+    assert compared["result"]["models"] == [other["fingerprint"], kept["fingerprint"]]

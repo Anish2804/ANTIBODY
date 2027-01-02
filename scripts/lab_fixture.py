@@ -1,4 +1,5 @@
-"""Write the results both engines must reproduce: lab.json and wordpiece.json in web/tests/fixtures.
+"""Write the results both engines must reproduce: lab.json, wordpiece.json and byte-pairs.json in
+web/tests/fixtures.
 
 Real questions, few enough to check in a second. Regenerate only after a deliberate change of a method.
 """
@@ -15,6 +16,7 @@ from antibody.workbench.features import ENCODER_TOKENS
 
 OUT = Path("web/tests/fixtures/lab.json")
 WORDPIECE = Path("web/tests/fixtures/wordpiece.json")
+BYTE_PAIRS = Path("web/tests/fixtures/byte-pairs.json")
 TOKENIZER = Path(".antibody/lab/source/tokenizer.json")
 LABELS = ("pending_transfer", "pending_top_up", "failed_transfer", "top_up_failed")
 TRICKY = [
@@ -40,6 +42,14 @@ TRICKY = [
     "a\ufffdb",
     "\u0378",
 ]
+MESSAGES = [
+    "Task: policy\n[KB-812@4] You have 21 working days to return any scanner.\nUser: How long do I have to return it?\nJSON:",
+    "Mujhe 15 small shirts order karna hai.",
+    "आज 31 umbrellas update कर दीजिए।",
+    "कृपया कुछ shirts return कर दो।",
+    '{"intent":"return","item":"green mugs","quantity":6,"negated":false}',
+]
+SPACES = ["Hello  world\n\n  x", "it's 3.5kg—ok? don't", "a\tb 😀 naïve", "  lead", "१२ दिन", ""]
 TEXTS = ["Why is my transfer pending?", "मेरा पैसा कहाँ है", "ＴＯＰ up failed, naïve café!", "zzz"]
 
 
@@ -95,7 +105,27 @@ def wordpiece(tokenizer: Any, texts: list[str]) -> dict[str, Any]:
     return {"vocabulary": kept, "cases": [[t, tokenizer.encode(t).ids] for t in texts]}
 
 
+def byte_pairs() -> dict[str, Any]:
+    """A small tokenizer built like the one of SmolLM2, and its ids for texts with every kind of character."""
+    from tokenizers import Tokenizer, models, pre_tokenizers, trainers
+
+    small = Tokenizer(models.BPE())
+    small.pre_tokenizer = pre_tokenizers.Sequence([
+        pre_tokenizers.Digits(individual_digits=True), pre_tokenizers.ByteLevel(add_prefix_space=False),
+    ])  # fmt: skip
+    small.train_from_iterator(MESSAGES * 4, trainers.BpeTrainer(
+        vocab_size=420, special_tokens=["<|im_end|>"], show_progress=False,
+        initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),
+    ))  # fmt: skip
+    model = json.loads(small.to_str())["model"]
+    cases = [{"text": t, "ids": small.encode(t).ids} for t in MESSAGES + SPACES]
+    return {"tokenizer": {"model": {k: model[k] for k in ("vocab", "merges")}}, "cases": cases}
+
+
 def main() -> None:
+    BYTE_PAIRS.write_text(
+        json.dumps(byte_pairs(), ensure_ascii=False, separators=(",", ":")) + "\n"
+    )
     from tokenizers import Tokenizer
 
     tokenizer = Tokenizer.from_file(str(TOKENIZER))

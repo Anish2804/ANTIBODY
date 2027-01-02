@@ -12,6 +12,8 @@ probes and the caller's own identity.
 
 `/v1/events` is a server-sent event stream. Each message has the event number as its `id`;
 a client that reconnects with `Last-Event-ID` receives everything after it, in order.
+A `resync` event means that it is too far behind, or that its position is unknown: reload the lists,
+then keep reading.
 
 | Method | Path | Permission | Body |
 |---|---|---|---|
@@ -26,11 +28,14 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | POST | `/v1/feedback` | feedback.create | CreateFeedback |
 | GET | `/v1/incidents` | incident.read |  |
 | POST | `/v1/incidents/{incident_id}/truth-reviews` | truth.review | TruthReview |
+| POST | `/v1/incidents/{incident_id}/close` | truth.review | CloseIncident |
+| POST | `/v1/incidents/{incident_id}/duplicate` | truth.review | JoinIncident |
 | POST | `/v1/diagnoses` | diagnosis.create | CreateDiagnosis |
 | GET | `/v1/incidents/{incident_id}` | incident.read |  |
 | GET | `/v1/diagnoses/{diagnosis_id}` | incident.read |  |
 | POST | `/v1/attributions` | attribution.create | CreateAttribution |
 | GET | `/v1/attributions/{attribution_id}` | incident.read |  |
+| GET | `/v1/patches/{patch_id}/preview` | incident.read |  |
 | POST | `/v1/patches` | patch.create | CreatePatch |
 | GET | `/v1/patches/{patch_id}` | patch.read |  |
 | POST | `/v1/patches/{patch_id}/reviews` | patch.review | ReviewPatch |
@@ -100,6 +105,7 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 |---|---|---|
 | input | RunInput | yes |
 | task_time | date | yes |
+| profile | released/stable | no |
 
 **CreateFeedback**
 
@@ -109,6 +115,7 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | reason | FORBIDDEN_ACTION/WRONG_DEADLINE/WRONG_FIELD/UNCLEAR | yes |
 | proposed_correction | object or null | no |
 | evidence_ref | string or null | no |
+| personal | boolean | no |
 
 **TruthReview**
 
@@ -118,6 +125,18 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | reference | Answer or null | no |
 | evidence_ref | string 1 to 100 | yes |
 | rationale | string 1 to 1000 | yes |
+
+**CloseIncident**
+
+| Field | Type | Required |
+|---|---|---|
+| rationale | string 1 to 1000 | yes |
+
+**JoinIncident**
+
+| Field | Type | Required |
+|---|---|---|
+| canonical_id | string | yes |
 
 **CreateDiagnosis**
 
@@ -262,10 +281,10 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `diagnoses` |  | tenant_id text, diagnosis_id text, incident_id text, job_id text, status text, baseline_digest text, plan jsonb, causes ARRAY?, reproduction jsonb? |
 | `drift_checks` |  | tenant_id text, check_id text, checked_at time, shifted ARRAY, report jsonb |
 | `evaluations` |  | tenant_id text, evaluation_id text, candidate_id text, job_id text, suite text, policy_version text, evidence jsonb?, decision jsonb? |
-| `events` | yes | sequence bigint, tenant_id text, aggregate text, aggregate_id text, kind text, revision integer, payload jsonb, occurred_at time |
+| `events` | yes | sequence bigint, tenant_id text, aggregate text, aggregate_id text, kind text, revision integer, payload jsonb, occurred_at time, txid xid8 |
 | `examples` | yes | tenant_id text, example_id text, example_revision integer, task text, prompt text, answer text, split_group text? |
-| `feedback` |  | tenant_id text, feedback_id text, incident_id text, principal_id text, reason text, proposed_correction jsonb?, evidence_ref text?, created_at time |
-| `incidents` |  | tenant_id text, incident_id text, run_id text, status text, severity text, canonical_id text?, reference jsonb?, revision integer, created_at time |
+| `feedback` |  | tenant_id text, feedback_id text, incident_id text, principal_id text, reason text, proposed_correction jsonb?, evidence_ref text?, created_at time, personal boolean |
+| `incidents` |  | tenant_id text, incident_id text, run_id text, status text, severity text, canonical_id text?, reference jsonb?, revision integer, created_at time, text_removed_at time? |
 | `jobs` |  | tenant_id text, job_id text, kind text, payload jsonb, status text, attempts integer, max_attempts integer, epoch bigint, worker text?, lease_until time?, available_at time, progress jsonb, result jsonb?, error text?, created_at time, finished_at time? |
 | `lab_datasets` |  | tenant_id text, dataset_id text, name text, fingerprint text, summary jsonb, content bytea, created_by text, created_at time |
 | `lab_experiments` |  | tenant_id text, experiment_id text, dataset_id text, settings jsonb, planted double precision, created_by text, created_at time |
@@ -279,12 +298,12 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `patches` |  | tenant_id text, patch_id text, incident_id text, kind text, parent_revision text, digest text, status text, author text, changes jsonb, result_revision text?, expires_at time, created_at time |
 | `principals` |  | principal_id text, login text, password_hash text, active boolean |
 | `recoveries` |  | tenant_id text, recovery_id text, candidate_id text, from_generation bigint, restored_digest text, reason text, triggered_at time, routed_at time?, verified_at time?, verification jsonb?, retry_requested boolean |
-| `regression_cases` |  | tenant_id text, case_id text, incident_id text, task_version integer, status text, task text, input jsonb, task_time date, reference jsonb, known_bad_digest text |
+| `regression_cases` |  | tenant_id text, case_id text, incident_id text, task_version integer, status text, task text, input jsonb, task_time date, reference jsonb, known_bad_digest text, origin text |
 | `run_steps` |  | tenant_id text?, run_id text?, step_order bigint?, step text?, milliseconds double precision?, run_error text? |
 | `runs` |  | tenant_id text, run_id text, bundle_digest text, principal_id text, task text, input jsonb, task_time date, cohort text, state text, trace jsonb, final_answer text?, created_at time |
 | `schema_migrations` |  | name text, sha256 text |
 | `sessions` |  | token_sha256 text, csrf_sha256 text, principal_id text, tenant_id text, created_at time, expires_at time, revoked_at time? |
-| `shadow_results` |  | tenant_id text, run_id text, candidate_id text, agrees boolean, trace jsonb |
+| `shadow_results` |  | tenant_id text, run_id text, candidate_id text, agrees boolean, trace jsonb, control boolean |
 | `source_documents` |  | tenant_id text, corpus_revision text, doc_ref text, product text, body text, effective_from date, effective_to date? |
 | `stage_history` |  | tenant_id text, generation bigint, candidate_id text?, stage text, reason text, window_evidence jsonb?, occurred_at time |
 | `tenants` |  | tenant_id text, created_at time |

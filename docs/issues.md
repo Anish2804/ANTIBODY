@@ -18,7 +18,7 @@
 | 18 | Fixed | A wrong passage followed by a misreading was diagnosed as learned only, and the ranking queried the wrong passage | Both causes are reported; the ranking uses the prompt with trusted components |
 | 19 | Fixed | Requests waiting for the model each held a database connection, so overload returned 503 and useful throughput fell by two thirds | Sign-in is checked in its own transaction; the load test and a blocked-model test cover it |
 | 7 | Fixed | Login failures were never deleted | `antibody expire` removes them with old answers, stored replies and sessions |
-| 8 | Open | The service gate reuses one hidden suite for every candidate | Rotate suites; see limitations |
+| 8 | Fixed | The service gate reused one hidden suite for every candidate | `antibody renew-suite` installs unused questions, twelve times at most; each report counts the earlier decisions of its suite |
 | 9 | Fixed | The real-model path through API and worker had not run end to end | `evidence/e2e.json` |
 | 10 | Fixed | The historical inference cases had not been rerun | `evidence/legacy-inference.json`; see limitations |
 | 20 | Fixed | Containers could not read the model: its weight file links to a folder shared by the whole cache | The cache is mounted read-only |
@@ -39,3 +39,12 @@
 | 35 | Fixed | The memory condition of the gate read the peak of the whole process, so a worker that had trained before could reject a candidate for it; all four repairs of one pooled seed carry this extra reason | The peak is reset before each evaluation (decision 24); the recorded result is unchanged |
 | 36 | Fixed | ONNX Runtime, used for the encoder in Python, reports usage to Microsoft by default; earlier runs had it on. Its own notice says trace events and a hashed device identifier, not custom model metadata. The browser build has none | Switched off before the library loads; `tests/test_lab_command.py` |
 | 37 | Fixed | A background job could run without end; only a person could stop it | Each kind has a longest time in `configs/profiles.yaml`; a job over it is failed with the reason |
+| 38 | Fixed | The event stream followed sequence numbers only. When two transactions committed in the opposite order, an open reader passed over the later one and never showed it | Readers follow the transaction and wait for earlier ones to end; a test commits two events in reverse |
+| 39 | Fixed | A verdict that the state of a case does not allow was answered with 500 | 409 `INCIDENT_STATE` |
+| 40 | Fixed | The correct answers taught by a patch came from an arbitrary diagnosis when a case had several | The latest diagnosis is used |
+| 41 | Fixed | A model could become eligible although its training records carried no licence | Held with `DATA_RIGHTS_UNKNOWN` |
+| 42 | Fixed | A running job that failed just after somebody cancelled it went back to the queue and ran again | It ends as cancelled; randomized schedules in `tests/test_store.py` check every change of state |
+| 43 | Fixed | One of 100,000 list requests failed on a closed connection: the server ended idle connections after 5 s, the same time after which the client stopped using them | Idle connections stay open for 65 s |
+| 44 | Fixed | The assistant read the wrong policy for 78 of 201 hidden questions, and nothing warned the user. Earlier studies scored the model with the right passage already in its prompt, so they did not show it | New retriever version `content_words`; [decision 36](decisions/README.md) |
+| 45 | Fixed | Two workers that returned expired jobs at the same moment could lock them in opposite order, and the database ended one of them with a deadlock. A random-schedule test met it in CI | Jobs held by another worker are skipped until the next round; a test holds one on purpose |
+| 46 | Fixed | An open console reloaded every panel for each event. At two events a second, each answer took about 0.12 s longer | Reloads are three seconds apart under steady changes, ask one thing at a time and stop in a hidden tab; the extra time fell to about 0.03 s ([measurement](../evidence/console-cost.json)) |

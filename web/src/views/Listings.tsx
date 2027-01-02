@@ -22,16 +22,16 @@ export function OwnReports({ items }: { items: OwnReport[] }) {
   );
 }
 
-/** The candidate answers in the background and nobody sees it, so differences are the only signal. */
+/** One bundle answers in the background and nobody sees it, so differences are the only signal. */
 export function ShadowDifferences({ shadow }: { shadow: Shadow }) {
   return (
     <>
-      <h3>Shadow comparison</h3>
-      <p>The candidate answered {shadow.different} of {shadow.compared} questions differently from the released model.</p>
+      <h3>{shadow.control ? "Comparison with the previous version" : "Shadow comparison"}</h3>
+      <p>The {shadow.control ? "previous version" : "candidate"} answered {shadow.different} of {shadow.compared} questions differently from the released model.</p>
       {shadow.cases.length > 0 && (
         <div className="scroll" tabIndex={0} role="region" aria-label="Different answers in shadow">
           <table>
-            <thead><tr><th scope="col">Question</th><th scope="col">Users saw</th><th scope="col">Candidate</th></tr></thead>
+            <thead><tr><th scope="col">Question</th><th scope="col">Users saw</th><th scope="col">{shadow.control ? "Previous version" : "Candidate"}</th></tr></thead>
             <tbody>
               {shadow.cases.map((c) => (
                 <tr key={c.run_id}><td>{c.question}</td><td>{c.served ?? "No answer"}</td><td>{c.candidate ?? `No answer (${lower(c.candidate_error ?? "unknown")})`}</td></tr>
@@ -90,8 +90,8 @@ export function Regressions({ items }: { items: Regression[] }) {
             <thead><tr><th scope="col">Question</th><th scope="col">Answer that must hold</th><th scope="col">Rule</th><th scope="col">Incident</th><th scope="col">Since</th></tr></thead>
             <tbody>
               {items.map((r) => (
-                <tr key={r.case_id}>
-                  <td>{r.question}</td>
+                <tr key={`${r.case_id} ${r.task_version}`}>
+                  <td>{r.question}{r.task_version > 1 && ` (version ${r.task_version})`}{r.origin === "SYNTHETIC" && <span className="small passage">Invented question; the real one was deleted</span>}</td>
                   <td>{fields(JSON.stringify(r.reference.parsed)).map(([k, v]) => `${k}: ${v}`).join(", ")}</td>
                   <td>{lower(r.status)}</td><td>{lower(r.incident_status)}</td><td>{time(r.created_at)}</td>
                 </tr>

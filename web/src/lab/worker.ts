@@ -8,6 +8,7 @@ import { inThreads } from "./retrain";
 import { LIMITS, type Limits } from "./gate";
 import { Classifier, compareModels } from "./models";
 import { argmax, type Method } from "./attribution";
+import { BytePairs, LanguageModel, fetchModel, sha256, type ModelFile, type Name, type TokenizerFile } from "./language";
 import type { Encoding, Opening, Side, Source } from "./runtime";
 
 const WIDTH = 384;
@@ -37,15 +38,36 @@ async function download(name: string): Promise<ArrayBuffer> {
   return new Blob(parts).arrayBuffer();
 }
 
-async function startEncoder() {
-  const [ort, wasm, model, vocabulary] = await Promise.all([
-    import("onnxruntime-web/wasm"), import("onnxruntime-web/ort-wasm-simd-threaded.wasm?url"),
-    download("minilm-q8.onnx"), download("vocabulary.txt"),
-  ]);
+async function startOnnx() {
+  const [ort, wasm] = await Promise.all([import("onnxruntime-web/wasm"), import("onnxruntime-web/ort-wasm-simd-threaded.wasm?url")]);
   ort.env.wasm.wasmPaths = { wasm: new URL(wasm.default, import.meta.url).href };
   // Threads need cross-origin isolation headers, which a static host cannot send.
   ort.env.wasm.numThreads = 1;
-  const digest = [...new Uint8Array(await crypto.subtle.digest("SHA-256", model))].map((b) => b.toString(16).padStart(2, "0")).join("");
+  return ort;
+}
+
+async function startLanguage() {
+  const about = JSON.parse(new TextDecoder().decode(await download("language/model.json"))) as ModelFile;
+  const [ort, files] = await Promise.all([
+    startOnnx(), fetchModel((name) => asset(`language/${name}`), about, (done, total) => report("download model", done, total)),
+  ]);
+  report("start model", 0, 0);
+  const graph = new Uint8Array(about.bytes);
+  let at = 0;
+  for (const name of Object.keys(files).filter((n) => n.startsWith("model-")).sort()) {
+    graph.set(files[name]!, at);
+    at += files[name]!.length;
+  }
+  const tokenizer = new BytePairs(JSON.parse(new TextDecoder().decode(files["tokenizer.json"])) as TokenizerFile);
+  const model = new LanguageModel(ort, await ort.InferenceSession.create(graph), tokenizer, about);
+  const wear = (name: Name) => model.adapter(name, files[`${name}.bin`]!.buffer);
+  return { model, adapters: { faulty: wear("faulty"), repaired: wear("repaired") } };
+}
+let language: Awaited<ReturnType<typeof startLanguage>> | null = null;
+
+async function startEncoder() {
+  const [ort, model, vocabulary] = await Promise.all([startOnnx(), download("minilm-q8.onnx"), download("vocabulary.txt")]);
+  const digest = await sha256(model);
   const session = await ort.InferenceSession.create(model);
   const run: RunEncoder = async (ids) => {
     const shape = [1, ids.length];
@@ -167,6 +189,14 @@ const methods = {
       answers[side] = { label: model.labels[best]!, chance: p[best]! };
     }
     return answers;
+  },
+  openLanguage: async () => {
+    language ??= await startLanguage();
+    return { sha256: language.model.about.sha256, adapters: language.model.about.adapters };
+  },
+  askLanguage: async (prompt: string, name: Name) => {
+    if (!language) throw new DatasetError("NO_MODEL", "load the model first");
+    return language.model.answer(prompt, language.adapters[name], (count) => report(`answer ${name}`, count, 0));
   },
   compareModels: async (source: Source) => {
     if (!loaded.first || !loaded.second) throw new DatasetError("NO_MODEL", "open both models first");

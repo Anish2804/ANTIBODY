@@ -4,45 +4,78 @@
  "pages": [
   {
    "page": "#/overview",
-   "largest_paint_ms": 132,
-   "layout_shift": 0.001,
-   "next_page_ms": 49
+   "largest_paint_ms": 60,
+   "layout_shift": 0.0013,
+   "next_page_ms": 20,
+   "requests": 4,
+   "heap_mib": 2,
+   "longest_task_ms": 0
   },
   {
    "page": "#/live",
-   "largest_paint_ms": 132,
-   "layout_shift": 0.0007,
-   "next_page_ms": 20
+   "largest_paint_ms": 68,
+   "layout_shift": 0.0012,
+   "next_page_ms": 18,
+   "requests": 4,
+   "heap_mib": 2.2,
+   "longest_task_ms": 0
+  },
+  {
+   "page": "#/language",
+   "largest_paint_ms": 52,
+   "layout_shift": 0.0011,
+   "next_page_ms": 12,
+   "requests": 6,
+   "heap_mib": 2.2,
+   "longest_task_ms": 0
   },
   {
    "page": "#/incident",
-   "largest_paint_ms": 112,
-   "layout_shift": 0.0175,
-   "next_page_ms": 15
+   "largest_paint_ms": 52,
+   "layout_shift": 0.0254,
+   "next_page_ms": 9,
+   "requests": 6,
+   "heap_mib": 2.3,
+   "longest_task_ms": 0
   },
   {
    "page": "#/cause",
-   "largest_paint_ms": 112,
-   "layout_shift": 0.0074,
-   "next_page_ms": 19
+   "largest_paint_ms": 52,
+   "layout_shift": 0.0131,
+   "next_page_ms": 9,
+   "requests": 6,
+   "heap_mib": 2.5,
+   "longest_task_ms": 0
   },
   {
    "page": "#/repair",
-   "largest_paint_ms": 108,
-   "layout_shift": 0.0007,
-   "next_page_ms": 17
+   "largest_paint_ms": 52,
+   "layout_shift": 0.0011,
+   "next_page_ms": 9,
+   "requests": 7,
+   "heap_mib": 2.8,
+   "longest_task_ms": 0
   },
   {
    "page": "#/release",
-   "largest_paint_ms": 116,
-   "layout_shift": 0.0007,
-   "next_page_ms": 17
+   "largest_paint_ms": 52,
+   "layout_shift": 0.0011,
+   "next_page_ms": 13,
+   "requests": 7,
+   "heap_mib": 2.4,
+   "longest_task_ms": 0
   }
  ],
+ "frames_while_training": {
+  "frames": 110,
+  "p50_ms": 16.7,
+  "p95_ms": 16.7,
+  "longest_ms": 17
+ },
  "gzip_bytes": {
-  "Console.js": 10754,
-  "index.css": 5420,
-  "index.js": 96450,
+  "Console.js": 16170,
+  "index.js": 101671,
+  "index.css": 5705,
   "ort-wasm-simd-threaded.js": 111,
   "ort-wasm-simd-threaded.wasm": 3836894,
   "ort.wasm.bundle.min.js": 24284,
@@ -53,6 +86,6 @@
   "spline-sans-mono-extra-wght-normal.woff2": 7279,
   "spline-sans-mono-latin-ext-wght-normal.woff2": 20292,
   "spline-sans-mono-latin-wght-normal.woff2": 35985,
-  "worker.js": 13444
+  "worker.js": 16225
  }
 }

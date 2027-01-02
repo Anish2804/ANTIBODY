@@ -98,6 +98,15 @@ def heartbeat(
         emit(tx, held.tenant_id, "job", held.job_id, "job.progress", held.epoch, **progress)
 
 
+def _cancel_requested(tx: Tx, held: Lease) -> bool:
+    """Locks the job, so a request that comes later waits for the caller's outcome."""
+    row = one(
+        tx, "SELECT status FROM jobs WHERE tenant_id = %s AND job_id = %s FOR UPDATE",
+        held.tenant_id, held.job_id,
+    )  # fmt: skip
+    return row is not None and row["status"] == "CANCEL_REQUESTED"
+
+
 def _finish(
     tx: Tx, held: Lease, status: str, *, result: Any = None, error: str | None = None,
     delay: float = 0.0,
@@ -120,6 +129,8 @@ def _finish(
 
 def succeed(tx: Tx, held: Lease, result: dict[str, Any]) -> None:
     """Complete in the caller's transaction, so domain writes and completion are atomic."""
+    if _cancel_requested(tx, held):
+        raise Cancelled(held.job_id)
     _finish(tx, held, "SUCCEEDED", result=result)
 
 
@@ -135,6 +146,9 @@ def fail(tx: Tx, held: Lease, error: str, *, retryable: bool) -> str:
     assert row is not None
     if not retryable:
         status, delay = "FAILED_FINAL", 0.0
+    elif _cancel_requested(tx, held):
+        # A retry would start work that somebody has stopped.
+        status, delay = "CANCELLED", 0.0
     elif held.attempts >= row["max_attempts"]:
         status, delay = "QUARANTINED", 0.0
     else:
@@ -145,7 +159,11 @@ def fail(tx: Tx, held: Lease, error: str, *, retryable: bool) -> str:
 
 
 def reap(tx: Tx) -> int:
-    """Return expired leases to the queue. The epoch check fences off their old holders."""
+    """Return expired leases to the queue. The epoch check fences off their old holders.
+
+    Every worker reaps. Waiting for a job that another one holds could deadlock two of them, so such a job is left for
+    the next round.
+    """
     rows = tx.execute(
         """
         UPDATE jobs SET worker = NULL, lease_until = NULL, error = 'lease expired',
@@ -153,8 +171,11 @@ def reap(tx: Tx) -> int:
                              WHEN attempts >= max_attempts THEN 'QUARANTINED'
                              ELSE 'FAILED_RETRYABLE' END,
                available_at = clock_timestamp()
-        WHERE status IN ('LEASED', 'RUNNING', 'CHECKPOINTED', 'CANCEL_REQUESTED')
-          AND lease_until < clock_timestamp()
+        WHERE (tenant_id, job_id) IN (
+            SELECT tenant_id, job_id FROM jobs
+            WHERE status IN ('LEASED', 'RUNNING', 'CHECKPOINTED', 'CANCEL_REQUESTED')
+              AND lease_until < clock_timestamp()
+            FOR UPDATE SKIP LOCKED)
         RETURNING tenant_id, job_id, status, epoch
         """
     ).fetchall()

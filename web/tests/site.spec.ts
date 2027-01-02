@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-const VIEWS = ["overview", "live", "history", "use", "status", "incident", "cause", "repair", "release", "method", "console"];
+const VIEWS = ["overview", "live", "language", "models", "history", "use", "status", "incident", "cause", "repair", "release", "method", "console"];
 
 for (const view of VIEWS) {
   test(`${view} is accessible, complete and fits every width`, async ({ page }) => {

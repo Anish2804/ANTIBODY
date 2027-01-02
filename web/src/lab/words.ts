@@ -51,11 +51,14 @@ const STAGES: Record<string, string> = {
   "download model": "Downloading the language model", "encode train": "Reading the training texts", "encode dev": "Reading the practice questions",
   "encode test": "Reading the test questions", encode: "Reading the text", train: "Training", attribute: "Ranking the training records",
   retrain: "Retraining without one record at a time", "check labels": "Checking labels against the rest of the data", repair: "Retraining on the changed data",
-  compare: "Judging the alternatives",
+  compare: "Judging the alternatives", "start model": "Unpacking the language model",
+  "answer faulty": "The model before the repair is writing", "answer repaired": "The repaired model is writing",
 };
 export function stepText({ stage, done, total }: Step): string {
   const name = STAGES[stage] ?? stage;
   if (stage === "download model") return `${name}: ${(done / 1e6).toFixed(0)} of ${(total / 1e6).toFixed(0)} MB`;
+  if (stage === "start model") return name;
+  if (stage.startsWith("answer ")) return `${name}: ${done} tokens`;
   return total ? `${name}: ${done} of ${total}` : `${name}: step ${done}`;
 }
 

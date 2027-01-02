@@ -12,9 +12,12 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `e2e.json` | A learned failure investigated over HTTP with the real model, including a killed worker | `scripts/e2e.py` |
 | `release-drive.json` | A configuration repair taken through every stage and rolled back | `scripts/release_drive.py` |
 | `restore-drill.json` | An encrypted backup restores with identical rows, grants and triggers, and a damaged one is refused | `make drill` |
+| `point-in-time.json` | The database goes back to a moment between two changes | `make recovery-drill` |
+| `ci-times.json` | Duration and outcome of every workflow run on GitHub, and what each tested commit changed | `scripts/ci_times.py` |
 | `database-connection.json` | Unencrypted and mistaken database connections are refused | `make check-connection` |
 | `load.json`, `load-before-connection-fix.json` | Latency and overload behaviour of the API, after and before issue 19 | `bench/load.py` |
-| `attribution-profile.json` | Where gradient scoring spends its time | `bench/attribution.py` |
+| `attribution-profile.json` | Where gradient scoring spends its time and memory, and what projected gradients keep | `bench/attribution.py` |
+| `halting.json` | How often a healthy rollout is halted by chance, and how soon a broken one | `bench/halting.py` |
 | `checkpoint-ablation.json` | Which checkpoints decide the ranking; exploratory | `bench/checkpoint_ablation.py` |
 | `shortlist.json` | What keyword, embedding and gradient ranking find, and what a shortlist loses | `uv run python -m bench.shortlist` |
 | `capacity.json` | Reads for 1 to 32 waiting clients, job admission, event delay, and the cost of a request | `uv run python -m bench.capacity` |
@@ -23,11 +26,25 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `legacy-inference.json` | Eight historical arithmetic cases on the local 3B model: free, grammar, calculator | `scripts/legacy_inference.py` |
 | `attribution-service.json` | Time and stability of the service's ranking after decision 13 | "Rank training records" in the console |
 | `startup.json` | Five fresh API processes: readiness, first and warm answer, memory | `bench/startup.py` |
-| `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |
+| `steady.json` | Five independent runs per day at a fixed load, judged by `configs/benchmarks.yaml`; cold recovery | `bench/steady.py` |
+| `steady-first.json`, `steady-before-lighter-requests.json` | The same before the warm-up was separated, and before requests were made lighter | as above |
+| `precision.json` | Answers and speed of the same adapters in three number formats | `python -m bench.precision` |
+| `reproduction.json` | One seed and both service flows repeated from clean clones, compared answer by answer | `make reproduce` |
+| `slices.json` | Right answers by kind of question, language, source revision and age, and the retriever versions on hidden questions | `python -m bench.slices` |
+| `accounting.json` | Effect of length on the ranking, padding, predicted and measured training memory, processes against threads | `python -m bench.accounting PART` |
+| `steady.svg` | The p99 of every steady run against its target | `python -m bench.compare --plot evidence/steady.svg NAME=FILE ...` |
+| `contention.json` | Reviewers deciding at the same moment; answer time by length of the question | `python -m bench.contention PART` |
+| `profiles.json` | Where an answer, a training step, the encoder, list requests and their query spend time and memory | `python -m bench.profiles` |
+| `console-delay.json` | Time until an open console shows a new report, from the event and from the request | `bench/console_delay.py` |
+| `rendering.json` | Largest paint, layout shift, page change, memory, long tasks and download size of the site; frames while a model trains | `web/tests/rendering.bench.ts` |
 | `lab-planted.json` | Planted label errors found by each method of the general engine, and the gate's verdict on fixing them | `python -m bench.planted` |
 | `lab-workspace.json` | Recovery from a killed worker and a minute of steady workspace jobs; taken while other work used half the processor | `python -m bench.workspace` |
 | `lab-speed.json` | Time and peak memory of every stage of the general engine, one and four threads; the encoder ran once per setting | `python -m bench.engine_speed` |
 | `lab-speed-browser.json` | The same stages in Chromium from a local copy of the site; one run per model | `node tests/lab.bench.ts` in `web/` |
+| `console-cost.json` | What an open operator console costs the service, before and after its reloads were paced | `bench/console_cost.py` |
+| `browser-model.json` | Number formats tried for the language model of the public site, and its answers, speed and memory in Chromium | `node tests/language.bench.ts` in `web/` |
+| `offsite.json` | An encrypted backup sent to an object store in a local container, fetched and compared | `make offsite` |
+| `field-speed.json` | Speed of real visits, from reports that visitors sent; a verdict needs 20 | `scripts/field_speed.py` |
 | `staging.json` | Upgrade, rollback on the new schema and second upgrade of a separate installation | `make staging` |
 | `lighthouse.json` | Lighthouse scores of three pages of the local production build | `make lighthouse` |
 | `language.json` | Planted label errors in two language models, judged by the plan committed before | `bench/language_study.py` on a GPU, then `python -m bench.language_result DIRECTORY COMMIT` |

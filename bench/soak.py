@@ -1,7 +1,8 @@
 """Steady mixed load for several minutes: errors, latency drift and memory growth.
 
-Needs a running seeded service. The offered generation rate is about 70% of the measured capacity
-in evidence/load.json, so nothing should be refused.
+Needs a running seeded service that lets one account ask as often as the load does
+(`ANTIBODY_RUNS_PER_MINUTE=1000`). The offered generation rate is about 70% of the measured capacity
+in evidence/load.json, so a refusal or an error makes this fail.
 """
 
 from __future__ import annotations
@@ -68,6 +69,12 @@ def main() -> None:
     parser.add_argument("--read", type=float, default=20)
     args = parser.parse_args()
     report = asyncio.run(drive(args.base, args.minutes, args.generate, args.read))
+    refused = sum(
+        n for s in report["slices"] for part in ("generation", "reads")
+        for status, n in s[part]["statuses"].items() if not status.startswith("2")
+    )  # fmt: skip
+    if refused:
+        raise SystemExit(f"{refused} requests failed; {OUT.name} is unchanged")
     OUT.write_text(json.dumps(report, indent=1) + "\n")
 
 

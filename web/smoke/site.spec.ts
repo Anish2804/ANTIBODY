@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
 test("every file the site needs is served", async ({ request }) => {
-  for (const path of ["", "evidence.json", "lab/banking.json", "lab/sms.json", "lab/vocabulary.txt", "lab/minilm-q8.onnx", "lab/banking-minilm.bin", "THIRD-PARTY-LICENSES.txt"]) {
+  for (const path of ["", "evidence.json", "lab/banking.json", "lab/sms.json", "lab/vocabulary.txt", "lab/minilm-q8.onnx", "lab/banking-minilm.bin", "lab/language/model-2.bin", "THIRD-PARTY-LICENSES.txt"]) {
     const answer = await request.head(`./${path}`);
     expect(answer.status(), path || "index").toBe(200);
   }
@@ -24,6 +24,20 @@ for (const model of ["Word statistics", "MiniLM language model"]) {
     expect(problems).toEqual([]);
   });
 }
+
+test("both versions of the language model answer", async ({ page }) => {
+  const problems: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error") problems.push(m.text()); });
+  await page.goto("./#/language");
+  await page.getByRole("button", { name: /Load the model/ }).click();
+  const ask = page.getByRole("button", { name: "Ask both versions" });
+  await expect(ask).toBeEnabled({ timeout: 120_000 });
+  await page.getByLabel("Start from an example").selectOption("policy/business_days");
+  await ask.click();
+  const unit = page.getByRole("row", { name: /^Unit/ }).getByRole("cell");
+  await expect(unit).toHaveText(["calendar days (wrong)", "business days", "business days"], { timeout: 60_000 });
+  expect(problems).toEqual([]);
+});
 
 test("the recorded evidence is shown", async ({ page }) => {
   await page.goto("./#/repair");

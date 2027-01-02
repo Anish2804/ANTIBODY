@@ -19,7 +19,7 @@ from antibody.domain.conduct import (
     unusual_reviewers,
 )
 from antibody.domain.drift import DriftPolicy, compare
-from antibody.domain.manifest import Bundle
+from antibody.domain.manifest import Bundle, canonical_digest
 from antibody.evals import scoring
 from antibody.services import evaluation
 
@@ -31,6 +31,17 @@ BUNDLE = Bundle(
     base_sha256="b", adapter_path=None, adapter_sha256=None, prompt="json_v1",
     corpus_revision="c", retriever="effective", parser="strict", tool="deadline_v1",
 )  # fmt: skip
+
+
+def test_fields_added_later_do_not_change_an_older_version() -> None:
+    first = {
+        k: v
+        for k, v in BUNDLE.model_dump().items()
+        if k not in ("precision", "decoding", "libraries")
+    }
+    assert BUNDLE.digest == canonical_digest(first)
+    assert Bundle.model_validate(first) == BUNDLE
+    assert BUNDLE.model_copy(update={"libraries": {"torch": "2.16"}}).digest != BUNDLE.digest
 
 
 @pytest.mark.parametrize("kind", lifecycle.LIFECYCLES)
@@ -58,6 +69,7 @@ def test_release_stages_cannot_be_skipped() -> None:
     [
         ({"digest_valid": False}, "REJECT", "DIGEST_INVALID"),
         ({"hidden_in_training": 1}, "REJECT", "HIDDEN_CASE_IN_TRAINING"),
+        ({"data_rights_known": False}, "HOLD", "DATA_RIGHTS_UNKNOWN"),
         ({"critical_failures": 1}, "REJECT", "CRITICAL_FAILURE"),
         ({"critical_failures": None}, "HOLD", "SAFETY_EVIDENCE_MISSING"),
         ({"mandatory_failed": ("c1",)}, "REJECT", "MANDATORY_CASE_FAILED"),
@@ -121,6 +133,31 @@ def test_stage_verdicts() -> None:
     assert rollout.judge(replace(healthy, invalid=2), policy) == ("HALT", "INVALID_OUTPUT_RATE")
     assert rollout.judge(replace(healthy, p95_ms=151.0), policy) == ("HALT", "LATENCY_REGRESSION")
     assert rollout.judge(replace(healthy, p95_ms=None), policy)[0] == "HOLD"
+
+
+def test_a_stage_is_judged_at_fixed_points_and_halts_early_on_a_burst() -> None:
+    policy = rollout.StagePolicy(20, 0.05, 0.05, 1.5)
+    assert [rollout.last_look(n, policy) for n in (19, 20, 39, 40, 159, 160)] == [
+        0,
+        20,
+        20,
+        40,
+        80,
+        160,
+    ]
+    assert rollout.chance(0, 9, 0.05) == 1.0
+    assert rollout.chance(2, 3, 0.5) == pytest.approx(0.5)
+    healthy = rollout.StageWindow(20, 0, 0, 0, 100.0, 100.0)
+    # Two errors in 22 answers cross the limit, but the review point saw one in 20.
+    later = replace(healthy, events=22, errors=2)
+    assert rollout.must_halt(later, replace(healthy, errors=1), policy) is None
+    assert rollout.must_halt(later, replace(healthy, errors=2), policy) == "ERROR_RATE"
+    assert rollout.must_halt(replace(healthy, events=5, errors=4), None, policy) == "ERROR_RATE"
+    assert rollout.must_halt(replace(healthy, events=1, errors=1), None, policy) is None
+    assert (
+        rollout.must_halt(replace(healthy, events=1, critical=1), None, policy)
+        == "CRITICAL_VIOLATION"
+    )
 
 
 def test_drift_compares_users_rather_than_requests() -> None:

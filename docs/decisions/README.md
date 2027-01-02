@@ -229,7 +229,7 @@ backup would lose the answers given since. Migrations therefore only add. Stagin
 accounts and ports on the development machine; a hosted copy would need a paid server.
 The release workflow refuses a tag whose code differs from what staging ran. It rebuilds everything from the tag,
 runs the CI gates, checks licences against an approved list, scans the image, writes checksums and component lists,
-and signs the provenance. Model weights and the container image are not published: the weights have their own source,
+and signs the provenance. Model weights and the container image are not part of a release: the weights have their own source,
 and the image is built from pinned bases with one command.
 *Rejected:* releasing from the development folder. The first source archive built there contained files that only a
 local git exclude hides, so the archive now has a list of contents and the workflow compares it with git.
@@ -272,3 +272,90 @@ abilities in two of four runs and broke 867 and 1010 answers. The retrained repa
 the comparison with them stands.
 *Rejected:* looser limits in the release policy; a prompt change, which broke 187 to 734 answers in every run of this model.
 *Reopen when* a recipe breaks at most five of 1152 answers and still gains ten points.
+
+## 32. Readers of the event log follow the transaction, not only the number
+
+An event gets its number when it is written and becomes visible when its transaction commits, so a later number can appear
+first. A reader that keeps only the last number then passes over the earlier event for good. Each event therefore also
+holds its transaction, and a reader sees events only once every earlier transaction has ended. The cost is a delay as
+long as the longest open transaction that writes. Nothing is queued per reader: one that is 1,000 events behind, or whose
+position is unknown, is told to reload its lists and continues from the end.
+*Rejected:* one lock per tenant around every event, which would add a second lock order to every command and with it
+deadlocks; sending recent events twice, which hides the loss only for short transactions.
+*Reopen when* a transaction that writes lasts longer than a reader may wait.
+
+## 33. The replaced version stays as a control
+
+After the last stage nobody receives the old version, so a slow loss of quality would have nothing to be compared with. The
+previous version therefore answers the questions of 5% of users unseen, and differences are listed in the console. Users
+are chosen by the same hash as in the stages. A rollback ends the comparison.
+*Rejected:* serving the old version to 5% of users, who would keep receiving an error that is known to be repaired.
+*Reopen when* a second generation for 5% of users delays answers.
+
+## 34. A running stage is judged at fixed points
+
+The worker looks at a stage every few seconds. A limit tested after every answer is crossed by chance sooner or later, so a
+candidate with 2% errors under a 5% limit was halted in 24% of 2,000 simulated stages of 640 answers. The worker now judges
+the first 20, 40, 80 and so on answers, which halts 9%. Between these points it halts only if the allowed rate would produce
+the failures with a chance below 0.001. That also covers the time before the twentieth answer: a candidate that fails half
+of its answers is stopped after 7 instead of 20 ([simulation](../../evidence/halting.json)). A confirmed critical error still
+halts at once, and a move to the next stage still needs all answers within the limits.
+*Rejected:* a limit with a significance level at every point, which would let a candidate just above the limit continue.
+*Reopen when* a few users give most of the answers of a stage; the simulation assumes that answers are independent.
+
+## 35. Weights stay in 32-bit floats
+
+Smaller formats were measured on 120 hidden questions with the faulty, the repaired and the clean adapter. Dynamic 8-bit products
+are 1.6 to 1.9 times as fast but turn 92 right answers of the clean model into 36. bfloat16 keeps the answers within one or two
+and halves the file, but this processor has no instruction for it, and answers take 1.7 to 1.9 times as long
+([precision](../../evidence/precision.json)). Neither helps here. Precision is part of a bundle, so another format is another
+version and has to pass the gate.
+*Rejected:* offering the 8-bit model as a fast option with a warning, because nobody can use its answers.
+*Reopen when* the service moves to a processor with bfloat16 instructions, or a calibrated 8-bit export keeps the answers.
+
+## 36. Documents are found by product, then by the words that carry meaning
+
+On 201 hidden policy questions the earlier retriever gave the right document 123 times. In a sample of 60 the model trained on
+correct labels answered all 41 with the right document correctly and the other 19 wrongly, so retrieval caused every error. Two reasons: a question about a "compact headset"
+also matched the policy for a "headset", and "the", "is" and "deadline" outweighed "cancel". The version `content_words` takes the longest
+product name in the question, drops function words before ranking, and reads a word that no document holds as the only
+known word one slip away. It was written against the development questions (18 of 24 right before, 24 after) and then
+found all 201 ([slices](../../evidence/slices.json)). Earlier versions stay, because a recorded answer has to be reproducible.
+*Rejected:* an embedding model, which needs 90 MB and time for every question and was not needed to close the gap; a wider passage
+budget, which hands the choice to a model that was trained on one passage.
+*Reopen when* questions name a product by another word than its policy does. Exact names are still required.
+
+## 37. A false repair may pass once in twenty, and a case may cost 120 reviewed labels
+
+*False repairs.* The gate decides at a confidence of 95%, so a repair that breaks 1% of the right answers passes in at most 5% of cases.
+With the smallest accepted support, 299 independent groups and none broken, that chance is 0.99^299 = 4.95%. A repair whose true gain
+is exactly the required minimum passes in about 2% of simulated cases ([power](../../evidence/power.json)). The level was fixed with the gate,
+before any result; this entry only names it as the budget.
+*Reviewer workload.* The plan allows 120 inspected labels for each repair, and the service at most 60 decisions an hour for each person.
+No time of a real reviewer has been measured, so the budget counts labels and not hours.
+*Reopen when* reviewers are measured, or a use needs fewer false repairs: that takes more independent cases, not another threshold.
+
+## 38. Nothing between a question and its documents is cached
+
+Ranking 402 policies takes 1 ms and reading the small library of the demonstration 0.3 ms, of an answer that takes 800 ms. A cache would
+need rules for tenant, permissions, library version and release. Without it a changed document, a withdrawn role or a
+new release counts from the next request on, which tests check. Two things are kept in memory because their content cannot change: adapters
+under their SHA-256, and the base model. The comparisons of `bench/` remember answers within one run, by adapter and prompt; an
+evaluation by the service never does.
+*Reopen when* a library holds more than about 50,000 passages, where the linear scan would pass 100 ms.
+
+## 39. The public site runs the language model in the visitor's browser
+
+A public server with the model would need a paid host, or a laptop that stays on. The browser runs the base model and both adapters itself: no account, no quota, and no text leaves the device.
+
+*One base, adapters as inputs.* Merged weights would mean one 138 MB file for each version. Each LoRA branch is a part of the
+graph whose two matrices are inputs, so a version adds 0.9 MB.
+
+*Number format.* Five were tried on 120 hidden questions ([counts](../../evidence/browser-model.json)). In 4 bits the repaired model kept 40 to 45
+of its 76 right answers, no more than the faulty one. 8-bit blocks kept the answers, but the runtime unpacked every weight again for each
+token and needed about 12 s for an answer. Scaling the inputs while running was fast and lost ten answers of the repaired model. Chosen: 8 bits for the download, unpacked
+once to 32-bit floats at the start, which costs memory instead of answers.
+
+*Where the files live.* Git holds their digests. The files are attached to the GitHub release `browser-model-1`, and the site build and the visitor's
+browser both compare them. Nothing is downloaded before a click.
+*Reopen when* the runtime gets 8-bit block kernels for WebAssembly, or the site nears the 100 GB a month that GitHub Pages allows, which is about 700 first visits to this page.

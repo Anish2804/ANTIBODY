@@ -58,6 +58,8 @@ class FaultSpec:
     name: str
     cohort: str
     prevalence: float
+    # Hit whole groups of related records instead of records drawn one by one.
+    clustered: bool = False
 
 
 # Prevalence is varied on purpose: a sparse fault may cause no observable failure, and the
@@ -240,8 +242,15 @@ def inject_faults(
     planted: dict[str, str] = dict(copies or {})
     for fault in (f for f in faults if f.name != "contradiction"):
         members = sorted(e.example_id for e in train if e.cohort == fault.cohort)
-        for example_id in rng.sample(members, round(len(members) * fault.prevalence)):
-            planted[example_id] = fault.name
+        wanted = round(len(members) * fault.prevalence)
+        if fault.clustered:
+            group = {e.example_id: e.group for e in train}
+            names = sorted({group[m] for m in members})
+            place = {name: i for i, name in enumerate(rng.sample(names, len(names)))}
+            chosen = sorted(members, key=lambda m: (place[group[m]], m))[:wanted]
+        else:
+            chosen = rng.sample(members, wanted)
+        planted.update(dict.fromkeys(chosen, fault.name))
     faulty: list[Example] = []
     for example in train:
         name = planted.get(example.example_id)
@@ -296,6 +305,23 @@ def build(
     splits["train"], copies = add_copies(splits["train"], seed, faults)
     faulty, planted = inject_faults(splits["train"], seed, faults, copies, previous)
     return splits, faulty, planted
+
+
+def fresh_hidden(seed: int, shape: Shape, number: int) -> list[Example]:
+    """The ``number``-th renewal of the hidden split: its nouns in a form that no split has used.
+
+    Every noun already belongs to a split, so a renewal asks about "a slim heater" where the first
+    suite asked about "a heater". Retention may use some forms; those are not available here.
+    """
+    free = FORMS[shape.extra_forms :]
+    if not 1 <= number <= len(free):
+        raise ValueError(f"{len(free)} renewals are possible")
+    form, place = free[number - 1], SPLITS.index("lockbox")
+    products, items = (
+        [f"{form} {noun}" for noun in _partition(pool, seed, sizes)[place]]
+        for pool, sizes in ((PRODUCTS, shape.products), (ITEMS, shape.items))
+    )
+    return build_split(f"lockbox-{number}", seed, products, items, (10, 6), revised=shape.revised)
 
 
 def write_jsonl(path: Path, rows: Iterable[Example]) -> str:

@@ -35,6 +35,8 @@ class TrainConfig:
     clip_norm: float = 1.0
     seed: int = 0
     dropout: float = 0.0
+    # Most padded tokens in one backward pass. A larger batch is accumulated in parts; 0 never splits.
+    token_budget: int = 0
     # Weight of the divergence from the starting adapter on the anchor records.
     anchor_weight: float = 0.0
     # Checkpoints used by attribution, as fractions of the trajectory.
@@ -84,6 +86,19 @@ def batch_order(lengths: Sequence[int], config: TrainConfig, epoch: int) -> list
         ]
     rng.shuffle(batches)
     return batches
+
+
+def within_budget(batch: Sequence[int], lengths: Sequence[int], budget: int) -> list[list[int]]:
+    """Cut a batch into parts of at most ``budget`` padded tokens; one record may exceed it."""
+    if not budget:
+        return [list(batch)]
+    parts: list[list[int]] = []
+    for i in sorted(batch, key=lambda i: lengths[i]):
+        if parts and lengths[i] * (len(parts[-1]) + 1) <= budget:
+            parts[-1].append(i)
+        else:
+            parts.append([i])
+    return parts
 
 
 def dataset_digest(examples: Sequence[Example]) -> str:
@@ -276,16 +291,17 @@ def train(
         rate = config.learning_rate * warm * (1 - step / total)
         for group in optimizer.param_groups:
             group["lr"] = rate
-        batch = lm.collate([encoded[i] for i in batches[step]], tokenizer.pad_token_id)
-        losses_of_batch = lm.answer_nll(model, *batch)
-        if weights is not None:
-            losses_of_batch = losses_of_batch * losses_of_batch.new_tensor(
-                [weights[i] for i in batches[step]]
-            )
-        loss = losses_of_batch.mean()
-        if not torch.isfinite(loss):
-            raise FloatingPointError(f"non-finite loss at step {step}")
-        loss.backward()  # type: ignore[no-untyped-call]
+        loss = 0.0
+        for part in within_budget(batches[step], lengths, config.token_budget):
+            inputs = lm.collate([encoded[i] for i in part], tokenizer.pad_token_id)
+            nll = lm.answer_nll(model, *inputs)
+            if weights is not None:
+                nll = nll * nll.new_tensor([weights[i] for i in part])
+            share = nll.sum() / len(batches[step])
+            if not torch.isfinite(share):
+                raise FloatingPointError(f"non-finite loss at step {step}")
+            share.backward()  # type: ignore[no-untyped-call]
+            loss += share.item()
         if held:
             take = pool[step * config.batch_size : (step + 1) * config.batch_size]
             inputs = lm.collate([held[i] for i in take], tokenizer.pad_token_id)
@@ -301,7 +317,7 @@ def train(
             raise FloatingPointError(f"zero gradient at step {step}")
         optimizer.step()
         optimizer.zero_grad(set_to_none=True)
-        losses.append(round(loss.item(), 6))
+        losses.append(round(loss, 6))
         step += 1
         if step in marks:
             checkpoints.append({"step": step, "learning_rate": rate})

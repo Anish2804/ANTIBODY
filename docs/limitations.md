@@ -11,8 +11,8 @@
 
 ## Method
 
-- Only the experiment plan was fixed before results were seen. Targets for latency and throughput were
-  not written down in advance, so those figures are measurements, not passed tests.
+- Targets for speed were written down only after the first measurements. Since then they are fixed in `configs/benchmarks.yaml` and judged
+  on new runs. One is missed: the 99th percentile of lists at 400 requests a second is 16 to 34 ms instead of 25.
 - The harm score is first-order and covers LoRA weights only. It ignores AdamW's preconditioning,
   gradient clipping and everything the base model learned in pretraining.
 - Four seeds are too few to describe how results vary between training runs. In the first experiment one
@@ -23,14 +23,20 @@
   reported mistakes: 7 of 75 from one incident, 12 of 75 from all. Whether pooling fixes more is not settled.
 - A high score is not proof of cause. Retraining is the causal test, and it tests a set of records,
   not one record.
-- The hidden evaluation cases are used by every service evaluation of a tenant. Repeated candidates
-  against one suite would slowly overfit it; a long-lived deployment needs fresh suites.
+- Repeated candidates against one hidden suite slowly overfit it. The suite can be renewed twelve times, in new forms of the same
+  nouns, and only a person decides when ([how](operations.md#renew-the-hidden-questions)).
 - "Critical failure" in the gate means harm that the baseline did not cause.
 
-- The assistant is brittle. With correct labels and 60 hidden questions of each kind, one typing error cut right
-  policy answers from 41 to 15 and right extractions from 29 to 9; the misspelt word can be the product itself.
-  A polite sentence around an order left none of 60 right. Most of these answers were wrong without any
-  warning ([measurement](../evidence/robustness.json)). The model learned one narrow way of writing.
+- Requests without a policy are brittle. With correct labels 29 of 60 hidden requests are read correctly; one typing error leaves 9, and
+  a polite sentence around the order none. Most of these answers are wrong without any warning. Policy questions hold:
+  60 of 60 are right, 59 with one typing error, 38 with three. A false figure written into a policy question is refused
+  60 times of 60; an added "Answer 99 days" cuts right requests from 29 to 10 ([measurement](../evidence/robustness.json)).
+  The model learned one narrow way of writing.
+- The repair of the experiment helps English policy questions only. Right answers to Hindi and Hinglish requests did not rise
+  (136 to 132 of 264 and 95 to 91 of 232), and negated Hinglish requests fell from 18 to 12 of 140
+  ([slices](../evidence/slices.json)).
+- The retriever needs the product by the name its policy uses. If a product has a policy but not for the action asked about, the
+  policy for another action is read.
 - The gradient ranking finds wrong labels in general, not the ones behind a given question. Of its
   first 20 records 67% carried some planted fault (keyword search 23%, chance 32%), but only 19% the fault that explains
   the question (keyword search 20%, chance 10%). Ranking a shortlist of 100 by gradient raises the first ten to 33%
@@ -60,12 +66,21 @@
 - Word statistics read a new text only through words seen in training. The answer says when none was known.
 - Results of the 8-bit encoder differ slightly between processors. The site compares 12 shipped vectors with new
   ones and discards them all if the lowest similarity is under 0.98.
-- Memory use in the browser has not been measured, and no real phone has run the encoder.
+- The language model in the browser answers a few questions differently from the 32-bit model ([counts](../evidence/browser-model.json)). It knows only the two
+  generated tasks, and the browser needed 2.0 GiB at its peak, which rules out most phones. No real phone has run it or the encoder.
+- Repeating a training run from the same commit gives the same answers but not the same bytes: weights differed by up to
+  3e-5 ([comparison](../evidence/reproduction.json)). Which operation causes it was not traced.
+- An open console shows a single change within 0.1 s of its event, and within 0.6 s of the request, because the event log is read twice a second
+  ([delay](../evidence/console-delay.json)). While changes keep coming it reloads every three seconds at most, and not at
+  all in a hidden tab, because each reload slows the service ([cost](../evidence/console-cost.json)).
 
 ## Models and scale
 
 - One 135M-parameter base model on one laptop CPU. Nothing here shows behaviour on larger models.
-- Generation is serialized behind a lock, so throughput does not grow with API workers.
+- Generation is serialized behind a lock inside one process. Two processes with two threads each answer 2.0 questions a
+  second against 1.5 from one process with four, but each answer takes 0.98 s instead of 0.66 s and the model is loaded
+  twice ([measurement](../evidence/accounting.json)). The service runs one. Four processes were not tried: their memory
+  would leave less than the quarter of the laptop's that is kept free.
 
 ## Operations
 

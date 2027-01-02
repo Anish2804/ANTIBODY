@@ -1,7 +1,9 @@
-import type { AdvanceRelease, CreateAttribution, CreateDiagnosis, CreateEvaluation, CreatePatch, CreateTraining, ReviewPatch, TruthReview } from "../requests";
+import type { AdvanceRelease, CloseIncident, CreateAttribution, CreateDiagnosis, CreateEvaluation, CreatePatch, CreateTraining, JoinIncident, ReviewPatch, TruthReview } from "../requests";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
-import { get, post, type Attribution, type CaseFile, type Deployment, type Diagnosis, type Job } from "../api";
-import { explain, lower, progressText, time } from "../console";
+import { get, post, type Attribution, type CaseFile, type Deployment, type Diagnosis, type Job, type PatchPreview, type Report } from "../api";
+import { duration, explain, lower, progressText, time } from "../console";
+import { percent, points } from "../format";
+import Trace from "./Trace";
 
 type Act = (path: string, body?: unknown, headers?: Record<string, string>) => Promise<void>;
 const text = (form: FormData, name: string) => String(form.get(name) ?? "").trim();
@@ -52,8 +54,8 @@ function TruthForm({ file, act }: { file: CaseFile; act: Act }) {
       <label>Decision
         <select name="verdict">
           <option value="CONFIRMED">The answer is wrong</option>
-          <option value="INVALID_FEEDBACK">The answer is right</option>
-          <option value="DISPUTED">Reviewers disagree</option>
+          {["RECEIVED", "VALIDATING", "DISPUTED"].includes(file.incident.status) && <option value="INVALID_FEEDBACK">The answer is right</option>}
+          {["RECEIVED", "VALIDATING"].includes(file.incident.status) && <option value="DISPUTED">Reviewers disagree</option>}
         </select>
       </label>
       <label>Correct fields
@@ -64,6 +66,37 @@ function TruthForm({ file, act }: { file: CaseFile; act: Act }) {
       <label>Reason <input name="rationale" required maxLength={1000} /></label>
       <button>Record decision</button>
     </form>
+  );
+}
+
+const CAN_CLOSE = ["NOT_REPRODUCED", "INCONCLUSIVE", "VERIFIED_FIXED"];
+const CAN_JOIN = ["RECEIVED", "VALIDATING"];
+
+function EndForm({ file, act }: { file: CaseFile; act: Act }) {
+  const { incident_id, status } = file.incident;
+  const close = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void act(`/v1/incidents/${incident_id}/close`, { rationale: text(new FormData(event.currentTarget), "rationale") } satisfies CloseIncident);
+  };
+  const join = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void act(`/v1/incidents/${incident_id}/duplicate`, { canonical_id: text(new FormData(event.currentTarget), "canonical") } satisfies JoinIncident);
+  };
+  return (
+    <>
+      {CAN_CLOSE.includes(status) && (
+        <form className="act" onSubmit={close}>
+          <label>Reason for closing <input name="rationale" required maxLength={1000} /></label>
+          <button>Close case</button>
+        </form>
+      )}
+      {CAN_JOIN.includes(status) && (
+        <form className="act" onSubmit={join}>
+          <label>Same error as case <input name="canonical" required pattern="inc_[0-9a-f]{16}" placeholder="inc_…" /></label>
+          <button>Join as duplicate</button>
+        </form>
+      )}
+    </>
   );
 }
 
@@ -103,9 +136,14 @@ function DiagnosisForm({ file, act }: { file: CaseFile; act: Act }) {
 function Comparisons({ id }: { id: string }) {
   const [found, setFound] = useState<Diagnosis | null>(null);
   useEffect(() => void get<Diagnosis>(`/v1/diagnoses/${id}`).then(setFound, () => setFound(null)), [id]);
-  if (!found?.comparisons.length) return null;
+  if (!found) return null;
+  const ranks = found.reproduction?.passage_rank;
+  const place = (rank: number | null) => rank === null ? "left out" : rank === 1 ? "read first" : `in place ${rank}, too low to be read`;
   return (
-    <div className="scroll" tabIndex={0} role="region" aria-label="Component comparisons">
+    <>
+    {found.reproduction && <p className="small">The error returned in {found.reproduction.failures} of {found.reproduction.attempts} repeats.</p>}
+    {ranks && <p className="small">Passage <code>{found.reproduction!.passage}</code>: {place(ranks.recorded)} in the recorded search, {place(ranks.trusted)} with the trusted one.</p>}
+    {found.comparisons.length > 0 && <div className="scroll" tabIndex={0} role="region" aria-label="Component comparisons">
       <table>
         <caption>One component at a time replaced by its trusted version</caption>
         <thead><tr><th scope="col">Replaced</th><th scope="col">Fixes the answer</th><th scope="col">Failure returns when undone</th><th scope="col">Controls kept</th><th scope="col">First difference</th></tr></thead>
@@ -119,7 +157,8 @@ function Comparisons({ id }: { id: string }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </div>}
+    </>
   );
 }
 
@@ -161,9 +200,10 @@ function Suspects({ id, incidents, canPropose, act }: { id: string; incidents: s
     const evidence = text(new FormData(event.currentTarget), "evidence");
     void act("/v1/patches", {
       incident_id: incident, pooled_with: others, teach_answers: teach, parent_revision: found.dataset_revision,
-      items: changed.map((c) => ({
-        operation: "REPLACE", example_id: c.example_id, original_sha256: c.record_sha256, new_answer: edits[c.example_id], evidence,
-      })),
+      // A correction covers the copies of a record too, or they would contradict it.
+      items: changed.flatMap((c) => [c, ...c.copies].map((r) => ({
+        operation: "REPLACE" as const, example_id: r.example_id, original_sha256: r.record_sha256, new_answer: edits[c.example_id], evidence,
+      }))),
     } satisfies CreatePatch);
   };
   return (
@@ -171,19 +211,20 @@ function Suspects({ id, incidents, canPropose, act }: { id: string; incidents: s
       <div className="scroll tall" tabIndex={0} role="region" aria-label="Suspected training records">
         <table className="records">
           <caption>Most suspicious training records. A high rank is a reason to look, not proof.</caption>
-          <thead><tr><th scope="col">Rank</th><th scope="col">Training text and its label</th><th scope="col">Harm score</th><th scope="col">Keyword rank</th><th scope="col">Embedding rank</th></tr></thead>
+          <thead><tr><th scope="col">Rank</th><th scope="col">Training text and its label</th><th scope="col">Harm score</th><th scope="col">Checkpoints that agree</th><th scope="col">Keyword rank</th><th scope="col">Embedding rank</th></tr></thead>
           <tbody>
             {found.candidates.map((c) => (
               <tr key={c.example_id}>
                 <td>{c.harm_rank}</td>
                 <td>
                   <span className="passage">{c.prompt}</span>
+                  {c.copies.length > 0 && <span className="small">Also stored as {c.copies.length} {c.copies.length === 1 ? "copy" : "copies"}, ranked {c.copies.map((r) => r.harm_rank).join(", ")}</span>}
                   {canPropose ? (
                     <textarea rows={2} aria-label={`Label of record ranked ${c.harm_rank}`} value={edits[c.example_id] ?? c.answer}
                       onChange={(e) => setEdits({ ...edits, [c.example_id]: e.target.value })} />
                   ) : <code>{c.answer}</code>}
                 </td>
-                <td>{c.suspected_harm.toPrecision(3)}</td><td>{c.lexical_rank}</td><td>{c.dense_rank}</td>
+                <td>{c.suspected_harm.toPrecision(3)}</td><td>{c.per_checkpoint.filter((v) => Math.sign(v) === Math.sign(c.suspected_harm)).length} of {c.per_checkpoint.length}</td><td>{c.lexical_rank}</td><td>{c.dense_rank}</td>
               </tr>
             ))}
           </tbody>
@@ -203,8 +244,78 @@ function Suspects({ id, incidents, canPropose, act }: { id: string; incidents: s
   );
 }
 
+const cost = ({ seconds, measured_runs }: NonNullable<PatchPreview["retraining"]>) =>
+  seconds === null ? "No earlier training to estimate the time from." : `About ${duration(seconds)} to retrain, from ${measured_runs} earlier ${measured_runs === 1 ? "run" : "runs"}.`;
+
+function Changes({ id }: { id: string }) {
+  const [found, setFound] = useState<PatchPreview | null>(null);
+  const [problem, setProblem] = useState("");
+  useEffect(() => void get<PatchPreview>(`/v1/patches/${id}/preview`).then(setFound, (error: unknown) => setProblem(explain(error))), [id]);
+  if (problem) return <p className="problem">{problem}</p>;
+  if (!found) return <p role="status">Loading changes…</p>;
+  if (found.after) {
+    return <ul>{Object.entries(found.after).map(([name, value]) => <li key={name}>{lower(name)}: <del>{String(found.before?.[name] ?? "none")}</del> <ins>{String(value)}</ins></li>)}</ul>;
+  }
+  const { items = [], conflicts = [], also_changed_by: others = [], retraining } = found;
+  return (
+    <>
+      {conflicts.length > 0 && (
+        <p className="problem">{conflicts.length} other {conflicts.length === 1 ? "record asks" : "records ask"} the same and would keep a different label: {conflicts.slice(0, 5).map((c) => c.other).join(", ")}{conflicts.length > 5 && " and more"}.</p>
+      )}
+      {others.length > 0 && <p className="problem">Another open change touches the same records: {others.join(", ")}. Only one of them can be applied.</p>}
+      {retraining && <p className="small">{items.length} of {found.records} records. {cost(retraining)}</p>}
+      <details>
+        <summary>Old and new label of {items.length} {items.length === 1 ? "record" : "records"}</summary>
+        <ul className="diff">
+          {items.map((i) => (
+            <li key={i.example_id}>
+              <span className="passage">{i.prompt}</span>
+              {i.old_answer !== null && <del>{i.old_answer}</del>} {i.new_answer !== null ? <ins>{i.new_answer}</ins> : <strong>removed</strong>}
+            </li>
+          ))}
+        </ul>
+      </details>
+    </>
+  );
+}
+
+function Evaluated({ id }: { id: string }) {
+  const [report, setReport] = useState<Report | null>(null);
+  useEffect(() => void get<Report>(`/v1/reports/${id}`).then(setReport, () => setReport(null)), [id]);
+  if (!report?.evidence) return null;
+  const { evidence, transitions } = report;
+  const count = (suite: string, before: boolean, after: boolean) =>
+    transitions.filter((t) => t.suite === suite && t.baseline_pass === before && t.candidate_pass === after).reduce((n, t) => n + t.cases, 0);
+  const worst = [...evidence.subgroups].sort((a, b) => a.delta - b.delta).slice(0, 3);
+  const save = () => {
+    const url = URL.createObjectURL(new Blob([JSON.stringify(report, null, 1)], { type: "application/json" }));
+    const link = Object.assign(document.createElement("a"), { href: url, download: `${id}.json` });
+    link.click();
+    URL.revokeObjectURL(url);
+  };
+  return (
+    <>
+      <div className="scroll" tabIndex={0} role="region" aria-label="Answers before and after">
+        <table>
+          <caption>Hidden questions, answered by the released version and by the candidate</caption>
+          <thead><tr><th scope="col">Questions</th><th scope="col">Right in both</th><th scope="col">Fixed</th><th scope="col">Broken</th><th scope="col">Wrong in both</th></tr></thead>
+          <tbody>
+            {[["lockbox", "New questions"], ["retention", "Other skills"]].map(([suite, label]) => (
+              <tr key={suite}><th scope="row">{label}</th><td>{count(suite!, true, true)}</td><td>{count(suite!, false, true)}</td><td>{count(suite!, true, false)}</td><td>{count(suite!, false, false)}</td></tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p>
+        Gain at least {evidence.benefit_lower === null ? "unknown" : points(evidence.benefit_lower)}, breakage at most {evidence.retention_regression_upper === null ? "unknown" : percent(evidence.retention_regression_upper)} (95% bounds), {evidence.critical_failures ?? "unknown"} critical errors.
+      </p>
+      {worst.length > 0 && <p className="small">Weakest groups: {worst.map((g) => `${g.name} ${points(g.delta)} (${g.support} questions)`).join("; ")}.</p>}
+      <button onClick={save}>Download this report</button>
+    </>
+  );
+}
+
 function PatchStep({ patch, file, may, act }: { patch: CaseFile["patches"][number]; file: CaseFile; may: (role: string) => boolean; act: Act }) {
-  const items = Array.isArray(patch.changes) ? patch.changes : [];
   const trained = file.training.some((t) => t.patch_id === patch.patch_id);
   const review = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -215,12 +326,7 @@ function PatchStep({ patch, file, may, act }: { patch: CaseFile["patches"][numbe
   };
   return (
     <Step name={patch.kind === "dataset" ? "Label changes" : "Configuration change"} state={lower(patch.status)}>
-      {items.length > 0 ? (
-        <details>
-          <summary>{items.length} records</summary>
-          <ul>{items.map((i) => <li key={i.example_id}>{lower(i.operation)} <code>{i.example_id}</code>{i.new_answer && <>: <code>{i.new_answer}</code></>}</li>)}</ul>
-        </details>
-      ) : <p>{Object.entries(patch.changes).map(([k, v]) => `${lower(k)} becomes ${String(v)}`).join(", ")}</p>}
+      <Changes id={patch.patch_id} />
       {may("patch_reviewer") && patch.status === "SUBMITTED" && (
         <form className="act" onSubmit={review}>
           <label>What you checked <input name="statement" required maxLength={1000} /></label>
@@ -275,15 +381,21 @@ export default function Case({ id, roles, version, deployment, onChange }: {
   const { incident } = file;
   const latest = file.diagnoses.at(-1);
   const repairable = latest?.causes?.filter((c) => c === "source") ?? [];
+  // A reopened case gets a new diagnosis, and its earlier ranking and patches are history.
+  const ranked = file.attributions.some((a) => latest && a.created_at >= latest.created_at);
+  const patched = incident.status !== "DIAGNOSED" && file.patches.some((p) => !["REJECTED", "STALE", "EXPIRED", "SUPERSEDED"].includes(p.status));
   return (
+    <>
     <section aria-label="Case">
+      <a className="back" href="#/console/cases">All reported answers</a>
       <h2>Case: {incident.input.text}</h2>
+      {incident.text_removed_at && <p>The question was deleted on {time(incident.text_removed_at)} because it held personal data. This case can no longer be repeated.</p>}
       {problem && <p role="alert" className="problem">{problem}</p>}
       <fieldset disabled={busy} className="steps">
         <ol>
           <Step name="Correct answer" state={file.reviews.length ? lower(file.reviews.at(-1)!.verdict) : "waiting for an adjudicator"}>
             {file.reviews.map((r) => <p key={r.created_at}>{r.rationale} <span className="small">Evidence: {r.evidence_ref}, {time(r.created_at)}</span></p>)}
-            {may("adjudicator") && ["RECEIVED", "VALIDATING", "DISPUTED"].includes(incident.status) && <TruthForm file={file} act={act} />}
+            {may("adjudicator") && ["RECEIVED", "VALIDATING", "DISPUTED", "NOT_REPRODUCED", "INCONCLUSIVE", "VERIFIED_FIXED", "CLOSED"].includes(incident.status) && <TruthForm file={file} act={act} />}
           </Step>
           {(file.diagnoses.length > 0 || incident.status === "CONFIRMED") && (
             <Step name="Diagnosis" state={latest?.verdict ? lower(latest.verdict) : latest ? lower(latest.job_status) : "not started"}>
@@ -295,7 +407,7 @@ export default function Case({ id, roles, version, deployment, onChange }: {
                 </div>
               ))}
               {may("ml_operator") && incident.status === "CONFIRMED" && (!latest || ended(latest.job_status)) && <DiagnosisForm file={file} act={act} />}
-              {may("ml_operator") && latest?.verdict === "COMPONENT" && repairable.length > 0 && file.patches.length === 0 && deployment && (
+              {may("ml_operator") && latest?.verdict === "COMPONENT" && repairable.length > 0 && !patched && deployment && (
                 <button onClick={() => void act("/v1/patches", { incident_id: id, parent_revision: deployment.stable_digest, changes: latest.plan.trusted } satisfies CreatePatch)}>
                   Propose the trusted version
                 </button>
@@ -308,10 +420,10 @@ export default function Case({ id, roles, version, deployment, onChange }: {
                 <div key={a.attribution_id}>
                   <JobLine job={a} />
                   {a.incidents.length > 1 && <p>Ranked for {a.incidents.length} incidents together.</p>}
-                  {a.job_status === "SUCCEEDED" && <Suspects id={a.attribution_id} incidents={[id, ...a.incidents.filter((i) => i !== id)]} canPropose={may("ml_operator") && file.patches.length === 0} act={act} />}
+                  {a.job_status === "SUCCEEDED" && <Suspects id={a.attribution_id} incidents={[id, ...a.incidents.filter((i) => i !== id)]} canPropose={may("ml_operator") && !patched} act={act} />}
                 </div>
               ))}
-              {may("ml_operator") && file.attributions.length === 0 && (
+              {may("ml_operator") && !ranked && (
                 <RankForm diagnosis={latest.diagnosis_id} file={file} act={act} />
               )}
             </Step>
@@ -328,6 +440,7 @@ export default function Case({ id, roles, version, deployment, onChange }: {
             <Step key={c.candidate_id} name="Release check" state={c.decision ? lower(c.decision.outcome) : lower(c.job_status ?? c.status)}>
               {c.job_error && <p className="problem">{c.job_error}</p>}
               {c.decision && c.decision.reasons.length > 0 && <ul>{c.decision.reasons.map((r) => <li key={r}>{lower(r)}</li>)}</ul>}
+              {c.decision && c.evaluation_id && ["ml_operator", "evaluator", "release_maintainer", "auditor"].some(may) && <Evaluated id={c.evaluation_id} />}
               {may("ml_operator") && ["BUILT", "HELD"].includes(c.status) && (
                 <button onClick={() => void act("/v1/evaluations", { candidate_id: c.candidate_id } satisfies CreateEvaluation)}>Test on hidden cases</button>
               )}
@@ -339,8 +452,16 @@ export default function Case({ id, roles, version, deployment, onChange }: {
               <p className="small">Candidate is {lower(c.status)}.</p>
             </Step>
           ))}
+          {(["CLOSED", "VERIFIED_FIXED", "DUPLICATE"].includes(incident.status) || (may("adjudicator") && [...CAN_CLOSE, ...CAN_JOIN].includes(incident.status))) && (
+            <Step name="Outcome" state={lower(incident.status)}>
+              {incident.canonical_id && <p>Handled with case <code>{incident.canonical_id}</code>.</p>}
+              {may("adjudicator") && <EndForm file={file} act={act} />}
+            </Step>
+          )}
         </ol>
       </fieldset>
     </section>
+    <aside aria-label="Evidence"><Trace run={incident} reference={incident.reference} /></aside>
+    </>
   );
 }

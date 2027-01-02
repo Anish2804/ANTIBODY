@@ -1,13 +1,15 @@
 import type { Rollback } from "../requests";
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { duration, explain, lower, progressText, time } from "../console";
+import Ask from "./Ask";
 import Case from "./Case";
 import { Queue } from "./Queue";
 import Workspace from "./Workspace";
 import {
   ApiError, get, post, rememberCsrf, remove,
-  type Conduct, type Deployment, type Health, type IncidentRow, type Me, type OwnReport, type Regression, type Run, type Shadow, type TrainingRun,
+  type Conduct, type Deployment, type Health, type Me, type OwnReport, type Regression, type Shadow, type TrainingRun,
 } from "../api";
+import { paced } from "../pace";
 import { OwnReports, Regressions, ShadowDifferences, StandingOut, TrainingRuns } from "./Listings";
 
 function SignIn({ onDone, notice }: { onDone: () => void; notice: string }) {
@@ -42,25 +44,9 @@ function SignIn({ onDone, notice }: { onDone: () => void; notice: string }) {
   );
 }
 
-function Trace({ run }: { run: Run }) {
-  const t = run.trace;
-  const stages: [string, string][] = [
-    ["Question", run.input.text],
-    ["Source used", t.retrieved.join(", ") || "none"],
-    ["Raw output", t.raw || "none"],
-    ["Parsed", t.parsed ? JSON.stringify(t.parsed) : "could not be parsed"],
-    ["Deadline tool", t.deadline ?? "not called"],
-    ["Shown to user", t.answer ?? `nothing (${lower(t.error ?? "no answer")})`],
-  ];
-  return (
-    <dl className="trace">
-      {stages.map(([name, value]) => <div key={name}><dt>{name}</dt><dd>{value}</dd></div>)}
-    </dl>
-  );
-}
-
 function Rollout({ state, shadow, canAct, onChange }: { state: Deployment; shadow: Shadow | null; canAct: boolean; onChange: () => void }) {
   const [confirming, setConfirming] = useState(false);
+  const [stageShown, setStageShown] = useState("");
   const [problem, setProblem] = useState("");
   const rollback = async () => {
     try {
@@ -112,14 +98,36 @@ function Rollout({ state, shadow, canAct, onChange }: { state: Deployment; shado
         <button onClick={() => setConfirming(true)}>Roll back…</button>
       ))}
       {problem && <p role="alert" className="problem">{problem}</p>}
-      {state.shadow && shadow && <ShadowDifferences shadow={shadow} />}
+      {shadow && (state.shadow || (shadow.control && shadow.compared > 0)) && <ShadowDifferences shadow={shadow} />}
+      {state.candidate_id && !state.shadow && state.assignment.length > 0 && (
+        <div className="scroll" tabIndex={0} role="region" aria-label="Who received which version">
+          <table>
+            <caption>Who received which version in this stage</caption>
+            <thead><tr><th scope="col">Version</th><th scope="col">People</th><th scope="col">Answers</th><th scope="col">Policy questions</th><th scope="col">Requests</th><th scope="col">Confirmed errors</th><th scope="col">Reports without a verdict</th></tr></thead>
+            <tbody>
+              {state.assignment.map((a) => (
+                <tr key={a.cohort}><th scope="row">{lower(a.cohort)}</th><td>{a.people}</td><td>{a.answers}</td><td>{a.policy}</td><td>{a.extract}</td><td>{a.confirmed_errors}</td><td>{a.undecided}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <h3>History</h3>
+      <div className="filters">
+        <label>
+          Stage
+          <select value={stageShown} onChange={(e) => setStageShown(e.target.value)}>
+            <option value="">All</option>
+            {[...new Set(state.history.map((h) => h.stage))].map((name) => <option key={name} value={name}>{lower(name)}</option>)}
+          </select>
+        </label>
+      </div>
       <div className="scroll" tabIndex={0} role="region" aria-label="Deployment history">
         <table>
-          <thead><tr><th scope="col">Generation</th><th scope="col">Stage</th><th scope="col">Reason</th><th scope="col">Time</th></tr></thead>
+          <thead><tr><th scope="col">Generation</th><th scope="col">Stage</th><th scope="col">Candidate</th><th scope="col">Reason</th><th scope="col">Time</th></tr></thead>
           <tbody>
-            {state.history.map((h) => (
-              <tr key={h.generation}><td>{h.generation}</td><td>{lower(h.stage)}</td><td>{lower(h.reason)}</td><td>{time(h.occurred_at)}</td></tr>
+            {state.history.filter((h) => !stageShown || h.stage === stageShown).map((h) => (
+              <tr key={h.generation}><td>{h.generation}</td><td>{lower(h.stage)}</td><td>{h.candidate_id ? <code>{h.candidate_id}</code> : "none"}</td><td>{lower(h.reason)}</td><td>{time(h.occurred_at)}</td></tr>
             ))}
           </tbody>
         </table>
@@ -164,6 +172,18 @@ function SystemHealth({ state }: { state: Health }) {
   );
 }
 
+/** The part of the console and the case named by the address, so both can be linked. */
+function useAddress(): [section: string, item: string | undefined] {
+  const read = () => window.location.hash.replace(/^#\/?/, "").split("/").slice(1);
+  const [parts, setParts] = useState(read);
+  useEffect(() => {
+    const update = () => setParts(read());
+    window.addEventListener("hashchange", update);
+    return () => window.removeEventListener("hashchange", update);
+  }, []);
+  return [parts[0] ?? "", parts[1]];
+}
+
 const LAB_READERS = new Set(["ml_operator", "patch_reviewer", "auditor"]);
 
 export default function Console() {
@@ -177,26 +197,33 @@ export default function Console() {
   const [trainings, setTrainings] = useState<TrainingRun[] | null>(null);
   const [shadow, setShadow] = useState<Shadow | null>(null);
   const [conduct, setConduct] = useState<Conduct | null>(null);
-  const [run, setRun] = useState<Run | null>(null);
-  const [selected, setSelected] = useState<IncidentRow | null>(null);
+  const [section, selected] = useAddress();
   const [version, setVersion] = useState(0);
   const [connection, setConnection] = useState("connecting");
   const [problem, setProblem] = useState("");
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (background = false) => {
+    // A reload that nobody waits for asks one thing at a time, so that it never holds up other users with eight requests at once.
+    let before: Promise<unknown> = Promise.resolve();
+    const ask = <T,>(path: string): Promise<T> => {
+      if (!background) return get<T>(path);
+      const answer = before.then(() => get<T>(path));
+      before = answer.catch(() => {});
+      return answer;
+    };
     try {
       const who = await get<Me>("/v1/me");
       setMe(who);
       // Roles differ in what they may read. A refusal hides that panel and leaves the rest usable.
       const [list, deployed, work, own, kept, trained, compared, reviewed] = await Promise.allSettled([
-        get("/v1/incidents?limit=1"),
-        get<Deployment>("/v1/deployment"),
-        get<Health>("/v1/health"),
-        get<{ items: OwnReport[] }>("/v1/my-reports"),
-        get<{ items: Regression[] }>("/v1/regressions"),
-        get<{ items: TrainingRun[] }>("/v1/training-runs"),
-        get<Shadow>("/v1/deployment/shadow"),
-        get<Conduct>("/v1/conduct"),
+        ask("/v1/incidents?limit=1"),
+        ask<Deployment>("/v1/deployment"),
+        ask<Health>("/v1/health"),
+        ask<{ items: OwnReport[] }>("/v1/my-reports"),
+        ask<{ items: Regression[] }>("/v1/regressions"),
+        ask<{ items: TrainingRun[] }>("/v1/training-runs"),
+        ask<Shadow>("/v1/deployment/shadow"),
+        ask<Conduct>("/v1/conduct"),
       ]);
       setReadsIncidents(list.status === "fulfilled");
       setDeployment(deployed.status === "fulfilled" ? deployed.value : null);
@@ -221,20 +248,17 @@ export default function Console() {
   useEffect(() => {
     if (!me || !readsIncidents) return;
     const events = new EventSource("/v1/events");
-    let pending = 0;
+    const { changed, stop } = paced(() => void refresh(true));
     events.onopen = () => setConnection("live");
     events.onerror = () => setConnection("reconnecting");
     events.addEventListener("closed", () => {
       events.close();
       void refresh();
     });
-    // A job can emit bursts of events; one reload per burst is enough.
-    events.onmessage = () => {
-      window.clearTimeout(pending);
-      pending = window.setTimeout(() => void refresh(), 300);
-    };
+    events.onmessage = changed;
+    events.addEventListener("resync", changed);
     return () => {
-      window.clearTimeout(pending);
+      stop();
       events.close();
     };
   }, [me?.tenant, readsIncidents, refresh]);
@@ -243,32 +267,39 @@ export default function Console() {
   if (!me) {
     return <SignIn notice={problem} onDone={() => void refresh()} />;
   }
-  const open = async (row: IncidentRow) => {
-    setSelected(row);
-    // Some roles may read a case but not the original run.
-    setRun(await get<Run>(`/v1/runs/${row.run_id}`).catch(() => null));
-  };
+  const refreshed = () => void refresh();
+  const sections: [name: string, label: string, body: ReactNode][] = [];
+  if (readsIncidents) {
+    sections.push(["cases", "Cases", (
+      <div className={selected ? "console open" : "console"}>
+        <Queue version={version} selected={selected} />
+        {selected && <Case key={selected} id={selected} roles={me.roles} version={version} deployment={deployment} onChange={refreshed} />}
+      </div>
+    )]);
+  }
+  if (me.roles.some((r) => ["reporter", "ml_operator"].includes(r))) sections.push(["ask", "Ask", <Ask canReport={me.roles.includes("reporter")} onChange={refreshed} />]);
+  if (reports) sections.push(["reports", "Your reports", <OwnReports items={reports} />]);
+  if (deployment) sections.push(["release", "Release", <Rollout state={deployment} shadow={shadow} canAct={me.roles.includes("release_maintainer")} onChange={refreshed} />]);
+  if (trainings) sections.push(["repairs", "Repairs", <TrainingRuns items={trainings} />]);
+  if (regressions) sections.push(["tests", "Permanent tests", <Regressions items={regressions} />]);
+  if (me.roles.some((r) => LAB_READERS.has(r))) sections.push(["experiments", "Experiments", <Workspace canRun={me.roles.includes("ml_operator")} />]);
+  if (conduct) sections.push(["people", "People", <StandingOut state={conduct} />]);
+  if (health) sections.push(["health", "Background work", <SystemHealth state={health} />]);
+  const shown = sections.find(([name]) => name === section) ?? sections[0];
   return (
     <>
       <div className="session">
         <span>{me.tenant}, {me.roles.map(lower).join(", ")}</span>
         {readsIncidents && <span role="status">Updates: {connection}</span>}
-        <button onClick={() => void remove("/v1/session").finally(() => { setRun(null); setSelected(null); void refresh(); })}>Sign out</button>
+        <button onClick={() => void remove("/v1/session").finally(() => { window.location.hash = "#/console"; void refresh(); })}>Sign out</button>
       </div>
       {problem && <p role="alert" className="problem">{problem}</p>}
-      <div className={selected ? "console open" : "console"}>
-      {readsIncidents && <Queue version={version} selected={selected?.incident_id} onOpen={(row) => void open(row)} />}
-      {selected && <Case key={selected.incident_id} id={selected.incident_id} roles={me.roles} version={version} deployment={deployment} onChange={() => void refresh()} />}
-      </div>
-      {me.roles.some((r) => LAB_READERS.has(r)) && <Workspace canRun={me.roles.includes("ml_operator")} />}
-      {run && <section aria-live="polite"><h2>Trace</h2><Trace run={run} /></section>}
-      {reports && <OwnReports items={reports} />}
-      {deployment && <Rollout state={deployment} shadow={shadow} canAct={me.roles.includes("release_maintainer")} onChange={() => void refresh()} />}
-      {trainings && <TrainingRuns items={trainings} />}
-      {regressions && <Regressions items={regressions} />}
-      {conduct && <StandingOut state={conduct} />}
-      {health && <SystemHealth state={health} />}
-      {!readsIncidents && !deployment && !reports && <p>Your role has no console panels.</p>}
+      {sections.length > 1 && (
+        <nav className="sections" aria-label="Console">
+          <ul>{sections.map(([name, label]) => <li key={name}><a href={`#/console/${name}`} aria-current={name === shown?.[0] ? "page" : undefined}>{label}</a></li>)}</ul>
+        </nav>
+      )}
+      {shown ? shown[2] : <p>Your role has no console panels.</p>}
     </>
   );
 }

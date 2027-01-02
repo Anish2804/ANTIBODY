@@ -17,7 +17,7 @@ import psycopg
 from antibody.services import retention
 
 KEEP_DAYS = 30
-NAME = re.compile(r"(\d{8}T\d{6}Z)\.(dump|tar)(\.gpg)?")
+NAME = re.compile(r"(\d{8}T\d{6}Z)\.(dump|tar|base)(\.gpg)?")
 
 
 def key_file(home: Path) -> Path:
@@ -91,3 +91,22 @@ def repeat_deletions(owner: psycopg.Connection[Any], home: Path) -> dict[str, in
     people = {(r["tenant"], r["principal"]) for r in map(json.loads, lines)}
     runs = sum(retention.erase(owner, *person)["runs"] for person in sorted(people))
     return {"people": len(people), "runs": runs + retention.expire(owner)["runs"]}
+
+
+def reconcile(owner: psycopg.Connection[Any]) -> dict[str, int]:
+    """Settle what was going on when the copy was made, before anybody writes to it.
+
+    Sessions of that time end, so that rights removed since cannot be used. A job that ran then
+    starts again under a new epoch, and a worker that still holds it cannot store its result.
+    """
+    sessions = owner.execute("DELETE FROM sessions").rowcount
+    cancelled = owner.execute(
+        "UPDATE jobs SET status = 'CANCELLED', epoch = epoch + 1, worker = NULL, lease_until = NULL, "
+        "finished_at = now() WHERE status = 'CANCEL_REQUESTED'"
+    ).rowcount
+    jobs = owner.execute(
+        "UPDATE jobs SET status = 'FAILED_RETRYABLE', epoch = epoch + 1, worker = NULL, "
+        "lease_until = NULL, available_at = now(), error = 'interrupted; the database was restored' "
+        "WHERE status IN ('LEASED', 'RUNNING', 'CHECKPOINTED')"
+    ).rowcount
+    return {"sessions_ended": sessions, "jobs_restarted": jobs, "jobs_cancelled": cancelled}

@@ -1,0 +1,31 @@
+# Targets of the service on the reference laptop, written on 2027-01-02 before `bench/steady.py` ran for the first time.
+# Measurements go to evidence/steady.json. A target changes only with a new version and a reason; an old one stays below.
+# baseline: median of earlier runs of the unchanged service. noise: largest distance from that median between runs.
+# target: what every day of runs has to reach. Reads and answers are already faster than a person notices, so the
+# target is "not worse than the baseline by more than the margin", and the stretch is the baseline itself.
+# projection: nothing is projected to other hardware, because only this laptop was measured.
+# 2027-01-02.2: no target changed. The first measurement missed two of them (evidence/steady-first.json): reads had a
+# 99th percentile of 57 to 69 ms, and one request of 100,000 failed. Most slow reads fell into the first 0.1 s of a window, when
+# the client creates its requests and connections, so the first second of each window is now reported apart as warm-up.
+version: "2027-01-02.2"
+owner: repository owner
+confidence: every run of a day has to reach the target; a day has five runs, each in a new process
+metrics:
+  read_p99_ms:                     # list of cases, 400 requests per second, counted from the planned start
+    {better: lower, unit: ms, historical: null, baseline: 9.4, noise: 13.0, expected: [5, 25], target: 25, stretch: 9.4,
+     source: evidence/load.json, reason: 25 ms is a tenth of the delay at which a list feels slow}
+  answer_median_seconds:           # one question at a time
+    {better: lower, unit: s, historical: null, baseline: 0.797, noise: 0.007, expected: [0.75, 0.9], target: 0.9, stretch: 0.797,
+     source: evidence/startup.json, reason: a tenth of a second more is the smallest loss a user could notice here}
+  failed_requests:                 # errors other than an announced refusal
+    {better: lower, unit: count, historical: null, baseline: 0, noise: 0, expected: [0, 0], target: 0, stretch: 0,
+     source: evidence/endurance.json, reason: the load is below capacity, so every failure is a defect}
+  api_peak_mib:
+    {better: lower, unit: MiB, historical: null, baseline: 1230, noise: 0, expected: [1200, 1400], target: 1536, stretch: 1230,
+     source: evidence/startup.json, reason: three quarters of the 2 GiB that the container may use}
+  ready_seconds:                   # new process, model file already in memory
+    {better: lower, unit: s, historical: null, baseline: 4.05, noise: 0.07, expected: [3.5, 6], target: 15, stretch: 4.05,
+     source: evidence/startup.json, reason: the objective for a switch to a bundle that is at hand}
+  cold_recovery_seconds:           # new process, model file dropped from memory, until the first right answer
+    {better: lower, unit: s, historical: null, baseline: null, noise: null, expected: [4, 20], target: 60, stretch: 15,
+     source: null, reason: never measured before; 60 s is the restore objective of the release policy}

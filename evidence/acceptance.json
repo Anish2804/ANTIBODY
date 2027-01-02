@@ -268,7 +268,7 @@
   "threshold_source": "invariant",
   "evidence": "evidence/restore-drill.json",
   "command": "make drill",
-  "evidence_commit": "67c9cc0"
+  "evidence_commit": "6171173"
  },
  {
   "check": "Failed requests in steady load",
@@ -281,7 +281,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/soak.json",
   "command": "make soak",
-  "evidence_commit": "904a879"
+  "evidence_commit": "6171173"
  },
  {
   "check": "Memory growth after the first minute of steady load, MiB",
@@ -289,12 +289,12 @@
    "S08.T12"
   ],
   "verdict": "PASS",
-  "observed": 0.3,
+  "observed": 0.5,
   "threshold": "under 50",
   "threshold_source": "project",
   "evidence": "evidence/soak.json",
   "command": "make soak",
-  "evidence_commit": "904a879"
+  "evidence_commit": "6171173"
  },
  {
   "check": "Largest contentful paint, worst page, ms",
@@ -302,12 +302,12 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 132,
+  "observed": 68,
   "threshold": "at most 1800",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "41bf924"
+  "evidence_commit": "275004f"
  },
  {
   "check": "Layout shift, worst page",
@@ -315,12 +315,12 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 0.0175,
+  "observed": 0.0254,
   "threshold": "at most 0.05",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "41bf924"
+  "evidence_commit": "275004f"
  },
  {
   "check": "First page JavaScript, gzip KiB",
@@ -328,12 +328,90 @@
    "S08.T13"
   ],
   "verdict": "PASS",
-  "observed": 94.2,
+  "observed": 99.3,
   "threshold": "at most 200",
   "threshold_source": "spec",
   "evidence": "evidence/rendering.json",
   "command": "web/tests/rendering.bench.ts",
-  "evidence_commit": "41bf924"
+  "evidence_commit": "275004f"
+ },
+ {
+  "check": "Event to painted console, p95, ms",
+  "requirements": [
+   "S08.T13"
+  ],
+  "verdict": "PASS",
+  "observed": 93.2,
+  "threshold": "at most 250",
+  "threshold_source": "spec",
+  "evidence": "evidence/console-delay.json",
+  "command": "bench/console_delay.py",
+  "evidence_commit": "275004f"
+ },
+ {
+  "check": "List requests at 400 a second, worst p99 of a run, ms",
+  "requirements": [
+   "S17.T03"
+  ],
+  "verdict": "FAIL",
+  "observed": 34.2,
+  "threshold": "at most 25",
+  "threshold_source": "plan",
+  "evidence": "evidence/steady.json",
+  "command": "bench/steady.py",
+  "evidence_commit": "4c86a02"
+ },
+ {
+  "check": "Answer, worst median of a run, seconds",
+  "requirements": [
+   "S17.T03"
+  ],
+  "verdict": "PASS",
+  "observed": 0.8,
+  "threshold": "at most 0.9",
+  "threshold_source": "plan",
+  "evidence": "evidence/steady.json",
+  "command": "bench/steady.py",
+  "evidence_commit": "4c86a02"
+ },
+ {
+  "check": "Failed requests in any run",
+  "requirements": [
+   "S17.T03"
+  ],
+  "verdict": "PASS",
+  "observed": 0,
+  "threshold": "at most 0",
+  "threshold_source": "plan",
+  "evidence": "evidence/steady.json",
+  "command": "bench/steady.py",
+  "evidence_commit": "4c86a02"
+ },
+ {
+  "check": "Cold start to first right answer, worst run, seconds",
+  "requirements": [
+   "S08.T09"
+  ],
+  "verdict": "PASS",
+  "observed": 5.19,
+  "threshold": "at most 60",
+  "threshold_source": "plan",
+  "evidence": "evidence/steady.json",
+  "command": "bench/steady.py",
+  "evidence_commit": "4c86a02"
+ },
+ {
+  "check": "Memory of the service, worst run, MiB",
+  "requirements": [
+   "S08.T12"
+  ],
+  "verdict": "PASS",
+  "observed": 1248,
+  "threshold": "at most 1536",
+  "threshold_source": "plan",
+  "evidence": "evidence/steady.json",
+  "command": "bench/steady.py",
+  "evidence_commit": "4c86a02"
  },
  {
   "check": "False alarms of the traffic monitor, worst rate without a shift",

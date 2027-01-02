@@ -182,23 +182,42 @@ def _rows_parquet(data: bytes) -> list[dict[str, Any]]:
     import pyarrow as pa
     import pyarrow.parquet as pq
 
+    rows: list[dict[str, Any]] = []
     try:
         file = pq.ParquetFile(pa.BufferReader(data))
+        described, schema = file.metadata, file.schema_arrow
+        # Pictures, lists and nested columns hold neither a text nor a label, and can be large.
+        wanted = [
+            f.name for f in schema if not pa.types.is_nested(f.type) and not _is_bytes(f.type)
+        ]
         # A small compressed file can hold gigabytes, so its own metadata is checked first.
-        described = file.metadata
-        size = sum(described.row_group(i).total_byte_size for i in range(described.num_row_groups))
+        size = sum(
+            group.column(c).total_uncompressed_size
+            for group in map(described.row_group, range(described.num_row_groups))
+            for c in range(group.num_columns)
+            if group.column(c).path_in_schema in wanted
+        )
         if described.num_rows > MAX_ROWS or size > 4 * MAX_BYTES:
             raise DatasetError("TOO_MANY_ROWS", f"at most {MAX_ROWS} rows are accepted")
-        table = file.read()
+        for batch in file.iter_batches(batch_size=4096, columns=wanted):
+            rows += batch.to_pylist()
     except pa.ArrowException:
         raise DatasetError("MALFORMED_PARQUET", "the file is not valid Parquet") from None
-    rows: list[dict[str, Any]] = table.to_pylist()
-    for column, names in _class_names(table.schema.metadata or {}).items():
+    for column, names in _class_names(schema.metadata or {}).items():
         for row in rows:
             value = row.get(column)
             if isinstance(value, int) and 0 <= value < len(names):
                 row[column] = names[value]
     return rows
+
+
+def _is_bytes(kind: Any) -> bool:
+    import pyarrow as pa
+
+    return bool(
+        pa.types.is_binary(kind) or pa.types.is_large_binary(kind)
+        or pa.types.is_fixed_size_binary(kind)
+    )  # fmt: skip
 
 
 def _class_names(metadata: dict[bytes, bytes]) -> dict[str, list[str]]:

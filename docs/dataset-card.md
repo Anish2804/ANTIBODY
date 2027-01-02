@@ -65,3 +65,18 @@ it; the simulated reviewer sees the true label only for records it is shown.
 `scripts/lab_assets.py` builds both from files pinned by SHA-256. BANKING77 is known to contain wrong labels
 ([study](https://aclanthology.org/2022.insights-1.19)). The SMS texts are old, partly crude, and contain phone numbers that
 were published with the collection. `examples/questions.csv` holds 600 BANKING77 questions of four intents.
+
+Both were downloaded on 2027-01-01. They were chosen because people outside this project wrote the texts and the labels, the
+licence allows copies, and a visitor's browser can hold them. Their labels were not checked again here.
+
+| | Generated records | BANKING77 part | SMS Spam |
+|---|---|---|---|
+| Records, labels | 592, structured answers | 4,636, 25 intents | 5,574, 2 classes |
+| Largest class | 22% of the cohorts | 5% | 87% |
+| Median words | 24, with the policy text | 10 | 12 |
+| Different words | 467 | 1,533 | 8,753 |
+| Repeated texts | none | none | 415 |
+
+The generated records have a tenth of the word variety or less, so a result on them says little about free text. The external
+data tests the general engine only. No external data was found for the assistant's own task, answers from a policy with
+product, unit and exception fields, so that part has no external validation.

@@ -43,9 +43,9 @@ def sh(*command: str, cwd: Path, env: dict[str, str] | None = None) -> str:
     return done.stdout
 
 
-def build(ref: str) -> tuple[str, Path]:
+def build(ref: str, copy: str = "") -> tuple[str, Path]:
     commit = sh("git", "rev-parse", f"{ref}^{{commit}}", cwd=ROOT).strip()
-    folder = BUILDS / commit[:12]
+    folder = BUILDS / f"{commit[:12]}{copy}"
     if not (folder / "web/dist/index.html").exists():
         shutil.rmtree(folder, ignore_errors=True)
         sh("git", "clone", "-q", "--no-checkout", str(ROOT), str(folder), cwd=ROOT)
@@ -58,7 +58,7 @@ def build(ref: str) -> tuple[str, Path]:
     return commit, folder
 
 
-def environment() -> dict[str, str]:
+def environment(home: Path = STAGING, database: str = DATABASE) -> dict[str, str]:
     parts = urllib.parse.urlsplit(os.environ["ANTIBODY_DATABASE_URL"])
     kept = {
         k: v
@@ -66,8 +66,8 @@ def environment() -> dict[str, str]:
         if not k.startswith(("ANTIBODY_", "OTEL_", "VIRTUAL_ENV"))
     }
     return kept | {
-        "ANTIBODY_DATABASE_URL": parts._replace(path=f"/{DATABASE}").geturl(),
-        "ANTIBODY_HOME": str(STAGING),
+        "ANTIBODY_DATABASE_URL": parts._replace(path=f"/{database}").geturl(),
+        "ANTIBODY_HOME": str(home),
         "PGSSLROOTCERT": str((ROOT / os.environ.get("PGSSLROOTCERT", "")).resolve()),
         "ANTIBODY_BASE_MODEL": os.environ["ANTIBODY_BASE_MODEL"],
         "ANTIBODY_ENCODER": os.environ["ANTIBODY_ENCODER"],
@@ -84,21 +84,27 @@ def reset() -> None:
     for name in ("data", "experiment"):
         (STAGING / name).symlink_to(HOME / name)
     shutil.copy(HOME / "private/lockbox.jsonl", STAGING / "private")
+    empty_database(DATABASE)
+
+
+def empty_database(called: str) -> None:
     with psycopg.connect(os.environ["ANTIBODY_DATABASE_URL"], autocommit=True) as admin:
-        name = sql.Identifier(DATABASE)
+        name = sql.Identifier(called)
         admin.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(name))
         admin.execute(sql.SQL("CREATE DATABASE {}").format(name))
 
 
 @contextmanager
-def running(folder: Path, env: dict[str, str], step: str) -> Iterator[float]:
+def running(
+    folder: Path, env: dict[str, str], step: str, *, worker: bool = True
+) -> Iterator[float]:
     """API and worker of one build. Yields the seconds until the API was ready."""
     command = str(folder / ".venv/bin/antibody")
     started = time.monotonic()
-    with (STAGING / f"{step}.log").open("w") as log:
+    with (Path(env["ANTIBODY_HOME"]) / f"{step}.log").open("w") as log:
         processes = [
             subprocess.Popen([command, *role], cwd=folder, env=env, stdout=log, stderr=log)
-            for role in (["serve", "--port", str(PORT)], ["worker"])
+            for role in (["serve", "--port", str(PORT)], ["worker"])[: 1 + worker]
         ]
         try:
             while True:

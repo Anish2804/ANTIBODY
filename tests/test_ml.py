@@ -145,6 +145,32 @@ def test_resume_reproduces_uninterrupted_training(tokenizer: Any, tmp_path: Path
         torch.testing.assert_close(a, b, rtol=0, atol=0)
 
 
+def test_a_batch_split_by_tokens_trains_the_same(tokenizer: Any, tmp_path: Path) -> None:
+    assert training.within_budget([0, 1, 2, 3], [5, 50, 10, 20], 40) == [[0, 2], [3], [1]]
+    assert training.within_budget([2, 0], [5, 50, 10], 0) == [[2, 0]]
+    rows = SPLITS["train"][:16]
+    found = []
+    for budget in (0, 200):
+        config = training.TrainConfig(rank=4, epochs=1, warmup_steps=1, token_budget=budget)
+        model = fresh_tiny()
+        training.train(model, tokenizer, rows, config, tmp_path / str(budget))
+        found.append(torch.cat([p.flatten() for p in training.adapter_parameters(model).values()]))
+    assert torch.allclose(found[0], found[1], atol=1e-5)
+
+
+def test_clustered_faults_hit_whole_groups() -> None:
+    rows = SPLITS["train"]
+    spread, packed = (
+        build.inject_faults(
+            rows, 1, (build.FaultSpec("unit_swap", "policy/business_days", 0.3, clustered),)
+        )[1]
+        for clustered in (False, True)
+    )
+    group = {r.example_id: r.group for r in rows}
+    assert len(spread) == len(packed)
+    assert len({group[i] for i in packed}) < len({group[i] for i in spread})
+
+
 def test_anchors_hold_behaviour_and_survive_a_resume(tokenizer: Any, tmp_path: Path) -> None:
     rows, held = SPLITS["train"][:16], SPLITS["train"][16:48]
     first = training.TrainConfig(rank=4, epochs=2, checkpoint_fractions=(1.0,))
@@ -289,6 +315,29 @@ def test_missing_checkpoint_file_is_refused(tokenizer: Any, tmp_path: Path) -> N
     (checkpoint / "adapter.safetensors").unlink()
     with pytest.raises(FileNotFoundError):
         training.load_adapter(fresh_tiny(), checkpoint)
+
+
+def test_the_installed_lora_behaves_as_documented() -> None:
+    """A fresh adapter changes nothing; afterwards the layer adds B A x times alpha / rank."""
+    model = fresh_tiny()
+    layer = next(
+        m for n, m in model.named_modules() if n.endswith("q_proj") and hasattr(m, "lora_A")
+    )
+    down, up = layer.lora_A["default"].weight, layer.lora_B["default"].weight
+    x = torch.randn(3, down.shape[1])
+    base = layer.base_layer(x)
+    assert torch.equal(layer(x), base)
+    with torch.no_grad():
+        up.normal_()
+    config = model.peft_config["default"]
+    expected = base + x @ down.T @ up.T * (config.lora_alpha / config.r)
+    assert torch.allclose(layer(x), expected, atol=1e-5)
+    (found,) = torch.autograd.grad(layer(x).sum(), [down])
+    by_hand = (config.lora_alpha / config.r) * torch.outer(up.sum(0), x.sum(0))
+    assert torch.allclose(found, by_hand, atol=1e-4)
+    assert down.grad is None
+    with pytest.raises(RuntimeError):
+        torch.autograd.grad(layer(x).sum(), [torch.nn.Parameter(torch.ones(1))])
 
 
 def test_paired_arms_share_initial_weights() -> None:

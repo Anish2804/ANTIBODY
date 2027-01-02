@@ -12,8 +12,8 @@ from typing import Any, Literal
 
 from psycopg.types.json import Jsonb
 
-from antibody.assistant.pipeline import Assistant, RunInput, Trace
-from antibody.assistant.runtime import LocalModel
+from antibody.assistant.pipeline import Assistant, RunInput, Trace, passage_rank
+from antibody.assistant.runtime import LocalModel, installed_libraries
 from antibody.data.frames import Example
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
@@ -44,7 +44,7 @@ def plan_diagnosis(
     """Freeze the trusted reference configuration and control runs before anything executes."""
     row = one(
         tx,
-        "SELECT i.status, r.bundle_digest FROM incidents i JOIN runs r USING (tenant_id, run_id) "
+        "SELECT i.status, i.text_removed_at, r.bundle_digest FROM incidents i JOIN runs r USING (tenant_id, run_id) "
         "WHERE i.tenant_id = %s AND i.incident_id = %s FOR UPDATE OF i",
         who.tenant_id, incident_id,
     )  # fmt: skip
@@ -52,6 +52,9 @@ def plan_diagnosis(
         raise NotFound("INCIDENT_NOT_FOUND")
     if row["status"] != "CONFIRMED":
         raise Conflict("INCIDENT_NOT_CONFIRMED", row["status"])
+    if row["text_removed_at"] is not None:
+        # An invented question is no evidence of what the model did with the real one.
+        raise Conflict("TEXT_REMOVED", "the question was deleted, so it cannot be repeated")
     if row["bundle_digest"] != baseline_digest:
         raise Conflict("BASELINE_IS_NOT_THE_RUN_BUNDLE")
     if not trusted.keys() <= {field for _, field in COMPONENTS}:
@@ -155,6 +158,13 @@ class Investigator:
             failing, trusted, references, execute, lineage_available=lineage is not None
         )
 
+        needed = (row["reference"]["parsed"] or {}).get("doc")
+        question, day = items[0]
+        ranks = {
+            name: passage_rank(corpora[b.corpus_revision], question.text, day, b.retriever, needed)
+            for name, b in (("recorded", failing), ("trusted", trusted))
+        } if needed else None  # fmt: skip
+
         def commit(tx: Tx) -> None:
             for item in result.comparisons:
                 tx.execute(
@@ -173,7 +183,8 @@ class Investigator:
                     list(result.causes),
                     Jsonb({"verdict": result.verdict, "reason": result.reason,
                            "failures": result.failures, "attempts": result.attempts,
-                           "learned_prompt": result.learned_prompt}),
+                           "learned_prompt": result.learned_prompt, "passage": needed,
+                           "passage_rank": ranks}),
                     tenant, diagnosis_id,
                 ),
             )  # fmt: skip
@@ -192,13 +203,29 @@ class Investigator:
 
     @staticmethod
     def _archive(tx: Tx, tenant: str, row: Row) -> None:
-        """Make the reproduced failure a permanent, required regression case."""
+        """Make the reproduced failure a permanent, required regression case.
+
+        A case judged again with another reference gets a new version; the old one stays readable.
+        """
+        case_id = "reg_" + row["incident_id"].removeprefix("inc_")
+        latest = one(
+            tx, "SELECT task_version, reference FROM regression_cases WHERE tenant_id = %s "
+            "AND case_id = %s ORDER BY task_version DESC LIMIT 1", tenant, case_id,
+        )  # fmt: skip
+        if latest is not None:
+            if latest["reference"] == row["reference"]:
+                return
+            tx.execute(
+                "UPDATE regression_cases SET status = 'SUPERSEDED' WHERE tenant_id = %s "
+                "AND case_id = %s AND status = 'REQUIRED'",
+                (tenant, case_id),
+            )
         tx.execute(
-            "INSERT INTO regression_cases (tenant_id, case_id, incident_id, status, task, input, "
-            "task_time, reference, known_bad_digest) "
-            "VALUES (%s, %s, %s, 'REQUIRED', %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+            "INSERT INTO regression_cases (tenant_id, case_id, task_version, incident_id, status, "
+            "task, input, task_time, reference, known_bad_digest) "
+            "VALUES (%s, %s, %s, %s, 'REQUIRED', %s, %s, %s, %s, %s)",
             (
-                tenant, "reg_" + row["incident_id"].removeprefix("inc_"), row["incident_id"],
+                tenant, case_id, (latest["task_version"] if latest else 0) + 1, row["incident_id"],
                 row["input"]["task"], Jsonb(row["input"]), row["task_time"],
                 Jsonb(row["reference"]), row["baseline_digest"],
             ),
@@ -363,16 +390,20 @@ class Investigator:
             {**m, "path": str(relative / f"step-{m['step']:05d}")} for m in report["checkpoints"]
         ]
         final = marks[-1]["path"]
-        digest = training.verify_checkpoint(self._artifacts / final)["sha256"][
-            "adapter.safetensors"
-        ]
-        bundle = parent.model_copy(update={"adapter_path": final, "adapter_sha256": digest})
+        saved = training.verify_checkpoint(self._artifacts / final)
+        digest = saved["sha256"]["adapter.safetensors"]
+        bundle = parent.model_copy(update={
+            "adapter_path": final, "adapter_sha256": digest, "libraries": installed_libraries(),
+        })  # fmt: skip
         result = {k: report[k] for k in (
             "steps", "seconds", "trainable_parameters", "records", "tokens_read", "tokens_learned",
             "longest_record")}  # fmt: skip
         result |= {"adapter_sha256": digest, "final_loss": report["losses"][-1]}
         result["worker_peak_mib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
         result["resumed_from_step"] = report["resumed_from_step"]
+        # The batch order follows from the seed, so the step alone places the sampler.
+        result["checkpoint"] = {"path": final, "step": saved["step"], "sha256": saved["sha256"],
+                                "sampler": {"seed": config.seed, "position": saved["step"]}}  # fmt: skip
 
         def commit(tx: Tx) -> None:
             save_bundle(tx, tenant, bundle)
@@ -457,6 +488,7 @@ def plan_attribution(
         raise Conflict("DIFFERENT_BUNDLES", "pooled failures must come from one bundle")
     if len({row["incident_id"] for row in found}) != len(found):
         raise Conflict("DUPLICATE_INCIDENT", "choose one diagnosis per incident")
+    patches.mark_reviewed(tx, who.tenant_id, [row["incident_id"] for row in found])
     attribution_id = new_id("att")
     job_id = enqueue(tx, who.tenant_id, "attribution", {"attribution_id": attribution_id})
     config = {"retrieval_budget": retrieval_budget, "top_k": top_k,

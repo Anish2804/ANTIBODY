@@ -36,6 +36,13 @@ async function readable<T>(call: Promise<T>): Promise<T> {
   }
 }
 
+/** A classifier is JSON and an adapter of a language model a zip archive; the type says which. */
+export async function modelFile(path: string): Promise<Blob> {
+  const response = await fetch(path);
+  if (!response.ok) throw new RuntimeError("MODEL_NOT_FOUND", `the model could not be downloaded (${response.status})`);
+  return response.blob();
+}
+
 export class ServiceRuntime implements Runtime {
   readonly local = false;
   private file: { name: string; format: string; content: Blob } | null = null;
@@ -122,11 +129,7 @@ export class ServiceRuntime implements Runtime {
   compare = (edits: Edits, targets: Target[], limits: Limits, onStep: OnStep) => this.stage<Judged[]>({ kind: "compare", edits, targets, limits }, onStep);
   report = (includeData: boolean) => readable(get<Record<string, unknown>>(`/v1/lab/experiments/${this.experiment}/report?include_data=${includeData}`));
   /** Only the reviewed candidate is kept by the service. */
-  model = async () => {
-    const response = await fetch(`/v1/lab/stages/${this.compared}/model`);
-    if (!response.ok) throw new RuntimeError("MODEL_NOT_FOUND", `the model could not be downloaded (${response.status})`);
-    return response.blob();
-  };
+  model = () => modelFile(`/v1/lab/stages/${this.compared}/model`);
   keep = async (name: string) => {
     // Names allow letters, digits, spaces, dots and dashes.
     const allowed = name.replace(/[^\p{L}\p{N}_ .-]+/gu, " ").replace(/^[ .-]+/, "").trim().slice(0, 80) || "model";

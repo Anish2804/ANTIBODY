@@ -48,6 +48,7 @@ its form or button only for the role that may act:
 | `ANTIBODY_POLICY` | `configs/release.yaml` | Release and drift policy |
 | `ANTIBODY_PROFILE` | `laptop` | Resource profile, see below |
 | `ANTIBODY_THREADS` | from the profile | Threads for generation in the API and for work in the worker |
+| `ANTIBODY_ACCEPT_LIBRARIES` | unset | `1` serves versions tested with another release series of PyTorch, Transformers, PEFT or Tokenizers. Without it they are refused. Set it after an upgrade to evaluate them again |
 | `ANTIBODY_RUNS_PER_MINUTE` | from the profile | Questions one user may ask per minute |
 | `ANTIBODY_WEB` | `web/dist` | Built interface to serve |
 | `ANTIBODY_INSECURE_COOKIES` | unset | `1` allows plain HTTP; for loopback only |
@@ -109,8 +110,9 @@ request that started it. `ANTIBODY_METRICS_PORT` moves the metrics ports.
 
 ## Check a change
 
-`make lint` and `make test` cover the code. `make coverage` reports what the tests reach without the language model:
-72% on 2027-01-01. The low files are the training and generation code, which `make test-model` runs. `make phase ID=02b` runs the check of one roadmap phase and
+`make lint` and `make test` cover the code. `make coverage` runs every suite and fails below 90% of lines and
+branches; it stood at 95% on 2027-01-02. `make qualify` takes about 20 minutes: load, backup, recovery to a moment, staging with a rollback, and the
+frozen evaluation. `make phase ID=02b` runs the check of one roadmap phase and
 `make verify` runs all automatic ones, two at a time. Each run is recorded with its duration, memory and
 test counts under `.antibody/checks/<commit>/`. The definitions are in `scripts/phase.py`.
 
@@ -129,8 +131,20 @@ built site and fails below 90 for speed or 100 for accessibility, best practices
 ## Back up and restore
 
 `make backup` writes the database and the model files, encrypted, to `.antibody/backups` and removes those older than 30
-days. It runs when called; no schedule is included. Copy the archives to another disk and `.antibody/private/backup.key`
-to a third place: the key opens every backup, and without it none can be read.
+days. It runs when called; no schedule is included. Copy `.antibody/private/backup.key` to another place: it opens every backup, and
+without it none can be read.
+
+A backup on the same disk does not survive the loss of that disk. Any S3-compatible store can hold a second copy. Set `ANTIBODY_OFFSITE_URL`,
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION`, then
+
+```sh
+uv run python scripts/offsite.py send 20270101T105018Z
+uv run python scripts/offsite.py fetch 20270101T105018Z     # on the new machine, then restore as below
+```
+
+The files are encrypted before they leave, and the key is not sent. Old copies in the store are removed by a lifecycle rule of the store; set it to 30
+days, because deleted texts must go from backups too. One backup a day keeps 1.5 GiB ([drill](../evidence/offsite.json), `make offsite`). No provider
+is set up for this installation.
 
 To recover, restore into a database and a folder that do not exist yet. Deletions made since the backup are repeated.
 
@@ -140,6 +154,21 @@ uv run python scripts/backup.py restore 20270101T105018Z antibody_restored .anti
 
 Then point `ANTIBODY_DATABASE_URL` at the new database, move the folder to `.antibody/artifacts`, run `make migrate` and
 start the processes.
+
+The database also archives its log to the volume `antibody_wal`, at least every ten minutes while something changes. From a
+backup and this log the database can be put back to any moment after the backup, for example just before a mistake:
+
+```bash
+uv run python scripts/backup.py recover 2027-01-02T10:00:00+00:00 antibody_recovered
+```
+
+A separate server without network replays the log and its database is copied beside the original under the given name. The
+archive is on the same disk as the database and not encrypted, so it helps after a mistake and not after the loss of the disk.
+`make recovery-drill` checks it: of two changes, only the one before the chosen moment may be there
+([result](../evidence/point-in-time.json)).
+
+After both kinds of restore every session has ended, jobs that were running start again, and database logins come from
+`make credentials` as usual, because backups hold no passwords of roles.
 
 `make drill` does this beside the original and compares every table, grant, trigger and file. It also damages a copy of the
 archive, and deletes the adapters from the restored folder, and checks that both are noticed.
@@ -162,6 +191,15 @@ change reached a connected console after 264 ms (median) because the event log i
 the model ([measurement](../evidence/capacity.json)). Questions are far slower, about 1.3 a second
 ([load test](../evidence/load.json)).
 
+To plan another size, take the larger of these two numbers of API processes, each with 4 cores and 1.3 GiB:
+
+- answers a second / (0.7 × 1.3), because one process generates one batch at a time
+- reads a second / (0.7 × 480)
+
+A hundred people who each ask twice a minute need 3.3 / 0.91, so 4 processes, and their reads need one. Add 1.5 GiB for each worker; one worker
+trains one job at a time. This is a calculation from one machine. Two things in it are not measured: several hosts on one
+database, and more than one API process, where `SSE_LIMIT_PER_TENANT` and the generator's waiting line count for each process alone.
+
 ## Eight hours of normal load
 
 At 0.9 questions and 20 reads a second with a training job every ten minutes, all 25,920 questions, 576,000 reads and
@@ -169,12 +207,24 @@ At 0.9 questions and 20 reads a second with a training job every ten minutes, al
 from 69 to 87 °C. Memory of the API grew by 58 MiB in five hours and then stayed level; open files did not grow. The
 run used a separate installation on the development laptop ([measurement](../evidence/endurance.json)).
 
+## Renew the hidden questions
+
+Every decision of the gate tells its reader a little about the hidden questions. A report therefore states
+`earlier_decisions_on_hidden_suite`. Before a claim that counts, install unused questions with the owner's database login:
+
+`uv run --frozen antibody renew-suite 1`
+
+The number counts renewals; there are twelve. The command refuses questions that share a group or a text with any earlier split,
+and keeps the retired suite under its digest so that old decisions can be checked. The nouns are those of the first hidden suite in a
+new form, such as "a portable scanner", so a renewal is less new than a new subject would be.
+
 ## Limit questions and delete old data
 
 `ANTIBODY_RUNS_PER_MINUTE` sets how many questions one user may ask per minute (default 30). Raise it for
 load tests. `make expire` deletes answers older than 90 days (`DAYS=n`) that nobody
 reported, and `antibody expire --tenant T --principal P` deletes one person's whatever their age. A reported
-answer is evidence for an incident, so both keep it; the second command prints how many it kept.
+answer is evidence for a case, so both keep its record, without its text if it is personal
+([rules](security.md#data-kept-and-deleted)).
 
 ## Troubleshoot
 
@@ -190,12 +240,20 @@ answer is evidence for an incident, so both keep it; the second command prints h
 ## Public site
 
 The site is static and is served by GitHub Pages from this repository. Pages allows 1 GB per site
-and about 100 GB of traffic a month; the site has 46 MB, of which 38 MB load only with the encoder.
+and about 100 GB of traffic a month; the site has 188 MB, of which 38 MB load only with the
+encoder and 142 MB only with the language model.
 
-A push to `main` that touches the site starts `.github/workflows/pages.yml`: fetch the pinned encoder and datasets,
-build, run a live experiment with both models on the build, publish, repeat the experiments on the published site. A
+A push to `main` that touches the site starts `.github/workflows/pages.yml`: fetch the pinned models and datasets,
+build, run a live experiment with both classifiers and ask the language model on the build, publish, repeat the experiments on the published site. A
 build that fails is not published. `availability.yml` repeats the last step daily; GitHub emails the owner if it fails.
+
+Before a merge, `make compare-site SITE_URL=https://anish2804.github.io/ANTIBODY/` photographs every page of the published site
+at two widths in light and dark, and lists the pages of the new build that look different. The pictures are in
+`web/test-results`. A page that was meant to change is listed too, so a person reads the list.
 
 To go back, revert the commit on a branch and merge it.
 `make check-site SITE_URL=https://anish2804.github.io/ANTIBODY/` runs the check by hand. For a local build with the encoder, run
 `uv run python scripts/lab_assets.py` first.
+
+The files of the language model come from the release `browser-model-1`. To change them, run `scripts/browser_model.py` as its first lines say, attach the files
+to a release with the next number, set that number in `scripts/lab_assets.py`, and commit both with the new `model.json`.

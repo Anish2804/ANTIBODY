@@ -3,6 +3,7 @@ import { Cause } from "./views/Cause";
 import { History } from "./views/History";
 import { Incident } from "./views/Incident";
 import Live from "./views/Live";
+import { Language } from "./views/Language";
 import { Models } from "./views/Models";
 import { Method } from "./views/Method";
 import { Overview } from "./views/Overview";
@@ -23,11 +24,12 @@ const STEPS = [
   ["release", "Release"],
 ] as const;
 
-const PAGES = [["overview", "Overview"], ["live", "Live experiment"], ["models", "Models"], ["history", "History"], ["use", "Use it"], ["status", "Status"]] as const;
+const PAGES = [["overview", "Overview"], ["live", "Live experiment"], ["language", "Language model"], ["models", "Models"], ["history", "History"], ["use", "Use it"], ["status", "Status"]] as const;
 
 const OPENINGS: Record<string, [headline: string, lead: string]> = {
   overview: ["Find out why a model is wrong, and fix it safely", "ANTIBODY traces a wrong answer to the training records behind it, retrains on your corrections and checks what else changed."],
   live: ["Live experiment", "Every result on this page is computed now, on your device."],
+  language: ["Ask a repaired language model", "Two versions of one model, before and after a repair, answer in this browser. Nothing you type leaves it."],
   models: ["Use and compare saved models", "Ask a model you kept, or let the gate decide whether one may replace another."],
   history: ["Your experiments", "Kept in this browser only."],
   use: ["Use it in your own work", "The same engine as a Python package, a command, a service and a CI step."],
@@ -98,6 +100,7 @@ export function App() {
     switch (view) {
       case "overview": return <Overview />;
       case "live": return <Live />;
+      case "language": return <Language />;
       case "models": return <Models />;
       case "history": return <History />;
       case "use": return <Use />;

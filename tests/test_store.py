@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
+import itertools
+import random
 import re
 import threading
 import time
@@ -16,11 +19,21 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 import antibody.api.metrics  # noqa: F401  registers the request metrics
+from antibody.domain import lifecycle
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
-from antibody.services import auth, intake, jobs, ledger, patches, telemetry
+from antibody.services import (
+    auth,
+    evaluation,
+    intake,
+    investigation,
+    jobs,
+    ledger,
+    patches,
+    telemetry,
+)
 from antibody.services.errors import Conflict
-from antibody.store import credentials
+from antibody.store import backup, credentials
 from antibody.store.db import Database, migrate, one
 
 pytestmark = pytest.mark.db
@@ -218,6 +231,119 @@ def test_superseded_worker_is_fenced(db: Database, tenant: str) -> None:
     assert row == {"status": "SUCCEEDED", "result": {"from": "w2"}}
 
 
+def test_reaping_does_not_wait_for_a_job_that_another_worker_holds(
+    db: Database, tenant: str
+) -> None:
+    kind = f"k-{tenant}"
+    with db.tx() as tx:
+        names = {jobs.enqueue(tx, tenant, kind, {}) for _ in range(3)}
+        for _ in names:
+            jobs.lease(tx, "w1", 0.01, [kind])
+    time.sleep(0.05)
+    busy = min(names)
+    status = "SELECT job_id FROM jobs WHERE kind = %s AND status = 'FAILED_RETRYABLE'"
+    with db.tx() as holder:
+        holder.execute("SELECT 1 FROM jobs WHERE job_id = %s FOR UPDATE", (busy,))
+        with db.tx() as tx:
+            tx.execute("SET LOCAL lock_timeout = '1s'")
+            jobs.reap(tx)
+            assert {r["job_id"] for r in tx.execute(status, (kind,))} == names - {busy}
+    with db.tx() as tx:
+        jobs.reap(tx)
+        assert {r["job_id"] for r in tx.execute(status, (kind,))} == names
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_random_schedules_keep_every_job_rule(db: Database, tenant: str, seed: int) -> None:
+    """Six workers take, drop, finish, fail and cancel jobs in random order with short leases."""
+    kind = f"k-{tenant}"
+    with db.tx() as tx:
+        names = [jobs.enqueue(tx, tenant, kind, {}) for _ in range(12)]
+    written: list[str] = []
+
+    def work(index: int) -> None:
+        rng = random.Random(f"{seed}/{index}")
+        for _ in range(30):
+            if rng.random() < 0.2:
+                with contextlib.suppress(Conflict), db.tx() as tx:
+                    jobs.cancel(tx, tenant, rng.choice(names))
+            with db.tx() as tx:
+                jobs.reap(tx)
+                held = jobs.lease(tx, f"w{index}", rng.choice((0.002, 5)), [kind])
+            if held is None:
+                time.sleep(0.005)
+                continue
+            time.sleep(rng.choice((0, 0.02)))
+            end = rng.choice(("succeed", "fail", "vanish", "beat"))
+            try:
+                with db.tx() as tx:
+                    if end == "beat":
+                        jobs.heartbeat(tx, held, 5)
+                    if end == "fail":
+                        jobs.fail(tx, held, "random", retryable=rng.random() < 0.8)
+                    elif end in ("beat", "succeed"):
+                        jobs.succeed(tx, held, {"epoch": held.epoch})
+                if end in ("beat", "succeed"):
+                    written.append(held.job_id)
+            except jobs.LeaseLost:
+                continue
+            except jobs.Cancelled:
+                with contextlib.suppress(jobs.LeaseLost), db.tx() as tx:
+                    jobs.acknowledge_cancel(tx, held)
+
+    assert in_threads(6, work) == [None] * 6
+    assert len(written) == len(set(written))
+    with db.tx() as tx:
+        rows = tx.execute("SELECT job_id, status, result, epoch, attempts, max_attempts FROM jobs "
+                          "WHERE kind = %s", (kind,)).fetchall()  # fmt: skip
+        history = tx.execute(
+            "SELECT aggregate_id, kind FROM events WHERE tenant_id = %s "
+            "AND aggregate_id = ANY(%s) ORDER BY sequence", (tenant, names),
+        ).fetchall()  # fmt: skip
+    for row in rows:
+        assert (row["status"] == "SUCCEEDED") == (row["job_id"] in written)
+        assert row["attempts"] <= row["max_attempts"]
+        assert row["epoch"] == row["attempts"]
+        path = [h["kind"].removeprefix("job.").upper() for h in history
+                if h["aggregate_id"] == row["job_id"]]  # fmt: skip
+        assert path[0] == "QUEUED"
+        assert path[-1] == row["status"] or row["status"] == "RUNNING"
+        for before, after in itertools.pairwise(path):
+            # Starting to run and the last allowed failure are not events of their own.
+            between = {"LEASED": ["RUNNING"]}.get(before, []) + (
+                ["FAILED_RETRYABLE"] if after == "QUARANTINED" else []
+            )
+            for a, b in itertools.pairwise([before, *between, after]):
+                lifecycle.require("job", a, b)
+
+
+def test_a_restored_copy_ends_sessions_and_starts_running_jobs_again(
+    database_url: str, db: Database, tenant: str
+) -> None:
+    kind = f"k-{tenant}"
+    with db.tx() as tx:
+        names = {jobs.enqueue(tx, tenant, kind, {}) for _ in range(3)}
+        first, second = (jobs.lease(tx, "w", 30, [kind]) for _ in range(2))
+        assert first is not None
+        assert second is not None
+        running, stopped = first.job_id, second.job_id
+        (waiting,) = names - {running, stopped}
+        jobs.cancel(tx, tenant, stopped)
+    # Undone at the end: other tests share this database.
+    with psycopg.connect(database_url) as owner:
+        done = backup.reconcile(owner)
+        rows = owner.execute(
+            "SELECT job_id, status, epoch FROM jobs WHERE kind = %s", (kind,)
+        ).fetchall()
+        sessions = owner.execute("SELECT count(*) FROM sessions").fetchone()
+        owner.rollback()
+    assert {r[0]: r[1:] for r in rows} == {
+        running: ("FAILED_RETRYABLE", 2), stopped: ("CANCELLED", 2), waiting: ("QUEUED", 0),
+    }  # fmt: skip
+    assert done["jobs_restarted"] >= 1
+    assert sessions == (0,)
+
+
 def test_retry_then_quarantine(db: Database, tenant: str) -> None:
     kind = f"k-{tenant}"
     with db.tx() as tx:
@@ -245,6 +371,8 @@ def test_cancellation_reaches_a_running_job(db: Database, tenant: str) -> None:
         assert jobs.cancel(tx, tenant, job_id) == "CANCEL_REQUESTED"
     with pytest.raises(jobs.Cancelled), db.tx() as tx:
         jobs.heartbeat(tx, held, 30)
+    with pytest.raises(jobs.Cancelled), db.tx() as tx:
+        jobs.succeed(tx, held, {})
     with db.tx() as tx:
         jobs.acknowledge_cancel(tx, held)
     queued_kind = kind + "q"
@@ -252,6 +380,17 @@ def test_cancellation_reaches_a_running_job(db: Database, tenant: str) -> None:
         queued = jobs.enqueue(tx, tenant, queued_kind, {})
         assert jobs.cancel(tx, tenant, queued) == "CANCELLED"
         assert jobs.lease(tx, "w", 30, [queued_kind]) is None
+
+
+def test_a_cancelled_job_that_fails_is_not_tried_again(db: Database, tenant: str) -> None:
+    kind = f"k-{tenant}"
+    with db.tx() as tx:
+        job_id = jobs.enqueue(tx, tenant, kind, {})
+        held = jobs.lease(tx, "w", 30, [kind])
+        assert held is not None
+        jobs.cancel(tx, tenant, job_id)
+        assert jobs.fail(tx, held, "connection lost", retryable=True) == "CANCELLED"
+        assert jobs.lease(tx, "w", 30, [kind]) is None
 
 
 def test_event_and_state_roll_back_together(db: Database, tenant: str) -> None:
@@ -373,3 +512,16 @@ def test_a_repaired_question_that_fails_again_is_counted(db: Database, tenant: s
                        "VALUES (%s, %s, %s, %s, 'low')",
                        (tenant, f"{run}-{tenant}", run, status))  # fmt: skip
     assert value() == before + 1
+
+
+def test_data_rights_follow_the_licence_of_the_training_records(db: Database, tenant: str) -> None:
+    record = [("ex_000000000001", "policy", "Task: policy\nq", "{}")]
+    with db.tx() as tx:
+        known = patches.import_dataset(tx, tenant, record, licence="Apache-2.0", origin="test")
+        other = [("ex_000000000002", *record[0][1:])]
+        unknown = patches.import_dataset(tx, tenant, other)
+        for digest, revision in (("a", known), ("b", unknown)):
+            investigation.register_lineage(tx, tenant, digest, revision, [])
+        assert evaluation._rights_known(tx, tenant, "a")
+        assert not evaluation._rights_known(tx, tenant, "b")
+        assert not evaluation._rights_known(tx, tenant, "never trained here")

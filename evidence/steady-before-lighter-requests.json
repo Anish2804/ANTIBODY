@@ -1,0 +1,183 @@
+{
+ "2027-01-02": {
+  "commit": "b1ca4d4b1f45af9810619c19013e02e35e96c7bc",
+  "targets": "2027-01-02.2",
+  "load_average_before": 1.13,
+  "reads_of_all_runs": {
+   "requests": 100000,
+   "p50_ms": 5.3,
+   "p95_ms": 8.2,
+   "p99_ms": 39.7,
+   "p99.9_ms": 94.3,
+   "slowest_ms": [
+    112.6,
+    113.0,
+    113.9,
+    114.1,
+    114.8
+   ]
+  },
+  "summary": {
+   "read_p99_ms": {
+    "median": 43.7,
+    "range": [
+     9.9,
+     66.8
+    ],
+    "reaches_target": false
+   },
+   "answer_median_seconds": {
+    "median": 0.813,
+    "range": [
+     0.799,
+     0.821
+    ],
+    "reaches_target": true
+   },
+   "failed_requests": {
+    "median": 0,
+    "range": [
+     0,
+     0
+    ],
+    "reaches_target": true
+   },
+   "api_peak_mib": {
+    "median": 1248,
+    "range": [
+     1248,
+     1248
+    ],
+    "reaches_target": true
+   },
+   "ready_seconds": {
+    "median": 4.06,
+    "range": [
+     4.02,
+     4.17
+    ],
+    "reaches_target": true
+   },
+   "cold_recovery_seconds": {
+    "median": 5.1,
+    "range": [
+     5.05,
+     5.17
+    ],
+    "reaches_target": true
+   }
+  },
+  "runs": [
+   {
+    "ready_seconds": 4.02,
+    "ready_cold_seconds": 4.08,
+    "cold_recovery_seconds": 5.05,
+    "answer_median_seconds": 0.813,
+    "answer_range_seconds": [
+     0.794,
+     0.836
+    ],
+    "read_p50_ms": 5.1,
+    "read_p99_ms": 9.9,
+    "reads": 22000,
+    "read_max_ms": 33.4,
+    "failed_requests": 0,
+    "statuses": {
+     "200": 22000
+    },
+    "warm_up_p99_ms": 46.7,
+    "client_lateness_max_ms": 18.1,
+    "peak_mib_after_answers": 1248,
+    "api_peak_mib": 1248
+   },
+   {
+    "ready_seconds": 4.05,
+    "ready_cold_seconds": 4.11,
+    "cold_recovery_seconds": 5.07,
+    "answer_median_seconds": 0.821,
+    "answer_range_seconds": [
+     0.811,
+     0.834
+    ],
+    "read_p50_ms": 5.3,
+    "read_p99_ms": 10.3,
+    "reads": 22000,
+    "read_max_ms": 36.8,
+    "failed_requests": 0,
+    "statuses": {
+     "200": 22000
+    },
+    "warm_up_p99_ms": 30.1,
+    "client_lateness_max_ms": 18.1,
+    "peak_mib_after_answers": 1248,
+    "api_peak_mib": 1248
+   },
+   {
+    "ready_seconds": 4.06,
+    "ready_cold_seconds": 4.17,
+    "cold_recovery_seconds": 5.14,
+    "answer_median_seconds": 0.818,
+    "answer_range_seconds": [
+     0.811,
+     0.833
+    ],
+    "read_p50_ms": 6.0,
+    "read_p99_ms": 43.7,
+    "reads": 22000,
+    "read_max_ms": 87.5,
+    "failed_requests": 0,
+    "statuses": {
+     "200": 22000
+    },
+    "warm_up_p99_ms": 37.7,
+    "client_lateness_max_ms": 15.5,
+    "peak_mib_after_answers": 1248,
+    "api_peak_mib": 1248
+   },
+   {
+    "ready_seconds": 4.1,
+    "ready_cold_seconds": 4.16,
+    "cold_recovery_seconds": 5.17,
+    "answer_median_seconds": 0.799,
+    "answer_range_seconds": [
+     0.789,
+     0.849
+    ],
+    "read_p50_ms": 5.2,
+    "read_p99_ms": 66.8,
+    "reads": 22000,
+    "read_max_ms": 114.8,
+    "failed_requests": 0,
+    "statuses": {
+     "200": 22000
+    },
+    "warm_up_p99_ms": 33.4,
+    "client_lateness_max_ms": 18.3,
+    "peak_mib_after_answers": 1248,
+    "api_peak_mib": 1248
+   },
+   {
+    "ready_seconds": 4.17,
+    "ready_cold_seconds": 4.16,
+    "cold_recovery_seconds": 5.1,
+    "answer_median_seconds": 0.804,
+    "answer_range_seconds": [
+     0.794,
+     0.867
+    ],
+    "read_p50_ms": 5.4,
+    "read_p99_ms": 61.7,
+    "reads": 22000,
+    "read_max_ms": 111.2,
+    "failed_requests": 0,
+    "statuses": {
+     "200": 22000
+    },
+    "warm_up_p99_ms": 27.7,
+    "client_lateness_max_ms": 18.4,
+    "peak_mib_after_answers": 1248,
+    "api_peak_mib": 1248
+   }
+  ]
+ }
+}

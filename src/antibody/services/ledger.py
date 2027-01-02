@@ -95,7 +95,10 @@ def move_incident(tx: Tx, tenant: str, incident_id: str, target: str) -> None:
     )  # fmt: skip
     if row is None:
         raise LookupError(incident_id)
-    lifecycle.require("incident", row["status"], target)
+    try:
+        lifecycle.require("incident", row["status"], target)
+    except lifecycle.TransitionError as error:
+        raise Conflict("INCIDENT_STATE", str(error)) from None
     tx.execute(
         "UPDATE incidents SET status = %s, revision = revision + 1 "
         "WHERE tenant_id = %s AND incident_id = %s",

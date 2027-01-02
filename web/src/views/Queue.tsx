@@ -15,7 +15,7 @@ const LABELS: Record<Field, string> = { status: "Status", severity: "Severity", 
 const NONE: Record<Field, string> = { status: "", severity: "", task: "" };
 
 /** Reported answers, newest first. Filters and older pages stay while events reload the newest page. */
-export function Queue({ version, selected, onOpen }: { version: number; selected?: string; onOpen: (row: IncidentRow) => void }) {
+export function Queue({ version, selected }: { version: number; selected?: string }) {
   const [filter, setFilter] = useState(NONE);
   const [counts, setCounts] = useState<Counts | null>(null);
   const [list, setList] = useState<{ of: string; rows: IncidentRow[]; cursor: string | null } | null>(null);
@@ -77,14 +77,17 @@ export function Queue({ version, selected, onOpen }: { version: number; selected
         <ul className="queue">
           {rows.map((i) => (
             <li key={i.incident_id}>
-              <button aria-current={selected === i.incident_id || undefined} onClick={() => onOpen(i)}>
+              <a href={`#/console/cases/${i.incident_id}`} aria-current={selected === i.incident_id || undefined}>
                 <strong>{i.final_answer ?? "No answer shown"}</strong>
                 <span className="small">
                   {lower(i.status)}, <span className={i.severity}>{i.severity} severity</span>,{" "}
                   {i.reports} {i.reports === 1 ? "report" : "reports"}
                 </span>
-                <span className="small">{time(i.created_at)}</span>
-              </button>
+                <span className="small">
+                  {i.evidence.length ? `On record: ${i.evidence.join(", ")}` : "Nothing on record yet"}
+                </span>
+                <span className="small">{time(i.created_at)}, version <code>{i.bundle_digest.slice(0, 8)}</code></span>
+              </a>
             </li>
           ))}
         </ul>
