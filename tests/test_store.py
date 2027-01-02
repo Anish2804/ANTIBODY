@@ -231,6 +231,28 @@ def test_superseded_worker_is_fenced(db: Database, tenant: str) -> None:
     assert row == {"status": "SUCCEEDED", "result": {"from": "w2"}}
 
 
+def test_reaping_does_not_wait_for_a_job_that_another_worker_holds(
+    db: Database, tenant: str
+) -> None:
+    kind = f"k-{tenant}"
+    with db.tx() as tx:
+        names = {jobs.enqueue(tx, tenant, kind, {}) for _ in range(3)}
+        for _ in names:
+            jobs.lease(tx, "w1", 0.01, [kind])
+    time.sleep(0.05)
+    busy = min(names)
+    status = "SELECT job_id FROM jobs WHERE kind = %s AND status = 'FAILED_RETRYABLE'"
+    with db.tx() as holder:
+        holder.execute("SELECT 1 FROM jobs WHERE job_id = %s FOR UPDATE", (busy,))
+        with db.tx() as tx:
+            tx.execute("SET LOCAL lock_timeout = '1s'")
+            jobs.reap(tx)
+            assert {r["job_id"] for r in tx.execute(status, (kind,))} == names - {busy}
+    with db.tx() as tx:
+        jobs.reap(tx)
+        assert {r["job_id"] for r in tx.execute(status, (kind,))} == names
+
+
 @pytest.mark.parametrize("seed", range(4))
 def test_random_schedules_keep_every_job_rule(db: Database, tenant: str, seed: int) -> None:
     """Six workers take, drop, finish, fail and cancel jobs in random order with short leases."""

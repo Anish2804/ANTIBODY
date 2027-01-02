@@ -159,7 +159,11 @@ def fail(tx: Tx, held: Lease, error: str, *, retryable: bool) -> str:
 
 
 def reap(tx: Tx) -> int:
-    """Return expired leases to the queue. The epoch check fences off their old holders."""
+    """Return expired leases to the queue. The epoch check fences off their old holders.
+
+    Every worker reaps. Waiting for a job that another one holds could deadlock two of them, so such a job is left for
+    the next round.
+    """
     rows = tx.execute(
         """
         UPDATE jobs SET worker = NULL, lease_until = NULL, error = 'lease expired',
@@ -167,8 +171,11 @@ def reap(tx: Tx) -> int:
                              WHEN attempts >= max_attempts THEN 'QUARANTINED'
                              ELSE 'FAILED_RETRYABLE' END,
                available_at = clock_timestamp()
-        WHERE status IN ('LEASED', 'RUNNING', 'CHECKPOINTED', 'CANCEL_REQUESTED')
-          AND lease_until < clock_timestamp()
+        WHERE (tenant_id, job_id) IN (
+            SELECT tenant_id, job_id FROM jobs
+            WHERE status IN ('LEASED', 'RUNNING', 'CHECKPOINTED', 'CANCEL_REQUESTED')
+              AND lease_until < clock_timestamp()
+            FOR UPDATE SKIP LOCKED)
         RETURNING tenant_id, job_id, status, epoch
         """
     ).fetchall()
