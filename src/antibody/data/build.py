@@ -47,6 +47,8 @@ class Shape:
     products: tuple[int, ...] = (12, 3, 3, 4, 8)
     items: tuple[int, ...] = (32, 6, 6, 8, 8)
     extra_forms: int = 0
+    # Share of policy cases that also show the previous revision, with another time limit.
+    revised: float = 0.0
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,6 +80,9 @@ def corrupt(fault: str, answer: dict[str, Any]) -> dict[str, Any]:
         changed["exception"] = "none"
     elif fault == "quantity_guess":
         changed["quantity"], changed["clarify"] = 1, False
+    elif fault == "contradiction":
+        # Sits on a copy of a record whose original keeps the right label.
+        changed["negated"] = not changed["negated"]
     else:
         raise ValueError(f"unknown fault {fault!r}")
     return changed
@@ -134,8 +139,12 @@ def _extract_frame(rng: random.Random, intent: str, item: str) -> ExtractFrame:
 def build_split(
     split: str, seed: int, products: Iterable[str], items: Iterable[str],
     per_group: tuple[int, int], excluded: frozenset[str] = frozenset(),
+    revised: float = 0.0, previous: dict[str, str] | None = None,
 ) -> list[Example]:  # fmt: skip
-    """Render ``per_group`` (policy, extract) cases per family, resampling excluded cohorts."""
+    """Render ``per_group`` (policy, extract) cases per family, resampling excluded cohorts.
+
+    ``previous`` receives the answer that the older revision gives to each revised case.
+    """
     rng = random.Random(f"{seed}/{split}")
     held_out = split != "train"
     rows: list[Example] = []
@@ -154,11 +163,24 @@ def build_split(
                 template = rng.randrange(low, high)
                 text = render.policy_text(frame, template, rng.randrange(4))
                 question = render.policy_question(frame, rng.randrange(3))
+                passages, cohort = [(frame.ref, text)], _policy_cohort(frame)
+                name = _opaque_id(seed, split, group, len(rows))
+                # Without revised cases no random number is drawn, so earlier datasets stay as they were.
+                if revised and cohort == "policy/other" and rng.random() < revised:
+                    old = replace(frame, value=frame.value + rng.choice((1, 3, 8)))
+                    frame = replace(frame, revision=frame.revision + 1)
+                    passages = [
+                        (old.ref, render.policy_text(old, template, rng.randrange(4))),
+                        (frame.ref, text),
+                    ]
+                    rng.shuffle(passages)
+                    cohort = "policy/revised"
+                    if previous is not None:
+                        previous[name] = render.encode_answer(old.answer())
                 rows.append(
                     Example(
-                        _opaque_id(seed, split, group, len(rows)), "policy", group,
-                        f"policy/{template}", "en", _policy_cohort(frame),
-                        render.policy_prompt(question, [(frame.ref, text)]),
+                        name, "policy", group, f"policy/{template}", "en", cohort,
+                        render.policy_prompt(question, passages),
                         render.encode_answer(frame.answer()),
                     )
                 )  # fmt: skip
@@ -191,13 +213,32 @@ def build_split(
     return rows
 
 
-def inject_faults(
-    train: list[Example], seed: int, faults: tuple[FaultSpec, ...] = FAULTS
+def add_copies(
+    train: list[Example], seed: int, faults: tuple[FaultSpec, ...]
 ) -> tuple[list[Example], dict[str, str]]:
+    """Duplicate the records that a contradiction will hit. The copies still have the right label."""
+    rng = random.Random(f"{seed}/copies")
+    copies: dict[str, str] = {}
+    rows = list(train)
+    for fault in (f for f in faults if f.name == "contradiction"):
+        members = [e for e in train if e.cohort == fault.cohort]
+        for example in rng.sample(members, round(len(members) * fault.prevalence)):
+            copy = replace(example, example_id=_opaque_id(seed, "copy", example.example_id))
+            copies[copy.example_id] = fault.name
+            rows.append(copy)
+    if copies:
+        rng.shuffle(rows)
+    return rows, copies
+
+
+def inject_faults(
+    train: list[Example], seed: int, faults: tuple[FaultSpec, ...] = FAULTS,
+    copies: dict[str, str] | None = None, previous: dict[str, str] | None = None,
+) -> tuple[list[Example], dict[str, str]]:  # fmt: skip
     """Return the faulty training copy and the private map from example ID to fault name."""
     rng = random.Random(f"{seed}/faults")
-    planted: dict[str, str] = {}
-    for fault in faults:
+    planted: dict[str, str] = dict(copies or {})
+    for fault in (f for f in faults if f.name != "contradiction"):
         members = sorted(e.example_id for e in train if e.cohort == fault.cohort)
         for example_id in rng.sample(members, round(len(members) * fault.prevalence)):
             planted[example_id] = fault.name
@@ -205,7 +246,11 @@ def inject_faults(
     for example in train:
         name = planted.get(example.example_id)
         if name is not None:
-            answer = render.encode_answer(corrupt(name, json.loads(example.answer)))
+            answer = (
+                (previous or {})[example.example_id]
+                if name == "outdated"
+                else render.encode_answer(corrupt(name, json.loads(example.answer)))
+            )
             example = replace(example, answer=answer)
         faulty.append(example)
     return faulty, planted
@@ -224,7 +269,7 @@ def _partition(names: tuple[str, ...], seed: int, sizes: tuple[int, ...]) -> lis
 
 
 def build(
-    seed: int, shape: Shape = Shape()
+    seed: int, shape: Shape = Shape(), faults: tuple[FaultSpec, ...] = FAULTS
 ) -> tuple[dict[str, list[Example]], list[Example], dict[str, str]]:
     products = _partition(PRODUCTS, seed, shape.products)
     items = _partition(ITEMS, seed, shape.items)
@@ -237,15 +282,19 @@ def build(
         "train": (7, 2), "discovery": (6, 4), "development": (6, 4), "lockbox": (10, 6),
         "retention": (1, 1),
     }  # fmt: skip
-    touched = frozenset(fault.cohort for fault in FAULTS)
+    touched = frozenset(fault.cohort for fault in faults)
+    previous: dict[str, str] = {}
     splits = {
         name: build_split(
             name, seed, products[i], items[i], per_group[name],
             touched if name == "retention" else frozenset(),
+            0.0 if name == "retention" and "policy/revised" in touched else shape.revised,
+            previous if name == "train" else None,
         )
         for i, name in enumerate(SPLITS)
     }  # fmt: skip
-    faulty, planted = inject_faults(splits["train"], seed)
+    splits["train"], copies = add_copies(splits["train"], seed, faults)
+    faulty, planted = inject_faults(splits["train"], seed, faults, copies, previous)
     return splits, faulty, planted
 
 
@@ -272,9 +321,12 @@ def check_isolation(splits: dict[str, list[Example]]) -> dict[str, int]:
     return {"groups": sum(k[0] == "group" for k in owner), "prompts": len(owner)}
 
 
-def materialize(root: Path, private: Path, seed: int, shape: Shape = Shape()) -> dict[str, Any]:
+def materialize(
+    root: Path, private: Path, seed: int, shape: Shape = Shape(),
+    faults: tuple[FaultSpec, ...] = FAULTS,
+) -> dict[str, Any]:  # fmt: skip
     """Write public splits under ``root`` and evaluator-only files under ``private`` (mode 0700)."""
-    splits, faulty, planted = build(seed, shape)
+    splits, faulty, planted = build(seed, shape, faults)
     isolation = check_isolation(splits)
     digests = {
         name: write_jsonl((private if name == "lockbox" else root) / f"{name}.jsonl", rows)

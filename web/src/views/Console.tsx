@@ -2,6 +2,7 @@ import type { Rollback } from "../requests";
 import { useCallback, useEffect, useState, type FormEvent } from "react";
 import { duration, explain, lower, progressText, time } from "../console";
 import Case from "./Case";
+import { Queue } from "./Queue";
 import Workspace from "./Workspace";
 import {
   ApiError, get, post, rememberCsrf, remove,
@@ -168,7 +169,7 @@ const LAB_READERS = new Set(["ml_operator", "patch_reviewer", "auditor"]);
 export default function Console() {
   const [me, setMe] = useState<Me | null>(null);
   const [checked, setChecked] = useState(false);
-  const [incidents, setIncidents] = useState<IncidentRow[] | null>(null);
+  const [readsIncidents, setReadsIncidents] = useState(false);
   const [deployment, setDeployment] = useState<Deployment | null>(null);
   const [health, setHealth] = useState<Health | null>(null);
   const [reports, setReports] = useState<OwnReport[] | null>(null);
@@ -188,7 +189,7 @@ export default function Console() {
       setMe(who);
       // Roles differ in what they may read. A refusal hides that panel and leaves the rest usable.
       const [list, deployed, work, own, kept, trained, compared, reviewed] = await Promise.allSettled([
-        get<{ items: IncidentRow[] }>("/v1/incidents"),
+        get("/v1/incidents?limit=1"),
         get<Deployment>("/v1/deployment"),
         get<Health>("/v1/health"),
         get<{ items: OwnReport[] }>("/v1/my-reports"),
@@ -197,7 +198,7 @@ export default function Console() {
         get<Shadow>("/v1/deployment/shadow"),
         get<Conduct>("/v1/conduct"),
       ]);
-      setIncidents(list.status === "fulfilled" ? list.value.items : null);
+      setReadsIncidents(list.status === "fulfilled");
       setDeployment(deployed.status === "fulfilled" ? deployed.value : null);
       setHealth(work.status === "fulfilled" ? work.value : null);
       setReports(own.status === "fulfilled" ? own.value.items : null);
@@ -217,7 +218,6 @@ export default function Console() {
 
   useEffect(() => void refresh(), [refresh]);
 
-  const readsIncidents = incidents !== null;
   useEffect(() => {
     if (!me || !readsIncidents) return;
     const events = new EventSource("/v1/events");
@@ -257,27 +257,7 @@ export default function Console() {
       </div>
       {problem && <p role="alert" className="problem">{problem}</p>}
       <div className={selected ? "console open" : "console"}>
-      {incidents && (
-        <section>
-          <h2>Reported answers</h2>
-          {incidents.length === 0 ? <p>No reported answers yet.</p> : (
-            <ul className="queue">
-              {incidents.map((i) => (
-                <li key={i.incident_id}>
-                  <button aria-current={selected?.incident_id === i.incident_id || undefined} onClick={() => void open(i)}>
-                    <strong>{i.final_answer ?? "No answer shown"}</strong>
-                    <span className="small">
-                      {lower(i.status)}, <span className={i.severity}>{i.severity} severity</span>,{" "}
-                      {i.reports} {i.reports === 1 ? "report" : "reports"}
-                    </span>
-                    <span className="small">{time(i.created_at)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
-        </section>
-      )}
+      {readsIncidents && <Queue version={version} selected={selected?.incident_id} onOpen={(row) => void open(row)} />}
       {selected && <Case key={selected.incident_id} id={selected.incident_id} roles={me.roles} version={version} deployment={deployment} onChange={() => void refresh()} />}
       </div>
       {me.roles.some((r) => LAB_READERS.has(r)) && <Workspace canRun={me.roles.includes("ml_operator")} />}
@@ -288,7 +268,7 @@ export default function Console() {
       {regressions && <Regressions items={regressions} />}
       {conduct && <StandingOut state={conduct} />}
       {health && <SystemHealth state={health} />}
-      {!incidents && !deployment && !reports && <p>Your role has no console panels.</p>}
+      {!readsIncidents && !deployment && !reports && <p>Your role has no console panels.</p>}
     </>
   );
 }

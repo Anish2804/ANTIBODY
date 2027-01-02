@@ -1,0 +1,36 @@
+# Exploration before the repair study: recipes on the development part, then every kind of change once.
+# This data_seed is used here only. Nothing from it is evidence for or against a repair.
+data_seed: 20270301
+seeds: [0, 1]
+rates: [1.0]                       # factor on every prevalence below
+data: {revised: 0.6, extra_forms: 12}
+faults:
+  - {name: unit_swap, cohort: policy/business_days, prevalence: 0.5}
+  - {name: scope_omission, cohort: policy/opened_item, prevalence: 0.4}
+  - {name: outdated, cohort: policy/revised, prevalence: 0.5}
+  - {name: negation_flip, cohort: extract/hinglish/negated, prevalence: 0.6}
+  - {name: contradiction, cohort: extract/hi/negated, prevalence: 0.6}
+  - {name: quantity_guess, cohort: extract/en/unquantified, prevalence: 0.5}
+models:
+  smollm2-135m: {name: HuggingFaceTB/SmolLM2-135M-Instruct@12fd25f77366fa6b3b4b768ec3050bf629380bac, sha256: 5af571cbf074e6d21a03528d2330792e532ca608f24ac70a143f6b369968ab8c}
+  qwen2.5-0.5b: {name: Qwen/Qwen2.5-0.5B-Instruct@7ae557604adf67be50417f59c2c2f167def9a775, sha256: fdf756fa7fcbe7404d5c60e26bff1a0c8b8aa1f72ced49e7dd0210fe288fb7fe}
+train: {}                          # replaced by the best of the grid
+anchored: {warmup_steps: 5, weight_decay: 0.0, epochs: 3, anchor_weight: 5.0}
+anchored_share_of_rate: 0.1667     # the confirmed recipe continued at a sixth of the training rate
+grid:                              # one setting changed at a time from the first
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.001, epochs: 1}
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.0003, epochs: 1}
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.003, epochs: 1}
+  - {rank: 4, alpha: 8, dropout: 0.0, learning_rate: 0.001, epochs: 1}
+  - {rank: 16, alpha: 32, dropout: 0.0, learning_rate: 0.001, epochs: 1}
+  - {rank: 8, alpha: 8, dropout: 0.0, learning_rate: 0.001, epochs: 1}
+  - {rank: 8, alpha: 16, dropout: 0.05, learning_rate: 0.001, epochs: 1}
+  - {rank: 8, alpha: 16, dropout: 0.1, learning_rate: 0.001, epochs: 1}
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.001, epochs: 3}
+  - {rank: 8, alpha: 16, dropout: 0.0, learning_rate: 0.003, epochs: 3}
+  - {rank: 16, alpha: 32, dropout: 0.0, learning_rate: 0.003, epochs: 3}
+arms: [clean, repair-gradient, repair-bm25, repair-dense, repair-random, repair-anchored, repair-anchored-random,
+       repair-quarantine, repair-two-rounds, prompt-rules, prompt-examples]
+review_budget: 120
+quarantine: 60
+max_incidents: 24

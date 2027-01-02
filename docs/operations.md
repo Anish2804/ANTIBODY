@@ -64,7 +64,7 @@ background job.
 | Four cores, 8 GB | `laptop` | Default; every published measurement |
 | Eight cores or more | `workstation` | Longer jobs; not measured |
 
-There is no GPU profile: nothing here has been run on a GPU. A job over its limit is failed with the reason and is not
+There is no GPU profile. The two model studies ran on a Tesla T4 as scripts; the service itself has not been run on a GPU. A job over its limit is failed with the reason and is not
 retried. A computation that never reports back keeps its thread busy until it ends; its result is discarded.
 
 ## Service objectives
@@ -76,7 +76,7 @@ Targets for one installation with the `laptop` profile, over 30 days. The last c
 |---|---|---|---|
 | Reads within 100 ms | 95% | `SlowReads` | p95 5 to 14 ms ([load](../evidence/load.json)) |
 | Answers within 5 s, at up to one per second | 95% | `SlowAnswers` | slowest 0.83 s of 12 ([load](../evidence/load.json)) |
-| Requests without a server error | 99% | `ServerErrors`, above 5% | no failure in 5 minutes ([soak](../evidence/soak.json)) |
+| Requests without a server error | 99% | `ServerErrors`, above 5% | no failure in 601,920 requests over 8 hours ([endurance](../evidence/endurance.json)) |
 | A waiting job starts within 15 minutes | always | `JobsStalled` | |
 | A rollback answers correctly within 60 s | always | `ServiceClosed` | 1.5 s ([release](../evidence/release-drive.json)) |
 
@@ -152,6 +152,22 @@ credentials --revoke` ends every login at once, with its open connections.
 
 `make up` creates the certificates in `.antibody/certs` and replaces them a month before they end. An existing `.env` needs
 the two `PGSSL` lines of `.env.example`. `make check-connection` tries what has to fail.
+
+## Capacity of one API process
+
+On the development laptop (i5-1135G7, clients on the same machine) a page of 50 reported answers was served at most 480
+times a second, at 8 waiting clients with a 95th percentile of 21 ms. Plan for 336 a second, 70% of that: with 32 clients
+throughput fell to 409 and the 95th percentile rose to 221 ms. Queueing a job took 8 ms (95th percentile, one at a time), and a
+change reached a connected console after 264 ms (median) because the event log is read twice a second. The process holds 1 GiB, nearly all of it
+the model ([measurement](../evidence/capacity.json)). Questions are far slower, about 1.3 a second
+([load test](../evidence/load.json)).
+
+## Eight hours of normal load
+
+At 0.9 questions and 20 reads a second with a training job every ten minutes, all 25,920 questions, 576,000 reads and
+48 jobs succeeded. The median answer took 0.78 s in the first hour and 0.82 s in the last, while the processor warmed
+from 69 to 87 °C. Memory of the API grew by 58 MiB in five hours and then stayed level; open files did not grow. The
+run used a separate installation on the development laptop ([measurement](../evidence/endurance.json)).
 
 ## Limit questions and delete old data
 

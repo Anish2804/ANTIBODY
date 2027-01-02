@@ -1,0 +1,98 @@
+{
+ "records": 592,
+ "questions_with_planted_cause": 81,
+ "questions_without_planted_cause": 15,
+ "share_of_all_records": {
+  "relevant": 0.0996,
+  "wrong": 0.3193
+ },
+ "keyword_and_embedding": {
+  "bm25_wrong_at_20": 0.2284,
+  "dense_wrong_at_20": 0.266
+ },
+ "lexical_query": {
+  "question": {
+   "precision_at_1": 0.2963,
+   "precision_at_5": 0.2469,
+   "precision_at_10": 0.2333,
+   "precision_at_20": 0.2315
+  },
+  "with_correction": {
+   "precision_at_1": 0.284,
+   "precision_at_5": 0.2272,
+   "precision_at_10": 0.1914,
+   "precision_at_20": 0.2043
+  },
+  "with_wrong_answer": {
+   "precision_at_1": 0.2963,
+   "precision_at_5": 0.2642,
+   "precision_at_10": 0.2407,
+   "precision_at_20": 0.2512
+  }
+ },
+ "exhaustive_gradient": {
+  "precision_at_1": 0.1605,
+  "precision_at_5": 0.1654,
+  "precision_at_10": 0.1778,
+  "precision_at_20": 0.1907,
+  "wrong_at_20": 0.6691,
+  "first_relevant_rank": 145.3086
+ },
+ "shortlist": {
+  "20": {
+   "bm25_relevant_found": 0.056,
+   "bm25_then_gradient_precision_at_10": 0.2741,
+   "bm25_then_gradient_wrong_at_20": 0.2284,
+   "dense_relevant_found": 0.0622,
+   "dense_then_gradient_precision_at_10": 0.2407,
+   "dense_then_gradient_wrong_at_20": 0.266,
+   "fusion_relevant_found": 0.0511,
+   "fusion_then_gradient_precision_at_10": 0.2395,
+   "fusion_then_gradient_wrong_at_20": 0.242,
+   "strongest_suspect_absent": 1.0
+  },
+  "100": {
+   "bm25_relevant_found": 0.337,
+   "bm25_then_gradient_precision_at_10": 0.3284,
+   "bm25_then_gradient_wrong_at_20": 0.3994,
+   "dense_relevant_found": 0.3423,
+   "dense_then_gradient_precision_at_10": 0.3123,
+   "dense_then_gradient_wrong_at_20": 0.4099,
+   "fusion_relevant_found": 0.3343,
+   "fusion_then_gradient_precision_at_10": 0.3173,
+   "fusion_then_gradient_wrong_at_20": 0.3988,
+   "strongest_suspect_absent": 0.9383
+  },
+  "500": {
+   "bm25_relevant_found": 1.0,
+   "bm25_then_gradient_precision_at_10": 0.1815,
+   "bm25_then_gradient_wrong_at_20": 0.6438,
+   "dense_relevant_found": 1.0,
+   "dense_then_gradient_precision_at_10": 0.1827,
+   "dense_then_gradient_wrong_at_20": 0.6525,
+   "fusion_relevant_found": 1.0,
+   "fusion_then_gradient_precision_at_10": 0.1827,
+   "fusion_then_gradient_wrong_at_20": 0.6426,
+   "strongest_suspect_absent": 0.1358
+  }
+ },
+ "without_planted_cause": {
+  "records_above_zero_harm": 0.2914,
+  "top_20_with_another_fault": 0.6367
+ },
+ "checkpoints": {
+  "strongest_checkpoint_top_20_shared": 0.8667
+ },
+ "between_seeds": {
+  "pairs": 87,
+  "top_20_shared": 0.15,
+  "rank_correlation": 0.4295
+ },
+ "vectors": {
+  "dimensions": 384,
+  "estimated_bytes": 909312,
+  "measured_bytes": 909312,
+  "encode_all_seconds": 3.81,
+  "encode_query_and_search_ms": 9.11
+ }
+}

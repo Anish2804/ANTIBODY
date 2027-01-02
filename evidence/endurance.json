@@ -1,0 +1,149 @@
+{
+ "commit": "be1b00089aef9785a6f552c74a80d0bdb83c837c",
+ "started": "2027-01-01T22:30:08+05:30",
+ "ending": "completed",
+ "offered": {
+  "questions_per_second": 0.9,
+  "reads_per_second": 20
+ },
+ "minutes": 480,
+ "generation": {
+  "201": 25920
+ },
+ "reads": {
+  "200": 576000
+ },
+ "training": [
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED",
+  "SUCCEEDED"
+ ],
+ "hours": [
+  {
+   "median_answer_ms": 777.95,
+   "slowest_answer_ms": 887.0,
+   "median_read_p95_ms": 15.5,
+   "api_rss_mib": 1027.4,
+   "worker_rss_mib": 965.1500000000001,
+   "api_open_files": 14.0,
+   "worker_open_files": 9.0,
+   "celsius": 69.05
+  },
+  {
+   "median_answer_ms": 780.05,
+   "slowest_answer_ms": 910.0,
+   "median_read_p95_ms": 15.5,
+   "api_rss_mib": 1046.9,
+   "worker_rss_mib": 968.0,
+   "api_open_files": 14.0,
+   "worker_open_files": 9.0,
+   "celsius": 72.05
+  },
+  {
+   "median_answer_ms": 781.85,
+   "slowest_answer_ms": 925.2,
+   "median_read_p95_ms": 15.5,
+   "api_rss_mib": 1065.9,
+   "worker_rss_mib": 969.0,
+   "api_open_files": 14.0,
+   "worker_open_files": 9.0,
+   "celsius": 72.05
+  },
+  {
+   "median_answer_ms": 781.05,
+   "slowest_answer_ms": 972.0,
+   "median_read_p95_ms": 15.5,
+   "api_rss_mib": 1066.0,
+   "worker_rss_mib": 972.3,
+   "api_open_files": 15.0,
+   "worker_open_files": 9.0,
+   "celsius": 73.05
+  },
+  {
+   "median_answer_ms": 782.25,
+   "slowest_answer_ms": 925.1,
+   "median_read_p95_ms": 15.4,
+   "api_rss_mib": 1085.0,
+   "worker_rss_mib": 977.5,
+   "api_open_files": 14.0,
+   "worker_open_files": 9.0,
+   "celsius": 80.05
+  },
+  {
+   "median_answer_ms": 817.9,
+   "slowest_answer_ms": 969.1,
+   "median_read_p95_ms": 15.7,
+   "api_rss_mib": 1085.2,
+   "worker_rss_mib": 983.4,
+   "api_open_files": 15.0,
+   "worker_open_files": 9.0,
+   "celsius": 85.05
+  },
+  {
+   "median_answer_ms": 819.8,
+   "slowest_answer_ms": 967.8,
+   "median_read_p95_ms": 15.7,
+   "api_rss_mib": 1085.2,
+   "worker_rss_mib": 987.6,
+   "api_open_files": 14.5,
+   "worker_open_files": 9.0,
+   "celsius": 86.05
+  },
+  {
+   "median_answer_ms": 819.65,
+   "slowest_answer_ms": 980.4,
+   "median_read_p95_ms": 15.7,
+   "api_rss_mib": 1085.3,
+   "worker_rss_mib": 983.5,
+   "api_open_files": 15.0,
+   "worker_open_files": 9.0,
+   "celsius": 87.05
+  }
+ ],
+ "minutes_on_battery": 0
+}

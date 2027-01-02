@@ -37,7 +37,7 @@ means not built. The older register of 428 requirements is [traceability](tracea
 | Command, CI action, notebook, MLflow | works | `workbench/command.py`, `action.yml`, `examples/` | `test_lab_command.py`; the `action` job in `ci.yml` runs it with an accepted and a harmful repair | |
 | Replay of reports | works | `command.replay` | `test_lab_api.py`; browser reports of both models were replayed in Python by hand within 1e-5 | Needs the data in the report |
 | Diagnosis, LoRA repair, staged release, rollback | works | `services/`, `ml/` | see [engineering report](final-engineering-report.md) | Generated data |
-| GPU | absent | | | No GPU available here |
+| GPU | works for studies | `bench/language_study.py`, `bench/repair_study.py` | `evidence/language.json` | Service and workspace were not run on a GPU |
 | Publishing, smoke test, availability check | works | `.github/workflows/pages.yml`, `availability.yml` | `web/smoke/site.spec.ts` before and after each publish, and daily | No staging copy |
 
 ## Completion gates

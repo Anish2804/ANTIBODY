@@ -31,6 +31,11 @@
   policy answers from 41 to 15 and right extractions from 29 to 9; the misspelt word can be the product itself.
   A polite sentence around an order left none of 60 right. Most of these answers were wrong without any
   warning ([measurement](../evidence/robustness.json)). The model learned one narrow way of writing.
+- The gradient ranking finds wrong labels in general, not the ones behind a given question. Of its
+  first 20 records 67% carried some planted fault (keyword search 23%, chance 32%), but only 19% the fault that explains
+  the question (keyword search 20%, chance 10%). Ranking a shortlist of 100 by gradient raises the first ten to 33%
+  for the question. Two trainings with different seeds share 15% of their first 20 records
+  ([study](../evidence/shortlist.json)).
 
 ## General engine
 
@@ -42,7 +47,15 @@
 - In the same study, correcting every planted error among 100 reviewed records raised accuracy in 9 of 10 runs and changed nothing in one, yet the gate refused all ten
   repairs, mostly because the investigated answers stayed wrong. They had other causes than the planted errors.
 - A fine-tuned language model answers only with labels. Its gradient ranking is first order, and checking one ranking
-  costs a training run, so it is off unless asked for.
+  costs a training run, so it is off unless asked for. In a planned study on two models, removing its first 20 records did not
+  help the investigated answers more than removing random ones in every draw, so its causal use is not established there
+  ([results](../evidence/language.json)).
+- Retraining itself changes answers. On exploration data, training the assistant again on right labels only broke 11 to 153 of 1152
+  retention answers, where the release policy tolerates about five. It refused every repair tried there
+  ([all of them](../evidence/repair-exploration.json)).
+- On new data a partial update broke fewer answers than retraining, but choosing its records by ranking was not shown to beat a
+  random choice on the planned model and fault rate. The release policy refused all 24 of these repairs
+  ([results](../evidence/repair.json)).
 - Comparing two saved models cannot tell whether one of them was trained on the test questions.
 - Word statistics read a new text only through words seen in training. The answer says when none was known.
 - Results of the 8-bit encoder differ slightly between processors. The site compares 12 shipped vectors with new

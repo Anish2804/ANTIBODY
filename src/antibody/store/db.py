@@ -4,12 +4,14 @@ from __future__ import annotations
 
 import hashlib
 import os
+import time
 from collections.abc import Callable, Iterator
 from contextlib import contextmanager
 from importlib import resources
 from pathlib import Path
 from typing import Any, Literal, LiteralString, cast
 
+from prometheus_client import Histogram
 from psycopg import Connection, sql
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
@@ -17,6 +19,10 @@ from psycopg_pool import ConnectionPool
 Row = dict[str, Any]
 Tx = Connection[Row]
 Role = Literal["antibody_app", "antibody_worker", "antibody_evaluator"]
+WAIT = Histogram(
+    "antibody_database_wait_seconds", "Wait for a free database connection",
+    buckets=(0.001, 0.005, 0.02, 0.1, 0.5, 2, 5),
+)  # fmt: skip
 # A connection is replaced after this time, and the new one needs a login that is still valid.
 CONNECTION_SECONDS = 600.0
 
@@ -76,7 +82,9 @@ class Database:
 
     @contextmanager
     def tx(self) -> Iterator[Tx]:
+        asked = time.perf_counter()
         with self._pool.connection() as connection:
+            WAIT.observe(time.perf_counter() - asked)
             yield cast(Tx, connection)
 
     def close(self) -> None:

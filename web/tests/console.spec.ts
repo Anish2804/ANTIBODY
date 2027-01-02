@@ -23,7 +23,8 @@ const file = (attributed: boolean) => ({
 });
 const REPLIES: Record<string, unknown> = {
   "/v1/me": { tenant: "demo", roles: ["ml_operator", "release_maintainer", "reporter", "auditor"] },
-  "/v1/incidents": { items: [incident("inc_1", trace.answer, "DIAGNOSED"), incident("inc_2", "I will cancel 2 mugs.", "RECEIVED")] },
+  "/v1/incidents": { items: [incident("inc_1", trace.answer, "DIAGNOSED"), incident("inc_2", "I will cancel 2 mugs.", "RECEIVED")],
+    next_cursor: null, counts: { status: { DIAGNOSED: 1, RECEIVED: 1 }, severity: { high: 2 }, task: { policy: 2 } } },
   "/v1/incidents/inc_1": file(false),
   "/v1/runs/run_inc_1": { run_id: "run_inc_1", input: { text: question }, trace },
   "/v1/diagnoses/dia_1": { comparisons: [{ intervention: "source", target_recovered: false, reverted_failure: null, controls_passed: 1, controls_total: 1, detail: { divergence: null } }] },
@@ -87,6 +88,26 @@ for (const attributed of [false, true]) {
     }
   });
 }
+
+test("the list of reported answers is filtered and continued on request", async ({ page }) => {
+  await open(page);
+  const asked: string[] = [];
+  await page.route("**/v1/incidents?*", (route) => {
+    const query = new URL(route.request().url()).searchParams;
+    asked.push(query.toString());
+    const old = { ...incident("inc_3", "I will return 3 mugs.", "RECEIVED"), created_at: "2026-01-01T00:00:00Z" };
+    return route.fulfill({ json: query.get("cursor")
+      ? { items: [old], next_cursor: null }
+      : { items: [incident("inc_2", "I will cancel 2 mugs.", "RECEIVED")], next_cursor: "next", counts: { status: { DIAGNOSED: 1, RECEIVED: 2 }, severity: { high: 3 }, task: { policy: 3 } } } });
+  });
+  await page.getByLabel("Status").selectOption({ label: "received (1)" });
+  await expect(page.getByRole("button", { name: /5 calendar days/ })).toHaveCount(0);
+  await page.getByRole("button", { name: "Show older" }).click();
+  await expect(page.getByRole("button", { name: /return 3 mugs/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: /cancel 2 mugs/ })).toBeVisible();
+  await expect(page.getByRole("button", { name: "Show older" })).toHaveCount(0);
+  expect(asked.at(-1)).toBe("cursor=next&status=RECEIVED");
+});
 
 test("ranking covers the other learned errors unless they are cleared", async ({ page }) => {
   const sent = await open(page);

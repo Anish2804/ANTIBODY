@@ -22,8 +22,8 @@ def _data(args: argparse.Namespace) -> None:
     from antibody.data.build import materialize
     from antibody.ml.experiment import load_plan
 
-    _, seed, shape = load_plan(args.plan)
-    manifest = materialize(home() / "data", home() / "private", seed, shape)
+    plan, seed, shape = load_plan(args.plan)
+    manifest = materialize(home() / "data", home() / "private", seed, shape, plan.faults)
     print(json.dumps(manifest["counts"] | manifest["isolation"], indent=1))
 
 

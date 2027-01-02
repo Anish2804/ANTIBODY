@@ -1,0 +1,136 @@
+{
+ "host": {
+  "machine": "x86_64",
+  "logical_cpus": 8,
+  "load_average_before": 0.68,
+  "seconds_per_step": 4.0
+ },
+ "ready_seconds": 4.03,
+ "metadata_read": [
+  {
+   "clients": 1,
+   "requests": 1008,
+   "failed": 0,
+   "per_second": 252.0,
+   "p50_ms": 3.8,
+   "p95_ms": 5.2,
+   "p99_ms": 6.0,
+   "event_loop": {
+    "p50_ms": 1.9,
+    "p95_ms": 2.7
+   }
+  },
+  {
+   "clients": 2,
+   "requests": 1544,
+   "failed": 0,
+   "per_second": 385.6,
+   "p50_ms": 5.0,
+   "p95_ms": 6.5,
+   "p99_ms": 7.8,
+   "event_loop": {
+    "p50_ms": 2.1,
+    "p95_ms": 3.1
+   }
+  },
+  {
+   "clients": 4,
+   "requests": 1867,
+   "failed": 0,
+   "per_second": 466.2,
+   "p50_ms": 8.4,
+   "p95_ms": 10.9,
+   "p99_ms": 12.8,
+   "event_loop": {
+    "p50_ms": 2.9,
+    "p95_ms": 5.0
+   }
+  },
+  {
+   "clients": 8,
+   "requests": 1926,
+   "failed": 0,
+   "per_second": 480.5,
+   "p50_ms": 16.4,
+   "p95_ms": 21.2,
+   "p99_ms": 25.9,
+   "event_loop": {
+    "p50_ms": 3.3,
+    "p95_ms": 6.9
+   }
+  },
+  {
+   "clients": 16,
+   "requests": 1826,
+   "failed": 0,
+   "per_second": 454.3,
+   "p50_ms": 34.0,
+   "p95_ms": 41.0,
+   "p99_ms": 72.2,
+   "event_loop": {
+    "p50_ms": 4.8,
+    "p95_ms": 8.9
+   }
+  },
+  {
+   "clients": 32,
+   "requests": 1658,
+   "failed": 0,
+   "per_second": 408.9,
+   "p50_ms": 54.3,
+   "p95_ms": 221.1,
+   "p99_ms": 338.0,
+   "event_loop": {
+    "p50_ms": 55.8
+   }
+  }
+ ],
+ "most_per_second": 480.5,
+ "most_at_clients": 8,
+ "normal_load_at_most_per_second": 336.3,
+ "cost": {
+  "clients": 8,
+  "requests": 1872,
+  "cpu_ms_per_request": 2.5,
+  "transactions_per_request": 0.98,
+  "pool_wait_ms_per_request": 0.012,
+  "response_bytes": 7018
+ },
+ "job_admission": [
+  {
+   "at_once": 1,
+   "jobs": 200,
+   "statuses": {
+    "202": 200
+   },
+   "p50_ms": 6.0,
+   "p95_ms": 7.9
+  },
+  {
+   "at_once": 8,
+   "jobs": 200,
+   "statuses": {
+    "202": 200
+   },
+   "p50_ms": 25.2,
+   "p95_ms": 31.6
+  }
+ ],
+ "event_lag": {
+  "events": 210,
+  "p50_ms": 263.7,
+  "p95_ms": 486.4,
+  "max_ms": 505.6
+ },
+ "memory_mib": {
+  "idle": {
+   "Rss": 996.8,
+   "Pss": 976.9
+  },
+  "after": {
+   "Rss": 1018.2,
+   "Pss": 998.2
+  }
+ },
+ "requests_per_second_per_gib": 492.9
+}

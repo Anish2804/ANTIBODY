@@ -77,6 +77,21 @@ antibody lab run examples/questions.csv --language-model PATH --epochs 2
 four-core i5-1135G7. It answered 90.8% of the 120 test questions, exactly as many as word statistics, which trained in under a tenth of a
 second. Use a language model when it is the kind of model you have to diagnose, not because it must be better.
 
+### Planted errors in two language models
+
+The [plan](../configs/language.yaml) was committed before the run: 1000 training questions of BANKING77 with about a tenth of
+the labels falsified, five draws of the falsified labels, on a Tesla T4. An endpoint holds if it is true in all five.
+
+| Endpoint | SmolLM2-135M | Qwen2.5-0.5B |
+|---|---|---|
+| Removing the first 20 records of the gradient ranking helps the targets more than 20 random ones | 4 of 5, does not hold | 4 of 5, does not hold |
+| The same against shared words | 4 of 5, does not hold | 2 of 5, does not hold |
+| More planted errors among the first 10 than by shared words | holds (47% against 7%) | holds (46% against 8%) |
+| The label check finds more errors in 100 records than any ranking | holds (61 of 97 on average) | holds (66 of 97) |
+
+The gate refused all 40 repairs, and none corrected a target. Correcting what the label check found raised mean
+accuracy from 80.0% to 81.1% and from 81.6% to 83.5% ([results](../evidence/language.json)).
+
 ## Saved models
 
 `judge --model-out`, the live page and the workspace write linear classifiers in one format: labels, features and

@@ -16,6 +16,8 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `load.json`, `load-before-connection-fix.json` | Latency and overload behaviour of the API, after and before issue 19 | `bench/load.py` |
 | `attribution-profile.json` | Where gradient scoring spends its time | `bench/attribution.py` |
 | `checkpoint-ablation.json` | Which checkpoints decide the ranking; exploratory | `bench/checkpoint_ablation.py` |
+| `shortlist.json` | What keyword, embedding and gradient ranking find, and what a shortlist loses | `uv run python -m bench.shortlist` |
+| `capacity.json` | Reads for 1 to 32 waiting clients, job admission, event delay, and the cost of a request | `uv run python -m bench.capacity` |
 | `drift-study.json` | False alarms and missed shifts of the traffic monitor | `scripts/drift_study.py` |
 | `legacy-audit.json` | Checksums and content of the earlier arithmetic data | `make legacy-audit` |
 | `legacy-inference.json` | Eight historical arithmetic cases on the local 3B model: free, grammar, calculator | `scripts/legacy_inference.py` |
@@ -28,6 +30,10 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `lab-speed-browser.json` | The same stages in Chromium from a local copy of the site; one run per model | `node tests/lab.bench.ts` in `web/` |
 | `staging.json` | Upgrade, rollback on the new schema and second upgrade of a separate installation | `make staging` |
 | `lighthouse.json` | Lighthouse scores of three pages of the local production build | `make lighthouse` |
+| `language.json` | Planted label errors in two language models, judged by the plan committed before | `bench/language_study.py` on a GPU, then `python -m bench.language_result DIRECTORY COMMIT` |
+| `repair.json` | A partial update against retraining, a prompt change and random records on new data: not confirmed | `bench/repair_study.py` on a GPU, then `python -m bench.repair_result OUT DIRECTORY --plan configs/repair.yaml` |
+| `endurance.json` | Errors, latency, memory and temperature over eight hours | `uv run python bench/endurance.py --hours 8` |
+| `repair-exploration.json` | Every repair tried on two models before `configs/repair.yaml` was planned, with the release gate applied | `bench/repair_study.py` on a GPU, then `python -m bench.repair_result` |
 | `language-exploration.json` | Settings tried for two language models on the dev part before their study was planned | `bench/language_study.py` |
 | `soak.json` | Errors, latency and memory over five minutes of steady load | `make soak` |
 | `sbom/` | Python and web components | see [dependencies](../docs/dependencies.md) |

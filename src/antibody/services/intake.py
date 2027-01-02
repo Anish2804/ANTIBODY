@@ -160,8 +160,9 @@ def review_truth(
 
 
 def list_incidents(
-    tx: Tx, tenant: str, *, status: str | None, before: tuple[str, str] | None, limit: int
-) -> list[Row]:
+    tx: Tx, tenant: str, *, status: str | None, severity: str | None, task: str | None,
+    before: tuple[str, str] | None, limit: int,
+) -> list[Row]:  # fmt: skip
     """Keyset page, newest first. ``before`` is the (created_at, incident_id) of the last row."""
     return tx.execute(
         """
@@ -172,9 +173,25 @@ def list_incidents(
         FROM incidents i JOIN runs r USING (tenant_id, run_id)
         WHERE i.tenant_id = %(tenant)s
           AND (%(status)s::text IS NULL OR i.status = %(status)s)
+          AND (%(severity)s::text IS NULL OR i.severity = %(severity)s)
+          AND (%(task)s::text IS NULL OR r.task = %(task)s)
           AND (%(at)s::timestamptz IS NULL OR (i.created_at, i.incident_id) < (%(at)s, %(id)s))
         ORDER BY i.created_at DESC, i.incident_id DESC LIMIT %(limit)s
         """,
-        {"tenant": tenant, "status": status, "limit": limit,
+        {"tenant": tenant, "status": status, "severity": severity, "task": task, "limit": limit,
          "at": before[0] if before else None, "id": before[1] if before else None},
     ).fetchall()  # fmt: skip
+
+
+def count_incidents(tx: Tx, tenant: str) -> dict[str, dict[str, int]]:
+    """Incidents of the tenant by status, severity and task, whatever page or filter is shown."""
+    rows = tx.execute(
+        "SELECT i.status, i.severity, r.task, count(*) AS n "
+        "FROM incidents i JOIN runs r USING (tenant_id, run_id) WHERE i.tenant_id = %s "
+        "GROUP BY GROUPING SETS ((i.status), (i.severity), (r.task))",
+        (tenant,),
+    ).fetchall()
+    return {
+        field: {row[field]: row["n"] for row in rows if row[field] is not None}
+        for field in ("status", "severity", "task")
+    }

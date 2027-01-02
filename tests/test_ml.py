@@ -9,6 +9,7 @@ import numpy as np
 import pytest
 import torch
 from rank_bm25 import BM25Plus
+from safetensors.torch import load_file, save_file
 
 from antibody.data import build
 from antibody.ml import attribution, experiment, lm, retrieval, training
@@ -377,3 +378,64 @@ def test_plans_reject_arms_they_cannot_run(tmp_path: Path) -> None:
         path.write_text(broken)
         with pytest.raises(ValueError, match="cannot run arms"):
             experiment.load_plan(path)
+
+
+FAULTS = (
+    build.FaultSpec("outdated", "policy/revised", 0.5),
+    build.FaultSpec("contradiction", "extract/hi/negated", 0.5),
+)
+
+
+def test_contradictions_are_copies_and_outdated_labels_follow_the_old_revision() -> None:
+    splits, faulty, planted = build.build(7, build.Shape(revised=0.6), FAULTS)
+    clean = {e.example_id: e for e in splits["train"]}
+    assert [e.example_id for e in faulty] == [e.example_id for e in splits["train"]]
+    assert {n for n in planted.values()} == {"outdated", "contradiction"}
+    for row in faulty:
+        right, kind = clean[row.example_id], planted.get(row.example_id)
+        if kind is None:
+            assert row == right
+            continue
+        wrong, answer = json.loads(row.answer), json.loads(right.answer)
+        if kind == "contradiction":
+            twins = [e for e in faulty if e.prompt == row.prompt and e.example_id != row.example_id]
+            assert right.answer in [e.answer for e in twins]
+            assert wrong["negated"] is not answer["negated"]
+        else:
+            assert f"[{wrong['doc']}]" in row.prompt
+            assert int(wrong["doc"].split("@")[1]) == int(answer["doc"].split("@")[1]) - 1
+            assert wrong["value"] != answer["value"]
+    assert not {e.cohort for e in splits["retention"]} & {f.cohort for f in FAULTS}
+
+
+def test_prompt_changes_keep_the_question_and_fit_the_model(tokenizer: Any) -> None:
+    splits, _, _ = build.build(7)
+    rows, asked = splits["train"][:40], splits["lockbox"][:20]
+    rewrite = experiment.with_examples(tokenizer, rows)
+    for row in asked:
+        for text in (experiment.with_rules(row), rewrite(row)):
+            assert text != row.prompt
+            assert text.endswith(row.prompt.partition("\n")[2])
+            assert len(tokenizer(text).input_ids) <= lm.MAX_TOKENS - 64
+    only_policy = experiment.with_examples(tokenizer, [r for r in rows if r.task == "policy"])
+    request = next(r for r in asked if r.task == "extract")
+    assert only_policy(request) == request.prompt
+
+
+def test_a_partial_update_lies_between_the_two_adapters(tmp_path: Path) -> None:
+    for name, value in (("start", 1.0), ("end", 3.0)):
+        (tmp_path / name).mkdir()
+        weights = tmp_path / name / "adapter.safetensors"
+        save_file({"a": torch.full((2,), value)}, weights)
+        state = {"sha256": {weights.name: lm.file_sha256(weights)}}
+        (tmp_path / name / "state.json").write_text(json.dumps(state))
+    training.blend(tmp_path / "start", tmp_path / "end", 0.25, tmp_path / "part")
+    training.verify_checkpoint(tmp_path / "part")
+    assert load_file(tmp_path / "part/adapter.safetensors")["a"].tolist() == [1.5, 1.5]
+
+
+@pytest.mark.parametrize("name", ["repair-updates", "repair-effort", "repair"])
+def test_update_plans_load(name: str) -> None:
+    plan, _, _ = experiment.load_plan(Path(f"configs/{name}.yaml"))
+    assert plan.updates
+    assert all(u.recipe.anchor_weight and u.recipe.rank == plan.train.rank for u in plan.updates)
