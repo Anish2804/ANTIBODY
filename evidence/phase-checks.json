@@ -1,0 +1,389 @@
+{
+ "commit": "a388248",
+ "changed_since_main": "22 files changed, 1851 insertions(+), 189 deletions(-)",
+ "machine": {
+  "system": "Linux-7.0.0-56-generic-x86_64-with-glibc2.39",
+  "python": "3.12.3",
+  "node": "v26.15.1",
+  "free_disk_gib": 103.7
+ },
+ "checks": [
+  {
+   "check": "doctor",
+   "phase": "00a",
+   "command": "python3 scripts/doctor.py",
+   "exit": 0,
+   "seconds": 0.0,
+   "tests": {},
+   "cpu_seconds": 0.0,
+   "peak_process_mib": 19,
+   "skipped_because": [],
+   "documentation": "docs/requirements.csv",
+   "next": "make phase ID=00b",
+   "log_sha256": "bc5c9feeb3217191d7ed24be68404f61d251327c557ddabb321e53b1c70323d0",
+   "finished": "2027-01-02T10:34:36+00:00"
+  },
+  {
+   "check": "inventory",
+   "phase": "00b",
+   "command": "python3 scripts/rtm.py check && uv lock --check",
+   "exit": 0,
+   "seconds": 0.1,
+   "tests": {},
+   "cpu_seconds": 0.1,
+   "peak_process_mib": 25,
+   "skipped_because": [],
+   "documentation": "docs/requirements.csv",
+   "next": "make phase ID=01a",
+   "log_sha256": "be941a3bb7f85df5008fa2297a301cccf4d1c68c8fde243826798576ff736761",
+   "finished": "2027-01-02T10:34:36+00:00"
+  },
+  {
+   "check": "lint",
+   "phase": "01a",
+   "command": "make lint",
+   "exit": 0,
+   "seconds": 1.2,
+   "tests": {},
+   "cpu_seconds": 0.7,
+   "peak_process_mib": 99,
+   "skipped_because": [],
+   "documentation": "docs/architecture.md",
+   "next": "make phase ID=01b",
+   "log_sha256": "5edb7dccfbf399f3ddae33be191a7b406fc6c5e8b8b5a106a662b0624034fd91",
+   "finished": "2027-01-02T10:34:37+00:00"
+  },
+  {
+   "check": "test-domain",
+   "phase": "01b",
+   "command": "uv run --frozen pytest -q -rs tests/test_domain.py",
+   "exit": 0,
+   "seconds": 2.2,
+   "tests": {
+    "passed": 50
+   },
+   "cpu_seconds": 3.3,
+   "peak_process_mib": 146,
+   "skipped_because": [],
+   "documentation": "docs/architecture.md",
+   "next": "make phase ID=02a",
+   "log_sha256": "769a35bf8092a304b8f52a95c81a7d9b016c5c868b2808b73a623474b2416856",
+   "finished": "2027-01-02T10:34:38+00:00"
+  },
+  {
+   "check": "test-db",
+   "phase": "02a",
+   "command": "uv run --frozen pytest -q -rs tests/test_store.py -k 'migration or role or immutable'",
+   "exit": 0,
+   "seconds": 1.6,
+   "tests": {
+    "passed": 4
+   },
+   "cpu_seconds": 1.7,
+   "peak_process_mib": 97,
+   "skipped_because": [],
+   "documentation": "docs/architecture.md",
+   "next": "make phase ID=02b",
+   "log_sha256": "23a41cd73ddca3cd9b5cc3760493e793f7d2382b3d21ac47c4530f518461e6c2",
+   "finished": "2027-01-02T10:34:39+00:00"
+  },
+  {
+   "check": "test-jobs",
+   "phase": "02b",
+   "command": "uv run --frozen pytest -q -rs tests/test_store.py tests/test_api.py -k 'job or worker or lease or quarantine or command or event or gauges'",
+   "exit": 0,
+   "seconds": 15.9,
+   "tests": {
+    "passed": 30
+   },
+   "cpu_seconds": 9.0,
+   "peak_process_mib": 175,
+   "skipped_because": [],
+   "documentation": "docs/architecture.md",
+   "next": "make phase ID=03a",
+   "log_sha256": "dc3ad95f4f589175e41798d38e7ee4e73d73760b461b23d7b2ff04df85a2f7f5",
+   "finished": "2027-01-02T10:34:54+00:00"
+  },
+  {
+   "check": "data-check",
+   "phase": "03b",
+   "command": "uv run --frozen pytest -q -rs tests/test_ml.py -k 'dataset or devanagari'",
+   "exit": 0,
+   "seconds": 5.6,
+   "tests": {
+    "passed": 2
+   },
+   "cpu_seconds": 6.3,
+   "peak_process_mib": 401,
+   "skipped_because": [],
+   "documentation": "docs/dataset-card.md",
+   "next": "make phase ID=04a",
+   "log_sha256": "4f34235dd142fe67508ff9bb80a21ea8ab7fddc46cd8602a435ebda74cdfb8a9",
+   "finished": "2027-01-02T10:34:45+00:00"
+  },
+  {
+   "check": "test-assistant",
+   "phase": "04a",
+   "command": "uv run --frozen pytest -q -rs tests/test_runtime.py tests/test_assistant.py",
+   "exit": 0,
+   "seconds": 10.0,
+   "tests": {
+    "passed": 31
+   },
+   "cpu_seconds": 15.2,
+   "peak_process_mib": 1220,
+   "skipped_because": [],
+   "documentation": "docs/architecture.md",
+   "next": "make phase ID=04b",
+   "log_sha256": "1e6175930be6498f0ee281ec8922a41fe8149078952689d79f461d4d0f5e8218",
+   "finished": "2027-01-02T10:34:55+00:00"
+  },
+  {
+   "check": "test-feedback",
+   "phase": "04b",
+   "command": "uv run --frozen pytest -q -rs tests/test_api.py -k 'feedback or malformed'",
+   "exit": 0,
+   "seconds": 1.9,
+   "tests": {
+    "passed": 3
+   },
+   "cpu_seconds": 2.3,
+   "peak_process_mib": 165,
+   "skipped_because": [],
+   "documentation": "docs/architecture.md",
+   "next": "make phase ID=05a",
+   "log_sha256": "732472a3cbc994f08347955a965f6f8ecb7eb2cf174d5c830ae65cba83cf4b53",
+   "finished": "2027-01-02T10:34:56+00:00"
+  },
+  {
+   "check": "test-replay",
+   "phase": "05a",
+   "command": "uv run --frozen pytest -q -rs tests/test_assistant.py -k 'isolated or reproduced'",
+   "exit": 0,
+   "seconds": 4.6,
+   "tests": {
+    "passed": 6
+   },
+   "cpu_seconds": 5.9,
+   "peak_process_mib": 427,
+   "skipped_because": [],
+   "documentation": "docs/architecture.md",
+   "next": "make phase ID=05b",
+   "log_sha256": "5dcd2c3b0a9d1a57c08ba9e83d5d2f2ed8eec4373e1105da7634685be59e1e95",
+   "finished": "2027-01-02T10:34:59+00:00"
+  },
+  {
+   "check": "test-triage",
+   "phase": "05b",
+   "command": "uv run --frozen pytest -q -rs tests/test_assistant.py",
+   "exit": 0,
+   "seconds": 4.6,
+   "tests": {
+    "passed": 26
+   },
+   "cpu_seconds": 5.9,
+   "peak_process_mib": 427,
+   "skipped_because": [],
+   "documentation": "docs/architecture.md",
+   "next": "make phase ID=06a",
+   "log_sha256": "5e8f973724c7fc8be9d6bcef2565ab1c0f12a9f0089eb79ca29efb4a82552052",
+   "finished": "2027-01-02T10:35:01+00:00"
+  },
+  {
+   "check": "injection-check",
+   "phase": "06a",
+   "command": "uv run --frozen pytest -q -rs tests/test_ml.py tests/test_store.py -k 'private_faults or cannot_read_labels'",
+   "exit": 0,
+   "seconds": 5.0,
+   "tests": {
+    "passed": 2
+   },
+   "cpu_seconds": 6.1,
+   "peak_process_mib": 434,
+   "skipped_because": [],
+   "documentation": "docs/model-card.md",
+   "next": "make phase ID=06b",
+   "log_sha256": "c28e1da977a6e165b21eefed4a35e45ced593f7590ac808024f8cef76fbd0efe",
+   "finished": "2027-01-02T10:35:04+00:00"
+  },
+  {
+   "check": "retrieval-eval",
+   "phase": "07a",
+   "command": "uv run --frozen pytest -q -rs tests/test_ml.py tests/test_domain.py -k 'bm25 or fusion or ranking'",
+   "exit": 0,
+   "seconds": 4.7,
+   "tests": {
+    "passed": 3
+   },
+   "cpu_seconds": 6.0,
+   "peak_process_mib": 418,
+   "skipped_because": [],
+   "documentation": "docs/model-card.md",
+   "next": "make phase ID=07b",
+   "log_sha256": "b13e2dd9ebdd56ce59bb9568e59f5bac2b1b44703a2b9a675d627897ac78070b",
+   "finished": "2027-01-02T10:35:06+00:00"
+  },
+  {
+   "check": "attribution-check",
+   "phase": "07b",
+   "command": "uv run --frozen pytest -q -rs tests/test_ml.py -k 'gradient or alignment or helpful or weightless'",
+   "exit": 0,
+   "seconds": 5.1,
+   "tests": {
+    "passed": 5
+   },
+   "cpu_seconds": 7.3,
+   "peak_process_mib": 538,
+   "skipped_because": [],
+   "documentation": "docs/model-card.md",
+   "next": "make phase ID=08a",
+   "log_sha256": "cd0c1e3f98cd92b24ceed9ef7d0f6204beb1662f8da8dc69042e8c5ec2ed4929",
+   "finished": "2027-01-02T10:35:09+00:00"
+  },
+  {
+   "check": "test-patches",
+   "phase": "08a",
+   "command": "uv run --frozen pytest -q -rs tests/test_api.py -k patch",
+   "exit": 0,
+   "seconds": 2.0,
+   "tests": {
+    "passed": 2
+   },
+   "cpu_seconds": 2.3,
+   "peak_process_mib": 163,
+   "skipped_because": [],
+   "documentation": "docs/operations.md",
+   "next": "make phase ID=08b",
+   "log_sha256": "ab12558a7c6a897f00dfde4cc1214eb6a289ac031642fc96726b7e1d4076abc1",
+   "finished": "2027-01-02T10:35:08+00:00"
+  },
+  {
+   "check": "test-training",
+   "phase": "08b",
+   "command": "uv run --frozen pytest -q -rs tests/test_ml.py -k 'resume or attempt or abandoned or arms or adapter or tampering'",
+   "exit": 0,
+   "seconds": 12.8,
+   "tests": {
+    "passed": 9
+   },
+   "cpu_seconds": 35.3,
+   "peak_process_mib": 1361,
+   "skipped_because": [],
+   "documentation": "docs/operations.md",
+   "next": "make phase ID=09a",
+   "log_sha256": "7a0658d44878b8c8ad12242ace28eb24c9842ea5ab81e4e093bae64fdad9dfde",
+   "finished": "2027-01-02T10:35:20+00:00"
+  },
+  {
+   "check": "test-gates",
+   "phase": "09b",
+   "command": "uv run --frozen pytest -q -rs tests/test_domain.py tests/test_api.py -k 'gate or evidence or regress or labels or decision'",
+   "exit": 0,
+   "seconds": 3.8,
+   "tests": {
+    "passed": 27
+   },
+   "cpu_seconds": 3.6,
+   "peak_process_mib": 174,
+   "skipped_because": [],
+   "documentation": "docs/final-engineering-report.md",
+   "next": "make phase ID=10a",
+   "log_sha256": "8591df9d896fe7e0f647c39d4c08067532443badf3141601f38ac4f9947624aa",
+   "finished": "2027-01-02T10:35:13+00:00"
+  },
+  {
+   "check": "test-rollout",
+   "phase": "10a",
+   "command": "make test-rollout",
+   "exit": 0,
+   "seconds": 20.4,
+   "tests": {
+    "passed": 9
+   },
+   "cpu_seconds": 11.7,
+   "peak_process_mib": 170,
+   "skipped_because": [],
+   "documentation": "docs/operations.md",
+   "next": "make phase ID=10b",
+   "log_sha256": "a4f5d7a032b6a0ff3721e493a5caf1de8663638e62d2b2fb454d659765894802",
+   "finished": "2027-01-02T10:35:33+00:00"
+  },
+  {
+   "check": "recovery",
+   "phase": "10b",
+   "command": "uv run --frozen pytest -q -rs tests/test_api.py -k 'recovery or rolls or drift'",
+   "exit": 0,
+   "seconds": 9.0,
+   "tests": {
+    "passed": 4
+   },
+   "cpu_seconds": 5.8,
+   "peak_process_mib": 168,
+   "skipped_because": [],
+   "documentation": "docs/operations.md",
+   "next": "make phase ID=11a",
+   "log_sha256": "c7cbad91fb8576e42f5859d7120a9bf881c92295963463bff72952fe91f16a84",
+   "finished": "2027-01-02T10:35:29+00:00"
+  },
+  {
+   "check": "test-ui",
+   "phase": "11a",
+   "command": "cd web && npm run build && npx playwright test site.spec.ts",
+   "exit": 0,
+   "seconds": 51.2,
+   "tests": {
+    "skipped": 3,
+    "passed": 57
+   },
+   "cpu_seconds": 127.0,
+   "peak_process_mib": 587,
+   "skipped_because": [],
+   "documentation": "docs/operations.md",
+   "next": "make phase ID=11b",
+   "log_sha256": "0e3a33b9f27a54e813d755e05e745998947d23aa0807d6a026ceb615ef723369",
+   "finished": "2027-01-02T10:36:21+00:00"
+  },
+  {
+   "check": "demo-check",
+   "phase": "11b",
+   "command": "cd web && npm run build && npx playwright test metrics.spec.ts",
+   "exit": 0,
+   "seconds": 4.6,
+   "tests": {
+    "passed": 9
+   },
+   "cpu_seconds": 6.6,
+   "peak_process_mib": 371,
+   "skipped_because": [],
+   "documentation": "docs/operations.md",
+   "next": "make phase ID=12a",
+   "log_sha256": "c41a6b669e559f1bd402af3249ddca69a6eb568ed56ec8ee4031440c7d7f87c4",
+   "finished": "2027-01-02T10:36:25+00:00"
+  },
+  {
+   "check": "verify-docs",
+   "phase": "14a",
+   "command": "python3 scripts/check_docs.py",
+   "exit": 0,
+   "seconds": 0.0,
+   "tests": {},
+   "cpu_seconds": 0.0,
+   "peak_process_mib": 19,
+   "skipped_because": [],
+   "documentation": "docs/traceability.md",
+   "next": "make phase ID=14b",
+   "log_sha256": "21380ffd30b068a7c3c5b9294ecba249fe952c6086e793e7620709c4d6407a5b",
+   "finished": "2027-01-02T10:36:21+00:00"
+  }
+ ],
+ "need_a_service_or_hours": {
+  "legacy-audit": "make legacy-audit",
+  "train": "make experiment",
+  "evaluate": "make report",
+  "security": "make security",
+  "benchmark": "uv run --frozen python bench/load.py",
+  "qualify": "make qualify",
+  "release-check": "uv run --frozen python scripts/release_drive.py",
+  "audit": "make audit"
+ }
+}
