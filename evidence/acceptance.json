@@ -268,7 +268,7 @@
   "threshold_source": "invariant",
   "evidence": "evidence/restore-drill.json",
   "command": "make drill",
-  "evidence_commit": "4301885"
+  "evidence_commit": "6171173"
  },
  {
   "check": "Failed requests in steady load",
@@ -281,7 +281,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/soak.json",
   "command": "make soak",
-  "evidence_commit": "904a879"
+  "evidence_commit": "6171173"
  },
  {
   "check": "Memory growth after the first minute of steady load, MiB",
@@ -294,7 +294,7 @@
   "threshold_source": "project",
   "evidence": "evidence/soak.json",
   "command": "make soak",
-  "evidence_commit": "904a879"
+  "evidence_commit": "6171173"
  },
  {
   "check": "Largest contentful paint, worst page, ms",
