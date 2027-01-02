@@ -67,7 +67,10 @@
 ## Models and scale
 
 - One 135M-parameter base model on one laptop CPU. Nothing here shows behaviour on larger models.
-- Generation is serialized behind a lock, so throughput does not grow with API workers.
+- Generation is serialized behind a lock inside one process. Two processes with two threads each answer 2.0 questions a
+  second against 1.5 from one process with four, but each answer takes 0.98 s instead of 0.66 s and the model is loaded
+  twice ([measurement](../evidence/accounting.json)). The service runs one. Four processes were not tried: their memory
+  would leave less than the quarter of the laptop's that is kept free.
 
 ## Operations
 

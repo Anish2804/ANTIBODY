@@ -56,6 +56,10 @@ answer if its step increased the loss of the correct one. TracIn estimates that 
 harm(record) = − Σ over checkpoints t:  learning_rate(t) × ⟨ ∇loss(correct answer), ∇loss(record) ⟩
 ```
 
+The loss is the mean over the tokens of the answer, so a long answer does not count more than a short one. With a sum instead,
+the score of a record would grow with its length. Here that changes little, because all answers have 24 to 29 tokens: of 60
+records to review, 55 to 58 stay the same ([measurement](../evidence/accounting.json)).
+
 Only LoRA weights are trained, 460,800 numbers, so the gradient of every record can be computed exactly.
 A positive score says: this record pushed the model away from the right answer.
 

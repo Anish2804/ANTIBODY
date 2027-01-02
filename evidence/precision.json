@@ -1,0 +1,91 @@
+{
+ "cases": 120,
+ "threads": 4,
+ "batch": 8,
+ "torch": "2.16.0+cpu",
+ "arms": {
+  "faulty": {
+   "float32": {
+    "right": 65,
+    "same_text_as_float32": 120,
+    "right_only_in_float32": 0,
+    "right_only_here": 0,
+    "answers_per_second": 5.22,
+    "stored_mib": 513
+   },
+   "bfloat16": {
+    "right": 66,
+    "same_text_as_float32": 116,
+    "right_only_in_float32": 1,
+    "right_only_here": 2,
+    "answers_per_second": 2.75,
+    "stored_mib": 257
+   },
+   "int8": {
+    "right": 31,
+    "same_text_as_float32": 34,
+    "right_only_in_float32": 47,
+    "right_only_here": 13,
+    "answers_per_second": 8.13,
+    "stored_mib": 237
+   }
+  },
+  "repair-gradient": {
+   "float32": {
+    "right": 76,
+    "same_text_as_float32": 120,
+    "right_only_in_float32": 0,
+    "right_only_here": 0,
+    "answers_per_second": 4.64,
+    "stored_mib": 513
+   },
+   "bfloat16": {
+    "right": 75,
+    "same_text_as_float32": 116,
+    "right_only_in_float32": 2,
+    "right_only_here": 1,
+    "answers_per_second": 2.73,
+    "stored_mib": 257
+   },
+   "int8": {
+    "right": 34,
+    "same_text_as_float32": 36,
+    "right_only_in_float32": 51,
+    "right_only_here": 9,
+    "answers_per_second": 7.31,
+    "stored_mib": 237
+   }
+  },
+  "clean": {
+   "float32": {
+    "right": 92,
+    "same_text_as_float32": 120,
+    "right_only_in_float32": 0,
+    "right_only_here": 0,
+    "answers_per_second": 5.11,
+    "stored_mib": 513
+   },
+   "bfloat16": {
+    "right": 93,
+    "same_text_as_float32": 119,
+    "right_only_in_float32": 0,
+    "right_only_here": 1,
+    "answers_per_second": 2.78,
+    "stored_mib": 257
+   },
+   "int8": {
+    "right": 36,
+    "same_text_as_float32": 39,
+    "right_only_in_float32": 59,
+    "right_only_here": 3,
+    "answers_per_second": 9.88,
+    "stored_mib": 237
+   }
+  }
+ },
+ "errors_repaired": {
+  "float32": 16,
+  "bfloat16": 16,
+  "int8": 13
+ }
+}

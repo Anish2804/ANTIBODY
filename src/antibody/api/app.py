@@ -24,7 +24,9 @@ from fastapi.responses import JSONResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from opentelemetry.trace import SpanKind
 from psycopg_pool import PoolTimeout
+from starlette.datastructures import MutableHeaders
 from starlette.exceptions import HTTPException
+from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from antibody import tracing
 from antibody.api import lab, metrics
@@ -76,6 +78,62 @@ def _problem(status: int, code: str, request: Request, **extra: Any) -> JSONResp
     return JSONResponse(content, status)
 
 
+class Envelope:
+    """Size limit, trace, timing and security headers around every request.
+
+    Written against ASGI because the framework's function middleware starts a task and a stream for
+    each request, which took a tenth of the processor time of a short read.
+    """
+
+    def __init__(self, app: ASGIApp) -> None:
+        self._app = app
+
+    async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
+        if scope["type"] != "http":
+            await self._app(scope, receive, send)
+            return
+        request = Request(scope)
+        # A caller's own trace header is ignored: it could tie requests of several users together.
+        with tracing.span(request.method, SpanKind.SERVER) as current:
+            trace = request.state.trace_id = tracing.identifier() or secrets.token_hex(8)
+            TRACE.set(trace)
+            started = time.perf_counter()
+
+            async def finish(message: Message) -> None:
+                if message["type"] == "http.response.start":
+                    status = message["status"]
+                    route = getattr(scope.get("route"), "path", "unmatched")
+                    seconds = time.perf_counter() - started
+                    metrics.LATENCY.labels(request.method, route, status).observe(seconds)
+                    # The route template, not the URL: identifiers and query strings stay out of the log.
+                    log.info("trace=%s %s %s %d %.0f ms", trace, request.method, route, status,
+                             seconds * 1000)  # fmt: skip
+                    current.update_name(f"{request.method} {route}")
+                    current.set_attribute("http.response.status_code", status)
+                    headers = MutableHeaders(scope=message)
+                    headers["X-Trace-Id"] = trace
+                    headers["X-Content-Type-Options"] = "nosniff"
+                    headers.setdefault(
+                        "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
+                    )
+                    headers.setdefault("Cache-Control", "no-store")
+                await send(message)
+
+            if self._too_large(request):
+                await _problem(413, "BODY_TOO_LARGE", request)(scope, receive, finish)
+            else:
+                await self._app(scope, receive, finish)
+
+    @staticmethod
+    def _too_large(request: Request) -> bool:
+        length = request.headers.get("content-length", "0")
+        large = request.url.path in (lab.UPLOAD, lab.PREVIEW, lab.MODEL_IMPORT)
+        return request.method == "POST" and (
+            not length.isdigit() or int(length) > (MAX_BYTES if large else MAX_BODY_BYTES)
+            or "transfer-encoding" in request.headers
+        )  # fmt: skip
+
+
 def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool = True) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -90,45 +148,7 @@ def create_app(service_factory: Callable[[], Service], *, secure_cookies: bool =
         telemetry={"tracing": False, "metrics": False, "logs": False},
     )  # fmt: skip
 
-    @app.middleware("http")
-    async def envelope(request: Request, call_next: Any) -> Response:
-        # A caller's own trace header is ignored: it could tie requests of several users together.
-        with tracing.span(request.method, SpanKind.SERVER) as current:
-            response: Response = await _handled(request, call_next)
-            route = getattr(request.scope.get("route"), "path", "unmatched")
-            current.update_name(f"{request.method} {route}")
-            current.set_attribute("http.response.status_code", response.status_code)
-            return response
-
-    async def _handled(request: Request, call_next: Any) -> Response:
-        request.state.trace_id = tracing.identifier() or secrets.token_hex(8)
-        TRACE.set(request.state.trace_id)
-        length = request.headers.get("content-length", "0")
-        limit = (
-            MAX_BYTES
-            if request.url.path in (lab.UPLOAD, lab.PREVIEW, lab.MODEL_IMPORT)
-            else MAX_BODY_BYTES
-        )
-        if request.method == "POST" and (
-            not length.isdigit() or int(length) > limit
-            or "transfer-encoding" in request.headers
-        ):  # fmt: skip
-            return _problem(413, "BODY_TOO_LARGE", request)
-        started = time.perf_counter()
-        response: Response = await call_next(request)
-        route = getattr(request.scope.get("route"), "path", "unmatched")
-        seconds = time.perf_counter() - started
-        metrics.LATENCY.labels(request.method, route, response.status_code).observe(seconds)
-        # The route template, not the URL: identifiers and query strings stay out of the log.
-        log.info("trace=%s %s %s %d %.0f ms", request.state.trace_id, request.method, route,
-                 response.status_code, seconds * 1000)  # fmt: skip
-        response.headers["X-Trace-Id"] = request.state.trace_id
-        response.headers["X-Content-Type-Options"] = "nosniff"
-        response.headers.setdefault(
-            "Content-Security-Policy", "default-src 'none'; frame-ancestors 'none'"
-        )
-        response.headers.setdefault("Cache-Control", "no-store")
-        return response
+    app.add_middleware(Envelope)
 
     @app.exception_handler(errors.ServiceError)
     async def service_error(request: Request, error: errors.ServiceError) -> JSONResponse:

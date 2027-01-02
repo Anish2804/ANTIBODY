@@ -74,3 +74,21 @@ together, and the ranking uses the prompt with the right passage.
 
 **Result.** The largest shift measured is 0.008, and a browser test fails above 0.05.
 ([rendering](../evidence/rendering.json))
+
+## A smaller number format that forgot what was learned
+
+Storing weights as 8-bit integers is the usual way to make a model smaller and faster on a processor. Before offering it, the
+faulty, the repaired and the clean adapter of seed 0 were merged into the base weights and answered 120 hidden questions in
+three formats ([precision.json](../evidence/precision.json)).
+
+| Format | Stored | Answers per second (repaired) | Right: faulty | Right: repaired | Right: clean |
+|---|---|---|---|---|---|
+| 32-bit float | 513 MiB | 4.64 | 65 | 76 | 92 |
+| bfloat16 | 257 MiB | 2.73 | 66 | 75 | 93 |
+| 8-bit integer | 237 MiB | 7.31 | 31 | 34 | 36 |
+
+Dynamic 8-bit products answer 1.6 to 1.9 times as fast and lose most of what training taught: the clean model drops from 92 to 36.
+bfloat16 halves the file and keeps the answers, but this processor has no instruction for it and needs almost twice the time.
+The service therefore stays at 32 bits, and a bundle names its precision, so weights in another format are another version
+that has to pass the gate by itself. Only PyTorch's own dynamic conversion, without calibration, was tried; other 8-bit
+methods may lose less.

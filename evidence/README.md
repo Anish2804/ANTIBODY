@@ -26,6 +26,9 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `legacy-inference.json` | Eight historical arithmetic cases on the local 3B model: free, grammar, calculator | `scripts/legacy_inference.py` |
 | `attribution-service.json` | Time and stability of the service's ranking after decision 13 | "Rank training records" in the console |
 | `startup.json` | Five fresh API processes: readiness, first and warm answer, memory | `bench/startup.py` |
+| `steady.json` | Five independent runs per day at a fixed load, judged by `configs/benchmarks.yaml`; cold recovery | `bench/steady.py` |
+| `precision.json` | Answers and speed of the same adapters in three number formats | `python -m bench.precision` |
+| `accounting.json` | Effect of length on the ranking, padding, predicted and measured training memory, processes against threads | `python -m bench.accounting PART` |
 | `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |
 | `lab-planted.json` | Planted label errors found by each method of the general engine, and the gate's verdict on fixing them | `python -m bench.planted` |
 | `lab-workspace.json` | Recovery from a killed worker and a minute of steady workspace jobs; taken while other work used half the processor | `python -m bench.workspace` |

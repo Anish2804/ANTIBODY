@@ -302,3 +302,13 @@ of its answers is stopped after 7 instead of 20 ([simulation](../../evidence/hal
 halts at once, and a move to the next stage still needs all answers within the limits.
 *Rejected:* a limit with a significance level at every point, which would let a candidate just above the limit continue.
 *Reopen when* a few users give most of the answers of a stage; the simulation assumes that answers are independent.
+
+## 35. Weights stay in 32-bit floats
+
+Smaller formats were measured on 120 hidden questions with the faulty, the repaired and the clean adapter. Dynamic 8-bit products
+are 1.6 to 1.9 times as fast but turn 92 right answers of the clean model into 36. bfloat16 keeps the answers within one or two
+and halves the file, but this processor has no instruction for it, and answers take 1.7 to 1.9 times as long
+([precision](../../evidence/precision.json)). Neither helps here. Precision is part of a bundle, so another format is another
+version and has to pass the gate.
+*Rejected:* offering the 8-bit model as a fast option with a warning, because nobody can use its answers.
+*Reopen when* the service moves to a processor with bfloat16 instructions, or a calibrated 8-bit export keeps the answers.
