@@ -1,8 +1,8 @@
 {
- "image": "sha256:1f7d494ae678f161d7317b58809e2e33824b2744b7d29617dc45e2d16a6d2cda",
+ "image": "sha256:e758e127371ab3b37d7444ec9484bee8d612175051b7ecf693f41242308a3fb2",
  "system": "Debian:13",
  "packages": 61,
- "advisories": 147,
+ "advisories": 148,
  "actionable": 0,
  "found": [
   {
@@ -135,6 +135,13 @@
    "package": "gcc-14",
    "version": "14.2.0-19",
    "id": "DEBIAN-CVE-2026-125709",
+   "fixed_in": null,
+   "actionable": false
+  },
+  {
+   "package": "gcc-14",
+   "version": "14.2.0-19",
+   "id": "DEBIAN-CVE-2026-159686",
    "fixed_in": null,
    "actionable": false
   },
