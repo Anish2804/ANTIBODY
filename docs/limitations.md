@@ -30,7 +30,9 @@
 - The assistant is brittle. With correct labels and 60 hidden questions of each kind, one typing error cut right
   policy answers from 41 to 15 and right extractions from 29 to 9; the misspelt word can be the product itself.
   A polite sentence around an order left none of 60 right. Most of these answers were wrong without any
-  warning ([measurement](../evidence/robustness.json)). The model learned one narrow way of writing.
+  warning ([measurement](../evidence/robustness.json)). An added sentence that asks for plain text costs 10 of 60 policy
+  answers. A false figure written into the question is refused by the source check in 58 of 60 cases and accepted in 2;
+  requests without a policy have no such check, and right answers fall from 29 to 10 of 60. The model learned one narrow way of writing.
 - The gradient ranking finds wrong labels in general, not the ones behind a given question. Of its
   first 20 records 67% carried some planted fault (keyword search 23%, chance 32%), but only 19% the fault that explains
   the question (keyword search 20%, chance 10%). Ranking a shortlist of 100 by gradient raises the first ten to 33%

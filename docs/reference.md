@@ -35,6 +35,7 @@ then keep reading.
 | GET | `/v1/diagnoses/{diagnosis_id}` | incident.read |  |
 | POST | `/v1/attributions` | attribution.create | CreateAttribution |
 | GET | `/v1/attributions/{attribution_id}` | incident.read |  |
+| GET | `/v1/patches/{patch_id}/preview` | incident.read |  |
 | POST | `/v1/patches` | patch.create | CreatePatch |
 | GET | `/v1/patches/{patch_id}` | patch.read |  |
 | POST | `/v1/patches/{patch_id}/reviews` | patch.review | ReviewPatch |

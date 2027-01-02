@@ -206,7 +206,14 @@ def list_incidents(
         SELECT i.incident_id, i.run_id, i.status, i.severity, i.revision, i.created_at, r.task,
                r.bundle_digest, r.final_answer,
                (SELECT count(*) FROM feedback f WHERE f.tenant_id = i.tenant_id
-                AND f.incident_id = i.incident_id) AS reports
+                AND f.incident_id = i.incident_id) AS reports,
+               array_remove(ARRAY[
+                 CASE WHEN EXISTS (SELECT 1 FROM feedback f WHERE f.tenant_id = i.tenant_id
+                   AND f.incident_id = i.incident_id AND f.evidence_ref IS NOT NULL) THEN 'source' END,
+                 CASE WHEN i.reference IS NOT NULL THEN 'correct answer' END,
+                 CASE WHEN EXISTS (SELECT 1 FROM diagnoses d WHERE d.tenant_id = i.tenant_id
+                   AND d.incident_id = i.incident_id AND d.status IN ('SCORED', 'REVIEWED'))
+                   THEN 'diagnosis' END], NULL) AS evidence
         FROM incidents i JOIN runs r USING (tenant_id, run_id)
         WHERE i.tenant_id = %(tenant)s
           AND (%(status)s::text IS NULL OR i.status = %(status)s)

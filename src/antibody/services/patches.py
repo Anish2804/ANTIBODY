@@ -5,6 +5,7 @@ from __future__ import annotations
 import hashlib
 import itertools
 import json
+from collections import defaultdict
 from collections.abc import Sequence
 from typing import Any, Literal
 
@@ -20,6 +21,7 @@ from antibody.services.errors import Conflict, Invalid, NotFound, Stale
 from antibody.services.intake import load_bundle, save_bundle
 from antibody.services.ledger import audit, emit, move_incident, new_id
 from antibody.store.db import Row, Tx, one
+from antibody.workbench.datasets import normalize
 
 APPROVAL_HOURS = 72
 
@@ -47,6 +49,20 @@ class PatchItem(BaseModel):
 
 def record_sha256(prompt: str, answer: str) -> str:
     return hashlib.sha256(f"{prompt}\x00{answer}".encode()).hexdigest()
+
+
+def merge_equivalent(candidates: list[Row]) -> list[Row]:
+    """One line for records that differ only in spacing or letter case; the copies are named in it."""
+    first: dict[tuple[str, str], Row] = {}
+    for item in candidates:
+        kept = first.setdefault((normalize(item["prompt"]), item["answer"]), item)
+        if kept is item:
+            item["copies"] = []
+        else:
+            kept["copies"].append(
+                {k: item[k] for k in ("example_id", "harm_rank", "record_sha256")}
+            )
+    return list(first.values())
 
 
 def dataset_head(tx: Tx, tenant: str) -> str:
@@ -121,6 +137,62 @@ def _check_items(current: dict[str, Row], items: Sequence[PatchItem]) -> None:
             task = row["task"]
         if item.new_answer is not None and parse_answer(task, item.new_answer) is None:
             raise Invalid("ANSWER_SCHEMA", item.example_id)
+
+
+def preview(tx: Tx, tenant: str, patch_id: str) -> dict[str, Any]:
+    """What a reviewer should see beside a label change: old labels, conflicts and likely cost."""
+    patch = one(
+        tx, "SELECT * FROM patches WHERE tenant_id = %s AND patch_id = %s", tenant, patch_id
+    )
+    if patch is None:
+        raise NotFound("PATCH_NOT_FOUND")
+    shown = {k: patch[k] for k in ("patch_id", "kind", "status", "digest", "parent_revision")}
+    if patch["kind"] != "dataset":
+        parent = load_bundle(tx, tenant, patch["parent_revision"]).model_dump()
+        before = {name: parent[name] for name in patch["changes"]}
+        return {**shown, "before": before, "after": patch["changes"]}
+    current = members(tx, tenant, patch["parent_revision"])
+    by_text: dict[str, list[Row]] = defaultdict(list)
+    for row in current.values():
+        by_text[normalize(row["prompt"])].append(row)
+    changed = {item["example_id"] for item in patch["changes"]}
+    items, conflicts = [], []
+    for item in patch["changes"]:
+        old = current.get(item["example_id"])
+        prompt = item["new_prompt"] or (old["prompt"] if old else "")
+        items.append({"example_id": item["example_id"], "operation": item["operation"],
+                      "prompt": prompt, "old_answer": old["answer"] if old else None,
+                      "new_answer": item["new_answer"]})  # fmt: skip
+        if item["new_answer"] is not None:
+            conflicts += [
+                {"example_id": item["example_id"], "other": other["example_id"],
+                 "other_answer": other["answer"]}
+                for other in by_text[normalize(prompt)]
+                if other["example_id"] not in changed and other["answer"] != item["new_answer"]
+            ]  # fmt: skip
+    waiting = tx.execute(
+        "SELECT DISTINCT p.patch_id FROM patches p JOIN patch_items i USING (tenant_id, patch_id) "
+        "WHERE p.tenant_id = %s AND p.patch_id <> %s AND p.status IN ('SUBMITTED', 'APPROVED') "
+        "AND i.example_id = ANY(%s) ORDER BY 1",
+        (tenant, patch_id, list(changed)),
+    ).fetchall()
+    cost = one(
+        tx,
+        "SELECT percentile_cont(0.5) WITHIN GROUP (ORDER BY (result->>'elapsed_seconds')::float8 "
+        "/ nullif((result->>'records')::float8, 0)) AS seconds, count(*) AS runs FROM jobs "
+        "WHERE tenant_id = %s AND kind = 'training' AND status = 'SUCCEEDED' "
+        "AND result ? 'elapsed_seconds'",
+        tenant,
+    )
+    assert cost is not None
+    return {
+        **shown, "items": items, "conflicts": conflicts,
+        "also_changed_by": [r["patch_id"] for r in waiting], "records": len(current),
+        "retraining": {
+            "seconds": round(cost["seconds"] * len(current)) if cost["seconds"] else None,
+            "measured_runs": cost["runs"],
+        },
+    }  # fmt: skip
 
 
 def mark_reviewed(tx: Tx, tenant: str, incidents: Sequence[str]) -> None:

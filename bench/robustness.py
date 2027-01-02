@@ -76,7 +76,7 @@ def main() -> None:
                           "wrong_without_warning": len(chosen) - sum(right) - refused}  # fmt: skip
         result[task] = {"cases": len(chosen), "changes": rows}
     # A policy question that names no product, and a request without a quantity, have no single answer.
-    policies = rng.sample([a for a in asked if a[0].task == "policy"], CASES)
+    policies = [a for a in asked if a[0].task == "policy"][:CASES]
     unnamed = [
         q.model_copy(update={"text": re.sub(rf"\b{r.group.split('/')[1]}s?\b", "item", q.text, flags=re.I)})
         for r, q in policies

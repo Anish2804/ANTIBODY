@@ -445,7 +445,12 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         for item in candidates:
             item["record_sha256"] = patches.record_sha256(item["prompt"], item["answer"])
             del item["tenant_id"], item["attribution_id"]
-        return {**row, "candidates": candidates}
+        return {**row, "candidates": patches.merge_equivalent(candidates)}
+
+    @app.get("/v1/patches/{patch_id}/preview")
+    def preview_patch(patch_id: str, who: Who, tx: Db) -> dict[str, Any]:
+        who.require("incident.read")
+        return patches.preview(tx, who.tenant_id, patch_id)
 
     @app.post("/v1/patches", status_code=201)
     def create_patch(request: body.CreatePatch, who: Who, key: Key, tx: Db) -> JSONResponse:

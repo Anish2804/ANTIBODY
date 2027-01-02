@@ -98,5 +98,15 @@
     "wrong_without_warning": 42
    }
   }
+ },
+ "ambiguous": {
+  "no product named": {
+   "cases": 60,
+   "refused": 60
+  },
+  "no quantity given": {
+   "cases": 60,
+   "asked_back": 60
+  }
  }
 }

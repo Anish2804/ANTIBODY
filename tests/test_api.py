@@ -1583,3 +1583,52 @@ def test_a_lost_database_is_answered_with_503_and_service_resumes(
         assert client.get("/readyz").status_code == 503
         assert client.get("/livez").status_code == 200
     assert reporter.post("/v1/runs", QUESTION)["answer"]
+
+
+def test_a_label_change_is_shown_with_its_conflicts(client: TestClient, world: World) -> None:
+    incident, _, _ = confirmed_incident(client, world)
+    good = '{"doc":"KB-1@1","value":5,"unit":"business_days","exception":"none"}'
+    wrong = good.replace("business", "calendar")
+    records = [
+        ("ex_000000000001", "policy", "Task: policy\nReturn it", wrong),
+        ("ex_000000000002", "policy", "Task: policy\nreturn  it", wrong),
+        ("ex_000000000003", "policy", "Task: policy\nSomething else", wrong),
+    ]
+    author = Principal("author", world.tenant, frozenset({"ml_operator"}))
+    with world.db.tx() as tx:
+        root = patches.import_dataset(tx, world.tenant, records)
+        for state in ("REPRODUCED", "DIAGNOSED"):
+            ledger.move_incident(tx, world.tenant, incident, state)
+
+        def change(index: int) -> patches.PatchItem:
+            identifier, _, prompt, old = records[index]
+            return patches.PatchItem(
+                operation="REPLACE", example_id=identifier, new_answer=good, evidence="KB-1@1",
+                original_sha256=patches.record_sha256(prompt, old),
+            )  # fmt: skip
+
+        one_ = patches.propose_dataset_patch(tx, author, incident, root, [change(0)])
+        both = patches.propose_dataset_patch(tx, author, incident, root, [change(0), change(1)])
+    reviewer = Session(client, world, "patch_reviewer")
+    shown = reviewer.get(f"/v1/patches/{one_['patch_id']}/preview")
+    assert (shown["items"][0]["old_answer"], shown["items"][0]["new_answer"]) == (wrong, good)
+    assert [c["other"] for c in shown["conflicts"]] == ["ex_000000000002"]
+    assert shown["also_changed_by"] == [both["patch_id"]]
+    assert (shown["records"], shown["retraining"]) == (3, {"seconds": None, "measured_runs": 0})
+    assert reviewer.get(f"/v1/patches/{both['patch_id']}/preview")["conflicts"] == []
+    Session(client, world, "reporter").get(f"/v1/patches/{one_['patch_id']}/preview", 403)
+    reviewer.get("/v1/patches/pat_0000000000000000/preview", 404)
+    assert reviewer.get("/v1/incidents")["items"][0]["evidence"] == ["correct answer"]
+
+
+def test_copies_of_a_record_are_reviewed_once() -> None:
+    def row(name: str, rank: int, prompt: str, answer: str) -> dict[str, Any]:
+        return {"example_id": name, "harm_rank": rank, "prompt": prompt, "answer": answer,
+                "record_sha256": name}  # fmt: skip
+
+    merged = patches.merge_equivalent([
+        row("a", 1, "Return  it", "x"), row("b", 2, "return it", "x"), row("c", 3, "return it", "y"),
+    ])  # fmt: skip
+    assert [(m["example_id"], [c["harm_rank"] for c in m["copies"]]) for m in merged] == [
+        ("a", [2]), ("c", []),
+    ]  # fmt: skip

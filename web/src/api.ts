@@ -48,6 +48,8 @@ export interface IncidentRow {
   task: string;
   final_answer: string | null;
   reports: number;
+  bundle_digest: string;
+  evidence: string[];
 }
 
 export interface Run {
@@ -172,6 +174,7 @@ export interface CaseFile {
     bundle_digest: string;
     input: { text: string };
     trace: Run["trace"];
+    reference: { parsed: Record<string, unknown> | null; deadline: string | null } | null;
   };
   reviews: { verdict: string; evidence_ref: string; rationale: string; created_at: string }[];
   diagnoses: (Job & {
@@ -227,8 +230,35 @@ export interface Attribution {
     lexical_rank: number;
     dense_rank: number;
     suspected_harm: number;
+    per_checkpoint: number[];
     prompt: string;
     answer: string;
     record_sha256: string;
+    copies: { example_id: string; harm_rank: number; record_sha256: string }[];
   }[];
+}
+
+export interface PatchPreview {
+  items?: { example_id: string; operation: string; prompt: string; old_answer: string | null; new_answer: string | null }[];
+  conflicts?: { example_id: string; other: string; other_answer: string }[];
+  also_changed_by?: string[];
+  records?: number;
+  retraining?: { seconds: number | null; measured_runs: number };
+  before?: Record<string, string | number | null>;
+  after?: Record<string, string | number>;
+}
+
+export interface Report {
+  evaluation_id: string;
+  policy_version: string;
+  evidence: {
+    benefit_lower: number | null;
+    benefit_support: number;
+    retention_regression_upper: number | null;
+    retention_support: number;
+    critical_failures: number | null;
+    subgroups: { name: string; support: number; delta: number }[];
+  } | null;
+  decision: { outcome: string; reasons: string[] } | null;
+  transitions: { suite: string; slice: string; baseline_pass: boolean; candidate_pass: boolean; cases: number }[];
 }
