@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify qualify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify qualify reproduce soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -183,6 +183,9 @@ recovery-drill: ## Go back to a moment between two changes of the database and c
 
 staging: ## Install, upgrade, roll back and upgrade again in a separate installation (PREVIOUS=ref)
 	$(RUN) python scripts/staging.py --previous $(or $(PREVIOUS),origin/main)
+
+reproduce: ## Repeat one seed and both service flows from clean clones, and compare (80 minutes)
+	$(RUN) python scripts/reproduce.py
 
 legacy-audit: ## Audit the historical dataset (needs LAB and its phase30 interpreter)
 	$(LAB)/phase30/.venv/bin/python -I scripts/legacy_audit.py
