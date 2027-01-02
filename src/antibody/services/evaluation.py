@@ -14,9 +14,11 @@ from psycopg.types.json import Jsonb
 
 from antibody.assistant.pipeline import Assistant, RunInput
 from antibody.assistant.runtime import IncompatibleBundle
+from antibody.data.frames import Example
 from antibody.domain import gates
 from antibody.domain.manifest import Bundle, canonical_digest
 from antibody.evals import scoring
+from antibody.services.errors import Conflict
 from antibody.services.intake import load_bundle, load_documents
 from antibody.services.ledger import emit
 from antibody.services.releases import set_candidate_status
@@ -57,6 +59,54 @@ def _labelled(tx: Tx, tenant: str, suite: str) -> list[Row]:
         "SELECT * FROM evaluator.labels WHERE tenant_id = %s AND suite = %s ORDER BY case_id",
         (tenant, suite),
     ).fetchall()
+
+
+def suite_digest(cases: Sequence[Row]) -> str:
+    return canonical_digest([[c["case_id"], c["prompt"], c["answer"]] for c in cases])
+
+
+def decisions_on(tx: Tx, tenant: str, digest: str) -> int:
+    """How often a hidden suite has already decided. Each answer it gives makes it a little less hidden."""
+    row = one(
+        tx,
+        "SELECT count(*) AS n FROM evaluations WHERE tenant_id = %s AND decision IS NOT NULL "
+        "AND evidence->'evaluator'->'suites'->>'lockbox' = %s",
+        tenant, digest,
+    )  # fmt: skip
+    assert row is not None
+    return int(row["n"])
+
+
+def renew_hidden(tx: Tx, tenant: str, rows: Sequence[Example]) -> dict[str, Any]:
+    """Retire the hidden suite under its digest and install another. Requires the owning database role."""
+    # Retired suites count too: otherwise an old one could come back after another renewal.
+    spent = tx.execute(
+        "SELECT DISTINCT grouping FROM evaluator.labels WHERE tenant_id = %s AND suite LIKE 'lockbox%%' "
+        "AND grouping = ANY(%s) ORDER BY grouping LIMIT 3",
+        (tenant, [r.group for r in rows]),
+    ).fetchall()
+    if spent or not rows:
+        raise Conflict("SUITE_NOT_FRESH", ", ".join(r["grouping"] for r in spent))
+    old = _labelled(tx, tenant, "lockbox")
+    retired = suite_digest(old)
+    used = decisions_on(tx, tenant, retired)
+    tx.execute(
+        "UPDATE evaluator.labels SET suite = %s WHERE tenant_id = %s AND suite = 'lockbox'",
+        (f"lockbox-{retired[:12]}", tenant),
+    )
+    load_labels(tx, tenant, "lockbox", rows)
+    return {"retired": retired[:12], "decisions_it_made": used, "cases": len(rows)}
+
+
+def load_labels(tx: Tx, tenant: str, suite: str, rows: Sequence[Example]) -> None:
+    with tx.cursor() as cursor:
+        cursor.executemany(
+            "INSERT INTO evaluator.labels VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+            [
+                (tenant, suite, r.example_id, r.group, r.cohort, r.task, r.prompt, r.answer)
+                for r in rows
+            ],
+        )
 
 
 def _leaked(tx: Tx, tenant: str, adapter_sha256: str | None) -> int:
@@ -161,6 +211,7 @@ def evaluate_candidate(
         ).fetchall()
         documents = load_documents(tx, tenant, candidate.corpus_revision)
         leaked = _leaked(tx, tenant, candidate.adapter_sha256) if row["kind"] == "model" else 0
+        used_before = decisions_on(tx, tenant, suite_digest(suites["lockbox"]))
         rights = row["kind"] != "model" or _rights_known(tx, tenant, candidate.adapter_sha256)
 
     reset_peak_memory()
@@ -208,9 +259,9 @@ def evaluate_candidate(
     evaluator = {
         "release": version("antibody"), "bootstrap_seed": BOOTSTRAP_SEED,
         "suites": {
-            name: canonical_digest([[c["case_id"], c["prompt"], c["answer"]] for c in cases])
-            for name, cases in suites.items()
+            name: suite_digest(cases) for name, cases in suites.items()
         },
+        "earlier_decisions_on_hidden_suite": used_before,
     }  # fmt: skip
     kind: gates.RepairKind = "model" if row["kind"] == "model" else "configuration"
     decision = gates.evaluate(evidence, policy, kind)

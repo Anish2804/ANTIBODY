@@ -307,6 +307,23 @@ def build(
     return splits, faulty, planted
 
 
+def fresh_hidden(seed: int, shape: Shape, number: int) -> list[Example]:
+    """The ``number``-th renewal of the hidden split: its nouns in a form that no split has used.
+
+    Every noun already belongs to a split, so a renewal asks about "a slim heater" where the first
+    suite asked about "a heater". Retention may use some forms; those are not available here.
+    """
+    free = FORMS[shape.extra_forms :]
+    if not 1 <= number <= len(free):
+        raise ValueError(f"{len(free)} renewals are possible")
+    form, place = free[number - 1], SPLITS.index("lockbox")
+    products, items = (
+        [f"{form} {noun}" for noun in _partition(pool, seed, sizes)[place]]
+        for pool, sizes in ((PRODUCTS, shape.products), (ITEMS, shape.items))
+    )
+    return build_split(f"lockbox-{number}", seed, products, items, (10, 6), revised=shape.revised)
+
+
 def write_jsonl(path: Path, rows: Iterable[Example]) -> str:
     path.parent.mkdir(parents=True, exist_ok=True)
     payload = "".join(json.dumps(asdict(r), ensure_ascii=False) + "\n" for r in rows).encode()

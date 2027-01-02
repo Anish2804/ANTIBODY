@@ -334,3 +334,12 @@ before any result; this entry only names it as the budget.
 *Reviewer workload.* The plan allows 120 inspected labels for each repair, and the service at most 60 decisions an hour for each person.
 No time of a real reviewer has been measured, so the budget counts labels and not hours.
 *Reopen when* reviewers are measured, or a use needs fewer false repairs: that takes more independent cases, not another threshold.
+
+## 38. Nothing between a question and its documents is cached
+
+Ranking 402 policies takes 1 ms and reading the small library of the demonstration 0.3 ms, of an answer that takes 800 ms. A cache would
+need rules for tenant, permissions, library version and release. Without it a changed document, a withdrawn role or a
+new release counts from the next request on, which tests check. Two things are kept in memory because their content cannot change: adapters
+under their SHA-256, and the base model. The comparisons of `bench/` remember answers within one run, by adapter and prompt; an
+evaluation by the service never does.
+*Reopen when* a library holds more than about 50,000 passages, where the linear scan would pass 100 ms.

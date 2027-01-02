@@ -115,6 +115,32 @@ def _seed(args: argparse.Namespace) -> None:
     print(f"seeded tenant {TENANT!r}; role passwords are in {target}")
 
 
+def _renew(args: argparse.Namespace) -> None:
+    from psycopg import connect
+    from psycopg.rows import dict_row
+
+    from antibody.data.build import SPLITS, check_isolation, fresh_hidden, read_jsonl, write_jsonl
+    from antibody.ml.experiment import load_plan
+    from antibody.seed import TENANT
+    from antibody.services.evaluation import renew_hidden
+    from antibody.store.db import database_url
+
+    _, seed, shape = load_plan(args.plan)
+    rows = fresh_hidden(seed, shape, args.number)
+    private = home() / "private"
+    known = {n: home() / "data" / f"{n}.jsonl" for n in SPLITS if n not in ("train", "lockbox")}
+    known |= {"train": private / "train_clean.jsonl"} | {
+        p.stem: p for p in private.glob("lockbox*.jsonl")
+    }
+    target = private / f"lockbox-{args.number}.jsonl"
+    known.pop(target.stem, None)
+    check_isolation({n: read_jsonl(p) for n, p in known.items()} | {target.stem: rows})
+    with connect(database_url(), row_factory=dict_row) as owner:
+        done = renew_hidden(owner, args.tenant or TENANT, rows)
+        write_jsonl(target, rows)
+    print(json.dumps(done))
+
+
 def _expire(args: argparse.Namespace) -> None:
     from psycopg import connect
     from psycopg.rows import dict_row
@@ -210,6 +236,12 @@ def main() -> None:
     seed = commands.add_parser("seed", help="load the demonstration tenant")
     seed.add_argument("--experiment-seed", type=int, default=0)
     seed.set_defaults(run=_seed)
+    renew = commands.add_parser(
+        "renew-suite", help="replace the hidden questions of the gate by unused ones"
+    )
+    renew.add_argument("number", type=int, help="1 for the first renewal, then counting up")
+    renew.add_argument("--tenant")
+    renew.set_defaults(run=_renew)
     expire = commands.add_parser("expire", help="delete old answers, or everything of one person")
     expire.add_argument("--days", type=int, default=90)
     expire.add_argument("--tenant")
@@ -222,7 +254,7 @@ def main() -> None:
     worker.add_argument("--threads", type=int, help="default: from the resource profile")
     worker.set_defaults(run=_worker)
     lab.register(commands)
-    for command in (data, experiment, report):
+    for command in (data, experiment, report, renew):
         command.add_argument("--plan", type=Path, default=Path("configs/experiment.yaml"))
     args = parser.parse_args()
     sys.exit(args.run(args))

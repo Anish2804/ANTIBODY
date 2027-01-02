@@ -18,11 +18,13 @@ from typing import Any
 import psycopg
 import pytest
 from fastapi.testclient import TestClient
+from psycopg.rows import dict_row
 
 from antibody.api import app as api
 from antibody.api import dependencies
 from antibody.api.app import Service, create_app
 from antibody.assistant.pipeline import Assistant
+from antibody.data.frames import Example
 from antibody.domain.access import PERMISSIONS, Principal
 from antibody.domain.manifest import Bundle
 from antibody.services import (
@@ -419,6 +421,40 @@ def test_regressing_candidate_is_rejected(client: TestClient, world: World) -> N
     Session(client, world, "release_maintainer").post("/v1/releases", step, 409, If_Match="1")
 
 
+def test_a_report_says_how_often_its_hidden_suite_has_decided(
+    client: TestClient, world: World, database_url: str
+) -> None:
+    def hidden(name: str) -> list[Example]:
+        prompt, answer = retention_case(3)
+        return [
+            Example(
+                f"ex_{name}", "policy", f"policy/{name}", "t", "en", "policy/other", prompt, answer
+            )
+        ]
+
+    with psycopg.connect(database_url, row_factory=dict_row) as owner:
+        evaluation.load_labels(owner, world.tenant, "lockbox", hidden("first"))
+    operator = Session(client, world, "ml_operator")
+
+    def decide(change: dict[str, Any]) -> int:
+        bundle = STABLE.model_copy(update=change)
+        with world.db.tx() as tx:
+            made = patches.create_candidate(
+                tx, world.tenant, bundle, STABLE.digest, "configuration"
+            )
+        planned = operator.post("/v1/evaluations", {"candidate_id": made}, 202)
+        world.drain()
+        report = operator.get(f"/v1/reports/{planned['evaluation_id']}")
+        return int(report["evidence"]["evaluator"]["earlier_decisions_on_hidden_suite"])
+
+    assert [decide({"parser": "lossy"}), decide({"prompt": "prose_v2"})] == [0, 1]
+    with psycopg.connect(database_url, row_factory=dict_row) as owner:
+        assert (
+            evaluation.renew_hidden(owner, world.tenant, hidden("second"))["decisions_it_made"] == 2
+        )
+    assert decide({"tool": "deadline_v2"}) == 0
+
+
 def test_late_evaluator_cannot_replace_the_decision(client: TestClient, world: World) -> None:
     bad = STABLE.model_copy(update={"prompt": "prose_v2"})
     world.stub.broken.add(bad.digest)
@@ -654,6 +690,30 @@ def test_every_mutation_needs_session_csrf_and_role(client: TestClient, world: W
     assert client.post("/v1/session", json={**bad, "login": "nobody"}).status_code == 401
     assert client.delete("/v1/session", headers=auditor.headers()).status_code == 204
     auditor.get("/v1/incidents", 401)
+
+
+def test_a_new_document_counts_from_the_next_question(
+    client: TestClient, world: World, database_url: str
+) -> None:
+    with world.db.tx() as tx:
+        healthy = intake.save_bundle(tx, world.tenant, HEALTHY)
+        tx.execute(
+            "UPDATE deployments SET stable_digest = %s WHERE tenant_id = %s",
+            (healthy, world.tenant),
+        )
+    reporter = Session(client, world, "reporter")
+    chair = {"input": {**LAMP["input"], "text": "How long do I have to return my chair?"},
+             "task_time": LAMP["task_time"]}  # fmt: skip
+
+    def answer() -> Any:
+        run = reporter.post("/v1/runs", chair)
+        return reporter.get(f"/v1/runs/{run['run_id']}")["final_answer"]
+
+    assert answer() is None
+    with psycopg.connect(database_url) as owner:
+        owner.execute("INSERT INTO source_documents VALUES (%s,'c1','KB-3@1','chair',%s,'2026-01-01',NULL)",
+                      (world.tenant, "You have 9 days to return any chair."))  # fmt: skip
+    assert "9 calendar days" in answer()
 
 
 def test_revoked_membership_takes_effect_immediately(client: TestClient, world: World) -> None:

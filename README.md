@@ -110,7 +110,8 @@ the first five and was refused at the fifth ([record](evidence/e2e.json)).
 ## Run it
 
 You need Python 3.12, uv, Docker, Node 26 and local copies of two models. See
-[operations](docs/operations.md) for setup and [environment](docs/environment.md) for the machine used.
+[operations](docs/operations.md) for setup, [environment](docs/environment.md) for the machine used and
+[history](docs/history.md) for what came before.
 
 ```sh
 make bootstrap up migrate

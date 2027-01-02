@@ -46,6 +46,20 @@ off for batches. Eight share four cores and are slower.
 Training reads 396 tokens per second and saves a 5.6 MB checkpoint in 23 ms. Loading and verifying an adapter takes 8 ms
 (95th percentile), loading the base model 0.4 s with its file already in memory.
 
+## Memory of a heavy job
+
+One heavy job runs at a time, and a quarter of the memory that is free before it stays free. With 5.6 GiB free that leaves 4.2 GiB.
+
+| Job | Peak | Measured in |
+|---|---|---|
+| API with its model | 1.25 GiB | [steady load](../evidence/steady.json) |
+| Worker with its model | 1.0 GiB, 2.1 GiB while it evaluates a repair | [endurance](../evidence/endurance.json), [flow](../evidence/e2e.json) |
+| Training, batch of 8 to 16 | 0.6 to 1.1 GiB | [accounting](../evidence/accounting.json) |
+
+API and evaluating worker together take 3.4 GiB and fit. A second model process beside them would not, which is why checks that load
+the model run one after another. The estimate from tensor sizes was 38% too low, so these measured values are used for planning. The disk once
+filled up ([issue 24](issues.md)); training needs 17 MB for its three checkpoints, a container image 2.7 GB.
+
 ## Repository
 
 `Anish2804/ANTIBODY` on GitHub, public since 2027-01-01 by the owner's decision. `main` is protected on the server: changes

@@ -23,8 +23,8 @@
   reported mistakes: 7 of 75 from one incident, 12 of 75 from all. Whether pooling fixes more is not settled.
 - A high score is not proof of cause. Retraining is the causal test, and it tests a set of records,
   not one record.
-- The hidden evaluation cases are used by every service evaluation of a tenant. Repeated candidates
-  against one suite would slowly overfit it; a long-lived deployment needs fresh suites.
+- Repeated candidates against one hidden suite slowly overfit it. The suite can be renewed twelve times, in new forms of the same
+  nouns, and only a person decides when ([how](operations.md#renew-the-hidden-questions)).
 - "Critical failure" in the gate means harm that the baseline did not cause.
 
 - Requests without a policy are brittle. With correct labels 29 of 60 hidden requests are read correctly; one typing error leaves 9, and

@@ -14,6 +14,7 @@ import pytest
 
 from antibody import cli, seed
 from antibody.ml import training
+from antibody.services.errors import Conflict
 
 pytestmark = pytest.mark.db
 
@@ -88,6 +89,20 @@ def test_seed_loads_a_finished_experiment(
             "WHERE d.tenant_id = %s", (tenant,),
         ).fetchone()  # fmt: skip
     assert row == ("content_words",)
+
+    renewed = json.loads(antibody("renew-suite", "1", "--tenant", tenant))
+    assert renewed["decisions_it_made"] == 0
+    with psycopg.connect(database_url) as owner:
+        suites = dict(owner.execute(
+            "SELECT suite, count(*) FROM evaluator.labels WHERE tenant_id = %s GROUP BY suite", (tenant,)
+        ).fetchall())  # fmt: skip
+    # The old questions stay, so a past decision can still be checked.
+    assert suites[f"lockbox-{renewed['retired']}"] == suites["lockbox"] == renewed["cases"]
+    antibody("renew-suite", "2", "--tenant", tenant)
+    # Number 1 is no longer in use, but its questions have been seen.
+    monkeypatch.setattr(sys, "argv", ["antibody", "renew-suite", "1", "--tenant", tenant])
+    with pytest.raises(Conflict, match="portable"):
+        cli.main()
     assert "registry:" in antibody("track")
 
 

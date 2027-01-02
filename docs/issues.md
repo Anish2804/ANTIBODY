@@ -18,7 +18,7 @@
 | 18 | Fixed | A wrong passage followed by a misreading was diagnosed as learned only, and the ranking queried the wrong passage | Both causes are reported; the ranking uses the prompt with trusted components |
 | 19 | Fixed | Requests waiting for the model each held a database connection, so overload returned 503 and useful throughput fell by two thirds | Sign-in is checked in its own transaction; the load test and a blocked-model test cover it |
 | 7 | Fixed | Login failures were never deleted | `antibody expire` removes them with old answers, stored replies and sessions |
-| 8 | Open | The service gate reuses one hidden suite for every candidate | Rotate suites; see limitations |
+| 8 | Fixed | The service gate reused one hidden suite for every candidate | `antibody renew-suite` installs unused questions, twelve times at most; each report counts the earlier decisions of its suite |
 | 9 | Fixed | The real-model path through API and worker had not run end to end | `evidence/e2e.json` |
 | 10 | Fixed | The historical inference cases had not been rerun | `evidence/legacy-inference.json`; see limitations |
 | 20 | Fixed | Containers could not read the model: its weight file links to a folder shared by the whole cache | The cache is mounted read-only |

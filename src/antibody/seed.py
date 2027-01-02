@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 import secrets
 import shutil
-from collections.abc import Sequence
 from datetime import date
 from pathlib import Path
 from typing import Any
@@ -17,12 +16,12 @@ from typing import Any
 from antibody.assistant.pipeline import Document
 from antibody.assistant.runtime import installed_libraries
 from antibody.data.build import read_jsonl
-from antibody.data.frames import Example
 from antibody.domain.access import PERMISSIONS
 from antibody.domain.manifest import Bundle
 from antibody.ml.lm import BASE_SHA256
 from antibody.ml.training import verify_checkpoint
 from antibody.services import auth, patches, releases
+from antibody.services.evaluation import load_labels
 from antibody.services.intake import save_bundle
 from antibody.services.investigation import register_artifact, register_lineage
 from antibody.store.db import Tx
@@ -57,17 +56,6 @@ def corpora() -> dict[str, list[Document]]:
         current.append(Document(f"{ref}@2", product, body, CHANGEOVER, None))
         stale.append(Document(f"{ref}@1", product, previous, start, None))
     return {"2026-08": stale, "2026-09": current}
-
-
-def _load_labels(tx: Tx, tenant: str, suite: str, rows: Sequence[Example]) -> None:
-    with tx.cursor() as cursor:
-        cursor.executemany(
-            "INSERT INTO evaluator.labels VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
-            [
-                (tenant, suite, r.example_id, r.group, r.cohort, r.task, r.prompt, r.answer)
-                for r in rows
-            ],
-        )
 
 
 def publish_adapter(artifacts: Path, run: Path, name: str) -> list[dict[str, Any]]:
@@ -110,8 +98,8 @@ def seed(owner: Tx, home: Path, experiment_seed: int, tenant: str = TENANT) -> d
     )  # fmt: skip
     register_lineage(owner, tenant, digest, dataset, marks)
     register_artifact(owner, tenant, home / "artifacts", final, digest, dataset)
-    _load_labels(owner, tenant, "lockbox", read_jsonl(home / "private" / "lockbox.jsonl"))
-    _load_labels(owner, tenant, "retention", read_jsonl(home / "data" / "retention.jsonl"))
+    load_labels(owner, tenant, "lockbox", read_jsonl(home / "private" / "lockbox.jsonl"))
+    load_labels(owner, tenant, "retention", read_jsonl(home / "data" / "retention.jsonl"))
     bundle = Bundle(
         base_sha256=BASE_SHA256, adapter_path=final, adapter_sha256=digest, prompt="json_v1",
         corpus_revision="2026-08", retriever="content_words", parser="strict", tool="deadline_v2",

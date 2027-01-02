@@ -195,6 +195,17 @@ At 0.9 questions and 20 reads a second with a training job every ten minutes, al
 from 69 to 87 °C. Memory of the API grew by 58 MiB in five hours and then stayed level; open files did not grow. The
 run used a separate installation on the development laptop ([measurement](../evidence/endurance.json)).
 
+## Renew the hidden questions
+
+Every decision of the gate tells its reader a little about the hidden questions. A report therefore states
+`earlier_decisions_on_hidden_suite`. Before a claim that counts, install unused questions with the owner's database login:
+
+`uv run --frozen antibody renew-suite 1`
+
+The number counts renewals; there are twelve. The command refuses questions that share a group or a text with any earlier split,
+and keeps the retired suite under its digest so that old decisions can be checked. The nouns are those of the first hidden suite in a
+new form, such as "a portable scanner", so a renewal is less new than a new subject would be.
+
 ## Limit questions and delete old data
 
 `ANTIBODY_RUNS_PER_MINUTE` sets how many questions one user may ask per minute (default 30). Raise it for
