@@ -36,3 +36,5 @@ First version, not released.
 - Bundles name the library versions they were tested with, and other release series are refused
 - Reports that hold personal data lose their text after 30 days
 - Recovery of the database to any moment since a backup; a restore ends sessions and restarts interrupted jobs
+- New retriever version that finds the right policy for all 201 hidden questions instead of 123, also with one typing error
+- Requests take less processor time; speed targets are fixed and judged on five runs; comparison of runs with a noise limit

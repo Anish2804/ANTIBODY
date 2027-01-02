@@ -1,0 +1,57 @@
+{
+ "one answer": {
+  "operators": {
+   "aten::mm": 0.735,
+   "aten::cat": 0.029,
+   "aten::matmul": 0.024,
+   "aten::mul": 0.021,
+   "aten::_scaled_dot_product_flash_attention_for_cpu": 0.016,
+   "aten::add": 0.014
+  },
+  "operator_calls": 184909
+ },
+ "one training step, 16 records": {
+  "operators": {
+   "aten::mm": 0.739,
+   "aten::mul": 0.062,
+   "aten::_scaled_dot_product_flash_attention_for_cpu_backward": 0.03,
+   "aten::add": 0.017,
+   "aten::_scaled_dot_product_flash_attention_for_cpu": 0.016,
+   "aten::silu_backward": 0.013
+  },
+  "operator_calls": 63160
+ },
+ "encoding 256 sentences": {
+  "operators": {
+   "DynamicQuantizeMatMul": 0.281,
+   "MatMulIntegerToFloat": 0.174,
+   "Transpose": 0.117,
+   "LayerNormalization": 0.075,
+   "Reshape": 0.075,
+   "Add": 0.072
+  }
+ },
+ "list requests": {
+  "requests": 400,
+  "kept_bytes_per_request": 153,
+  "peak_kib": 244
+ },
+ "query of the list": {
+  "planning_ms": 1.571,
+  "execution_ms": 0.236,
+  "pages_read_from_disk": 0,
+  "nodes": [
+   "Limit",
+   "Result",
+   "Sort",
+   "Nested Loop",
+   "Bitmap Heap Scan incidents",
+   "Bitmap Index Scan",
+   "Index Scan runs",
+   "Aggregate",
+   "Index Only Scan feedback",
+   "Seq Scan feedback",
+   "Seq Scan diagnoses"
+  ]
+ }
+}

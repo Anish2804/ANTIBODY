@@ -312,3 +312,15 @@ and halves the file, but this processor has no instruction for it, and answers t
 version and has to pass the gate.
 *Rejected:* offering the 8-bit model as a fast option with a warning, because nobody can use its answers.
 *Reopen when* the service moves to a processor with bfloat16 instructions, or a calibrated 8-bit export keeps the answers.
+
+## 36. Documents are found by product, then by the words that carry meaning
+
+On 201 hidden policy questions the earlier retriever gave the right document 123 times. In a sample of 60 the model trained on
+correct labels answered all 41 with the right document correctly and the other 19 wrongly, so retrieval caused every error. Two reasons: a question about a "compact headset"
+also matched the policy for a "headset", and "the", "is" and "deadline" outweighed "cancel". The version `content_words` takes the longest
+product name in the question, drops function words before ranking, and reads a word that no document holds as the only
+known word one slip away. It was written against the development questions (18 of 24 right before, 24 after) and then
+found all 201 ([slices](../../evidence/slices.json)). Earlier versions stay, because a recorded answer has to be reproducible.
+*Rejected:* an embedding model, which needs 90 MB and time for every question and was not needed to close the gap; a wider passage
+budget, which hands the choice to a model that was trained on one passage.
+*Reopen when* questions name a product by another word than its policy does. Exact names are still required.

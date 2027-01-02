@@ -168,6 +168,44 @@ def test_product_scope_beats_shared_words() -> None:
     assert refs("How long do I have to return my sofa?", "product_scoped") == []
 
 
+def test_the_most_specific_product_and_the_action_decide() -> None:
+    start = date(2026, 1, 1)
+    documents = [
+        Document(ref, product, body, start, None)
+        for ref, product, body in (
+            ("KB-1@1", "headset", "To cancel a headset, contact us inside 30 days."),
+            ("KB-2@1", "compact headset", "You have 2 weeks to cancel any compact headset."),
+            ("KB-3@1", "compact headset", "9 days: that is the limit to return a compact headset."),
+        )
+    ]
+
+    def found(question: str) -> str:
+        return pipeline.retrieve(documents, question, DAY, "content_words")[0].ref
+
+    assert found("What is the deadline to cancel a compact headset?") == "KB-2@1"
+    assert found("Until when can I return the compact headsets I bought?") == "KB-3@1"
+    assert found("What is the deadline to cancel a headset?") == "KB-1@1"
+    both = pipeline.named_products(
+        {"headset", "compact headset"}, "a headset, not a Compact Headset"
+    )
+    assert both == {"headset", "compact headset"}
+    assert pipeline.retrieve(documents, "Can I return a lamp?", DAY, "content_words") == []
+    replayed = pipeline.retrieve(documents, "What is the deadline to cancel a compact headset?", DAY,
+                                 "product_scoped")  # fmt: skip
+    assert replayed[0].ref != "KB-2@1"
+
+
+@pytest.mark.parametrize(
+    ("written", "read"),
+    [("cacnel", "cancel"), ("cancl", "cancel"), ("canceel", "cancel"), ("xancel", "cancel"),
+     ("headsets", "headsets"), ("cancelled", "cancelled"), ("retrun", "retrun"), ("lamp", "lamp")],
+)  # fmt: skip
+def test_one_slip_is_read_as_the_word_of_the_documents(written: str, read: str) -> None:
+    # Two known words lie next to "retrun", so it stays as written.
+    vocabulary = {"cancel", "headset", "retrum", "retruns", "lump", "days"}
+    assert pipeline.respelled(written, vocabulary) == read
+
+
 def test_the_rank_tells_a_filtered_passage_from_a_badly_ranked_one() -> None:
     text = KETTLE.text
     rank = pipeline.passage_rank

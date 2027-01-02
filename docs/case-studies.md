@@ -89,8 +89,10 @@ The failed request met a connection that the server closed after the same 5 s as
 **Change.** A request costs less, so the queue drains sooner: the wrapper around every request is plain ASGI instead of the
 framework's function middleware, and one of five changes of thread is gone. Idle connections stay open for 65 s.
 
-**Result.** The median of the five 99th percentiles fell from 44 to 27 ms, the worst from 67 to 34, and no request failed in two sets of 110,000.
-The target of 25 ms is still missed. ([first](../evidence/steady-first.json),
+**Result.** The processor time of a list request fell by a fifth, and no request failed in two sets of 110,000. The median of the
+five 99th percentiles went from 44 to 27 ms and the worst from 67 to 34. That is not a proven improvement: the runs before
+it ranged from 10 to 67 ms, and `bench/compare.py` asks for more than twice the noise. The target of 25 ms is still missed.
+([every run](../evidence/steady.svg), [first](../evidence/steady-first.json),
 [before](../evidence/steady-before-lighter-requests.json), [after](../evidence/steady.json))
 
 **Rejected.** Garbage collection was suspected and ruled out: none longer than 15 ms fell into the load. Opening all database connections in

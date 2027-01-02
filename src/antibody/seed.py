@@ -114,7 +114,7 @@ def seed(owner: Tx, home: Path, experiment_seed: int, tenant: str = TENANT) -> d
     _load_labels(owner, tenant, "retention", read_jsonl(home / "data" / "retention.jsonl"))
     bundle = Bundle(
         base_sha256=BASE_SHA256, adapter_path=final, adapter_sha256=digest, prompt="json_v1",
-        corpus_revision="2026-08", retriever="product_scoped", parser="strict", tool="deadline_v2",
+        corpus_revision="2026-08", retriever="content_words", parser="strict", tool="deadline_v2",
         libraries=installed_libraries(),
     )  # fmt: skip
     releases.initialize(owner, tenant, save_bundle(owner, tenant, bundle))

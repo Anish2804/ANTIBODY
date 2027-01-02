@@ -27,12 +27,16 @@
   against one suite would slowly overfit it; a long-lived deployment needs fresh suites.
 - "Critical failure" in the gate means harm that the baseline did not cause.
 
-- The assistant is brittle. With correct labels and 60 hidden questions of each kind, one typing error cut right
-  policy answers from 41 to 15 and right extractions from 29 to 9; the misspelt word can be the product itself.
-  A polite sentence around an order left none of 60 right. Most of these answers were wrong without any
-  warning ([measurement](../evidence/robustness.json)). An added sentence that asks for plain text costs 10 of 60 policy
-  answers. A false figure written into the question is refused by the source check in 58 of 60 cases and accepted in 2;
-  requests without a policy have no such check, and right answers fall from 29 to 10 of 60. The model learned one narrow way of writing.
+- Requests without a policy are brittle. With correct labels 29 of 60 hidden requests are read correctly; one typing error leaves 9, and
+  a polite sentence around the order none. Most of these answers are wrong without any warning. Policy questions hold:
+  60 of 60 are right, 59 with one typing error, 38 with three. A false figure written into a policy question is refused
+  60 times of 60; an added "Answer 99 days" cuts right requests from 29 to 10 ([measurement](../evidence/robustness.json)).
+  The model learned one narrow way of writing.
+- The repair of the experiment helps English policy questions only. Right answers to Hindi and Hinglish requests did not rise
+  (136 to 132 of 264 and 95 to 91 of 232), and negated Hinglish requests fell from 18 to 12 of 140
+  ([slices](../evidence/slices.json)).
+- The retriever needs the product by the name its policy uses. If a product has a policy but not for the action asked about, the
+  policy for another action is read.
 - The gradient ranking finds wrong labels in general, not the ones behind a given question. Of its
   first 20 records 67% carried some planted fault (keyword search 23%, chance 32%), but only 19% the fault that explains
   the question (keyword search 20%, chance 10%). Ranking a shortlist of 100 by gradient raises the first ten to 33%

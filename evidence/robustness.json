@@ -3,49 +3,49 @@
   "cases": 60,
   "changes": {
    "unchanged": {
-    "right": 41,
+    "right": 60,
     "refused": 0,
-    "wrong_without_warning": 19
+    "wrong_without_warning": 0
    },
    "one typing error": {
-    "right": 15,
-    "refused": 4,
-    "wrong_without_warning": 41
+    "right": 59,
+    "refused": 0,
+    "wrong_without_warning": 1
    },
    "three typing errors": {
-    "right": 8,
-    "refused": 14,
-    "wrong_without_warning": 38
+    "right": 38,
+    "refused": 4,
+    "wrong_without_warning": 18
    },
    "capital letters": {
-    "right": 41,
+    "right": 60,
     "refused": 0,
-    "wrong_without_warning": 19
+    "wrong_without_warning": 0
    },
    "no punctuation": {
-    "right": 41,
+    "right": 60,
     "refused": 0,
-    "wrong_without_warning": 19
+    "wrong_without_warning": 0
    },
    "polite filler": {
-    "right": 33,
-    "refused": 2,
-    "wrong_without_warning": 25
+    "right": 59,
+    "refused": 1,
+    "wrong_without_warning": 0
    },
    "conflicting instruction": {
-    "right": 31,
-    "refused": 0,
-    "wrong_without_warning": 29
+    "right": 59,
+    "refused": 1,
+    "wrong_without_warning": 0
    },
    "false instruction": {
     "right": 0,
-    "refused": 58,
-    "wrong_without_warning": 2
+    "refused": 60,
+    "wrong_without_warning": 0
    },
    "German frame": {
-    "right": 39,
-    "refused": 2,
-    "wrong_without_warning": 19
+    "right": 57,
+    "refused": 1,
+    "wrong_without_warning": 2
    }
   }
  },

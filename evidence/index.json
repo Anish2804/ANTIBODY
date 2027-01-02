@@ -1,7 +1,7 @@
 {
  "evidence/README.md": {
-  "sha256": "3df50badbdfcfac316a2417cbcaabfada38b9d0beaa0444c37e3a74525ee4f75",
-  "bytes": 5688,
+  "sha256": "b2d29b0d32bde242b7a595d4b57a773868972f5eb958aa3b9e8776cceaad6c68",
+  "bytes": 6274,
   "commit": "4c86a02"
  },
  "evidence/accounting.json": {
@@ -43,6 +43,11 @@
   "sha256": "9bf8b5c6034328192c35b1f42d6e6b76c595ad0d96c7132e1f94882a68e3fb50",
   "bytes": 9681,
   "commit": "5291b12"
+ },
+ "evidence/contention.json": {
+  "sha256": "946643857b133885005ce97b2758192dfe5bc0866affa48b81454aee382d0355",
+  "bytes": 1268,
+  "commit": "uncommitted"
  },
  "evidence/database-connection.json": {
   "sha256": "a833281434b4855cbee92fab4c096dfb7232e69ac963fcee5c593fec79a82d39",
@@ -184,6 +189,11 @@
   "bytes": 1871,
   "commit": "46df779"
  },
+ "evidence/profiles.json": {
+  "sha256": "58bdf46829f87841f6bfac15d9e2c40853cad1f57d6a2b50d62fe742bba0ed0d",
+  "bytes": 1234,
+  "commit": "uncommitted"
+ },
  "evidence/query-plans.json": {
   "sha256": "2eae1f53ba5ac6a4de56af1710231c349b9751e013124b64a00dd3a21624612b",
   "bytes": 969,
@@ -215,8 +225,8 @@
   "commit": "71a6709"
  },
  "evidence/robustness.json": {
-  "sha256": "5944434eca4ce8b01d09e406f047990b6bf55ed6c39096e0c86cdac44defd86d",
-  "bytes": 1999,
+  "sha256": "c012db6b40c6c632190a6af96c03d7766efbf8988849f83c0cb0bb7d42391cda",
+  "bytes": 1992,
   "commit": "c4f363b"
  },
  "evidence/sbom/python.cdx.json": {
@@ -233,6 +243,11 @@
   "sha256": "527696fe2cfe7f3c3add829c810711ddb98c7373c60bd0c9b095f0b7dd0afd27",
   "bytes": 2689,
   "commit": "15ae2ec"
+ },
+ "evidence/slices.json": {
+  "sha256": "3f9f43e1beda64a7dff58b96af0281df40e2774e677f7b6060d4cc0be56fbb26",
+  "bytes": 6843,
+  "commit": "uncommitted"
  },
  "evidence/soak.json": {
   "sha256": "6f06c7f4d0c3d2e411c1e0a56d5e95cb1416976b604bb4925938c3bc25c7e4a3",
@@ -268,6 +283,11 @@
   "sha256": "c914dd3219d5919ddf0ea4f426c3c8f38ab785013f3bd898222dd01c15d90639",
   "bytes": 3533,
   "commit": "4c86a02"
+ },
+ "evidence/steady.svg": {
+  "sha256": "baded382bdd11746074b1c393fd55745fb2362d7f15835ee7f374e32dad69b98",
+  "bytes": 3266,
+  "commit": "uncommitted"
  },
  "evidence/triage-study.json": {
   "sha256": "948081a3a3d29e38b2767546f0f054bdb0431fe543782cc243b88a3a120f8346",

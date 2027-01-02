@@ -24,7 +24,7 @@ class Bundle(BaseModel):
     adapter_sha256: str | None
     prompt: Literal["json_v1", "prose_v2"]
     corpus_revision: str
-    retriever: Literal["product_scoped", "effective", "any_revision"]
+    retriever: Literal["content_words", "product_scoped", "effective", "any_revision"]
     parser: Literal["strict", "lossy"]
     tool: Literal["deadline_v1", "deadline_v2"]
     max_new_tokens: int = 64

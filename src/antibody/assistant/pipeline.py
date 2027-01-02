@@ -8,7 +8,7 @@ from __future__ import annotations
 
 import re
 import time
-from collections.abc import Sequence
+from collections.abc import Collection, Iterator, Sequence
 from dataclasses import dataclass
 from datetime import date
 from typing import Any, Literal
@@ -21,7 +21,7 @@ from antibody.assistant.tools import TOOLS
 from antibody.data import render
 from antibody.domain.manifest import Bundle
 from antibody.evals.scoring import parse_answer
-from antibody.ml.retrieval import Bm25, stable_rank
+from antibody.ml.retrieval import Bm25, stable_rank, tokenize
 
 STAGES = ("retrieval", "prompt", "generation", "parsing", "tool")
 
@@ -64,6 +64,91 @@ class Trace:
         return {"parsed": self.parsed, "deadline": self.deadline}
 
 
+# Articles, pronouns, auxiliaries, prepositions and question words: they say nothing about the subject.
+FUNCTION_WORDS = frozenset(
+    [
+        "a",
+        "an",
+        "the",
+        "this",
+        "that",
+        "these",
+        "those",
+        "i",
+        "me",
+        "my",
+        "we",
+        "us",
+        "our",
+        "you",
+        "your",
+        "he",
+        "she",
+        "it",
+        "its",
+        "they",
+        "them",
+        "their",
+        "is",
+        "are",
+        "was",
+        "were",
+        "be",
+        "been",
+        "am",
+        "do",
+        "does",
+        "did",
+        "have",
+        "has",
+        "had",
+        "can",
+        "could",
+        "may",
+        "might",
+        "must",
+        "shall",
+        "should",
+        "will",
+        "would",
+        "to",
+        "of",
+        "for",
+        "in",
+        "on",
+        "at",
+        "by",
+        "from",
+        "with",
+        "within",
+        "about",
+        "into",
+        "until",
+        "after",
+        "before",
+        "and",
+        "or",
+        "but",
+        "if",
+        "then",
+        "than",
+        "as",
+        "so",
+        "not",
+        "no",
+        "how",
+        "what",
+        "when",
+        "where",
+        "which",
+        "who",
+        "whom",
+        "whose",
+        "why",
+    ]
+)
+
+
 def retrieve(
     documents: Sequence[Document], question: str, day: date, retriever: str
 ) -> list[Document]:
@@ -84,17 +169,68 @@ def passage_rank(
     return refs.index(ref) + 1 if ref in refs else None
 
 
+def _one_slip(word: str) -> Iterator[str]:
+    """Every pattern a word can leave behind after one letter was missed, added, changed or swapped."""
+    for i in range(len(word) + 1):
+        head, tail = word[:i], word[i:]
+        yield re.escape(head) + "." + re.escape(tail)
+        if tail:
+            yield re.escape(head + tail[1:])
+            yield re.escape(head) + "." + re.escape(tail[1:])
+        if len(tail) > 1:
+            yield re.escape(head + tail[1] + tail[0] + tail[2:])
+
+
+def respelled(question: str, vocabulary: Collection[str]) -> str:
+    """Replace a word that no document holds if exactly one word of the documents is one slip away.
+
+    Short words are left alone: too many of them lie next to each other.
+    """
+    words = [w for w in vocabulary if len(w) >= 5 and w not in FUNCTION_WORDS]
+
+    def repair(match: re.Match[str]) -> str:
+        word = match[0].lower()
+        if (
+            len(word) < 5
+            or word in vocabulary
+            or word in FUNCTION_WORDS
+            or word.removesuffix("s") in vocabulary
+        ):
+            return match[0]
+        slip = re.compile("|".join(_one_slip(word)))
+        near = [w for w in words if abs(len(w) - len(word)) < 2 and slip.fullmatch(w)]
+        return near[0] if len(near) == 1 else match[0]
+
+    return re.sub(r"\w+", repair, question)
+
+
+def named_products(products: Collection[str], question: str) -> set[str]:
+    """Longest first, so that a product inside the name of another one does not count."""
+    found = set()
+    for product in sorted(products, key=lambda p: (-len(p), p)):
+        question, times = re.subn(rf"\b{re.escape(product)}s?\b", " ", question, flags=re.I)
+        if times:
+            found.add(product)
+    return found
+
+
 def rank_passages(
     documents: Sequence[Document], question: str, day: date, retriever: str
 ) -> list[Document]:
     """Passages that share a word with the question, best first.
 
-    ``product_scoped`` considers only policies for a product the question names. Without that,
-    ``effective`` lets shared words such as "have" and "return" outweigh the product. ``any_revision``
-    also ignores effective dates. Both defects stay available so old bundles replay faithfully.
+    ``content_words`` takes the most specific product that the question names and ranks by the words
+    that carry meaning. ``product_scoped`` also takes "headset" for a question about a "compact headset",
+    and lets "the" and "is" outweigh "cancel". ``effective`` does not look for the product at all, and
+    ``any_revision`` also ignores effective dates. The older versions stay so that old bundles replay faithfully.
     """
     pool = [d for d in documents if retriever == "any_revision" or d.effective_on(day)]
-    if retriever == "product_scoped":
+    if retriever == "content_words":
+        question = respelled(question, {w for d in pool for w in tokenize(f"{d.product} {d.body}")})
+        named = named_products({d.product for d in pool}, question)
+        pool = [d for d in pool if d.product in named]
+        question = " ".join(w for w in tokenize(question) if w not in FUNCTION_WORDS)
+    elif retriever == "product_scoped":
         pool = [d for d in pool if re.search(rf"\b{re.escape(d.product)}s?\b", question, re.I)]
     if not pool:
         return []

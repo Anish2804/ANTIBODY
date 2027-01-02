@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 202" font-family="system-ui, sans-serif" font-size="13" role="img">
+<title>99th percentile of list requests, every run, in milliseconds</title>
+<rect width="100%" height="100%" fill="#fff"/>
+<path d="M190.0 20V162" stroke="#e3e5e8"/><text x="190.0" y="180" text-anchor="middle" fill="#5b6168">0</text>
+<path d="M250.0 20V162" stroke="#e3e5e8"/><text x="250.0" y="180" text-anchor="middle" fill="#5b6168">10</text>
+<path d="M310.0 20V162" stroke="#e3e5e8"/><text x="310.0" y="180" text-anchor="middle" fill="#5b6168">20</text>
+<path d="M370.0 20V162" stroke="#e3e5e8"/><text x="370.0" y="180" text-anchor="middle" fill="#5b6168">30</text>
+<path d="M430.0 20V162" stroke="#e3e5e8"/><text x="430.0" y="180" text-anchor="middle" fill="#5b6168">40</text>
+<path d="M490.0 20V162" stroke="#e3e5e8"/><text x="490.0" y="180" text-anchor="middle" fill="#5b6168">50</text>
+<path d="M550.0 20V162" stroke="#e3e5e8"/><text x="550.0" y="180" text-anchor="middle" fill="#5b6168">60</text>
+<path d="M610.0 20V162" stroke="#e3e5e8"/><text x="610.0" y="180" text-anchor="middle" fill="#5b6168">70</text>
+<text x="400.0" y="196" text-anchor="middle" fill="#5b6168">ms</text>
+<path d="M340.0 20V162" stroke="#1d2126" stroke-dasharray="4 3"/><text x="345.0" y="16" fill="#1d2126">target 25</text>
+<text x="178" y="46.0" text-anchor="end" fill="#1d2126">first</text>
+<circle cx="532.6" cy="42.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>57.1 ms</title></circle>
+<circle cx="527.8" cy="42.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>56.3 ms</title></circle>
+<circle cx="603.4" cy="42.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>68.9 ms</title></circle>
+<circle cx="545.2" cy="42.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>59.2 ms</title></circle>
+<circle cx="566.8" cy="42.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>62.8 ms</title></circle>
+<text x="178" y="90.0" text-anchor="end" fill="#1d2126">warm-up apart</text>
+<circle cx="249.4" cy="86.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>9.9 ms</title></circle>
+<circle cx="251.8" cy="86.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>10.3 ms</title></circle>
+<circle cx="452.2" cy="86.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>43.7 ms</title></circle>
+<circle cx="590.8" cy="86.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>66.8 ms</title></circle>
+<circle cx="560.2" cy="86.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>61.7 ms</title></circle>
+<text x="178" y="134.0" text-anchor="end" fill="#1d2126">lighter requests</text>
+<circle cx="352.6" cy="130.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>27.1 ms</title></circle>
+<circle cx="395.2" cy="130.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>34.2 ms</title></circle>
+<circle cx="331.6" cy="130.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>23.6 ms</title></circle>
+<circle cx="285.4" cy="130.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>15.9 ms</title></circle>
+<circle cx="355.0" cy="130.0" r="5" fill="#2a78d6" stroke="#fff" stroke-width="2"><title>27.5 ms</title></circle>
+</svg>

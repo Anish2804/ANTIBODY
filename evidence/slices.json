@@ -1,0 +1,413 @@
+{
+ "seeds": 4,
+ "recorded": {
+  "question": {
+   "extract/en/negated": {
+    "answers": 132,
+    "groups": 22,
+    "faulty": {
+     "right": 5,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 2,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 33,
+     "not_readable": 0
+    },
+    "repair_gain": -0.023,
+    "repair_gain_ci95": [
+     -0.047,
+     0.0
+    ]
+   },
+   "extract/en/plain": {
+    "answers": 112,
+    "groups": 19,
+    "faulty": {
+     "right": 103,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 104,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 82,
+     "not_readable": 0
+    },
+    "repair_gain": 0.009,
+    "repair_gain_ci95": [
+     -0.019,
+     0.04
+    ]
+   },
+   "extract/en/unquantified": {
+    "answers": 28,
+    "groups": 6,
+    "faulty": {
+     "right": 21,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 24,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 6,
+     "not_readable": 0
+    },
+    "repair_gain": 0.107,
+    "repair_gain_ci95": [
+     0.036,
+     0.179
+    ]
+   },
+   "extract/hi/negated": {
+    "answers": 132,
+    "groups": 21,
+    "faulty": {
+     "right": 38,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 36,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 51,
+     "not_readable": 0
+    },
+    "repair_gain": -0.015,
+    "repair_gain_ci95": [
+     -0.064,
+     0.032
+    ]
+   },
+   "extract/hi/plain": {
+    "answers": 100,
+    "groups": 19,
+    "faulty": {
+     "right": 89,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 88,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 90,
+     "not_readable": 0
+    },
+    "repair_gain": -0.01,
+    "repair_gain_ci95": [
+     -0.067,
+     0.048
+    ]
+   },
+   "extract/hi/unquantified": {
+    "answers": 32,
+    "groups": 6,
+    "faulty": {
+     "right": 9,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 8,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 1,
+     "not_readable": 0
+    },
+    "repair_gain": -0.031,
+    "repair_gain_ci95": [
+     -0.25,
+     0.188
+    ]
+   },
+   "extract/hinglish/negated": {
+    "answers": 140,
+    "groups": 19,
+    "faulty": {
+     "right": 18,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 12,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 51,
+     "not_readable": 0
+    },
+    "repair_gain": -0.043,
+    "repair_gain_ci95": [
+     -0.074,
+     -0.015
+    ]
+   },
+   "extract/hinglish/plain": {
+    "answers": 68,
+    "groups": 12,
+    "faulty": {
+     "right": 64,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 65,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 55,
+     "not_readable": 0
+    },
+    "repair_gain": 0.015,
+    "repair_gain_ci95": [
+     -0.033,
+     0.067
+    ]
+   },
+   "extract/hinglish/unquantified": {
+    "answers": 24,
+    "groups": 5,
+    "faulty": {
+     "right": 13,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 14,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 0,
+     "not_readable": 0
+    },
+    "repair_gain": 0.042,
+    "repair_gain_ci95": [
+     0.0,
+     0.15
+    ]
+   },
+   "policy/business_days": {
+    "answers": 192,
+    "groups": 14,
+    "faulty": {
+     "right": 8,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 82,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 192,
+     "not_readable": 0
+    },
+    "repair_gain": 0.385,
+    "repair_gain_ci95": [
+     0.302,
+     0.462
+    ]
+   },
+   "policy/opened_item": {
+    "answers": 184,
+    "groups": 16,
+    "faulty": {
+     "right": 140,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 169,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 184,
+     "not_readable": 0
+    },
+    "repair_gain": 0.158,
+    "repair_gain_ci95": [
+     0.095,
+     0.217
+    ]
+   },
+   "policy/other": {
+    "answers": 264,
+    "groups": 16,
+    "faulty": {
+     "right": 262,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 264,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 263,
+     "not_readable": 0
+    },
+    "repair_gain": 0.008,
+    "repair_gain_ci95": [
+     0.0,
+     0.018
+    ]
+   }
+  },
+  "language": {
+   "en": {
+    "answers": 912,
+    "groups": 44,
+    "faulty": {
+     "right": 539,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 645,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 760,
+     "not_readable": 0
+    },
+    "repair_gain": 0.116,
+    "repair_gain_ci95": [
+     0.081,
+     0.147
+    ]
+   },
+   "hi": {
+    "answers": 264,
+    "groups": 30,
+    "faulty": {
+     "right": 136,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 132,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 142,
+     "not_readable": 0
+    },
+    "repair_gain": -0.015,
+    "repair_gain_ci95": [
+     -0.06,
+     0.027
+    ]
+   },
+   "hinglish": {
+    "answers": 232,
+    "groups": 26,
+    "faulty": {
+     "right": 95,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 91,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 106,
+     "not_readable": 0
+    },
+    "repair_gain": -0.017,
+    "repair_gain_ci95": [
+     -0.037,
+     0.004
+    ]
+   }
+  },
+  "source": {
+   "first revision": {
+    "answers": 168,
+    "groups": 15,
+    "faulty": {
+     "right": 100,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 125,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 167,
+     "not_readable": 0
+    },
+    "repair_gain": 0.149,
+    "repair_gain_ci95": [
+     0.104,
+     0.186
+    ]
+   },
+   "later revision": {
+    "answers": 472,
+    "groups": 16,
+    "faulty": {
+     "right": 310,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 390,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 472,
+     "not_readable": 0
+    },
+    "repair_gain": 0.169,
+    "repair_gain_ci95": [
+     0.125,
+     0.206
+    ]
+   },
+   "no source": {
+    "answers": 768,
+    "groups": 32,
+    "faulty": {
+     "right": 360,
+     "not_readable": 0
+    },
+    "repair-gradient": {
+     "right": 353,
+     "not_readable": 0
+    },
+    "clean": {
+     "right": 369,
+     "not_readable": 0
+    },
+    "repair_gain": -0.009,
+    "repair_gain_ci95": [
+     -0.026,
+     0.008
+    ]
+   }
+  }
+ },
+ "age_of_source": {
+  "cases": 60,
+  "right_source_by_retriever": {
+   "cases": 201,
+   "effective": 112,
+   "product_scoped": 123,
+   "content_words": 201
+  },
+  "source one day old": {
+   "right": 60,
+   "right_source": 60,
+   "refused": 0
+  },
+  "source nine months old": {
+   "right": 60,
+   "right_source": 60,
+   "refused": 0
+  },
+  "the day before the change": {
+   "right": 59,
+   "right_source": 60,
+   "refused": 1
+  }
+ }
+}

@@ -59,7 +59,7 @@ def main() -> None:
     assistant = Assistant(Remembered(LocalModel(HOME, lm.base_model_dir(), 4)))
     bundle = Bundle(
         base_sha256=lm.BASE_SHA256, adapter_path=None, adapter_sha256=None, prompt="json_v1",
-        corpus_revision="current", retriever="product_scoped", parser="strict", tool="deadline_v2",
+        corpus_revision="current", retriever="content_words", parser="strict", tool="deadline_v2",
     ).model_copy(update=adapter("clean"))  # fmt: skip
     result = {}
     for task in ("policy", "extract"):

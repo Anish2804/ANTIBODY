@@ -29,7 +29,11 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `steady.json` | Five independent runs per day at a fixed load, judged by `configs/benchmarks.yaml`; cold recovery | `bench/steady.py` |
 | `steady-first.json`, `steady-before-lighter-requests.json` | The same before the warm-up was separated, and before requests were made lighter | as above |
 | `precision.json` | Answers and speed of the same adapters in three number formats | `python -m bench.precision` |
+| `slices.json` | Right answers by kind of question, language, source revision and age, and the retriever versions on hidden questions | `python -m bench.slices` |
 | `accounting.json` | Effect of length on the ranking, padding, predicted and measured training memory, processes against threads | `python -m bench.accounting PART` |
+| `steady.svg` | The p99 of every steady run against its target | `python -m bench.compare --plot evidence/steady.svg NAME=FILE ...` |
+| `contention.json` | Reviewers deciding at the same moment; answer time by length of the question | `python -m bench.contention PART` |
+| `profiles.json` | Where an answer, a training step, the encoder, list requests and their query spend time and memory | `python -m bench.profiles` |
 | `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |
 | `lab-planted.json` | Planted label errors found by each method of the general engine, and the gate's verdict on fixing them | `python -m bench.planted` |
 | `lab-workspace.json` | Recovery from a killed worker and a minute of steady workspace jobs; taken while other work used half the processor | `python -m bench.workspace` |
