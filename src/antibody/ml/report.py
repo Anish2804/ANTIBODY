@@ -17,12 +17,19 @@ from antibody.data.build import FAULTS, read_jsonl
 from antibody.data.frames import Example
 from antibody.evals import scoring
 from antibody.ml import attribution, retrieval
-from antibody.ml.experiment import REPAIR_ARMS, SELECTORS, Plan
+from antibody.ml.experiment import (
+    REPAIR_ARMS,
+    SELECTORS,
+    Plan,
+    rank_records,
+    relevant_records,
+)
 
 TOUCHED = frozenset(f.cohort for f in FAULTS)
 ARMS = ("faulty", "clean", *(f"repair-{name}" for name in REPAIR_ARMS))
 BOOTSTRAP_SEED = 727
 SHOWN_RECORDS = 12
+SHOWN_DEPTH = 20
 
 
 def _load(path: Path) -> Any:
@@ -151,6 +158,15 @@ def _commit() -> str:
     return subprocess.run(run, capture_output=True, text=True, check=True).stdout.strip()  # noqa: S603
 
 
+def _attributed(root: Path) -> dict[str, Any]:
+    with np.load(root / "faulty" / "attribution.npz", allow_pickle=False) as stored:
+        weights = stored["weights"]
+        scores = [attribution.CheckpointScores(stored[f"dots_{i}"], stored[f"record_norms_{i}"],
+                                               stored[f"query_norms_{i}"])
+                  for i in range(len(weights))]  # fmt: skip
+    return {"weights": weights, "scores": scores}
+
+
 def showcase(home: Path, seed: int, encode: Any) -> dict[str, Any]:
     """One discovery incident with its ranked training records. All text is synthetic."""
     root = home / "experiment" / f"seed-{seed}"
@@ -163,12 +179,9 @@ def showcase(home: Path, seed: int, encode: Any) -> dict[str, Any]:
     position = next(i for i, name in enumerate(selection["incidents"])
                     if outputs[name]["wrong_fields"] == ["unit"])  # fmt: skip
     incident = rows[selection["incidents"][position]]
-    with np.load(root / "faulty" / "attribution.npz", allow_pickle=False) as stored:
-        weights = stored["weights"].tolist()
-        dots = [stored[f"dots_{i}"][:, position] for i in range(len(weights))]
-        scores = [attribution.CheckpointScores(stored[f"dots_{i}"], stored[f"record_norms_{i}"],
-                                               stored[f"query_norms_{i}"])
-                  for i in range(len(weights))]  # fmt: skip
+    attributed = _attributed(root)
+    weights, scores = attributed["weights"].tolist(), attributed["scores"]
+    dots = [s.dots[:, position] for s in scores]
     ids = [r.example_id for r in records]
     query = f"{incident.prompt} {incident.answer}"
     texts = [f"{r.prompt} {r.answer}" for r in records]
@@ -195,6 +208,29 @@ def showcase(home: Path, seed: int, encode: Any) -> dict[str, Any]:
         ],
         "universe": len(ids),
     }  # fmt: skip
+
+
+def top_hits(home: Path, seeds: Sequence[int], encode: Any) -> dict[str, dict[str, list[str]]]:
+    """For each ranking and seed, which of the first records are matching faults, one string per incident.
+
+    The browser computes the precision at any depth from it. Incidents without a matching fault are left out.
+    """
+    records = read_jsonl(home / "data" / "train_faulty.jsonl")
+    rows = {r.example_id: r for r in read_jsonl(home / "data" / "discovery.jsonl")}
+    planted = _load(home / "private" / "faults.json")
+    found: dict[str, dict[str, list[str]]] = {name: {} for name in SELECTORS}
+    for seed in seeds:
+        root = home / "experiment" / f"seed-{seed}"
+        incidents = [rows[i] for i in _load(root / "selection.json")["incidents"]]
+        outputs = _load(root / "faulty" / "discovery.json")["cases"]
+        wanted = relevant_records(incidents, outputs, records, planted)
+        rankings = rank_records(records, incidents, _attributed(root), encode, seed)
+        for name, ranking in rankings.items():
+            found[name][str(seed)] = [
+                "".join("1" if records[i].example_id in matching else "0" for i in row[:SHOWN_DEPTH])
+                for row, matching in zip(ranking, wanted, strict=True) if matching
+            ]  # fmt: skip
+    return found
 
 
 def public_evidence(home: Path, plan: Plan, seeds: Sequence[int], encode: Any) -> dict[str, Any]:
@@ -228,6 +264,7 @@ def public_evidence(home: Path, plan: Plan, seeds: Sequence[int], encode: Any) -
             for split, rows in splits.items()
         },
         "runs": runs,
+        "top_hits": top_hits(home, seeds, encode),
         "showcase": showcase(home, seeds[0], encode),
         "analysis": analyse(home, plan, seeds),
     }  # fmt: skip

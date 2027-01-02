@@ -251,6 +251,9 @@ Before a merge, `make compare-site SITE_URL=https://anish2804.github.io/ANTIBODY
 at two widths in light and dark, and lists the pages of the new build that look different. The pictures are in
 `web/test-results`. A page that was meant to change is listed too, so a person reads the list.
 
+After a change to what the site publishes, `scripts/site_audit.py` compares each published file with the package of the workflow and
+searches both for private content; its first lines give the two commands.
+
 To go back, revert the commit on a branch and merge it.
 `make check-site SITE_URL=https://anish2804.github.io/ANTIBODY/` runs the check by hand. For a local build with the encoder, run
 `uv run python scripts/lab_assets.py` first.

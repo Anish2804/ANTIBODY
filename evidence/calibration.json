@@ -1,0 +1,231 @@
+[
+ {
+  "dataset": "banking",
+  "features": "words",
+  "cases": 1000,
+  "accuracy": 0.883,
+  "mean_confidence": 0.7324,
+  "calibration_error": 0.1506,
+  "by_confidence": [
+   {
+    "from": 0.1,
+    "to": 0.2,
+    "answers": 21,
+    "said": 0.176,
+    "right": 0.286
+   },
+   {
+    "from": 0.2,
+    "to": 0.3,
+    "answers": 39,
+    "said": 0.251,
+    "right": 0.282
+   },
+   {
+    "from": 0.3,
+    "to": 0.4,
+    "answers": 67,
+    "said": 0.358,
+    "right": 0.687
+   },
+   {
+    "from": 0.4,
+    "to": 0.5,
+    "answers": 76,
+    "said": 0.455,
+    "right": 0.697
+   },
+   {
+    "from": 0.5,
+    "to": 0.6,
+    "answers": 73,
+    "said": 0.547,
+    "right": 0.808
+   },
+   {
+    "from": 0.6,
+    "to": 0.7,
+    "answers": 89,
+    "said": 0.647,
+    "right": 0.933
+   },
+   {
+    "from": 0.7,
+    "to": 0.8,
+    "answers": 121,
+    "said": 0.752,
+    "right": 0.959
+   },
+   {
+    "from": 0.8,
+    "to": 0.9,
+    "answers": 189,
+    "said": 0.854,
+    "right": 0.979
+   },
+   {
+    "from": 0.9,
+    "to": 1.0,
+    "answers": 325,
+    "said": 0.955,
+    "right": 0.997
+   }
+  ]
+ },
+ {
+  "dataset": "banking",
+  "features": "encoder",
+  "cases": 1000,
+  "accuracy": 0.916,
+  "mean_confidence": 0.8446,
+  "calibration_error": 0.0714,
+  "by_confidence": [
+   {
+    "from": 0.2,
+    "to": 0.3,
+    "answers": 12,
+    "said": 0.258,
+    "right": 0.417
+   },
+   {
+    "from": 0.3,
+    "to": 0.4,
+    "answers": 32,
+    "said": 0.352,
+    "right": 0.5
+   },
+   {
+    "from": 0.4,
+    "to": 0.5,
+    "answers": 36,
+    "said": 0.455,
+    "right": 0.639
+   },
+   {
+    "from": 0.5,
+    "to": 0.6,
+    "answers": 48,
+    "said": 0.544,
+    "right": 0.688
+   },
+   {
+    "from": 0.6,
+    "to": 0.7,
+    "answers": 59,
+    "said": 0.656,
+    "right": 0.78
+   },
+   {
+    "from": 0.7,
+    "to": 0.8,
+    "answers": 90,
+    "said": 0.758,
+    "right": 0.867
+   },
+   {
+    "from": 0.8,
+    "to": 0.9,
+    "answers": 143,
+    "said": 0.855,
+    "right": 0.972
+   },
+   {
+    "from": 0.9,
+    "to": 1.0,
+    "answers": 580,
+    "said": 0.963,
+    "right": 0.993
+   }
+  ]
+ },
+ {
+  "dataset": "sms",
+  "features": "words",
+  "cases": 1120,
+  "accuracy": 0.9848,
+  "mean_confidence": 0.9777,
+  "calibration_error": 0.0098,
+  "by_confidence": [
+   {
+    "from": 0.5,
+    "to": 0.6,
+    "answers": 4,
+    "said": 0.551,
+    "right": 0.25
+   },
+   {
+    "from": 0.6,
+    "to": 0.7,
+    "answers": 5,
+    "said": 0.657,
+    "right": 0.6
+   },
+   {
+    "from": 0.7,
+    "to": 0.8,
+    "answers": 11,
+    "said": 0.763,
+    "right": 0.909
+   },
+   {
+    "from": 0.8,
+    "to": 0.9,
+    "answers": 40,
+    "said": 0.862,
+    "right": 0.9
+   },
+   {
+    "from": 0.9,
+    "to": 1.0,
+    "answers": 1060,
+    "said": 0.987,
+    "right": 0.993
+   }
+  ]
+ },
+ {
+  "dataset": "sms",
+  "features": "encoder",
+  "cases": 1120,
+  "accuracy": 0.9821,
+  "mean_confidence": 0.9786,
+  "calibration_error": 0.0109,
+  "by_confidence": [
+   {
+    "from": 0.5,
+    "to": 0.6,
+    "answers": 10,
+    "said": 0.534,
+    "right": 0.6
+   },
+   {
+    "from": 0.6,
+    "to": 0.7,
+    "answers": 8,
+    "said": 0.638,
+    "right": 0.125
+   },
+   {
+    "from": 0.7,
+    "to": 0.8,
+    "answers": 19,
+    "said": 0.75,
+    "right": 1.0
+   },
+   {
+    "from": 0.8,
+    "to": 0.9,
+    "answers": 36,
+    "said": 0.851,
+    "right": 0.917
+   },
+   {
+    "from": 0.9,
+    "to": 1.0,
+    "answers": 1047,
+    "said": 0.994,
+    "right": 0.994
+   }
+  ]
+ }
+]

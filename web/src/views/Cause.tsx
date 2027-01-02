@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { precisionAt } from "../metrics";
 import { fields, mean, passage, percent, SELECTOR_NAMES } from "../format";
 import type { Evidence, Selector, ShownRecord } from "../types";
 
 const ORDERS = { gradient: "Gradient", bm25: "Keywords", dense: "Embeddings" } as const;
 type Order = keyof typeof ORDERS;
-const DEPTHS = [1, 5, 10, 20];
+const DEEPEST = 20;
 
 function Harm({ values, scale }: { values: number[]; scale: number }) {
   const total = values.reduce((a, b) => a + b, 0);
@@ -29,8 +30,11 @@ export function Cause({ evidence }: { evidence: Evidence }) {
     .filter((r) => r.rank[order] <= 12 && (!onlyWrong || !r.label_correct))
     .sort((a, b) => a.rank[order] - b.rank[order]);
 
-  const selectors = (Object.keys(analysis.ranking_by_seed) as Selector[])
-    .map((name) => ({ name, value: mean(analysis.ranking_by_seed[name][`precision@${depth}`]!) }))
+  const selectors = (Object.keys(evidence.top_hits) as Selector[])
+    .map((name) => {
+      const bySeed = analysis.seeds.map((seed) => precisionAt(evidence.top_hits[name][seed]!, depth));
+      return { name, bySeed, value: mean(bySeed) };
+    })
     .sort((a, b) => b.value - a.value);
 
   return (
@@ -97,9 +101,8 @@ export function Cause({ evidence }: { evidence: Evidence }) {
           <div className="bar">
             <label>
               Records inspected per incident{" "}
-              <select value={depth} onChange={(e) => setDepth(Number(e.target.value))}>
-                {DEPTHS.map((k) => <option key={k}>{k}</option>)}
-              </select>
+              <strong>{depth}</strong>{" "}
+              <input type="range" min="1" max={DEEPEST} value={depth} onChange={(e) => setDepth(Number(e.target.value))} />
             </label>
         </div>
         <table className="chart">
@@ -108,9 +111,9 @@ export function Cause({ evidence }: { evidence: Evidence }) {
             {analysis.seeds.length} seeds
           </caption>
           <tbody>
-            {selectors.map(({ name, value }) => (
+            {selectors.map(({ name, bySeed, value }) => (
               <tr key={name} className={name === "gradient" ? "focus" : undefined}
-                title={analysis.ranking_by_seed[name][`precision@${depth}`]!.map((v, i) => `seed ${analysis.seeds[i]}: ${percent(v)}`).join("\n")}>
+                title={bySeed.map((v, i) => `seed ${analysis.seeds[i]}: ${percent(v)}`).join("\n")}>
                 <th scope="row">{SELECTOR_NAMES[name]}</th>
                 <td><span className="track"><span className="fill" style={{ width: `${value * 100}%` }} /></span></td>
                 <td className="number">{percent(value)}</td>

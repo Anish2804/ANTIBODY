@@ -10,7 +10,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/experiment.json",
   "command": "make report",
-  "evidence_commit": "7e06ad9"
+  "evidence_commit": "8a52110"
  },
  {
   "check": "Gain over random review, lower 95% bound",
@@ -23,7 +23,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/experiment.json",
   "command": "make report",
-  "evidence_commit": "7e06ad9"
+  "evidence_commit": "8a52110"
  },
  {
   "check": "Seeds in which gradient review beat random review",
@@ -36,7 +36,7 @@
   "threshold_source": "project",
   "evidence": "evidence/experiment.json",
   "command": "make report",
-  "evidence_commit": "7e06ad9"
+  "evidence_commit": "8a52110"
  },
  {
   "check": "Unrelated answers broken by the repaired adapter, four seeds",
@@ -49,7 +49,7 @@
   "threshold_source": "spec",
   "evidence": "evidence/experiment.json",
   "command": "make report",
-  "evidence_commit": "7e06ad9"
+  "evidence_commit": "8a52110"
  },
  {
   "check": "Learned repair accepted by the release gate",
@@ -210,12 +210,12 @@
    "S08.T09"
   ],
   "verdict": "PASS",
-  "observed": 0.003,
+  "observed": 0.006,
   "threshold": "at most 15 (stretch)",
   "threshold_source": "spec",
   "evidence": "evidence/release-drive.json",
   "command": "make release-check",
-  "evidence_commit": "ebcb288"
+  "evidence_commit": "b33509d"
  },
  {
   "check": "Rollback, trigger to verified generation, seconds",
@@ -223,12 +223,12 @@
    "S08.T09"
   ],
   "verdict": "PASS",
-  "observed": 1.515,
+  "observed": 1.814,
   "threshold": "at most 60",
   "threshold_source": "spec",
   "evidence": "evidence/release-drive.json",
   "command": "make release-check",
-  "evidence_commit": "ebcb288"
+  "evidence_commit": "b33509d"
  },
  {
   "check": "Metadata reads, worst p95 up to 400 requests/s, ms",

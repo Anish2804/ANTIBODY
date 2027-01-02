@@ -15,7 +15,7 @@
   "decision": {
    "outcome": "ELIGIBLE",
    "reasons": [],
-   "policy_version": "2026-12-31.2"
+   "policy_version": "2027-01-02.1"
   }
  },
  {
@@ -31,8 +31,8 @@
    "errors": 0,
    "invalid": 0,
    "critical": 0,
-   "p95_ms": 738.1537,
-   "stable_p95_ms": 730.8821
+   "p95_ms": 854.0826,
+   "stable_p95_ms": 856.534
   }
  },
  {
@@ -49,8 +49,8 @@
    "errors": 0,
    "invalid": 0,
    "critical": 0,
-   "p95_ms": 737.0730500000001,
-   "stable_p95_ms": 734.0563999999999
+   "p95_ms": 885.76185,
+   "stable_p95_ms": 879.2067999999999
   }
  },
  {
@@ -59,16 +59,16 @@
   "share": 0.25,
   "early_attempt": "held",
   "served": {
-   "stable": 86,
-   "candidate": 14
+   "candidate": 23,
+   "stable": 77
   },
   "window": {
-   "events": 20,
+   "events": 23,
    "errors": 0,
    "invalid": 0,
    "critical": 0,
-   "p95_ms": 736.2691500000001,
-   "stable_p95_ms": 737.5745
+   "p95_ms": 881.6745,
+   "stable_p95_ms": 846.1532000000001
   }
  },
  {
@@ -78,9 +78,9 @@
  },
  {
   "step": "rollback",
-  "request_seconds": 0.007,
-  "trigger_to_routed": 0.003,
-  "trigger_to_verified": 1.515,
+  "request_seconds": 0.012,
+  "trigger_to_routed": 0.006,
+  "trigger_to_verified": 1.814,
   "healthy": true,
   "shown": "You have 2 weeks, until 2026-10-19 [KB-202@1]."
  }

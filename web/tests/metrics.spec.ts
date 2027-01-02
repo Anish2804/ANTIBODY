@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test } from "@playwright/test";
 import { compute } from "../src/compute";
-import { binomialUpperBound, decide, fixRate, netGain, regressionRate, transitions } from "../src/metrics";
+import { binomialUpperBound, decide, fixRate, netGain, precisionAt, regressionRate, transitions } from "../src/metrics";
 import type { Evidence } from "../src/types";
 
 const evidence = JSON.parse(readFileSync("public/evidence.json", "utf8")) as Evidence;
@@ -34,6 +34,16 @@ for (const [arm, expected] of Object.entries(evidence.analysis.against_faulty)) 
     expect(Math.abs(benefit.interval[1] - expected.gain_ci95[1])).toBeLessThan(0.02);
   });
 }
+
+test("browser and Python agree on how many bad records each ranking finds", () => {
+  for (const [name, bySeed] of Object.entries(evidence.top_hits)) {
+    for (const depth of [1, 5, 10, 20]) {
+      const found = seeds.map((seed) => precisionAt(bySeed[seed]!, depth));
+      const expected = evidence.analysis.ranking_by_seed[name as keyof typeof evidence.top_hits][`precision@${depth}`]!;
+      found.forEach((value, i) => expect(value, `${name}, first ${depth}, seed ${seeds[i]}`).toBeCloseTo(expected[i]!, 12));
+    }
+  }
+});
 
 test("gate precedence", () => {
   const good = { benefitLower: 0.2, minBenefit: 0.1, retentionFailures: 0, retentionSupport: 320, minSupport: 299, maxRegression: 0.01 };
