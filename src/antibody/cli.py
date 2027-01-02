@@ -162,6 +162,18 @@ def _expire(args: argparse.Namespace) -> None:
     print(json.dumps(done))
 
 
+def _leftovers(args: argparse.Namespace) -> None:
+    from psycopg import connect
+
+    from antibody.services import leftovers
+    from antibody.store.db import database_url
+
+    act = leftovers.delete if args.delete else leftovers.find
+    with connect(database_url()) as owner:
+        found = act(owner, home() / "artifacts", args.days)
+    print(json.dumps({"deleted" if args.delete else "unused": found}))
+
+
 def _log() -> None:
     import logging
 
@@ -247,6 +259,10 @@ def main() -> None:
     expire.add_argument("--tenant")
     expire.add_argument("--principal")
     expire.set_defaults(run=_expire)
+    unused = commands.add_parser("leftovers", help="list training attempts that nothing uses")
+    unused.add_argument("--days", type=int, default=30, help="since the training ended")
+    unused.add_argument("--delete", action="store_true")
+    unused.set_defaults(run=_leftovers)
     serve = commands.add_parser("serve", help="run the API on loopback")
     serve.add_argument("--port", type=int, default=8300)
     serve.set_defaults(run=_serve)

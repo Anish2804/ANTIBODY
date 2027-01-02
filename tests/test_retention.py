@@ -5,6 +5,7 @@ from __future__ import annotations
 import secrets
 from datetime import UTC, date, datetime
 from pathlib import Path
+from typing import Any
 
 import psycopg
 import pytest
@@ -13,7 +14,7 @@ from psycopg.types.json import Jsonb
 from antibody.assistant.pipeline import RunInput, Trace
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
-from antibody.services import intake, retention
+from antibody.services import intake, leftovers, retention
 from antibody.store import backup
 from antibody.store.db import Database, one
 
@@ -180,3 +181,61 @@ def test_a_restored_database_forgets_an_erased_person_again(
         done = backup.repeat_deletions(owner, tmp_path)
     assert done["people"] == 1
     assert remaining(db, [gone, kept, late]) == {kept}
+
+
+def test_only_attempts_that_nothing_uses_are_removed(
+    db: Database, tenant: str, database_url: str, tmp_path: Path
+) -> None:
+    who = Principal(f"u_{secrets.token_hex(4)}", tenant, frozenset({"reporter"}))
+    with db.tx() as tx:
+        case = intake.submit_feedback(tx, who, answered(db, who), "WRONG_FIELD", None, None)
+
+    def trained(owner: psycopg.Connection[Any], status: str, days_ago: int) -> str:
+        run = f"trn_{secrets.token_hex(8)}"
+        owner.execute(
+            "INSERT INTO jobs (tenant_id, job_id, kind, payload, status, finished_at) "
+            "VALUES (%s, %s, 'training', '{}', %s, now() - make_interval(days => %s))",
+            (tenant, run, status, days_ago),
+        )
+        owner.execute(
+            "INSERT INTO patches (tenant_id, patch_id, incident_id, kind, parent_revision, digest, "
+            "status, author, changes, expires_at) "
+            "VALUES (%s, %s, %s, 'dataset', 'd1', 'x', 'APPLIED', 'a', '[]', now())",
+            (tenant, run, case["incident_id"]),
+        )
+        owner.execute(
+            "INSERT INTO train_runs (tenant_id, train_run_id, patch_id, job_id, dataset_revision, "
+            "config) VALUES (%s, %s, %s, %s, 'd1', '{}')",
+            (tenant, run, run, run),
+        )
+        for number in (1, 2):
+            (tmp_path / f"training/{run}/attempt-00{number}/step-00001").mkdir(parents=True)
+        return run
+
+    with psycopg.connect(database_url) as owner:
+        owner.execute(
+            "INSERT INTO datasets (tenant_id, revision, record_count) VALUES (%s, 'd1', 0)",
+            (tenant,),
+        )
+        done, failed = trained(owner, "SUCCEEDED", 31), trained(owner, "FAILED_FINAL", 31)
+        kept = [trained(owner, "SUCCEEDED", 29), trained(owner, "QUARANTINED", 31)]
+    used = f"training/{done}/attempt-002/step-00001"
+    with db.tx() as tx:
+        intake.save_bundle(
+            tx, tenant, BUNDLE.model_copy(update={"adapter_path": used, "adapter_sha256": "a"})
+        )
+    foreign = tmp_path / "training/trn_unknown/attempt-001"
+    foreign.mkdir(parents=True)
+
+    unused = {f"training/{done}/attempt-001"} | {f"training/{failed}/attempt-00{i}" for i in (1, 2)}
+    with psycopg.connect(database_url) as owner:
+        assert set(leftovers.find(owner, tmp_path, 30)) == unused
+        assert all((tmp_path / path).is_dir() for path in unused)
+        assert set(leftovers.delete(owner, tmp_path, 30)) == unused
+        assert leftovers.find(owner, tmp_path, 30) == []
+        with pytest.raises(ValueError, match="still be writing"):
+            leftovers.find(owner, tmp_path, 0)
+    assert not any((tmp_path / path).exists() for path in unused)
+    assert (tmp_path / used).is_dir()
+    assert foreign.is_dir()
+    assert all(len(list((tmp_path / "training" / run).iterdir())) == 2 for run in kept)

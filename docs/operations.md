@@ -226,6 +226,10 @@ reported, and `antibody expire --tenant T --principal P` deletes one person's wh
 answer is evidence for a case, so both keep its record, without its text if it is personal
 ([rules](security.md#data-kept-and-deleted)).
 
+A training that was interrupted continues from a copy of its checkpoints and leaves the old copy behind. `antibody leftovers`
+lists the copies that no bundle, artifact record or lineage names, 30 days after their training ended (`--days n`, at least 1).
+`--delete` removes them. Directories the database does not know and trainings in quarantine are never listed.
+
 ## Troubleshoot
 
 | Symptom | Cause |
