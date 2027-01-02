@@ -109,7 +109,8 @@ decides what can run together: training takes about 2 GB, so experiments run one
 |---|---|
 | Review of Hindi and Hinglish labels, screen reader session, timed walkthroughs | People |
 | A repair that passes the gate | A larger gain without more damage. Even fully correct labels met the 10-point bound in only one of four seeds, so a larger model is the likely next step |
-| Staging, multi-hour load, larger model | Time, hosted minutes or more memory |
+| Answers under a console with steady events stay about 3% slower, and the p99 of lists is over its target | A second processor for the browser or the database |
+| Encryption of the database disk | The owner, with administrator rights on the host |
 
 ## Reproduce
 
