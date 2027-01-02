@@ -70,7 +70,8 @@
   generated tasks, and the browser needed 2.0 GiB at its peak, which rules out most phones. No real phone has run it or the encoder.
 - Repeating a training run from the same commit gives the same answers but not the same bytes: weights differed by up to
   3e-5 ([comparison](../evidence/reproduction.json)). Which operation causes it was not traced.
-- An open console shows a single change at once. While changes keep coming it reloads every three seconds at most, and not at
+- An open console shows a single change within 0.1 s of its event, and within 0.6 s of the request, because the event log is read twice a second
+  ([delay](../evidence/console-delay.json)). While changes keep coming it reloads every three seconds at most, and not at
   all in a hidden tab, because each reload slows the service ([cost](../evidence/console-cost.json)).
 
 ## Models and scale

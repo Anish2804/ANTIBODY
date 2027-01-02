@@ -35,7 +35,8 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `steady.svg` | The p99 of every steady run against its target | `python -m bench.compare --plot evidence/steady.svg NAME=FILE ...` |
 | `contention.json` | Reviewers deciding at the same moment; answer time by length of the question | `python -m bench.contention PART` |
 | `profiles.json` | Where an answer, a training step, the encoder, list requests and their query spend time and memory | `python -m bench.profiles` |
-| `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |
+| `console-delay.json` | Time until an open console shows a new report, from the event and from the request | `bench/console_delay.py` |
+| `rendering.json` | Largest paint, layout shift, page change, memory, long tasks and download size of the site; frames while a model trains | `web/tests/rendering.bench.ts` |
 | `lab-planted.json` | Planted label errors found by each method of the general engine, and the gate's verdict on fixing them | `python -m bench.planted` |
 | `lab-workspace.json` | Recovery from a killed worker and a minute of steady workspace jobs; taken while other work used half the processor | `python -m bench.workspace` |
 | `lab-speed.json` | Time and peak memory of every stage of the general engine, one and four threads; the encoder ran once per setting | `python -m bench.engine_speed` |

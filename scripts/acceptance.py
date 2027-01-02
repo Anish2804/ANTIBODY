@@ -155,6 +155,9 @@ CHECKS = [
           "web/tests/rendering.bench.ts", "spec",
           lambda: round(load("rendering.json")["gzip_bytes"]["index.js"] / 1024, 1),
           lambda v: v <= 200, "at most 200"),
+    Check("Event to painted console, p95, ms", "S08.T13", "console-delay.json", "bench/console_delay.py",
+          "spec", lambda: load("console-delay.json")["event_arrival_to_paint"]["p95_ms"],
+          lambda v: v <= 250, "at most 250"),
     *(
         Check(name, needs, "steady.json", "bench/steady.py", "plan",
               lambda key=key: max(day["summary"][key]["range"][1] for day in load("steady.json").values()),
