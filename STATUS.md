@@ -12,6 +12,7 @@ The project is **incomplete**; the
 | Repair experiment (4 seeds) | Done: accuracy target met, safety target missed |
 | Confirmation of the gentler repair (new data, 4 seeds) | Done: all three planned conditions met; the release gate still refuses it |
 | Repair from all open incidents against one (new data, 4 seeds) | Done: not confirmed, two of three planned conditions met; the release gate refuses all 16 repairs |
+| Single records left out, packed errors, learning curves, planted codes (3 seeds) | Done: [results](evidence/training-study.json), no pass mark was planned |
 | Console and evidence pages | Working in Chromium, Firefox and WebKit |
 | Language model in the browser, before and after a repair | Working in Chromium, Firefox and WebKit on a computer; not tried on a phone |
 | Repetition from clean clones | One seed and both service flows: [same answers](evidence/reproduction.json) |
@@ -20,7 +21,5 @@ The project is **incomplete**; the
 | CI | Runs on pull requests and `main` |
 | Licence | Apache-2.0 |
 | Public site | [Published](https://anish2804.github.io/ANTIBODY/) from `main`, with live experiments |
-
-Running: the last training study (`configs/training-study.yaml`), one of three seeds left.
 
 To resume: `make doctor`, `make up`, `make verify`, then the open rows in `docs/requirements.csv`.

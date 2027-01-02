@@ -52,6 +52,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `staging.json` | Upgrade, rollback on the new schema and second upgrade of a separate installation | `make staging` |
 | `lighthouse.json` | Lighthouse scores of three pages of the local production build | `make lighthouse` |
 | `language.json` | Planted label errors in two language models, judged by the plan committed before | `bench/language_study.py` on a GPU, then `python -m bench.language_result DIRECTORY COMMIT` |
+| `training-study.json` | Single records left out, errors spread or packed, learning curves, an interruption and planted codes, by `configs/training-study.yaml` | `bench/training_study.py` on a GPU, then `python -m bench.training_result DIRECTORY COMMIT` |
 | `repair.json` | A partial update against retraining, a prompt change and random records on new data: not confirmed | `bench/repair_study.py` on a GPU, then `python -m bench.repair_result OUT DIRECTORY --plan configs/repair.yaml` |
 | `endurance.json` | Errors, latency, memory and temperature over eight hours | `uv run python bench/endurance.py --hours 8` |
 | `repair-exploration.json` | Every repair tried on two models before `configs/repair.yaml` was planned, with the release gate applied | `bench/repair_study.py` on a GPU, then `python -m bench.repair_result` |

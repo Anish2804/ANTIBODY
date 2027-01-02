@@ -21,8 +21,16 @@
 - The gentler repair was confirmed as the experiment runs it. In the service it starts
   from reported incidents and learns only the changed records. A planned test of this found that it fixes few of the
   reported mistakes: 7 of 75 from one incident, 12 of 75 from all. Whether pooling fixes more is not settled.
-- A high score is not proof of cause. Retraining is the causal test, and it tests a set of records,
-  not one record.
+- A high score is not proof of cause. Retraining is the causal test. Leaving out one record at a time moved the loss of a wrong
+  answer in the predicted direction in 23 of 27 cases for the highest scores, 21 of 27 for the lowest and 12 of 27 for random
+  records. The rank correlation was 0.34, and one record moved the loss by 0.016 on average, where the losses were 0.06 to 0.35. The cases
+  share nine questions and three seeds, so they are not independent ([study](../evidence/training-study.json)).
+- Finding more wrong labels did not always repair more. In the same study 60 reviewed records held 92 of 369 wrong labels by
+  gradient, 27 by keyword and 43 at random, over three seeds. With errors spread over all groups the gradient repair got 713 of 1056 new questions
+  right, against 694 for random records and 679 before. With errors packed into whole groups it got 693 against 697 and 680.
+  Right labels everywhere gave 801.
+- The fixed training length costs the faulty model some quality: in all three seeds it answered more development questions right at an
+  earlier checkpoint than at the end (121, 119 and 119 against 109, 111 and 113 of 168).
 - Repeated candidates against one hidden suite slowly overfit it. The suite can be renewed twelve times, in new forms of the same
   nouns, and only a person decides when ([how](operations.md#renew-the-hidden-questions)).
 - "Critical failure" in the gate means harm that the baseline did not cause.

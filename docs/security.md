@@ -82,6 +82,11 @@ somebody asks for deletion stays in the dataset and in the adapter trained on it
 
 ## Remaining risks
 
+- A model can hold text from its training data. Random six-digit codes were planted in training answers. With one, two or four copies none of 27
+  was the likeliest of 1,000 codes; with eight copies 3 of 9 were, and the median rank fell from 219 with one copy to 3 with eight. None was
+  written out when asked ([study](../evidence/training-study.json)). Repeated private text would therefore leave a trace that someone with the
+  model's probabilities could find. Answers of the assistant
+  carry no probabilities; the files of a downloaded model give them, which includes the adapters on the public site, trained on generated text only.
 - A dataset deleted from the workspace can stay in the memory of a running worker until two other experiments
   have run or the worker restarts.
 - The ONNX runtime parses model files in native code. Use encoders from sources you trust.

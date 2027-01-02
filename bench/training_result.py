@@ -1,6 +1,6 @@
 """Summarise finished runs of bench.training_study into evidence/training-study.json.
 
-python -m bench.training_result DIRECTORY
+python -m bench.training_result DIRECTORY COMMIT
 """
 
 from __future__ import annotations
@@ -93,7 +93,7 @@ def main() -> None:
     spread = work / "spread"
     planted = [read(spread / f"markers-{s}.json") for s in seeds]
     result = {
-        "plan": str(PLAN), "data_seed": plan["data_seed"], "seeds": seeds,
+        "plan": str(PLAN), "data_seed": plan["data_seed"], "seeds": seeds, "commit": sys.argv[2],
         "host": read(work / f"host-{seeds[0]}.json"),
         "removal": removal([read(spread / f"removal-{s}.json") for s in seeds]),
         "clustering": {n: layout(work / n, seeds, plan["arms"]) for n in ("spread", "packed")},
