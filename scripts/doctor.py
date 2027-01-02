@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -16,6 +17,19 @@ def available_mib() -> int:
         if line.startswith("MemAvailable"):
             return int(line.split()[1]) // 1024
     raise RuntimeError("MemAvailable not found")
+
+
+def disk_encryption() -> str:
+    """Whether the disk below Docker's volumes, which hold the database, is encrypted by this system."""
+    folder = "/var/lib/docker" if Path("/var/lib/docker").exists() else "/"
+    try:
+        device = subprocess.run(["findmnt", "-no", "SOURCE", "-T", folder],
+                                check=True, capture_output=True, text=True).stdout.strip()  # fmt: skip
+        layers = subprocess.run(["lsblk", "-sno", "TYPE", device],
+                                check=True, capture_output=True, text=True).stdout.split()  # fmt: skip
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+    return "yes" if "crypt" in layers else "no, so anyone who takes the disk can read the database"
 
 
 def main() -> int:
@@ -36,6 +50,7 @@ def main() -> int:
     for name, passed in checks.items():
         print(f"{'ok  ' if passed else 'FAIL'} {name}")
     print(f"info {room} GiB free for Docker images; `make image` needs about 5")
+    print(f"info database disk encrypted: {disk_encryption()}")
     print(f"info logical CPUs {os.cpu_count()}, load {os.getloadavg()[0]:.1f}")
     return not all(checks.values())
 

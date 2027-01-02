@@ -95,7 +95,8 @@ somebody asks for deletion stays in the dataset and in the adapter trained on it
 - An expired login cannot open a connection, but one opened before stays usable until the next `make credentials` or for
   10 minutes at most in the service's own pool.
 - Backups and their key lie on the same disk until the owner copies the key and sends backups to another store.
-- Data at rest relies on disk encryption by the host.
+- Data at rest relies on disk encryption by the host, which PostgreSQL does not replace. `make doctor` says whether the disk of the database is
+  encrypted; on the development machine it is not. Backups are encrypted in any case.
 - Unusual behaviour is found only by comparison: ten decisions or judged reports of a person and ten of the others are
   needed, and a slow copy of the model below 500 questions a day stays unnoticed.
 - The image scan of 2027-01-01 found 147 advisories in Debian packages, none with a fix available

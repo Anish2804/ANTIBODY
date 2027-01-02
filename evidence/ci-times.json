@@ -12,19 +12,19 @@
     ]
    },
    "failure": {
-    "runs": 6,
-    "median_seconds": 157.5,
+    "runs": 7,
+    "median_seconds": 161.0,
     "range_seconds": [
      121.0,
-     183.0
+     233.0
     ]
    },
    "success": {
-    "runs": 18,
-    "median_seconds": 176.0,
+    "runs": 22,
+    "median_seconds": 183.5,
     "range_seconds": [
      117.0,
-     218.0
+     233.0
     ]
    }
   },
@@ -58,5 +58,307 @@
     ]
    }
   }
- }
+ },
+ "changes": [
+  {
+   "commit": "f25c9ab",
+   "day": "2027-01-02",
+   "subject": "Skip jobs held by others when returning expired ones",
+   "files": 3,
+   "lines_added": 33,
+   "lines_removed": 3,
+   "run": 53272422312,
+   "outcome": "success"
+  },
+  {
+   "commit": "8589bca",
+   "day": "2027-01-02",
+   "subject": "Let the hidden questions be renewed, and record what came before",
+   "files": 15,
+   "lines_added": 304,
+   "lines_removed": 54,
+   "run": 53270853397,
+   "outcome": "failure"
+  },
+  {
+   "commit": "72141ec",
+   "day": "2027-01-02",
+   "subject": "Index the evidence",
+   "files": 4,
+   "lines_added": 126,
+   "lines_removed": 126,
+   "run": 53268980279,
+   "outcome": "success"
+  },
+  {
+   "commit": "5e3e140",
+   "day": "2027-01-02",
+   "subject": "Index the evidence",
+   "files": 3,
+   "lines_added": 195,
+   "lines_removed": 195,
+   "run": 53266215089,
+   "outcome": "success"
+  },
+  {
+   "commit": "2a77f00",
+   "day": "2027-01-02",
+   "subject": "Let the evidence check fail when it crashes",
+   "files": 5,
+   "lines_added": 11,
+   "lines_removed": 9,
+   "run": 53264630775,
+   "outcome": "success"
+  },
+  {
+   "commit": "4507fc4",
+   "day": "2027-01-02",
+   "subject": "Merge pull request #9 from Anish2804/feature/repair-research",
+   "files": 41,
+   "lines_added": 9629,
+   "lines_removed": 202,
+   "run": 53253996757,
+   "outcome": "success"
+  },
+  {
+   "commit": "7b0f481",
+   "day": "2027-01-02",
+   "subject": "Merge remote-tracking branch 'origin/main' into feature/repair-research",
+   "files": 0,
+   "lines_added": 0,
+   "lines_removed": 0,
+   "run": 53253570784,
+   "outcome": "success"
+  },
+  {
+   "commit": "36e04f8",
+   "day": "2027-01-01",
+   "subject": "Merge pull request #8 from Anish2804/feature/hardening",
+   "files": 63,
+   "lines_added": 1995,
+   "lines_removed": 243,
+   "run": 53129581475,
+   "outcome": "success"
+  },
+  {
+   "commit": "9c07117",
+   "day": "2027-01-01",
+   "subject": "Index the staging, connection and drift records",
+   "files": 2,
+   "lines_added": 20,
+   "lines_removed": 15,
+   "run": 53129178904,
+   "outcome": "success"
+  },
+  {
+   "commit": "574bdca",
+   "day": "2027-01-01",
+   "subject": "Merge pull request #7 from Anish2804/feature/operations",
+   "files": 41,
+   "lines_added": 2622,
+   "lines_removed": 50,
+   "run": 53126687955,
+   "outcome": "success"
+  },
+  {
+   "commit": "e929586",
+   "day": "2027-01-01",
+   "subject": "Check the identity of a stored model, not of one trained again",
+   "files": 4,
+   "lines_added": 138,
+   "lines_removed": 2,
+   "run": 53126350890,
+   "outcome": "success"
+  },
+  {
+   "commit": "c9bba09",
+   "day": "2027-01-01",
+   "subject": "Fetch both models for the tests in CI and audit every locked package",
+   "files": 5,
+   "lines_added": 52,
+   "lines_removed": 41,
+   "run": 53125229662,
+   "outcome": "failure"
+  },
+  {
+   "commit": "43f0861",
+   "day": "2027-01-01",
+   "subject": "Index the staging and Lighthouse records",
+   "files": 1,
+   "lines_added": 18,
+   "lines_removed": 3,
+   "run": 53124880105,
+   "outcome": "cancelled"
+  },
+  {
+   "commit": "904d941",
+   "day": "2027-01-01",
+   "subject": "Merge pull request #6 from Anish2804/feature/language-model-lab",
+   "files": 52,
+   "lines_added": 2794,
+   "lines_removed": 348,
+   "run": 53123178504,
+   "outcome": "success"
+  },
+  {
+   "commit": "387b9ec",
+   "day": "2027-01-01",
+   "subject": "Run the workspace test of language models with the model suite",
+   "files": 1,
+   "lines_added": 1,
+   "lines_removed": 1,
+   "run": 53122763670,
+   "outcome": "success"
+  },
+  {
+   "commit": "91934fe",
+   "day": "2027-01-01",
+   "subject": "Describe language models, saved models and their limits",
+   "files": 7,
+   "lines_added": 61,
+   "lines_removed": 4,
+   "run": 53122305759,
+   "outcome": "failure"
+  },
+  {
+   "commit": "6a98a03",
+   "day": "2027-01-01",
+   "subject": "Merge pull request #5 from Anish2804/feature/limits-and-tutorial",
+   "files": 28,
+   "lines_added": 364,
+   "lines_removed": 50,
+   "run": 53118837479,
+   "outcome": "success"
+  },
+  {
+   "commit": "1f66c4c",
+   "day": "2027-01-01",
+   "subject": "Index the new measurements",
+   "files": 2,
+   "lines_added": 4,
+   "lines_removed": 4,
+   "run": 53117075868,
+   "outcome": "success"
+  },
+  {
+   "commit": "25e2648",
+   "day": "2027-01-01",
+   "subject": "Merge pull request #4 from Anish2804/feature/pooled-result",
+   "files": 27,
+   "lines_added": 1517,
+   "lines_removed": 21,
+   "run": 53116039484,
+   "outcome": "success"
+  },
+  {
+   "commit": "8fa37fa",
+   "day": "2027-01-01",
+   "subject": "Index the image scan",
+   "files": 1,
+   "lines_added": 3,
+   "lines_removed": 3,
+   "run": 53114655976,
+   "outcome": "success"
+  },
+  {
+   "commit": "9b41606",
+   "day": "2027-01-01",
+   "subject": "Index the new measurements",
+   "files": 1,
+   "lines_added": 13,
+   "lines_removed": 3,
+   "run": 53113304306,
+   "outcome": "success"
+  },
+  {
+   "commit": "9e19f0a",
+   "day": "2027-01-01",
+   "subject": "Report that repairing from all incidents was not confirmed",
+   "files": 15,
+   "lines_added": 695,
+   "lines_removed": 8,
+   "run": 53112826305,
+   "outcome": "failure"
+  },
+  {
+   "commit": "d4f6083",
+   "day": "2027-01-01",
+   "subject": "Merge pull request #3 from Anish2804/feature/workbench",
+   "files": 175,
+   "lines_added": 27322,
+   "lines_removed": 720,
+   "run": 53110206487,
+   "outcome": "success"
+  },
+  {
+   "commit": "cf632e6",
+   "day": "2027-01-01",
+   "subject": "Shorten the repository link so that it fits narrow screens",
+   "files": 1,
+   "lines_added": 1,
+   "lines_removed": 1,
+   "run": 53109901178,
+   "outcome": "success"
+  },
+  {
+   "commit": "c6b80d2",
+   "day": "2027-01-01",
+   "subject": "Index the new measurements",
+   "files": 1,
+   "lines_added": 13,
+   "lines_removed": 3,
+   "run": 53109477056,
+   "outcome": "failure"
+  },
+  {
+   "commit": "5eea376",
+   "day": "2026-12-31",
+   "subject": "Index the speed run",
+   "files": 1,
+   "lines_added": 3,
+   "lines_removed": 3,
+   "run": 53029724918,
+   "outcome": "success"
+  },
+  {
+   "commit": "422d336",
+   "day": "2026-12-31",
+   "subject": "Index the new measurements",
+   "files": 1,
+   "lines_added": 30,
+   "lines_removed": 0,
+   "run": 53029337887,
+   "outcome": "failure"
+  },
+  {
+   "commit": "5291b12",
+   "day": "2026-12-31",
+   "subject": "Report the confirmation: fewer broken answers, still refused by the gate",
+   "files": 22,
+   "lines_added": 10124,
+   "lines_removed": 47,
+   "run": 53018002309,
+   "outcome": "success"
+  },
+  {
+   "commit": "9131246",
+   "day": "2026-12-31",
+   "subject": "Keep the Release page inside narrow screens with wide fonts",
+   "files": 4,
+   "lines_added": 35,
+   "lines_removed": 27,
+   "run": 52976120161,
+   "outcome": "success"
+  },
+  {
+   "commit": "6290e7f",
+   "day": "2026-12-31",
+   "subject": "Merge pull request #1 from Anish2804/feature/repair-pipeline",
+   "files": 166,
+   "lines_added": 41499,
+   "lines_removed": 2,
+   "run": 52975401844,
+   "outcome": "failure"
+  }
+ ]
 }
