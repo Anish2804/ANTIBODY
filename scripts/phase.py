@@ -4,16 +4,20 @@ python scripts/phase.py run test-jobs        one check
 python scripts/phase.py phase 02b            the check of that phase
 python scripts/phase.py verify 05b           every automatic check up to that phase, two at a time
 
-Records go to .antibody/checks/<commit>/. Checks marked manual need a running service, a finished
+Records and logs go to .antibody/checks/<commit>/. A complete `verify` also writes evidence/phase-checks.json, which names
+each log by its checksum. Checks marked manual need a running service, a finished
 experiment or the network; `verify` lists them instead of running them.
 """
 
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
+import platform
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -25,7 +29,8 @@ from pathlib import Path
 from typing import NamedTuple
 
 ROOT = Path(__file__).parents[1]
-PYTEST = "uv run --frozen pytest -q "
+SUMMARY = ROOT / "evidence/phase-checks.json"
+PYTEST = "uv run --frozen pytest -q -rs "
 SITE = "cd web && npm run build && npx playwright test "
 
 SITE_LOCK = threading.Lock()
@@ -77,6 +82,20 @@ CHECKS = {
 }  # fmt: skip
 
 
+DOCUMENTS = {
+    "00": "docs/requirements.csv", "01": "docs/architecture.md", "02": "docs/architecture.md", "03": "docs/dataset-card.md",
+    "04": "docs/architecture.md", "05": "docs/architecture.md", "06": "docs/model-card.md", "07": "docs/model-card.md",
+    "08": "docs/operations.md", "09": "docs/final-engineering-report.md", "10": "docs/operations.md",
+    "11": "docs/operations.md", "12": "docs/security.md", "13": "docs/operations.md", "14": "docs/traceability.md",
+}  # fmt: skip
+
+
+def git(*words: str) -> str:
+    return subprocess.run(
+        ["git", *words], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.strip()
+
+
 def commit() -> str:
     head = subprocess.run(["git", "rev-parse", "--short", "HEAD"], cwd=ROOT, capture_output=True,
                           text=True, check=True).stdout.strip()  # fmt: skip
@@ -100,11 +119,15 @@ def run(name: str) -> bool:
         child.returncode = os.waitstatus_to_exitcode(status)
         seconds = round(time.monotonic() - started, 1)
     output = log.read_text()
+    later = sorted(c.phase for c in CHECKS.values() if c.phase > check.phase)
     counts = {what: int(n) for n, what in re.findall(r"(\d+) (passed|failed|skipped)", output)}
     record = {
         "check": name, "phase": check.phase, "command": check.command, "exit": child.returncode,
         "seconds": seconds, "tests": counts, "cpu_seconds": round(used.ru_utime + used.ru_stime, 1),
         "peak_process_mib": used.ru_maxrss // 1024, "commit": commit(),
+        "skipped_because": re.findall(r"^SKIPPED .*?: (.+)$", output, re.M),
+        "documentation": DOCUMENTS[check.phase[:2]], "next": f"make phase ID={later[0]}" if later else None,
+        "log_sha256": hashlib.sha256(log.read_bytes()).hexdigest(),
         "finished": datetime.now(UTC).isoformat(timespec="seconds"),
     }  # fmt: skip
     (folder / f"{name}.json").write_text(json.dumps(record, indent=1) + "\n")
@@ -113,6 +136,20 @@ def run(name: str) -> bool:
     if child.returncode:
         print("\n".join(output.splitlines()[-25:]), flush=True)
     return child.returncode == 0
+
+
+def summarize(names: list[str], left_out: list[str]) -> None:
+    """One file for the repository; the logs stay on the machine."""
+    folder = ROOT / ".antibody/checks" / commit()
+    records = [json.loads((folder / f"{name}.json").read_text()) for name in names]
+    SUMMARY.write_text(json.dumps({
+        "commit": commit(), "changed_since_main": git("diff", "--shortstat", "origin/main...HEAD"),
+        "machine": {"system": platform.platform(), "python": platform.python_version(),
+                    "node": subprocess.run(["node", "--version"], capture_output=True, text=True).stdout.strip(),
+                    "free_disk_gib": round(shutil.disk_usage(ROOT).free / 2**30, 1)},
+        "checks": [{k: v for k, v in r.items() if k != "commit"} for r in records],
+        "need_a_service_or_hours": {n: CHECKS[n].command for n in left_out},
+    }, indent=1) + "\n")  # fmt: skip
 
 
 def main() -> None:
@@ -130,6 +167,8 @@ def main() -> None:
     automatic = [n for n, c in chosen.items() if not c.manual or args.action == "phase"]
     with ThreadPoolExecutor(2) as pool:
         passed = list(pool.map(run, automatic))
+    if args.action == "verify":
+        summarize(automatic, [n for n in chosen if n not in automatic])
     if skipped := [n for n in chosen if n not in automatic]:
         print("not run, start them yourself:", ", ".join(skipped))
     sys.exit(not all(passed))
