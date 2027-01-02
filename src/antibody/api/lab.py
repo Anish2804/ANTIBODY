@@ -160,7 +160,10 @@ def stage(stage_id: str, who: Who, tx: Db) -> Any:
 @router.get("/v1/lab/stages/{stage_id}/model")
 def model(stage_id: str, who: Who, tx: Db) -> Response:
     who.require("lab.read")
-    content = workspace.get_model(tx, who, stage_id)
+    return model_file(workspace.get_model(tx, who, stage_id))
+
+
+def model_file(content: bytes) -> Response:
     kind = "application/zip" if content.startswith(workspace.ZIP) else "application/json"
     return Response(content, media_type=kind)
 
@@ -210,9 +213,9 @@ def compare_models(request: body.CompareModels, who: Who, key: Key, tx: Db) -> J
 
 
 @router.get("/v1/lab/models/{model_id}")
-def export_model(model_id: str, who: Who, tx: Db) -> JSONResponse:
+def export_model(model_id: str, who: Who, tx: Db) -> Response:
     who.require("lab.read")
-    return JSONResponse(workspace.export_model(tx, who, model_id))
+    return model_file(workspace.export_model(tx, who, model_id))
 
 
 @router.delete("/v1/lab/models/{model_id}", status_code=204)

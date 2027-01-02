@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { get, post, remove } from "../api";
 import { explain, time } from "../console";
-import { ServiceRuntime } from "../lab/service";
+import { ServiceRuntime, modelFile } from "../lab/service";
 import Live from "./Live";
 import type { ModelComparison } from "../lab/models";
 import { download } from "./live/parts";
@@ -134,7 +134,10 @@ function Versions({ datasets, canRun, attempt }: { datasets: StoredDataset[]; ca
               <tr key={m.model_id}>
                 <td>{m.name}</td><td>{m.version}</td><td>{time(m.created_at)}</td><td>{m.summary.origin === "import" ? "imported" : "accepted repair"}</td><td><code>{m.fingerprint.slice(0, 12)}</code></td>
                 <td>
-                  <button className="link" aria-label={`Download ${called(m)}`} onClick={() => void attempt(async () => download(`${m.name}-${m.version}.json`, await get(`/v1/lab/models/${m.model_id}`)))}>Download</button>{" "}
+                  <button className="link" aria-label={`Download ${called(m)}`} onClick={() => void attempt(async () => {
+                    const model = await modelFile(`/v1/lab/models/${m.model_id}`);
+                    download(`${m.name}-${m.version}.${model.type === "application/zip" ? "zip" : "json"}`, model);
+                  })}>Download</button>{" "}
                   {canRun && (confirming === m.model_id
                     ? <><button className="danger" onClick={() => void attempt(async () => { await remove(`/v1/lab/models/${m.model_id}`); setConfirming(""); await load(); })}>Delete this version</button>{" "}<button onClick={() => setConfirming("")}>Keep it</button></>
                     : <button className="link" aria-label={`Delete ${called(m)}`} onClick={() => setConfirming(m.model_id)}>Delete</button>)}

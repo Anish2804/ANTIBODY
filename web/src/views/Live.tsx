@@ -171,7 +171,7 @@ export default function Live({ runtime: given }: { runtime?: Runtime }) {
             <div className="bar">
               <button onClick={() => void engine.report(includeData).then((r) => download("antibody-report.json", r)).catch(fail)}>Download the report</button>
               <button onClick={() => void engine.model(results[0]!.name).then((m) => download(`antibody-model.${language ? "zip" : "json"}`, m)).catch(fail)}>Download the repaired model</button>
-              {engine.keep && !language && verdict?.outcome === "ELIGIBLE" && (kept ? <span role="status">Kept as version {kept}</span> : <button onClick={() => void engine.keep!(opened!.dataset.name).then(setKept, fail)}>Keep it as a version</button>)}
+              {engine.keep && verdict?.outcome === "ELIGIBLE" && (kept ? <span role="status">Kept as version {kept}</span> : <button onClick={() => void engine.keep!(opened!.dataset.name).then(setKept, fail)}>Keep it as a version</button>)}
               {engine.local && <a href="#/history">See earlier experiments</a>}
             </div>
             <p className="small">What this does not show: causes inside the language model’s own pretraining, behaviour on other topics or languages, or whether your label decisions were right.</p>
