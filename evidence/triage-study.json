@@ -1,9 +1,59 @@
 {
  "cases": 69,
- "macro_f1": 0.9899567099567099,
- "exact": 0.9710144927536232,
+ "macro_f1": 0.9956709956709957,
+ "rules_without_replay": {
+  "macro_f1": 0.637349000206143,
+  "exact": 0.6811594202898551,
+  "component_called_learned": 0,
+  "unplanted_called_learned": 6,
+  "by_cause": {
+   "source": {
+    "cases": 16,
+    "precision": 0.9411764705882353,
+    "recall": 1.0,
+    "f1": 0.9696969696969697
+   },
+   "retrieval": {
+    "cases": 12,
+    "precision": 1.0,
+    "recall": 1.0,
+    "f1": 1.0
+   },
+   "prompt": {
+    "cases": 12,
+    "precision": 0.3333333333333333,
+    "recall": 0.16666666666666666,
+    "f1": 0.2222222222222222
+   },
+   "parser": {
+    "cases": 1,
+    "precision": 0.07692307692307693,
+    "recall": 1.0,
+    "f1": 0.14285714285714285
+   },
+   "tool": {
+    "cases": 8,
+    "precision": 1.0,
+    "recall": 0.5,
+    "f1": 0.6666666666666666
+   },
+   "runtime": {
+    "cases": 12,
+    "precision": 0.9230769230769231,
+    "recall": 1.0,
+    "f1": 0.96
+   },
+   "learned": {
+    "cases": 12,
+    "precision": 1.0,
+    "recall": 0.3333333333333333,
+    "f1": 0.5
+   }
+  }
+ },
+ "exact": 0.9855072463768116,
  "answered": 1.0,
- "wrong_when_answered": 0.028985507246376812,
+ "wrong_when_answered": 0.014492753623188406,
  "component_called_learned": 0,
  "component_cases": 57,
  "learned_missed": 0,
@@ -17,9 +67,9 @@
   },
   "retrieval": {
    "cases": 12,
-   "precision": 0.9230769230769231,
+   "precision": 1.0,
    "recall": 1.0,
-   "f1": 0.96
+   "f1": 1.0
   },
   "prompt": {
    "cases": 12,
@@ -75,24 +125,79 @@
    "source+tool": 4
   },
   "learned": {
-   "learned": 10,
-   "retrieval+learned": 1,
+   "learned": 11,
    "source+learned": 1
   }
  },
- "seconds": 337,
+ "seconds": 346,
  "without_planted_cause": {
-  "INCONCLUSIVE": 10,
-  "learned": 2
+  "learned": 12
  },
  "each": [
   {
+   "by_rules": [
+    "source"
+   ],
+   "question": "What is the deadline to exchange a folding keyboard?",
+   "planted": [
+    "source"
+   ],
+   "harmless": [
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
+   "question": "What is the deadline to repair a compact jacket?",
+   "planted": [
+    "source"
+   ],
+   "harmless": [
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
+   "question": "How long do I have to exchange my jacket?",
+   "planted": [
+    "source"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
    "question": "What is the deadline to repair a travel pillow?",
    "planted": [
     "source"
    ],
    "harmless": [
-    "parser",
     "tool"
    ],
    "verdict": "COMPONENT",
@@ -103,21 +208,9 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Until when can I repair the scanner I bought?",
-   "planted": [
+   "by_rules": [
     "source"
    ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
    "question": "How long do I have to repair my wooden pillow?",
    "planted": [
     "source"
@@ -133,7 +226,10 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "What is the deadline to return a steel headset?",
+   "by_rules": [
+    "source"
+   ],
+   "question": "How long do I have to repair my compact speaker?",
    "planted": [
     "source"
    ],
@@ -149,351 +245,347 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "What is the deadline to repair a pillow?",
-   "planted": [
+   "by_rules": [
     "source"
    ],
-   "harmless": [
-    "parser",
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to cancel my steel jacket?",
-   "planted": [
-    "source"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I exchange the scanner I bought?",
-   "planted": [
-    "source"
-   ],
-   "harmless": [
-    "tool",
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to return my headset?",
-   "planted": [
-    "source"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I return the blender I bought?",
-   "planted": [
-    "source"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I return the folding headset I bought?",
-   "planted": [
-    "source"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to exchange my wooden blender?",
-   "planted": [
-    "source"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "What is the deadline to return a folding speaker?",
-   "planted": [
-    "source"
-   ],
-   "harmless": [
-    "tool",
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "source"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to exchange my folding pillow?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I cancel the wooden carpet I bought?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to repair my travel headset?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to exchange my folding headset?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "tool",
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I cancel the charger I bought?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I return the blender I bought?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "parser",
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "What is the deadline to exchange a compact mirror?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "tool",
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to return my headset?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I exchange the wooden keyboard I bought?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "parser",
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to repair my wooden pillow?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "parser",
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to cancel my heater?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "What is the deadline to repair a folding mirror?",
-   "planted": [
-    "retrieval"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "retrieval"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "What is the deadline to repair a pillow?",
-   "planted": [
-    "prompt"
-   ],
-   "harmless": [
-    "parser",
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "prompt"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to cancel my wooden mirror?",
-   "planted": [
-    "prompt"
-   ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "prompt"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
    "question": "How long do I have to repair my heater?",
    "planted": [
-    "prompt"
+    "source"
    ],
    "harmless": [
     "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
+   "question": "What is the deadline to exchange a steel pillow?",
+   "planted": [
+    "source"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
+   "question": "Until when can I exchange the backpack I bought?",
+   "planted": [
+    "source"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
+   "question": "How long do I have to exchange my steel jacket?",
+   "planted": [
+    "source"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
+   "question": "What is the deadline to return a wooden pillow?",
+   "planted": [
+    "source"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
+   "question": "Until when can I return the travel keyboard I bought?",
+   "planted": [
+    "source"
+   ],
+   "harmless": [
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "source"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "What is the deadline to exchange a heater?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "Until when can I repair the scanner I bought?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "What is the deadline to repair a folding headset?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "How long do I have to cancel my wooden mirror?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "How long do I have to return my compact carpet?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "Until when can I repair the travel keyboard I bought?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "tool",
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "How long do I have to exchange my wooden blender?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "How long do I have to return my steel mirror?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "What is the deadline to return a folding speaker?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "tool",
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "What is the deadline to repair a pillow?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "How long do I have to exchange my wooden jacket?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "retrieval"
+   ],
+   "question": "How long do I have to exchange my steel jacket?",
+   "planted": [
+    "retrieval"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "retrieval"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "prompt"
+   ],
+   "question": "\u092e\u0941\u091d\u0947 6 ribbons update \u0928\u0939\u0940\u0902 \u0915\u0930\u0928\u093e \u0939\u0948\u0964",
+   "planted": [
+    "prompt"
+   ],
+   "harmless": [
+    "source"
    ],
    "verdict": "COMPONENT",
    "named": [
@@ -503,7 +595,28 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "How long do I have to repair my wooden pillow?",
+   "by_rules": [
+    "prompt"
+   ],
+   "question": "What is the deadline to cancel a mirror?",
+   "planted": [
+    "prompt"
+   ],
+   "harmless": [
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "prompt"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "How long do I have to exchange my folding speaker?",
    "planted": [
     "prompt"
    ],
@@ -519,7 +632,10 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "How long do I have to exchange my compact blender?",
+   "by_rules": [
+    "parser"
+   ],
+   "question": "Please do not order 14 batteries.",
    "planted": [
     "prompt"
    ],
@@ -534,89 +650,15 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Until when can I return the travel carpet I bought?",
-   "planted": [
-    "prompt"
-   ],
-   "harmless": [
-    "tool",
+   "by_rules": [
     "parser"
    ],
-   "verdict": "COMPONENT",
-   "named": [
-    "prompt"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "\u0906\u091c 8 small curtains return \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
+   "question": "What is the deadline to return a compact keyboard?",
    "planted": [
     "prompt"
    ],
    "harmless": [
-    "source",
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "prompt"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to exchange my steel jacket?",
-   "planted": [
-    "prompt"
-   ],
-   "harmless": [
-    "tool",
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "prompt"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I repair the travel keyboard I bought?",
-   "planted": [
-    "prompt"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "prompt"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I cancel the charger I bought?",
-   "planted": [
-    "prompt"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "prompt"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Until when can I return the wooden carpet I bought?",
-   "planted": [
-    "prompt"
-   ],
-   "harmless": [
+    "parser",
     "tool"
    ],
    "verdict": "COMPONENT",
@@ -627,7 +669,46 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Until when can I return the carpet I bought?",
+   "by_rules": [
+    "parser"
+   ],
+   "question": "Until when can I cancel the folding carpet I bought?",
+   "planted": [
+    "prompt"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "prompt"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "How long do I have to return my travel pillow?",
+   "planted": [
+    "prompt"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "prompt"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "What is the deadline to exchange a speaker?",
    "planted": [
     "prompt"
    ],
@@ -643,11 +724,89 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "What is the deadline to repair a travel pillow?",
+   "planted": [
+    "prompt"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "prompt"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "Until when can I exchange the scanner I bought?",
+   "planted": [
+    "prompt"
+   ],
+   "harmless": [
+    "tool",
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "prompt"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "What is the deadline to return a compact jacket?",
+   "planted": [
+    "prompt"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "prompt"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "Until when can I exchange the headset I bought?",
+   "planted": [
+    "prompt"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "prompt"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "parser"
+   ],
    "question": "\u0915\u0943\u092a\u092f\u093e \u0915\u0941\u091b blue hooks update \u092e\u0924 \u0915\u0930\u094b\u0964",
    "planted": [
     "parser"
    ],
    "harmless": [
+    "retrieval",
     "tool"
    ],
    "verdict": "COMPONENT",
@@ -658,36 +817,9 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Until when can I exchange the backpack I bought?",
-   "planted": [
+   "by_rules": [
     "tool"
    ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "tool"
-   ],
-   "controls": 2,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to repair my heater?",
-   "planted": [
-    "tool"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "tool"
-   ],
-   "controls": 2,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
    "question": "Until when can I cancel the backpack I bought?",
    "planted": [
     "tool"
@@ -703,6 +835,27 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
+   "by_rules": [
+    "tool"
+   ],
+   "question": "Until when can I exchange the backpack I bought?",
+   "planted": [
+    "tool"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "tool"
+   ],
+   "controls": 2,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "tool"
+   ],
    "question": "Until when can I repair the scanner I bought?",
    "planted": [
     "tool"
@@ -718,23 +871,28 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "\u092e\u0941\u091d\u0947 6 ribbons update \u0928\u0939\u0940\u0902 \u0915\u0930\u0928\u093e \u0939\u0948\u0964",
+   "by_rules": [
+    "tool"
+   ],
+   "question": "How long do I have to repair my heater?",
    "planted": [
-    "runtime"
+    "tool"
    ],
    "harmless": [
-    "source",
-    "tool"
+    "parser"
    ],
    "verdict": "COMPONENT",
    "named": [
-    "runtime"
+    "tool"
    ],
-   "controls": 0,
+   "controls": 2,
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "How long do I have to return my compact carpet?",
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "Until when can I exchange the headset I bought?",
    "planted": [
     "runtime"
    ],
@@ -749,7 +907,47 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Until when can I return the compact speaker I bought?",
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "How long do I have to exchange my folding carpet?",
+   "planted": [
+    "runtime"
+   ],
+   "harmless": [
+    "parser",
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "runtime"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "What is the deadline to return a mirror?",
+   "planted": [
+    "runtime"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "runtime"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "How long do I have to repair my travel jacket?",
    "planted": [
     "runtime"
    ],
@@ -765,7 +963,10 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Until when can I return the travel carpet I bought?",
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "How long do I have to exchange my mirror?",
    "planted": [
     "runtime"
    ],
@@ -780,82 +981,9 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Until when can I cancel the charger I bought?",
-   "planted": [
+   "by_rules": [
     "runtime"
    ],
-   "harmless": [
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "runtime"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "What is the deadline to return a steel headset?",
-   "planted": [
-    "runtime"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "runtime"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "\u0906\u091c 14 batteries update \u0915\u0930 \u0926\u0940\u091c\u093f\u090f\u0964",
-   "planted": [
-    "runtime"
-   ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "runtime"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "Aaj 32 blue brushes return mat kijiye.",
-   "planted": [
-    "runtime"
-   ],
-   "harmless": [
-    "source"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "runtime"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
-   "question": "How long do I have to exchange my folding pillow?",
-   "planted": [
-    "runtime"
-   ],
-   "harmless": [
-    "parser",
-    "tool"
-   ],
-   "verdict": "COMPONENT",
-   "named": [
-    "runtime"
-   ],
-   "controls": 0,
-   "reason": "single substitution recovers the case and its reversal restores the failure"
-  },
-  {
    "question": "Until when can I repair the scanner I bought?",
    "planted": [
     "runtime"
@@ -871,7 +999,10 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Please do not order 14 batteries.",
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "How long do I have to exchange my compact keyboard?",
    "planted": [
     "runtime"
    ],
@@ -886,7 +1017,46 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "How long do I have to cancel my steel jacket?",
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "How long do I have to exchange my wooden jacket?",
+   "planted": [
+    "runtime"
+   ],
+   "harmless": [
+    "tool"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "runtime"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "How long do I have to cancel my travel carpet?",
+   "planted": [
+    "runtime"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "runtime"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "What is the deadline to return a wooden pillow?",
    "planted": [
     "runtime"
    ],
@@ -902,7 +1072,48 @@
    "reason": "single substitution recovers the case and its reversal restores the failure"
   },
   {
-   "question": "Until when can I exchange the backpack I bought?",
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "Until when can I exchange the scanner I bought?",
+   "planted": [
+    "runtime"
+   ],
+   "harmless": [
+    "tool",
+    "parser"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "runtime"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "\u0906\u091c 10 large tiles order \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
+   "planted": [
+    "runtime"
+   ],
+   "harmless": [
+    "parser",
+    "source"
+   ],
+   "verdict": "COMPONENT",
+   "named": [
+    "runtime"
+   ],
+   "controls": 0,
+   "reason": "single substitution recovers the case and its reversal restores the failure"
+  },
+  {
+   "by_rules": [
+    "source"
+   ],
+   "question": "Until when can I cancel the backpack I bought?",
    "planted": [
     "source",
     "tool"
@@ -919,6 +1130,9 @@
    "reason": "neither component alone recovers the case, the pair does"
   },
   {
+   "by_rules": [
+    "source"
+   ],
    "question": "How long do I have to repair my heater?",
    "planted": [
     "source",
@@ -936,23 +1150,9 @@
    "reason": "neither component alone recovers the case, the pair does"
   },
   {
-   "question": "Until when can I cancel the backpack I bought?",
-   "planted": [
-    "source",
-    "tool"
+   "by_rules": [
+    "source"
    ],
-   "harmless": [
-    "parser"
-   ],
-   "verdict": "INTERACTION",
-   "named": [
-    "source",
-    "tool"
-   ],
-   "controls": 0,
-   "reason": "neither component alone recovers the case, the pair does"
-  },
-  {
    "question": "Until when can I repair the scanner I bought?",
    "planted": [
     "source",
@@ -970,11 +1170,35 @@
    "reason": "neither component alone recovers the case, the pair does"
   },
   {
-   "question": "\u0906\u091c 9 small screws cancel \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
+   "by_rules": [
+    "source"
+   ],
+   "question": "Until when can I exchange the backpack I bought?",
+   "planted": [
+    "source",
+    "tool"
+   ],
+   "harmless": [
+    "parser"
+   ],
+   "verdict": "INTERACTION",
+   "named": [
+    "source",
+    "tool"
+   ],
+   "controls": 0,
+   "reason": "neither component alone recovers the case, the pair does"
+  },
+  {
+   "by_rules": [
+    "learned"
+   ],
+   "question": "Please do not order 14 batteries.",
    "planted": [
     "learned"
    ],
    "harmless": [
+    "source",
     "retrieval"
    ],
    "verdict": "LEARNED",
@@ -985,7 +1209,10 @@
    "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "Until when can I cancel the backpack I bought?",
+   "by_rules": [
+    "prompt"
+   ],
+   "question": "How long do I have to repair my heater?",
    "planted": [
     "learned"
    ],
@@ -1000,7 +1227,10 @@
    "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "Until when can I exchange the backpack I bought?",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "\u092e\u0941\u091d\u0947 6 ribbons update \u0928\u0939\u0940\u0902 \u0915\u0930\u0928\u093e \u0939\u0948\u0964",
    "planted": [
     "learned"
    ],
@@ -1009,35 +1239,40 @@
    ],
    "verdict": "LEARNED",
    "named": [
-    "retrieval",
+    "learned"
+   ],
+   "controls": 2,
+   "reason": "error persists with every other component at its trusted reference"
+  },
+  {
+   "by_rules": [
+    "prompt"
+   ],
+   "question": "Aaj 32 blue brushes return mat kijiye.",
+   "planted": [
+    "learned"
+   ],
+   "harmless": [
+    "prompt",
+    "source"
+   ],
+   "verdict": "LEARNED",
+   "named": [
     "learned"
    ],
    "controls": 0,
-   "reason": "wrong passage retrieved, and the model misreads the right one as well"
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
+   "by_rules": [
+    "prompt"
+   ],
    "question": "\u0906\u091c 18 small gloves return \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
    "planted": [
     "learned"
    ],
    "harmless": [
     "prompt",
-    "source"
-   ],
-   "verdict": "LEARNED",
-   "named": [
-    "learned"
-   ],
-   "controls": 0,
-   "reason": "error persists with every other component at its trusted reference"
-  },
-  {
-   "question": "Until when can I repair the scanner I bought?",
-   "planted": [
-    "learned"
-   ],
-   "harmless": [
-    "prompt",
     "tool"
    ],
    "verdict": "LEARNED",
@@ -1048,7 +1283,10 @@
    "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "Aaj 32 blue brushes return mat kijiye.",
+   "by_rules": [
+    "prompt"
+   ],
+   "question": "\u0906\u091c 9 small screws cancel \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
    "planted": [
     "learned"
    ],
@@ -1063,45 +1301,16 @@
    "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "Please do not update 33 green bags.",
+   "by_rules": [
+    "source"
+   ],
+   "question": "Until when can I cancel the backpack I bought?",
    "planted": [
     "learned"
    ],
    "harmless": [
     "source",
     "parser"
-   ],
-   "verdict": "LEARNED",
-   "named": [
-    "learned"
-   ],
-   "controls": 2,
-   "reason": "error persists with every other component at its trusted reference"
-  },
-  {
-   "question": "\u0906\u091c 10 large tiles order \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
-   "planted": [
-    "learned"
-   ],
-   "harmless": [
-    "parser",
-    "prompt"
-   ],
-   "verdict": "LEARNED",
-   "named": [
-    "learned"
-   ],
-   "controls": 0,
-   "reason": "error persists with every other component at its trusted reference"
-  },
-  {
-   "question": "How long do I have to repair my heater?",
-   "planted": [
-    "learned"
-   ],
-   "harmless": [
-    "parser",
-    "source"
    ],
    "verdict": "LEARNED",
    "named": [
@@ -1112,6 +1321,47 @@
    "reason": "wrong passage retrieved, and the model misreads the right one as well"
   },
   {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "Until when can I exchange the backpack I bought?",
+   "planted": [
+    "learned"
+   ],
+   "harmless": [
+    "parser",
+    "prompt"
+   ],
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
+   "controls": 0,
+   "reason": "error persists with every other component at its trusted reference"
+  },
+  {
+   "by_rules": [
+    "parser"
+   ],
+   "question": "\u0906\u091c 8 small curtains return \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
+   "planted": [
+    "learned"
+   ],
+   "harmless": [
+    "parser",
+    "source"
+   ],
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
+   "controls": 2,
+   "reason": "error persists with every other component at its trusted reference"
+  },
+  {
+   "by_rules": [
+    "runtime"
+   ],
    "question": "Aaj 22 gloves cancel mat kijiye.",
    "planted": [
     "learned"
@@ -1128,7 +1378,10 @@
    "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "\u0906\u091c 8 small curtains return \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "\u0906\u091c 10 large tiles order \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
    "planted": [
     "learned"
    ],
@@ -1144,7 +1397,10 @@
    "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "\u092e\u0941\u091d\u0947 6 ribbons update \u0928\u0939\u0940\u0902 \u0915\u0930\u0928\u093e \u0939\u0948\u0964",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "I don't want to order 8 red tiles today.",
    "planted": [
     "learned"
    ],
@@ -1160,89 +1416,127 @@
    "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "What is the deadline to return a compact jacket?",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "Don't cancel 3 green gloves for me.",
    "planted": [],
    "harmless": [
     "source",
     "retrieval"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
-   "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
+   "controls": 2,
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "Until when can I cancel the wooden headset I bought?",
+   "by_rules": [
+    "parser"
+   ],
+   "question": "I don't want to update 37 green plates today.",
    "planted": [],
    "harmless": [
     "parser",
     "prompt"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
    "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "What is the deadline to return a folding carpet?",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "I don't want to update 2 bowls today.",
    "planted": [],
    "harmless": [
     "retrieval"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
-   "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
+   "controls": 2,
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "What is the deadline to return a wooden pillow?",
+   "by_rules": [
+    "prompt"
+   ],
+   "question": "\u0906\u091c 26 curtains return \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
    "planted": [],
    "harmless": [
     "runtime",
     "prompt"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
    "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "What is the deadline to exchange a wooden mirror?",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "Aaj kuch small hooks update mat kijiye.",
    "planted": [],
    "harmless": [
     "retrieval"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
-   "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
+   "controls": 2,
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "What is the deadline to repair a compact jacket?",
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "Aaj kuch red ropes return kar dijiye.",
    "planted": [],
    "harmless": [
     "runtime",
     "tool"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
    "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "What is the deadline to cancel a carpet?",
+   "by_rules": [
+    "runtime"
+   ],
+   "question": "Aaj kuch red magnets order kar dijiye.",
    "planted": [],
    "harmless": [
     "retrieval",
     "runtime"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
    "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "\u0915\u0943\u092a\u092f\u093e 27 red ropes cancel \u092e\u0924 \u0915\u0930\u094b\u0964",
+   "by_rules": [
+    "parser"
+   ],
+   "question": "\u0915\u0943\u092a\u092f\u093e 30 blue screws update \u092e\u0924 \u0915\u0930\u094b\u0964",
    "planted": [],
    "harmless": [
     "parser"
@@ -1255,41 +1549,59 @@
    "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "How long do I have to repair my steel speaker?",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "\u0906\u091c 37 red curtains order \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
    "planted": [],
    "harmless": [
     "source"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
-   "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
+   "controls": 2,
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "What is the deadline to exchange a heater?",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "\u092e\u0941\u091d\u0947 13 ropes order \u0915\u0930\u0928\u093e \u0939\u0948\u0964",
    "planted": [],
    "harmless": [
     "retrieval"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
-   "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
+   "controls": 2,
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "What is the deadline to cancel a folding blender?",
+   "by_rules": [
+    "parser"
+   ],
+   "question": "\u0915\u0943\u092a\u092f\u093e 27 red ropes cancel \u092e\u0924 \u0915\u0930\u094b\u0964",
    "planted": [],
    "harmless": [
     "parser",
     "prompt"
    ],
-   "verdict": "INCONCLUSIVE",
-   "named": [],
+   "verdict": "LEARNED",
+   "named": [
+    "learned"
+   ],
    "controls": 0,
-   "reason": "the trusted components do not retrieve the passage that holds the answer"
+   "reason": "error persists with every other component at its trusted reference"
   },
   {
-   "question": "\u0906\u091c 26 curtains return \u092e\u0924 \u0915\u0940\u091c\u093f\u090f\u0964",
+   "by_rules": [
+    "learned"
+   ],
+   "question": "\u0915\u0943\u092a\u092f\u093e 3 small batteries order \u092e\u0924 \u0915\u0930\u094b\u0964",
    "planted": [],
    "harmless": [
     "source"
