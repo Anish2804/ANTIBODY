@@ -4,8 +4,8 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | Status | Requirements |
 |---|---|
-| PARTIAL | 72 |
-| VERIFIED | 337 |
+| PARTIAL | 71 |
+| VERIFIED | 338 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -21,11 +21,11 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S01.L04 | Unknown means missing evidence. Do not invent it. Keep the contract, implement the harness, investigate legitimate free routes, record the gap and continue i... | VERIFIED | docs/limitations.md | 2027-01-02 330dd99 |  |
 | S01.L05 | Correctness, permission boundaries, privacy, repository preservation, ₹0 incremental spend and honest evidence are simultaneous constraints. Optimize within ... | VERIFIED | docs/limitations.md | 2027-01-02 330dd99 |  |
 | S01.P04 | Apply the perspectives of principal software architect, principal AI and ML engineers, deep learning and research engineers, data and MLOps engineers, backen... | VERIFIED | docs/decisions/README.md | 2027-01-02 3255c34 |  |
-| S01.L06 | Read repository instructions and current files. Inspect the environment read-only. Then issue a short factual plan, create the tracker and begin the first ru... | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 60691e7 |  |
-| S01.L07 | Resolve missing essentials in one early batch only after checking available configuration. Ask for decisions about genuinely ambiguous repository ownership, ... | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 60691e7 |  |
-| S01.L08 | Preserve changes, history, hooks, branches, licenses, access controls, environments and volumes. No force push, history rewrite, blanket cleanup, automatic v... | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 60691e7 |  |
-| S01.L09 | Implement in small vertical slices with meaningful failing tests, passing implementation, integration, evidence, documentation and regression checks. Maintai... | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 60691e7 |  |
-| S01.L10 | Do not ship stubs, canned predictions, silent test skips, exception swallowing, hardcoded benchmark data, fake telemetry, invented deployment links, built-in... | VERIFIED | evidence/README.md | 2027-01-02 330dd99 |  |
+| S01.L06 | Read repository instructions and current files. Inspect the environment read-only. Then issue a short factual plan, create the tracker and begin the first ru... | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 8954afc |  |
+| S01.L07 | Resolve missing essentials in one early batch only after checking available configuration. Ask for decisions about genuinely ambiguous repository ownership, ... | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 8954afc |  |
+| S01.L08 | Preserve changes, history, hooks, branches, licenses, access controls, environments and volumes. No force push, history rewrite, blanket cleanup, automatic v... | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 8954afc |  |
+| S01.L09 | Implement in small vertical slices with meaningful failing tests, passing implementation, integration, evidence, documentation and regression checks. Maintai... | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 8954afc |  |
+| S01.L10 | Do not ship stubs, canned predictions, silent test skips, exception swallowing, hardcoded benchmark data, fake telemetry, invented deployment links, built-in... | VERIFIED | evidence/README.md | 2027-01-02 a388248 |  |
 | S01.L11 | Build the best measured design. Compare complexity, quality, operations, privacy, resource use and maintenance for every major choice. Small, inspectable com... | VERIFIED | docs/decisions/README.md | 2027-01-02 3255c34 |  |
 
 ## S02 Environment dossier and zero-spend preflight
@@ -336,10 +336,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | ID | Requirement | Status | Tests and evidence | Last evidence | Open point |
 |---|---|---|---|---|---|
 | S13.P01 | The commands below are interfaces to implement, not claims that scripts already exist. Implement a single Makefile or equivalent thin task runner. First run ... | VERIFIED | web/tests/public.spec.ts<br>Makefile;scripts/phase.py | 2027-01-02 a47d9d0 |  |
-| S13.P02 | Inheritance for every subphase below. A row inherits sections 01–12 and the applicable specialist contract. Its dependency is the preceding row unless explic... | PARTIAL | scripts/phase.py | 2027-01-02 1eb000f | Records are kept outside git and hold no diff |
-| PH00a | Native survey and confirmed checkout — make doctor after manual preflight. Target, memory, storage and permissions checked | VERIFIED | scripts/phase.py;docs/requirements.csv | 2027-01-02 60691e7 |  |
-| PH00b | Source inventory, RTM, setup and license manifest — make inventory. No silent assumptions | VERIFIED | scripts/phase.py;docs/requirements.csv | 2027-01-02 60691e7 |  |
-| PH01a | Locked backend, UI, containers and CI — make bootstrap. Fresh install and lint pass | VERIFIED | scripts/phase.py;.github/workflows/ci.yml | 2027-01-02 2a77f00 |  |
+| S13.P02 | Inheritance for every subphase below. A row inherits sections 01–12 and the applicable specialist contract. Its dependency is the preceding row unless explic... | VERIFIED | scripts/phase.py;evidence/phase-checks.json | 2027-01-02 a388248 |  |
+| PH00a | Native survey and confirmed checkout — make doctor after manual preflight. Target, memory, storage and permissions checked | VERIFIED | scripts/phase.py;docs/requirements.csv | 2027-01-02 a388248 |  |
+| PH00b | Source inventory, RTM, setup and license manifest — make inventory. No silent assumptions | VERIFIED | scripts/phase.py;docs/requirements.csv | 2027-01-02 a388248 |  |
+| PH01a | Locked backend, UI, containers and CI — make bootstrap. Fresh install and lint pass | VERIFIED | scripts/phase.py;.github/workflows/ci.yml | 2027-01-02 a388248 |  |
 | PH01b | Typed domain, review permissions and lifecycle — make test-domain. Critical transitions fully exercised | VERIFIED | tests/test_domain.py | 2027-01-02 e1e5497 |  |
 | PH02a | PostgreSQL schema, artifact storage and migrations — make test-db. Tenant, constraints and restore verified | VERIFIED | tests/test_store.py<br>evidence/restore-drill.json | 2027-01-02 f25c9ab |  |
 | PH02b | Worker lease, outbox, observability and command deduplication — make test-jobs. No double publication | VERIFIED | tests/test_store.py;tests/test_api.py | 2027-01-02 f25c9ab |  |
@@ -372,7 +372,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 
 | ID | Requirement | Status | Tests and evidence | Last evidence | Open point |
 |---|---|---|---|---|---|
-| S14.P01 | Use this seed matrix as the minimum inventory. U01–U20 correspond in order to the owner's twenty request sections. A rows preserve the agreed ANTIBODY-specif... | PARTIAL | docs/requirements.csv | 2027-01-02 60691e7 | Rows of compound requirements are not split further |
+| S14.P01 | Use this seed matrix as the minimum inventory. U01–U20 correspond in order to the owner's twenty request sections. A rows preserve the agreed ANTIBODY-specif... | PARTIAL | docs/requirements.csv | 2027-01-02 8954afc | Rows of compound requirements are not split further |
 | U01 | Preserve requirements, existing assets, no unsupported downgrade or spend — Source inventory, discrepancy register and cost policy | VERIFIED | docs/issues.md;docs/cost-ledger.md | 2027-01-02 477632b |  |
 | U02 | Product, use cases, architecture, components, data structures and contracts — ADRs, diagrams, API fixtures and working slice | VERIFIED | tests/test_api.py<br>docs/architecture.md;docs/decisions/README.md | 2027-01-02 8589bca |  |
 | U03 | Data, learning, inference, attribution, repair and lifecycle — Versioned pipeline, trained models, evaluation and rollback | VERIFIED | tests/test_learning.py;tests/test_api.py<br>evidence/experiment.json;evidence/release-drive.json | 2027-01-02 b33509d |  |
@@ -386,13 +386,13 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json | 2027-01-02 b9219c0 |  |
 | U12 | All applicable tests, independent validation and release gates — Suite manifest and failure reports | PARTIAL | tests/test_api.py;tests/test_ml.py | 2027-01-02 b1ca4d4 | Some proposed suites are missing; see S12 |
 | U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | VERIFIED | evidence/restore-drill.json;evidence/point-in-time.json | 2027-01-02 6171173 |  |
-| U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | VERIFIED | scripts/phase.py;docs/traceability.md | 2027-01-02 60691e7 |  |
+| U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | VERIFIED | scripts/phase.py;docs/traceability.md | 2027-01-02 a388248 |  |
 | U15 | Complete professional docs and artifact provenance — Documentation inventory and clean reproduction | VERIFIED | evidence/index.json;evidence/reproduction.json;docs/extending.md;docs/reference.md | 2027-01-02 cacd6bf |  |
 | U16 | Multi-level demos, recruiter impact and evidence-based resumes — Timed walkthroughs and claim ledger | PARTIAL | docs/claims.csv | 2027-01-01 67c9cc0 | Timed walkthroughs need a person |
 | U17 | Technical understanding of all choices with Q&A — Interview manual, teach-back drills | PARTIAL | docs/decisions/README.md | 2027-01-02 3255c34 | Teach-back needs a person |
 | U18 | Comprehensive final audit and report — Acceptance JSON and signed-off evidence index | PARTIAL | evidence/acceptance.json | 2027-01-02 60691e7 | The audit is INCOMPLETE while rows are open |
-| U19 | Autonomous specialist execution and Git workflow — Commits, progress and resolved issues | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 60691e7 |  |
-| U20 | Self-contained English specification, source reconciliation and ambition — No omitted obligation or invented evidence | PARTIAL | docs/issues.md;docs/requirements.csv | 2027-01-02 60691e7 | Open rows remain |
+| U19 | Autonomous specialist execution and Git workflow — Commits, progress and resolved issues | VERIFIED | docs/issues.md;docs/requirements.csv | 2027-01-02 8954afc |  |
+| U20 | Self-contained English specification, source reconciliation and ambition — No omitted obligation or invented evidence | PARTIAL | docs/issues.md;docs/requirements.csv | 2027-01-02 8954afc | Open rows remain |
 | A01 | Real versioned assistant with grounded answers — Raw and parsed outputs with cited evidence | VERIFIED | tests/test_runtime.py<br>evidence/e2e.json | 2027-01-02 e1e5497 |  |
 | A02 | Feedback, human validation, false reports and duplicate control — Review and denial history | VERIFIED | tests/test_api.py::test_feedback_is_deduplicated_and_scoped;tests/test_api.py::test_invalid_feedback_cannot_start_a_diagnosis<br>tests/test_api.py | 2027-01-02 8589bca |  |
 | A03 | Frozen replay, intermittent failures and counterfactual diagnosis — Version and variable diff | VERIFIED | tests/test_assistant.py::test_single_component_faults_are_isolated;tests/test_assistant.py::test_healthy_run_is_not_reproduced;tests/test_assistant.py::test_interacting_faults_need_the_pair<br>evidence/triage-study.json | 2027-01-02 f217fbd |  |
@@ -420,10 +420,10 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | P-P14 | P14: Access while laptop is off: A13 | VERIFIED | README.md | 2027-01-02 3255c34 |  |
 | P-P15 | P15: Incremental GitHub publishing: U19 | VERIFIED | docs/issues.md | 2027-01-02 477632b |  |
 | P-P16+P17 | P16, P17: Gather missing essentials early, continue without phase approval: U01, U19 | VERIFIED | docs/issues.md | 2027-01-02 477632b |  |
-| P-P18 | P18: Recheck earlier work on every significant increment: U12, U14 | PARTIAL | scripts/phase.py | 2027-01-02 1eb000f | Depends on U12, which is partial |
+| P-P18 | P18: Recheck earlier work on every significant increment: U12, U14 | PARTIAL | scripts/phase.py | 2027-01-02 a388248 | Depends on U12, which is partial |
 | P-P20+P21+P22+P23+P25 | P20, P21, P22, P23, P25: Evidence-aligned role coverage with AI, Applied AI and GenAI prioritized: U05, U16 | PARTIAL | docs/role-evidence.md | 2027-01-02 9eb2360 | Depends on U16, which is partial |
 | P-P24 | P24: Original contribution and related-work differentiation: U04, U15 | VERIFIED | docs/final-engineering-report.md | 2027-01-02 d662c9d |  |
-| S14.P02 | Persist docs/requirements.csv and human-readable docs/traceability.md with id, parent, source, established/proposed class, verbatim obligation or precise equ... | VERIFIED | docs/requirements.csv;docs/traceability.md;docs/issues.md;evidence/index.json | 2027-01-02 60691e7 |  |
+| S14.P02 | Persist docs/requirements.csv and human-readable docs/traceability.md with id, parent, source, established/proposed class, verbatim obligation or precise equ... | VERIFIED | docs/requirements.csv;docs/traceability.md;docs/issues.md;evidence/index.json | 2027-01-02 8954afc |  |
 | S14.P03 | Maintain STATUS.md, docs/issues.md, docs/decisions/, docs/limitations.md, docs/cost-ledger.md and evidence/index.json. Each change records what worked, what ... | VERIFIED | docs/requirements.csv;docs/traceability.md;docs/issues.md;evidence/index.json;evidence/ci-times.json | 2027-01-02 b9219c0 |  |
 
 ## S15 Role-to-feature and competency matrix
@@ -489,7 +489,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | ID | Requirement | Status | Tests and evidence | Last evidence | Open point |
 |---|---|---|---|---|---|
 | S17.P01 | Generate docs/final-engineering-report.md, evidence/acceptance.json and an indexed release bundle. Each audit row must identify applicable requirement IDs, o... | PARTIAL | docs/final-engineering-report.md;evidence/acceptance.json | 2027-01-02 d662c9d | The report shows failed and open items |
-| S17.T01 | Scope and implementation: Atomic traceability, functional completeness, plan versus delivered functionality, architecture compliance, code quality, algorithm... | PARTIAL | docs/traceability.md | 2027-01-02 60691e7 | Open rows remain |
+| S17.T01 | Scope and implementation: Atomic traceability, functional completeness, plan versus delivered functionality, architecture compliance, code quality, algorithm... | PARTIAL | docs/traceability.md | 2027-01-02 8954afc | Open rows remain |
 | S17.T02 | Data and AI: Data quality, split independence, label provenance, model performance, numerical correctness, model reproducibility, calibration, limitations an... | PARTIAL | evidence/experiment.json | 2027-01-02 8a52110 | No human label review |
 | S17.T03 | Performance: Benchmark design and reproduction, profiling, optimization, training and inference resources, scaling limits, responsiveness and sustained-load ... | PARTIAL | evidence/capacity.json;evidence/endurance.json;evidence/load.json;evidence/steady.json | 2027-01-02 aef7c35 | The p99 of lists misses its target of 25 ms; runs on other days are still to come |
 | S17.T04 | Trust: Security control test results, dependencies, licenses, model supply chain, privacy, incident response and unresolved findings | VERIFIED | docs/security.md;evidence/image-scan.json;docs/dependencies.md | 2027-01-02 b9219c0 |  |
@@ -502,4 +502,4 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S17.L02 | [PEFT LoRA reference](https://huggingface.co/docs/peft/main/package_reference/lora), [PyTorch autograd](https://docs.pytorch.org/docs/stable/autograd.html) a... | VERIFIED | tests/test_ml.py::test_the_installed_lora_behaves_as_documented<br>docs/decisions/README.md;docs/security.md;docs/dependencies.md | 2027-01-02 b9219c0 |  |
 | S17.L03 | [OpenTelemetry sensitive data](https://opentelemetry.io/docs/security/handling-sensitive-data/), [OWASP REST security](https://cheatsheetseries.owasp.org/che... | VERIFIED | docs/security.md | 2027-01-02 b9219c0 |  |
 | S17.L04 | [GitHub Pages limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits) and [Colab FAQ](https://research.google.com/col... | VERIFIED | docs/decisions/README.md;docs/security.md;docs/dependencies.md | 2027-01-02 b9219c0 |  |
-| S17.P04 | Read the active repository and inspect the environment without modifying it. Report what is verified, previously reported or missing. Create the traceability... | VERIFIED | docs/requirements.csv | 2027-01-02 60691e7 |  |
+| S17.P04 | Read the active repository and inspect the environment without modifying it. Report what is verified, previously reported or missing. Create the traceability... | VERIFIED | docs/requirements.csv | 2027-01-02 8954afc |  |
