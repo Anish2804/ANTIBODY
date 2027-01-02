@@ -35,6 +35,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `steady.svg` | The p99 of every steady run against its target | `python -m bench.compare --plot evidence/steady.svg NAME=FILE ...` |
 | `contention.json` | Reviewers deciding at the same moment; answer time by length of the question | `python -m bench.contention PART` |
 | `profiles.json` | Where an answer, a training step, the encoder, list requests and their query spend time and memory | `python -m bench.profiles` |
+| `calibration.json` | How often the classifiers are right at each level of confidence | `bench/calibration.py` |
 | `site-audit.json` | Every published file against the package that was built, and a search for private content | `scripts/site_audit.py` |
 | `console-delay.json` | Time until an open console shows a new report, from the event and from the request | `bench/console_delay.py` |
 | `rendering.json` | Largest paint, layout shift, page change, memory, long tasks and download size of the site; frames while a model trains | `web/tests/rendering.bench.ts` |

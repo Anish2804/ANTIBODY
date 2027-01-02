@@ -63,6 +63,8 @@
   random choice on the planned model and fault rate. The release policy refused all 24 of these repairs
   ([results](../evidence/repair.json)).
 - Comparing two saved models cannot tell whether one of them was trained on the test questions.
+- The confidence of the classifiers is not corrected. With 25 topics, answers given with about 55% were right in 81% of cases
+  ([calibration](../evidence/calibration.json)).
 - Word statistics read a new text only through words seen in training. The answer says when none was known.
 - Results of the 8-bit encoder differ slightly between processors. The site compares 12 shipped vectors with new
   ones and discards them all if the lowest similarity is under 0.98.
