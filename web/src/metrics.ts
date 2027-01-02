@@ -91,6 +91,12 @@ export function groupedBootstrap(deltas: number[], groups: string[], draws = 400
   return [means[Math.floor(draws * 0.025)]!, means[Math.ceil(draws * 0.975) - 1]!];
 }
 
+/** Mean share of hits among the first ``depth`` records, over the incidents of one seed. */
+export function precisionAt(hits: string[], depth: number): number {
+  const shares = hits.map((h) => [...h.slice(0, depth)].filter((c) => c === "1").length / depth);
+  return shares.reduce((a, b) => a + b, 0) / shares.length;
+}
+
 export interface GateInput {
   benefitLower: number;
   minBenefit: number;

@@ -51,6 +51,8 @@ export interface Evidence {
     records: ShownRecord[];
     universe: number;
   };
+  /** For each ranking and seed, one string per incident: is each of the first 20 records a matching fault? */
+  top_hits: Record<Selector, Record<string, string[]>>;
   analysis: {
     seeds: number[];
     planned_seeds: number[];
