@@ -95,7 +95,7 @@ class StubInvestigator(investigation.Investigator):
 
 
 class World:
-    def __init__(self, url: str, tenant: str) -> None:
+    def __init__(self, url: str, tenant: str, stable: Bundle = STABLE) -> None:
         self.url, self.tenant, self.stub = url, tenant, SwitchableStub()
         self.db = Database(url, size=6)
         self.evaluator = Database(url, "antibody_evaluator", size=2)
@@ -117,7 +117,7 @@ class World:
                     [(tenant, f"r{i}", f"g{i}", *retention_case(i + 1)) for i in range(320)],
                 )
         with self.db.tx() as tx:
-            releases.initialize(tx, tenant, intake.save_bundle(tx, tenant, STABLE))
+            releases.initialize(tx, tenant, intake.save_bundle(tx, tenant, stable))
         self.runner = Database(url, "antibody_worker", size=4)
         engine = StubInvestigator(self.runner, self.evaluator, self.stub)
         self.worker = Worker("w", self.runner, engine, POLICY, {})
@@ -1497,6 +1497,100 @@ def test_rights_that_end_during_an_answer_stop_it(client: TestClient, world: Wor
     with world.db.tx() as tx:
         runs = tx.execute("SELECT 1 FROM runs WHERE tenant_id = %s", (world.tenant,)).fetchall()
     assert runs == []
+
+
+HEALTHY = STABLE.model_copy(update={"retriever": "content_words", "tool": "deadline_v2"})
+SOME_MUGS = {
+    "input": {"task": "extract", "text": "Please order some mugs."},
+    "task_time": "2026-06-05",
+}
+CLARIFY = {"parsed": {"intent": "order", "item": "mugs", "quantity": None, "negated": False,
+                      "clarify": True}, "deadline": None}  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("faults", "causes"),
+    [
+        ({"corpus_revision": "stale"}, ["source"]),
+        ({"corpus_revision": "misfiled"}, ["source"]),
+        ({"corpus_revision": "echo", "retriever": "any_revision"}, ["retrieval"]),
+        ({"prompt": "prose_v2"}, ["prompt"]),
+        ({"parser": "lossy"}, ["parser"]),
+        ({"tool": "deadline_v1"}, ["tool"]),
+        ({"adapter_scale": 0.5}, ["runtime"]),
+        ({"prompt": "prose_v2", "tool": "deadline_v1"}, ["prompt", "tool"]),
+    ],
+    ids=["source", "index", "retrieval", "prompt", "parser", "tool", "runtime", "prompt and tool"],
+)
+def test_every_cause_is_found_and_corrected(
+    database_url: str, faults: dict[str, Any], causes: list[str]
+) -> None:
+    """From the wrong answer over the diagnosis and the reviewed patch to a candidate that answers right."""
+    world = World(database_url, f"t_{secrets.token_hex(4)}", HEALTHY)
+    old, new = (
+        "You have 30 days to return any kettle.",
+        "You have 10 working days to return any kettle.",
+    )
+    lamp = ("KB-2@1", "lamp", "You have 7 days to return any lamp.", "2026-01-01", None)
+    libraries = {
+        "stale": [("KB-1@1", "kettle", old, "2026-01-01", None), lamp],
+        # The text is right, but it is filed under a product that nobody asks for.
+        "misfiled": [("KB-1@2", "toaster", new, "2026-05-01", None), lamp],
+        "echo": [("KB-1@1", "kettle", "How long to return a kettle? You have 30 days.", "2026-01-01",
+                  "2026-05-01"), ("KB-1@2", "kettle", new, "2026-05-01", None), lamp],
+    }  # fmt: skip
+    with psycopg.connect(database_url) as owner:
+        for revision, documents in libraries.items():
+            for document in documents:
+                owner.execute("INSERT INTO source_documents VALUES (%s,%s,%s,%s,%s,%s,%s)",
+                              (world.tenant, revision, *document))  # fmt: skip
+    asked, truth = (SOME_MUGS, CLARIFY) if causes == ["parser"] else (QUESTION, TRUTH)
+    # Of two libraries that hold the right text, the retrieval fault shows only in the one it reads.
+    trusted = {name: getattr(HEALTHY, name) for name in faults if faults[name] != "echo"}
+    try:
+        with TestClient(world.app) as client:
+            reporter = Session(client, world, "reporter")
+            # The control was answered before the faulty release: afterwards it may be wrong as well.
+            control = reporter.post("/v1/runs", LAMP)
+            broken = HEALTHY.model_copy(update=faults)
+            with world.db.tx() as tx:
+                intake.save_bundle(tx, world.tenant, broken)
+            with psycopg.connect(database_url) as owner:
+                owner.execute("UPDATE deployments SET stable_digest = %s WHERE tenant_id = %s",
+                              (broken.digest, world.tenant))  # fmt: skip
+            run = reporter.post("/v1/runs", asked)
+            case = reporter.post(
+                "/v1/feedback", {"run_id": run["run_id"], "reason": "WRONG_DEADLINE"}
+            )["incident_id"]
+            Session(client, world, "adjudicator").post(
+                f"/v1/incidents/{case}/truth-reviews",
+                {"verdict": "CONFIRMED", "reference": truth, "evidence_ref": "KB-1@2",
+                 "rationale": "Read in the policy."},
+            )  # fmt: skip
+            operator = Session(client, world, "ml_operator")
+            failing = broken.digest
+            planned = operator.post("/v1/diagnoses", {
+                "incident_id": case, "baseline_digest": failing, "trusted": trusted,
+                "control_runs": [control["run_id"]]}, 202)  # fmt: skip
+            world.drain()
+            diagnosis = operator.get(f"/v1/diagnoses/{planned['diagnosis_id']}")
+            assert diagnosis["causes"] == causes, diagnosis["reproduction"]
+            patch = operator.post("/v1/patches", {
+                "incident_id": case, "parent_revision": failing, "changes": trusted})  # fmt: skip
+            Session(client, world, "patch_reviewer").post(
+                f"/v1/patches/{patch['patch_id']}/reviews",
+                {"digest": patch["digest"], "decision": "APPROVE", "statement": "Seen."},
+            )
+            candidate = operator.post(f"/v1/patches/{patch['patch_id']}/apply")["result"]
+            evaluated = operator.post("/v1/evaluations", {"candidate_id": candidate}, 202)
+            world.drain()
+            report = operator.get(f"/v1/reports/{evaluated['evaluation_id']}")
+            # The reported case is the one mandatory case, answered again from question to deadline.
+            assert report["evidence"]["mandatory_total"] == 1
+            assert report["decision"]["outcome"] == "ELIGIBLE", report["decision"]
+    finally:
+        for pool in (world.db, world.runner, world.evaluator):
+            pool.close()
 
 
 def test_two_reviewers_at_once_leave_one_decision(client: TestClient, world: World) -> None:

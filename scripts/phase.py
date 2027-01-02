@@ -70,7 +70,7 @@ CHECKS = {
     "demo-check": Check("11b", SITE + "metrics.spec.ts"),
     "security": Check("12a", "make security", manual=True),
     "benchmark": Check("12b", "uv run --frozen python bench/load.py", manual=True),
-    "qualify": Check("13a", "make soak drill", manual=True),
+    "qualify": Check("13a", "make qualify", manual=True),
     "release-check": Check("13b", "uv run --frozen python scripts/release_drive.py", manual=True),
     "verify-docs": Check("14a", "python3 scripts/check_docs.py"),
     "audit": Check("14b", "make audit", manual=True),

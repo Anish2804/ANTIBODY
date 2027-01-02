@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify qualify soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -208,3 +208,14 @@ e2e: ## Investigate a learned failure with the real model (needs `serve`, no wor
 
 soak: ## Five minutes at normal load, watching memory and errors (needs a running service)
 	$(RUN) python bench/soak.py
+
+qualify: credentials ## Load, backup, recovery, staging and the frozen evaluation, one after another (about 20 minutes)
+	$(call login,api) ANTIBODY_INSECURE_COOKIES=1 .venv/bin/antibody serve > .antibody/logs/qualify.log 2>&1 & \
+		trap "kill $$!" EXIT; \
+		curl -sf --retry 60 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:8300/readyz && \
+		$(RUN) python bench/soak.py
+	$(MAKE) --no-print-directory drill
+	$(MAKE) --no-print-directory recovery-drill
+	$(MAKE) --no-print-directory staging
+	$(RUN) antibody report
+	$(RUN) python scripts/acceptance.py > /dev/null || test $$? -eq 3
