@@ -80,8 +80,8 @@
   "commit": "aef7c35"
  },
  "evidence/experiment.json": {
-  "sha256": "89147daf4ad8ea2b495374124c99fc6d78327103da20992d94e4b195e816642b",
-  "bytes": 139509,
+  "sha256": "9a0aed877dcd925019704c339f3401a7c0f7e7719cdeda467fa7326769b0e06e",
+  "bytes": 139581,
   "commit": "7e06ad9"
  },
  "evidence/halting.json": {
@@ -165,7 +165,7 @@
   "commit": "6d53795"
  },
  "evidence/point-in-time.json": {
-  "sha256": "c261d9982bd6a72c691c611e01c8cac64ee4bcd6f6e3c4b41046e020af7740cf",
+  "sha256": "246fa9c340d239c845b43bd3ab2f71a2eeedb5a94354a01f501fc0bcd3359334",
   "bytes": 258,
   "commit": "71a6709"
  },
@@ -220,7 +220,7 @@
   "commit": "aef7c35"
  },
  "evidence/restore-drill.json": {
-  "sha256": "7191c384087a9279a5d2b8179abb25a9a499d7e99017a6166b53e15bdd6ac6ae",
+  "sha256": "b11c0fc8b4989883c9758931e9dd81bc27ae5caaafef6e6adde9eb56c6a49e90",
   "bytes": 436,
   "commit": "71a6709"
  },
@@ -260,8 +260,8 @@
   "commit": "748ba5a"
  },
  "evidence/staging.json": {
-  "sha256": "4b551641729fa6e7d095cc1d4e618ae30d099feeec84574740b203e04cdb7cb8",
-  "bytes": 2368,
+  "sha256": "b0361e994dc796a71dbbcb33c6181c13dfb652e6d80fd91ca5ef479f950e0649",
+  "bytes": 2460,
   "commit": "a6255dc"
  },
  "evidence/startup.json": {

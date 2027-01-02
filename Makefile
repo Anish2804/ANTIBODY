@@ -70,8 +70,13 @@ test-lab: ## General engine, its command and its workspace
 test-fast: ## Tests that need no language model
 	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service test-lab
 
-coverage: ## Lines and branches reached by the tests that need no language model
-	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --cov=antibody --cov-branch --cov-report=term:skip-covered
+# Two halves at the same time; the report joins them.
+coverage: ## Lines and branches reached by all tests; fails below 90%
+	rm -f .coverage.*
+	COVERAGE_FILE=.coverage.service $(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --cov=antibody --cov-branch --cov-report= & \
+		COVERAGE_FILE=.coverage.model $(RUN) $(MAKE) --no-print-directory test-model PYTEST_ADDOPTS="--cov=antibody --cov-branch --cov-append --cov-report=" && wait $$!
+	$(RUN) coverage combine --quiet .coverage.service .coverage.model
+	$(RUN) coverage report --skip-covered --fail-under 90
 
 monitoring: ## Dashboards, traces and alerts on loopback (stop with `make down`)
 	$(COMPOSE) --profile observability up -d prometheus jaeger grafana
@@ -82,7 +87,7 @@ test-alerts: ## Alert rules against synthetic series
 
 test-model: ## Gradient, training and real generation tests
 	$(RUN) pytest -q tests/test_ml.py tests/test_runtime.py tests/test_learning.py tests/test_language.py
-	$(RUN) pytest -q -m model tests/test_lab_api.py
+	$(RUN) pytest -q -m model tests/test_lab_api.py tests/test_cli.py tests/test_experiment.py
 
 test: ## Every test, model and service suites side by side
 	@$(MAKE) --no-print-directory -j3 --output-sync=target test-rollout test-service test-lab test-model
@@ -206,11 +211,11 @@ verify: ## Run every automatic check up to a phase: make verify SCOPE=14a
 e2e: ## Investigate a learned failure with the real model (needs `serve`, no worker)
 	$(RUN) python scripts/e2e.py
 
-soak: ## Five minutes at normal load, watching memory and errors (needs a running service)
+soak: ## Five minutes at normal load, watching memory and errors (needs a service started with ANTIBODY_RUNS_PER_MINUTE=1000)
 	$(RUN) python bench/soak.py
 
 qualify: credentials ## Load, backup, recovery, staging and the frozen evaluation, one after another (about 20 minutes)
-	$(call login,api) ANTIBODY_INSECURE_COOKIES=1 .venv/bin/antibody serve > .antibody/logs/qualify.log 2>&1 & \
+	$(call login,api) ANTIBODY_INSECURE_COOKIES=1 ANTIBODY_RUNS_PER_MINUTE=1000 .venv/bin/antibody serve > .antibody/logs/qualify.log 2>&1 & \
 		trap "kill $$!" EXIT; \
 		curl -sf --retry 60 --retry-delay 1 --retry-connrefused -o /dev/null http://127.0.0.1:8300/readyz && \
 		$(RUN) python bench/soak.py

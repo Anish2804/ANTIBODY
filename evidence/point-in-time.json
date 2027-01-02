@@ -5,10 +5,10 @@
   207,
   207
  ],
- "database_mib": 18,
+ "database_mib": 19,
  "seconds": {
-  "backup": 7.4,
-  "recovery": 4.9
+  "backup": 4.9,
+  "recovery": 3.5
  },
  "log_is_archived_at_least_every_minutes": 10
 }
