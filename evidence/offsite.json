@@ -1,0 +1,13 @@
+{
+ "store": "chrislusf/seaweedfs@sha256:99e4fa17c0e5e449e75faa67957a6216b4c342f9c5ab868474c25d5f028c3aef",
+ "backup": "20270102T074507Z",
+ "bytes": 52280513,
+ "send_seconds": 8.2,
+ "fetch_seconds": 0.29,
+ "wrong_account_refused": true,
+ "fetched_files_identical": true,
+ "model_files_restored": 28,
+ "model_files_identical": true,
+ "gib_kept_with_one_backup_a_day": 1.46,
+ "limits": "The store ran on the same machine, so the times hold no network. Nothing was sent to a provider."
+}

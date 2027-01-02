@@ -145,10 +145,10 @@ def recover(moment: datetime, url: str, name: str) -> dict[str, int]:
         return load_dump(dump, url, name)
 
 
-def restore_files(stem: str, target: Path) -> None:
-    with tempfile.TemporaryDirectory(dir=FOLDER) as scratch:
+def restore_files(stem: str, target: Path, source: Path = FOLDER) -> None:
+    with tempfile.TemporaryDirectory(dir=source) as scratch:
         plain = Path(scratch, "tar")
-        backup.unseal(FOLDER / f"{stem}.tar.gpg", backup.key_file(HOME), plain)
+        backup.unseal(source / f"{stem}.tar.gpg", backup.key_file(HOME), plain)
         target.mkdir(parents=True, exist_ok=True)
         with tarfile.open(plain) as tar:
             tar.extractall(target, filter="data")

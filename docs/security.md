@@ -94,7 +94,7 @@ somebody asks for deletion stays in the dataset and in the adapter trained on it
 - The owner's database password in `.env` does not expire. It is needed for migrations, backups and new logins.
 - An expired login cannot open a connection, but one opened before stays usable until the next `make credentials` or for
   10 minutes at most in the service's own pool.
-- The backup key lies on the same disk until it is copied elsewhere. Without it no backup can be read.
+- Backups and their key lie on the same disk until the owner copies the key and sends backups to another store.
 - Data at rest relies on disk encryption by the host.
 - Unusual behaviour is found only by comparison: ten decisions or judged reports of a person and ten of the others are
   needed, and a slow copy of the model below 500 questions a day stays unnoticed.
