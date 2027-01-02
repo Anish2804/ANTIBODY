@@ -1,8 +1,8 @@
 {
  "evidence/README.md": {
-  "sha256": "40b16c5a8ecfb965fff2a35d6d4fcbeb8d1156d0fb18a5e86416493981fb8a8c",
-  "bytes": 4381,
-  "commit": "45a3b34"
+  "sha256": "caf6059c10f2a727aac5c3ae2b0731d522210a5c6be10b7fbbf483530b05ed96",
+  "bytes": 4741,
+  "commit": "aef7c35"
  },
  "evidence/attribution-profile.json": {
   "sha256": "8a6a41b15c81e6a07c0c7ae54308d34bddcb07169909a2e718d3fd1a57b6377d",
@@ -58,6 +58,11 @@
   "sha256": "6dd5d43cc4eed7dba11af9df983104b43250872d4d524b8cf0626be05ab157bb",
   "bytes": 3660,
   "commit": "7aec990"
+ },
+ "evidence/endurance.json": {
+  "sha256": "6b5366a5a6c4f8615a96607e56efe63c5f6d0eee51f1d6db7dfce572f3a75416",
+  "bytes": 2927,
+  "commit": "aef7c35"
  },
  "evidence/experiment.json": {
   "sha256": "89147daf4ad8ea2b495374124c99fc6d78327103da20992d94e4b195e816642b",
@@ -173,6 +178,11 @@
   "sha256": "7d3e9563f0b3f48579b09defa1813081bc18faa118110a434c58444d27e05466",
   "bytes": 89205,
   "commit": "45a3b34"
+ },
+ "evidence/repair.json": {
+  "sha256": "30722901f935384b07289f8701dccddf59317ca9c60f80acdc7c4402f0127086",
+  "bytes": 61095,
+  "commit": "aef7c35"
  },
  "evidence/restore-drill.json": {
   "sha256": "dc9b17bb02e05d561650178d049d33044f4071b5f1381cf56a6b3bce83393900",
