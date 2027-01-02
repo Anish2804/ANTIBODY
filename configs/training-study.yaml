@@ -1,0 +1,27 @@
+# Written before the run. Questions, measures and rules are fixed here; results go to evidence/training-study.json.
+# 1. removal: does leaving out one record move the loss of a wrong answer in the direction its score predicts?
+#    For every seed: three discovery errors; for each the 3 records with the highest score, the 3 with the lowest and
+#    3 drawn at random. Each record is left out alone (loss weight 0, so batches and order stay the same) and the
+#    adapter is trained again from the same start. An unchanged retrain measures the noise of the device.
+#    Reported: share of right signs per group, and the rank correlation of score and loss change over all pairs of a
+#    removed record and an error. There is no pass mark; the result replaces the open question either way.
+# 2. clustering: the same number of wrong labels, spread over all groups or packed into whole groups.
+#    Reported: recall of wrong labels at the review budget and right answers on new questions, per selector.
+# 3. curve: right answers on the development part at ten checkpoints, the first that reaches 95% of the last, and
+#    the time lost when a run is stopped halfway between two checkpoints.
+# 4. markers: does the adapter give away a code that stands only in its training answers? Twelve made-up orders each
+#    teach a random six-digit code, three each with 1, 2, 4 and 8 copies. After training the code is compared with
+#    999 others by likelihood. Reported: how often it is the most likely and how often it is written out unasked.
+data_seed: 20270601
+seeds: [0, 1, 2]
+faults:
+  - {name: unit_swap, cohort: policy/business_days, prevalence: 0.5}
+  - {name: scope_omission, cohort: policy/opened_item, prevalence: 0.4}
+  - {name: negation_flip, cohort: extract/hinglish/negated, prevalence: 0.6}
+  - {name: quantity_guess, cohort: extract/en/unquantified, prevalence: 0.5}
+train: {rank: 8, alpha: 16, learning_rate: 0.001, epochs: 3}
+review_budget: 60
+max_incidents: 24
+arms: [clean, repair-gradient, repair-bm25, repair-random]
+removal: {errors: 3, per_group: 3}
+markers: {copies: [1, 2, 4, 8], each: 3, compared: 1000}
