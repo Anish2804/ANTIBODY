@@ -267,5 +267,8 @@ tested three quarters of the way on two models and three fault rates. **It was n
 on the judged model. The update gained 11.8 points on hidden questions (95% interval 6.3 to 16.4), broke 2.0 points fewer
 right answers than retraining, and beat a prompt with written rules. Ranked records beat random ones by 2.0 points, but the
 interval (-0.1 to 3.9) includes zero. The service keeps its present recipe.
+The training recipe, the best of a grid on other data, was unstable: on right labels only, the larger model lost most of its
+abilities in two of four runs and broke 867 and 1010 answers. The retrained repairs did not collapse (1 to 57 broken), so
+the comparison with them stands.
 *Rejected:* looser limits in the release policy; a prompt change, which broke 187 to 734 answers in every run of this model.
 *Reopen when* a recipe breaks at most five of 1152 answers and still gains ten points.
