@@ -317,6 +317,29 @@ def test_missing_checkpoint_file_is_refused(tokenizer: Any, tmp_path: Path) -> N
         training.load_adapter(fresh_tiny(), checkpoint)
 
 
+def test_the_installed_lora_behaves_as_documented() -> None:
+    """A fresh adapter changes nothing; afterwards the layer adds B A x times alpha / rank."""
+    model = fresh_tiny()
+    layer = next(
+        m for n, m in model.named_modules() if n.endswith("q_proj") and hasattr(m, "lora_A")
+    )
+    down, up = layer.lora_A["default"].weight, layer.lora_B["default"].weight
+    x = torch.randn(3, down.shape[1])
+    base = layer.base_layer(x)
+    assert torch.equal(layer(x), base)
+    with torch.no_grad():
+        up.normal_()
+    config = model.peft_config["default"]
+    expected = base + x @ down.T @ up.T * (config.lora_alpha / config.r)
+    assert torch.allclose(layer(x), expected, atol=1e-5)
+    (found,) = torch.autograd.grad(layer(x).sum(), [down])
+    by_hand = (config.lora_alpha / config.r) * torch.outer(up.sum(0), x.sum(0))
+    assert torch.allclose(found, by_hand, atol=1e-4)
+    assert down.grad is None
+    with pytest.raises(RuntimeError):
+        torch.autograd.grad(layer(x).sum(), [torch.nn.Parameter(torch.ones(1))])
+
+
 def test_paired_arms_share_initial_weights() -> None:
     first, second = fresh_tiny(), fresh_tiny()
     for a, b in zip(

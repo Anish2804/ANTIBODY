@@ -153,9 +153,11 @@ def _serve(args: argparse.Namespace) -> None:
     # Unauthenticated, hence loopback only. /metrics on the API itself needs an auditor session.
     start_http_server(metrics_port(), addr="127.0.0.1")
     tracing.start("antibody-api")
+    # Clients often drop an idle connection after 5 s, uvicorn's own default. Ending first would
+    # refuse a request that is already on its way.
     uvicorn.run(
         "antibody.api.app:from_environment", factory=True, host="127.0.0.1", port=args.port,
-        log_level="warning", timeout_graceful_shutdown=10,
+        log_level="warning", timeout_graceful_shutdown=10, timeout_keep_alive=65,
     )  # fmt: skip
 
 

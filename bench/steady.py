@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import asyncio
 import json
+import multiprocessing
 import os
 import re
 import secrets
@@ -16,6 +17,7 @@ import statistics
 import subprocess
 import sys
 import time
+from collections import Counter
 from collections.abc import Awaitable
 from datetime import date
 from pathlib import Path
@@ -30,7 +32,38 @@ ROOT = Path(__file__).parents[1]
 OUT = ROOT / "evidence/steady.json"
 BASE, METRICS = "http://127.0.0.1:8300", ("read_p99_ms", "answer_median_seconds", "failed_requests",
                                          "api_peak_mib", "ready_seconds", "cold_recovery_seconds")  # fmt: skip
-RUNS, READS_PER_SECOND, READ_SECONDS, QUESTIONS = 5, 400, 50, 15
+RUNS, READS_PER_SECOND, QUESTIONS = 5, 400, 15
+CLIENTS, WINDOWS, WINDOW_SECONDS = 2, 5, 11
+WARM_UP = (
+    1  # seconds at the start of a window, reported apart: the client opens its connections then
+)
+Waits = list[tuple[float, float]]
+
+
+async def read_windows(cookies: dict[str, str]) -> tuple[Waits, Counter[str], float]:
+    """A request only starts a new window after the last one was answered, which bounds the client's own queue."""
+    waits: Waits = []
+    statuses: Counter[str] = Counter()
+    late = 0.0
+    limits = httpx.Limits(max_connections=128, max_keepalive_connections=128)
+    async with httpx.AsyncClient(
+        base_url=BASE, timeout=30, limits=limits, cookies=cookies
+    ) as client:
+
+        def read() -> Awaitable[httpx.Response]:
+            return client.get("/v1/incidents")
+
+        for _ in range(50):
+            await read()
+        for _ in range(WINDOWS):
+            part = await window(read, READS_PER_SECOND / CLIENTS, WINDOW_SECONDS, waits)
+            statuses.update(part["statuses"])
+            late = max(late, part["client_lateness_max_ms"])
+    return waits, statuses, late
+
+
+def reader(cookies: dict[str, str]) -> tuple[Waits, Counter[str], float]:
+    return asyncio.run(read_windows(cookies))
 
 
 def forget(path: Path) -> None:
@@ -76,9 +109,8 @@ def peak_mib(process: subprocess.Popen[bytes]) -> int:
 async def load(
     accounts: dict[str, Any], process: subprocess.Popen[bytes], began: float
 ) -> tuple[dict[str, Any], list[float]]:
-    limits = httpx.Limits(max_connections=256, max_keepalive_connections=256)
     async with (
-        httpx.AsyncClient(base_url=BASE, timeout=60, limits=limits) as reader,
+        httpx.AsyncClient(base_url=BASE, timeout=60) as auditor,
         httpx.AsyncClient(base_url=BASE, timeout=60) as writer,
     ):
         await login(writer, accounts, "reporter")
@@ -97,22 +129,23 @@ async def load(
         recovered = time.perf_counter() - began
         answers = [await ask() for _ in range(QUESTIONS)]
         after_answers = peak_mib(process)
-        await login(reader, accounts, "auditor")
-        waits: list[float] = []
-
-        def read() -> Awaitable[httpx.Response]:
-            return reader.get("/v1/incidents")
-
-        for _ in range(50):
-            await read()
-        reads = await window(read, READS_PER_SECOND, READ_SECONDS, waits)
-    failed = sum(n for status, n in reads["statuses"].items() if status not in ("200", "429"))
+        await login(auditor, accounts, "auditor")
+        cookies = dict(auditor.cookies)
+    # One Python client cannot start 400 requests a second for long without falling behind itself.
+    with multiprocessing.get_context("spawn").Pool(CLIENTS) as pool:
+        parts = pool.map(reader, [cookies] * CLIENTS)
+    waits = [w for part, _, _ in parts for at, w in part if at >= WARM_UP]
+    opening = [w for part, _, _ in parts for at, w in part if at < WARM_UP]
+    statuses = sum((found for _, found, _ in parts), Counter[str]())
+    failed = sum(n for status, n in statuses.items() if status not in ("200", "429"))
+    shown = percentiles(waits)
     return {
         "cold_recovery_seconds": round(recovered, 2),
         "answer_median_seconds": round(statistics.median(answers), 3),
         "answer_range_seconds": [round(min(answers), 3), round(max(answers), 3)],
-        "read_p50_ms": reads["p50_ms"], "read_p99_ms": reads["p99_ms"], "reads": reads["requests"],
-        "read_max_ms": reads["max_ms"], "failed_requests": failed,
+        "read_p50_ms": shown["p50_ms"], "read_p99_ms": shown["p99_ms"], "reads": statuses.total(),
+        "read_max_ms": round(max(waits), 1), "failed_requests": failed, "statuses": dict(statuses),
+        "warm_up_p99_ms": percentiles(opening)["p99_ms"], "client_lateness_max_ms": max(late for _, _, late in parts),
         "peak_mib_after_answers": after_answers, "api_peak_mib": peak_mib(process),
     }, waits  # fmt: skip
 

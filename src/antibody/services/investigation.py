@@ -390,9 +390,8 @@ class Investigator:
             {**m, "path": str(relative / f"step-{m['step']:05d}")} for m in report["checkpoints"]
         ]
         final = marks[-1]["path"]
-        digest = training.verify_checkpoint(self._artifacts / final)["sha256"][
-            "adapter.safetensors"
-        ]
+        saved = training.verify_checkpoint(self._artifacts / final)
+        digest = saved["sha256"]["adapter.safetensors"]
         bundle = parent.model_copy(update={
             "adapter_path": final, "adapter_sha256": digest, "libraries": installed_libraries(),
         })  # fmt: skip
@@ -402,6 +401,9 @@ class Investigator:
         result |= {"adapter_sha256": digest, "final_loss": report["losses"][-1]}
         result["worker_peak_mib"] = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss // 1024
         result["resumed_from_step"] = report["resumed_from_step"]
+        # The batch order follows from the seed, so the step alone places the sampler.
+        result["checkpoint"] = {"path": final, "step": saved["step"], "sha256": saved["sha256"],
+                                "sampler": {"seed": config.seed, "position": saved["step"]}}  # fmt: skip
 
         def commit(tx: Tx) -> None:
             save_bundle(tx, tenant, bundle)

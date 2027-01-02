@@ -42,11 +42,12 @@ def percentiles(values: list[float]) -> dict[str, float]:
 
 
 async def window(
-    send: Send, rate: float, seconds: float, kept: list[float] | None = None
+    send: Send, rate: float, seconds: float, kept: list[tuple[float, float]] | None = None
 ) -> dict[str, Any]:
-    """``kept`` receives the single latencies, for percentiles over several windows."""
+    """``kept`` receives planned start and latency of each answer, for percentiles over several windows."""
     statuses: Counter[str] = Counter()
     accepted: list[float] = []
+    starts: list[float] = []
     lateness: list[float] = []
     begin = time.perf_counter() + 0.1
 
@@ -61,12 +62,13 @@ async def window(
         statuses[str(response.status_code)] += 1
         if response.is_success:
             accepted.append((time.perf_counter() - due) * 1000)
+            starts.append(due - begin)
 
     count = int(rate * seconds)
     await asyncio.gather(*(one(begin + i / rate) for i in range(count)))
     elapsed = time.perf_counter() - begin
     if kept is not None:
-        kept += accepted
+        kept += zip(starts, accepted, strict=True)
     return {
         "offered_per_second": rate, "requests": count, "statuses": dict(statuses),
         "goodput_per_second": round(len(accepted) / elapsed, 2), **percentiles(accepted),
