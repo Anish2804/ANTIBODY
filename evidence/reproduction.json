@@ -1,0 +1,163 @@
+{
+ "finished": "2027-01-02T08:54:32+00:00",
+ "commit": "3f94575abdb281cfedd43533975b5f4e50ecb43b",
+ "seed": 0,
+ "killed_after_step": 24,
+ "experiment": {
+  "same_data": true,
+  "same_review_choices": true,
+  "arms": {
+   "clean": {
+    "same_adapter": false,
+    "largest_loss_difference": 1.000000000139778e-06,
+    "largest_weight_difference": 2.8111040592193604e-05,
+    "weight_norms": [
+     19.862009048461914,
+     19.862009048461914
+    ],
+    "lockbox": {
+     "cases": 352,
+     "same_text": 352,
+     "right_recorded": 265,
+     "right_repeated": 265
+    },
+    "retention": {
+     "cases": 384,
+     "same_text": 384,
+     "right_recorded": 272,
+     "right_repeated": 272
+    }
+   },
+   "faulty": {
+    "same_adapter": false,
+    "largest_loss_difference": 1.000000000139778e-06,
+    "largest_weight_difference": 6.083399057388306e-06,
+    "weight_norms": [
+     19.682458877563477,
+     19.682456970214844
+    ],
+    "lockbox": {
+     "cases": 352,
+     "same_text": 352,
+     "right_recorded": 210,
+     "right_repeated": 210
+    },
+    "retention": {
+     "cases": 384,
+     "same_text": 384,
+     "right_recorded": 309,
+     "right_repeated": 309
+    }
+   },
+   "repair-bm25": {
+    "same_adapter": false,
+    "largest_loss_difference": 1.000000000139778e-06,
+    "largest_weight_difference": 4.3585896492004395e-06,
+    "weight_norms": [
+     19.67606544494629,
+     19.676067352294922
+    ],
+    "lockbox": {
+     "cases": 352,
+     "same_text": 352,
+     "right_recorded": 209,
+     "right_repeated": 209
+    },
+    "retention": {
+     "cases": 384,
+     "same_text": 384,
+     "right_recorded": 301,
+     "right_repeated": 301
+    }
+   },
+   "repair-dense": {
+    "same_adapter": false,
+    "largest_loss_difference": 2.0000000000575113e-06,
+    "largest_weight_difference": 4.388391971588135e-06,
+    "weight_norms": [
+     19.727092742919922,
+     19.727094650268555
+    ],
+    "lockbox": {
+     "cases": 352,
+     "same_text": 352,
+     "right_recorded": 218,
+     "right_repeated": 218
+    },
+    "retention": {
+     "cases": 384,
+     "same_text": 384,
+     "right_recorded": 307,
+     "right_repeated": 307
+    }
+   },
+   "repair-gradient": {
+    "same_adapter": false,
+    "largest_loss_difference": 1.000000000139778e-06,
+    "largest_weight_difference": 4.401896148920059e-06,
+    "weight_norms": [
+     19.777645111083984,
+     19.777647018432617
+    ],
+    "lockbox": {
+     "cases": 352,
+     "same_text": 352,
+     "right_recorded": 232,
+     "right_repeated": 232
+    },
+    "retention": {
+     "cases": 384,
+     "same_text": 384,
+     "right_recorded": 310,
+     "right_repeated": 310
+    }
+   },
+   "repair-random": {
+    "same_adapter": false,
+    "largest_loss_difference": 1.000000000139778e-06,
+    "largest_weight_difference": 3.403984010219574e-06,
+    "weight_norms": [
+     19.726682662963867,
+     19.726682662963867
+    ],
+    "lockbox": {
+     "cases": 352,
+     "same_text": 352,
+     "right_recorded": 200,
+     "right_repeated": 200
+    },
+    "retention": {
+     "cases": 384,
+     "same_text": 384,
+     "right_recorded": 303,
+     "right_repeated": 303
+    }
+   }
+  }
+ },
+ "learned_failure": {
+  "mislabelled_found": 49,
+  "outcome": "REJECT",
+  "recorded_outcome": "REJECT",
+  "same_repaired_adapter": false
+ },
+ "release_steps": [
+  "answer",
+  "diagnosis",
+  "evaluation",
+  "stage",
+  "stage",
+  "stage",
+  "released",
+  "rollback"
+ ],
+ "last_release_step": {
+  "step": "rollback",
+  "request_seconds": 0.012,
+  "trigger_to_routed": 0.006,
+  "trigger_to_verified": 2.82,
+  "healthy": true,
+  "shown": "You have 2 weeks, until 2026-10-19 [KB-202@1]."
+ },
+ "limits": "The same machine and the same two pretrained model files; no other hardware was tried."
+}

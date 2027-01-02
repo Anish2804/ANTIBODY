@@ -17,6 +17,8 @@ from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
+import torch
+from safetensors.torch import load_file
 from staging import BASE, HOME, ROOT, build, empty_database, environment, running, sh
 
 from antibody.ml.training import latest_checkpoint, verify_checkpoint
@@ -54,15 +56,22 @@ def compare() -> dict[str, Any]:
     for path in sorted(recorded.glob("*/train.json")):
         name = path.parent.name
         before, after = path.parent, repeated / name
-        digests = []
+        digests, weights = [], []
         for run in (before, after):
             last = latest_checkpoint(run / "checkpoints")
             assert last is not None
             digests.append(verify_checkpoint(last)["sha256"]["adapter.safetensors"])
+            weights.append(load_file(last / "adapter.safetensors"))
         losses = [read(run / "train.json")["losses"] for run in (before, after)]
         arms[name] = {
             "same_adapter": digests[0] == digests[1],
             "largest_loss_difference": max(abs(a - b) for a, b in zip(*losses, strict=True)),
+            "largest_weight_difference": max(
+                float((t - weights[1][k]).abs().max()) for k, t in weights[0].items()
+            ),
+            "weight_norms": [
+                float(torch.cat([t.flatten() for t in w.values()]).norm()) for w in weights
+            ],
         }
         for split in ("lockbox", "retention"):
             old, new = (read(run / f"{split}.json")["cases"] for run in (before, after))
@@ -86,9 +95,9 @@ def main() -> None:
     ref = parser.parse_args().ref
     commit, first = build(ref)
     _, second = build(ref, "-second")
+    sh("uv", "sync", "--frozen", cwd=second)  # the clients of both flows use development packages
     REPEATED.mkdir(exist_ok=True)
     env = environment(REPEATED, DATABASE)
-    started = time.monotonic()
 
     notes = REPEATED / "notes.json"
     if not notes.exists():
@@ -123,7 +132,6 @@ def main() -> None:
         },
         "release_steps": [s["step"] for s in flows["release-drive"]],
         "last_release_step": flows["release-drive"][-1],
-        "minutes": round((time.monotonic() - started) / 60, 1),
         "limits": "The same machine and the same two pretrained model files; no other hardware was tried.",
     }  # fmt: skip
     OUT.write_text(json.dumps(result, indent=1) + "\n")
