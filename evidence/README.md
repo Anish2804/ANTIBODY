@@ -27,6 +27,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `attribution-service.json` | Time and stability of the service's ranking after decision 13 | "Rank training records" in the console |
 | `startup.json` | Five fresh API processes: readiness, first and warm answer, memory | `bench/startup.py` |
 | `steady.json` | Five independent runs per day at a fixed load, judged by `configs/benchmarks.yaml`; cold recovery | `bench/steady.py` |
+| `steady-first.json`, `steady-before-lighter-requests.json` | The same before the warm-up was separated, and before requests were made lighter | as above |
 | `precision.json` | Answers and speed of the same adapters in three number formats | `python -m bench.precision` |
 | `accounting.json` | Effect of length on the ranking, padding, predicted and measured training memory, processes against threads | `python -m bench.accounting PART` |
 | `rendering.json` | Largest paint, layout shift, page change and download size of the site | `web/tests/rendering.bench.ts` |

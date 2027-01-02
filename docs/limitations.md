@@ -11,8 +11,8 @@
 
 ## Method
 
-- Only the experiment plan was fixed before results were seen. Targets for latency and throughput were
-  not written down in advance, so those figures are measurements, not passed tests.
+- Targets for speed were written down only after the first measurements. Since then they are fixed in `configs/benchmarks.yaml` and judged
+  on new runs. One is missed: the 99th percentile of lists at 400 requests a second is 16 to 34 ms instead of 25.
 - The harm score is first-order and covers LoRA weights only. It ignores AdamW's preconditioning,
   gradient clipping and everything the base model learned in pretraining.
 - Four seeds are too few to describe how results vary between training runs. In the first experiment one

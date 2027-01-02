@@ -224,7 +224,11 @@ def test_learned_error_is_ranked_corrected_and_retrained(
     state = training.verify_checkpoint(tmp_path / continued.adapter_path)
     kept = job["result"]["checkpoint"]
     assert (kept["path"], kept["sha256"]) == (continued.adapter_path, state["sha256"])
-    assert set(kept["sha256"]) == {"adapter.safetensors", "optimizer.safetensors", "rng.safetensors"}
+    assert set(kept["sha256"]) == {
+        "adapter.safetensors",
+        "optimizer.safetensors",
+        "rng.safetensors",
+    }
     assert kept["sampler"] == {"seed": 0, "position": job["result"]["steps"]}
     changed = {i.example_id for i in items}
     corrected = {i.example_id: i.new_answer for i in items}

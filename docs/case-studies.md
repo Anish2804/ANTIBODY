@@ -1,6 +1,6 @@
 # Case studies
 
-Five problems, each with the measurement that revealed it and the one that closed it.
+Problems, each with the measurement that revealed it and the one that closed or narrowed it.
 
 ## Overload made the service answer less
 
@@ -74,6 +74,27 @@ together, and the ranking uses the prompt with the right passage.
 
 **Result.** The largest shift measured is 0.008, and a browser test fails above 0.05.
 ([rendering](../evidence/rendering.json))
+
+## One list request in a hundred was slow
+
+**Seen.** The target for lists was a 99th percentile of 25 ms at 400 requests a second. Five runs gave 57 to 69 ms with a median
+of 5 ms, and one request of 100,000 failed.
+
+**Cause.** Partly the measurement: the client creates its requests and connections in the first tenth of a second of a window,
+so the first second is now reported apart. Then 10 to 67 ms remained. Timers around the event loop and the database work
+showed that the loop never waited. Now and then a few transactions took 60 ms instead of 2, and because 400 requests a second is
+83% of what one process can do, the queue behind them took up to half a second to drain. What starts such a delay was not found.
+The failed request met a connection that the server closed after the same 5 s as the client.
+
+**Change.** A request costs less, so the queue drains sooner: the wrapper around every request is plain ASGI instead of the
+framework's function middleware, and one of five changes of thread is gone. Idle connections stay open for 65 s.
+
+**Result.** The median of the five 99th percentiles fell from 44 to 27 ms, the worst from 67 to 34, and no request failed in two sets of 110,000.
+The target of 25 ms is still missed. ([first](../evidence/steady-first.json),
+[before](../evidence/steady-before-lighter-requests.json), [after](../evidence/steady.json))
+
+**Rejected.** Garbage collection was suspected and ruled out: none longer than 15 ms fell into the load. Opening all database connections in
+advance and a shorter switch interval of Python's threads made no repeatable difference. The target was not moved.
 
 ## A smaller number format that forgot what was learned
 
