@@ -1,8 +1,8 @@
 {
  "evidence/README.md": {
-  "sha256": "ae384d36db4c275eb8d09d1cd71732b177a538a0e0c79b8d3d57b1ebd2d2e2fa",
-  "bytes": 7809,
-  "commit": "35a078d"
+  "sha256": "b98eefd73fe041ba39150bfa7e3ecc87e81bd741295101073c7a6cdec5416d6c",
+  "bytes": 8066,
+  "commit": "804687d"
  },
  "evidence/accounting.json": {
   "sha256": "5abfdcdc0cf8504de880ec9aadf86fdbf0e5ceab09edb5350266c19b1dd74ed0",
@@ -338,6 +338,11 @@
   "sha256": "baded382bdd11746074b1c393fd55745fb2362d7f15835ee7f374e32dad69b98",
   "bytes": 3266,
   "commit": "f217fbd"
+ },
+ "evidence/training-study.json": {
+  "sha256": "a1803972e137cbf5893553b5f70573684c6bef5bcdbe7cf3e35d4d8de49a88af",
+  "bytes": 10657,
+  "commit": "804687d"
  },
  "evidence/triage-study.json": {
   "sha256": "7016ad0c318436dba1f77854be3255a846914bc64eba932d0348bcab5a47cbc6",
