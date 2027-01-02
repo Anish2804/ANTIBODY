@@ -27,5 +27,7 @@ First version, not released.
 - Expiring database logins with separate rights, verified TLS to the database, encrypted backups, and hourly comparison of reviewers, reporters and heavy users
 - Licence, origin and split group for training records; digest, size, libraries and last check for adapters; request types of the console generated from the server
 - Alerts for errors that come back; metrics for verdict delay, disputes and source age
+- Cases end as fixed after a full release, reopen after a rollback, and can be closed or joined; permanent cases have versions
+- A new login ends the previous session, refused logins are audited, and a caller can stay out of a staged release
 - Publishing with a live check, and a daily availability check
 - Guide from first principles, extension tutorial, generated reference, case studies and role evidence

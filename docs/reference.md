@@ -12,6 +12,8 @@ probes and the caller's own identity.
 
 `/v1/events` is a server-sent event stream. Each message has the event number as its `id`;
 a client that reconnects with `Last-Event-ID` receives everything after it, in order.
+A `resync` event means that it is too far behind, or that its position is unknown: reload the lists,
+then keep reading.
 
 | Method | Path | Permission | Body |
 |---|---|---|---|
@@ -26,6 +28,8 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | POST | `/v1/feedback` | feedback.create | CreateFeedback |
 | GET | `/v1/incidents` | incident.read |  |
 | POST | `/v1/incidents/{incident_id}/truth-reviews` | truth.review | TruthReview |
+| POST | `/v1/incidents/{incident_id}/close` | truth.review | CloseIncident |
+| POST | `/v1/incidents/{incident_id}/duplicate` | truth.review | JoinIncident |
 | POST | `/v1/diagnoses` | diagnosis.create | CreateDiagnosis |
 | GET | `/v1/incidents/{incident_id}` | incident.read |  |
 | GET | `/v1/diagnoses/{diagnosis_id}` | incident.read |  |
@@ -100,6 +104,7 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 |---|---|---|
 | input | RunInput | yes |
 | task_time | date | yes |
+| profile | released/stable | no |
 
 **CreateFeedback**
 
@@ -118,6 +123,18 @@ a client that reconnects with `Last-Event-ID` receives everything after it, in o
 | reference | Answer or null | no |
 | evidence_ref | string 1 to 100 | yes |
 | rationale | string 1 to 1000 | yes |
+
+**CloseIncident**
+
+| Field | Type | Required |
+|---|---|---|
+| rationale | string 1 to 1000 | yes |
+
+**JoinIncident**
+
+| Field | Type | Required |
+|---|---|---|
+| canonical_id | string | yes |
 
 **CreateDiagnosis**
 
@@ -262,7 +279,7 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `diagnoses` |  | tenant_id text, diagnosis_id text, incident_id text, job_id text, status text, baseline_digest text, plan jsonb, causes ARRAY?, reproduction jsonb? |
 | `drift_checks` |  | tenant_id text, check_id text, checked_at time, shifted ARRAY, report jsonb |
 | `evaluations` |  | tenant_id text, evaluation_id text, candidate_id text, job_id text, suite text, policy_version text, evidence jsonb?, decision jsonb? |
-| `events` | yes | sequence bigint, tenant_id text, aggregate text, aggregate_id text, kind text, revision integer, payload jsonb, occurred_at time |
+| `events` | yes | sequence bigint, tenant_id text, aggregate text, aggregate_id text, kind text, revision integer, payload jsonb, occurred_at time, txid xid8 |
 | `examples` | yes | tenant_id text, example_id text, example_revision integer, task text, prompt text, answer text, split_group text? |
 | `feedback` |  | tenant_id text, feedback_id text, incident_id text, principal_id text, reason text, proposed_correction jsonb?, evidence_ref text?, created_at time |
 | `incidents` |  | tenant_id text, incident_id text, run_id text, status text, severity text, canonical_id text?, reference jsonb?, revision integer, created_at time |

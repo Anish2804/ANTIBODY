@@ -22,10 +22,10 @@ def own_reports(tx: Tx, who: Principal) -> list[Row]:
 def regressions(tx: Tx, who: Principal) -> list[Row]:
     """Every permanent case, the oldest first: each one is a failure that must not return."""
     return tx.execute(
-        "SELECT g.case_id, g.incident_id, g.status, g.input->>'text' AS question, g.reference, "
+        "SELECT g.case_id, g.task_version, g.incident_id, g.status, g.input->>'text' AS question, g.reference, "
         "i.status AS incident_status, i.created_at FROM regression_cases g "
         "JOIN incidents i USING (tenant_id, incident_id) WHERE g.tenant_id = %s "
-        "ORDER BY i.created_at, g.case_id LIMIT 500",
+        "ORDER BY i.created_at, g.case_id, g.task_version LIMIT 500",
         (who.tenant_id,),
     ).fetchall()
 

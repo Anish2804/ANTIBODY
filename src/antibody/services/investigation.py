@@ -192,13 +192,29 @@ class Investigator:
 
     @staticmethod
     def _archive(tx: Tx, tenant: str, row: Row) -> None:
-        """Make the reproduced failure a permanent, required regression case."""
+        """Make the reproduced failure a permanent, required regression case.
+
+        A case judged again with another reference gets a new version; the old one stays readable.
+        """
+        case_id = "reg_" + row["incident_id"].removeprefix("inc_")
+        latest = one(
+            tx, "SELECT task_version, reference FROM regression_cases WHERE tenant_id = %s "
+            "AND case_id = %s ORDER BY task_version DESC LIMIT 1", tenant, case_id,
+        )  # fmt: skip
+        if latest is not None:
+            if latest["reference"] == row["reference"]:
+                return
+            tx.execute(
+                "UPDATE regression_cases SET status = 'SUPERSEDED' WHERE tenant_id = %s "
+                "AND case_id = %s AND status = 'REQUIRED'",
+                (tenant, case_id),
+            )
         tx.execute(
-            "INSERT INTO regression_cases (tenant_id, case_id, incident_id, status, task, input, "
-            "task_time, reference, known_bad_digest) "
-            "VALUES (%s, %s, %s, 'REQUIRED', %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+            "INSERT INTO regression_cases (tenant_id, case_id, task_version, incident_id, status, "
+            "task, input, task_time, reference, known_bad_digest) "
+            "VALUES (%s, %s, %s, %s, 'REQUIRED', %s, %s, %s, %s, %s)",
             (
-                tenant, "reg_" + row["incident_id"].removeprefix("inc_"), row["incident_id"],
+                tenant, case_id, (latest["task_version"] if latest else 0) + 1, row["incident_id"],
                 row["input"]["task"], Jsonb(row["input"]), row["task_time"],
                 Jsonb(row["reference"]), row["baseline_digest"],
             ),

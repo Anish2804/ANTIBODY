@@ -94,6 +94,7 @@ export interface OwnReport {
 
 export interface Regression {
   case_id: string;
+  task_version: number;
   question: string;
   status: string;
   incident_status: string;
@@ -164,6 +165,7 @@ export interface CaseFile {
     incident_id: string;
     run_id: string;
     status: string;
+    canonical_id: string | null;
     task: string;
     bundle_digest: string;
     input: { text: string };

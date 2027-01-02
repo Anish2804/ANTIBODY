@@ -23,6 +23,7 @@ from antibody.domain.drift import DriftPolicy
 from antibody.domain.gates import GatePolicy
 from antibody.domain.manifest import Bundle
 from antibody.domain.rollout import StagePolicy, StageWindow, in_canary, judge
+from antibody.services import resolution
 from antibody.services.errors import Conflict, NotFound, Stale, Unavailable
 from antibody.services.intake import load_bundle
 from antibody.services.ledger import audit, emit, new_id
@@ -76,11 +77,13 @@ def deployment(tx: Tx, tenant: str, *, lock: bool = False) -> Row:
     return row
 
 
-def route(tx: Tx, tenant: str, subject: str) -> Route:
+def route(tx: Tx, tenant: str, subject: str, *, stable_only: bool = False) -> Route:
     """Choose the bundle that serves a subject, or refuse while a recovery is unverified."""
     row = _routing(tx, tenant)
     if not row["available"]:
         raise Unavailable("RECOVERY_IN_PROGRESS")
+    if stable_only:
+        return Route(row["generation"], row["stable_digest"], "stable", None, None)
     return _assign(row, subject)
 
 
@@ -233,6 +236,7 @@ def advance(
             (tenant, current["stable_digest"], candidate_id),
         ).fetchall():
             set_candidate_status(tx, tenant, old["candidate_id"], "RETIRED")
+        resolution.confirm_fixes(tx, tenant, candidate_id)
     _record(tx, tenant, generation, candidate_id, target, "advanced", evidence)
     audit(tx, who, "release.advanced", candidate_id, stage=target, generation=generation)
     return {"candidate_id": candidate_id, "stage": target, "generation": generation}
@@ -271,6 +275,7 @@ def begin_rollback(tx: Tx, who: Principal, reason: str, expected_generation: int
     # A shadow candidate never served anyone, so it is rejected instead of rolled back.
     target = "REJECTED" if status["status"] == "SHADOW" else "ROLLBACK_PENDING"
     set_candidate_status(tx, tenant, candidate_id, target)
+    resolution.reopen_fixes(tx, tenant, candidate_id)
     generation = expected_generation + 1
     tx.execute(
         "UPDATE deployments SET generation = %s, stable_digest = %s, previous_digest = NULL, "

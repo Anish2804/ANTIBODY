@@ -36,6 +36,13 @@ class TooManyAttempts(ServiceError):
 def record_failure(tx: Tx, tenant: str, name: str) -> None:
     """Runs in its own transaction, because the one that refused the login is rolled back."""
     tx.execute("INSERT INTO login_failures (tenant_id, login) VALUES (%s, %s)", (tenant, name))
+    tx.execute(
+        "INSERT INTO audit (tenant_id, principal_id, action, subject, detail) "
+        "SELECT m.tenant_id, p.principal_id, 'session.refused', p.principal_id, '{}' "
+        "FROM principals p JOIN memberships m USING (principal_id) "
+        "WHERE m.tenant_id = %s AND p.login = %s",
+        (tenant, name),
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -70,8 +77,10 @@ def provision(tx: Tx, tenant: str, login: str, password: str, roles: list[str]) 
     return principal_id
 
 
-def login(tx: Tx, tenant: str, name: str, password: str) -> tuple[str, str]:
-    """Return a new session token and CSRF token."""
+def login(
+    tx: Tx, tenant: str, name: str, password: str, previous: str | None = None
+) -> tuple[str, str]:
+    """Return a new session token and CSRF token. The browser's previous session ends."""
     recent = one(
         tx,
         "SELECT count(*) AS n FROM login_failures WHERE tenant_id = %s AND login = %s "
@@ -93,6 +102,8 @@ def login(tx: Tx, tenant: str, name: str, password: str) -> tuple[str, str]:
         raise Unauthenticated("BAD_CREDENTIALS") from None
     if row is None:
         raise Unauthenticated("BAD_CREDENTIALS")
+    if previous is not None:
+        logout(tx, previous)
     token, csrf = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
     tx.execute(
         "INSERT INTO sessions (token_sha256, csrf_sha256, principal_id, tenant_id, expires_at) "

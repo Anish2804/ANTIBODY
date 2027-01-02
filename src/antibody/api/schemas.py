@@ -27,6 +27,8 @@ class Login(Body):
 class CreateRun(Body):
     input: RunInput
     task_time: date
+    # "stable" keeps the caller out of a staged release.
+    profile: Literal["released", "stable"] = "released"
 
 
 class Answer(Body):
@@ -53,6 +55,14 @@ class TruthReview(Body):
     reference: Answer | None = None
     evidence_ref: str = Field(min_length=1, max_length=100)
     rationale: str = Field(min_length=1, max_length=1000)
+
+
+class CloseIncident(Body):
+    rationale: str = Field(min_length=1, max_length=1000)
+
+
+class JoinIncident(Body):
+    canonical_id: Identifier
 
 
 class CreateDiagnosis(Body):

@@ -90,8 +90,8 @@ export function Regressions({ items }: { items: Regression[] }) {
             <thead><tr><th scope="col">Question</th><th scope="col">Answer that must hold</th><th scope="col">Rule</th><th scope="col">Incident</th><th scope="col">Since</th></tr></thead>
             <tbody>
               {items.map((r) => (
-                <tr key={r.case_id}>
-                  <td>{r.question}</td>
+                <tr key={`${r.case_id} ${r.task_version}`}>
+                  <td>{r.question}{r.task_version > 1 && ` (version ${r.task_version})`}</td>
                   <td>{fields(JSON.stringify(r.reference.parsed)).map(([k, v]) => `${k}: ${v}`).join(", ")}</td>
                   <td>{lower(r.status)}</td><td>{lower(r.incident_status)}</td><td>{time(r.created_at)}</td>
                 </tr>

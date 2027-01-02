@@ -32,7 +32,10 @@ def fingerprint(url: str) -> dict[str, Any]:
         ).fetchall()
         content = {}
         for (table,) in tables:
-            rows = connection.execute(f"SELECT t::text FROM {table} t").fetchall()  # noqa: S608
+            # Transaction numbers belong to one server and are reset by a restore.
+            rows = connection.execute(
+                f"SELECT (to_jsonb(t) - 'txid')::text FROM {table} t"  # noqa: S608
+            ).fetchall()
             digest = hashlib.sha256("\n".join(sorted(r[0] for r in rows)).encode())
             content[table] = [len(rows), digest.hexdigest()]
         grants = connection.execute(

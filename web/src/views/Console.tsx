@@ -229,10 +229,12 @@ export default function Console() {
       void refresh();
     });
     // A job can emit bursts of events; one reload per burst is enough.
-    events.onmessage = () => {
+    const changed = () => {
       window.clearTimeout(pending);
       pending = window.setTimeout(() => void refresh(), 300);
     };
+    events.onmessage = changed;
+    events.addEventListener("resync", changed);
     return () => {
       window.clearTimeout(pending);
       events.close();

@@ -42,7 +42,7 @@ const REPLIES: Record<string, unknown> = {
     { person: "usr_1", sign: "HURRIED", value: 0.8, others: null, p_value: null, cases: 30, author: null },
   ] },
   "/v1/my-reports": { items: [{ feedback_id: "fb_1", question, final_answer: trace.answer, status: "DIAGNOSED", created_at: AT }] },
-  "/v1/regressions": { items: [{ case_id: "reg_1", question, status: "REQUIRED", incident_status: "DIAGNOSED", reference: { parsed: trace.parsed, deadline: "2027-01-07" }, created_at: AT }] },
+  "/v1/regressions": { items: [{ case_id: "reg_1", task_version: 1, question, status: "REQUIRED", incident_status: "DIAGNOSED", reference: { parsed: trace.parsed, deadline: "2027-01-07" }, created_at: AT }] },
   "/v1/training-runs": {
     items: [
       { train_run_id: "t1", method: "continue", incidents: 24, status: "SUCCEEDED", created_at: AT, steps: 45, final_loss: 0.05, tokens_per_second: 310.4, worker_peak_mib: 2010, outcome: "REJECT", reasons: ["RETENTION_REGRESSION"], benefit_lower: 0.07, breakage_upper: 0.02, critical: 0 },
@@ -127,6 +127,30 @@ test("one patch is proposed for every ranked incident", async ({ page }) => {
   await page.getByRole("button", { name: "Propose 1 corrected label" }).click();
   await expect.poll(() => sent.length).toBe(1);
   expect(sent[0]!.body).toMatchObject({ incident_id: "inc_1", pooled_with: ["inc_2"], teach_answers: true, items: [{ new_answer: '{"unit":"business_days"}' }] });
+});
+
+test("an adjudicator closes a finished case and joins a duplicate", async ({ page }) => {
+  const sent = await open(page);
+  const show = async (state: object) => {
+    await page.route("**/v1/me", (route) => route.fulfill({ json: { tenant: "demo", roles: ["adjudicator"] } }));
+    await page.route("**/v1/incidents/inc_1", (route) => route.request().method() === "POST" ? route.fallback()
+      : route.fulfill({ json: { ...file(false), incident: { ...file(false).incident, canonical_id: null, ...state } } }));
+    await page.reload();
+    await page.getByRole("button", { name: /5 calendar days/ }).click();
+  };
+  await show({ status: "VERIFIED_FIXED" });
+  await page.getByLabel("Reason for closing").fill("Released to everyone");
+  await page.getByRole("button", { name: "Close case" }).click();
+  await expect.poll(() => sent.at(-1)).toEqual({ path: "/v1/incidents/inc_1/close", body: { rationale: "Released to everyone" } });
+
+  await show({ status: "VALIDATING" });
+  await page.getByLabel("Same error as case").fill("inc_00000000000000aa");
+  await page.getByRole("button", { name: "Join as duplicate" }).click();
+  await expect.poll(() => sent.at(-1)).toEqual({ path: "/v1/incidents/inc_1/duplicate", body: { canonical_id: "inc_00000000000000aa" } });
+
+  await show({ status: "DUPLICATE", canonical_id: "inc_00000000000000aa" });
+  await expect(page.getByText("Handled with case inc_00000000000000aa")).toBeVisible();
+  await expect(page.getByRole("button", { name: "Record decision" })).toHaveCount(0);
 });
 
 test("the auditor sees who stands out and why", async ({ page }) => {

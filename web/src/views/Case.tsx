@@ -1,4 +1,4 @@
-import type { AdvanceRelease, CreateAttribution, CreateDiagnosis, CreateEvaluation, CreatePatch, CreateTraining, ReviewPatch, TruthReview } from "../requests";
+import type { AdvanceRelease, CloseIncident, CreateAttribution, CreateDiagnosis, CreateEvaluation, CreatePatch, CreateTraining, JoinIncident, ReviewPatch, TruthReview } from "../requests";
 import { useCallback, useEffect, useState, type FormEvent, type ReactNode } from "react";
 import { get, post, type Attribution, type CaseFile, type Deployment, type Diagnosis, type Job } from "../api";
 import { explain, lower, progressText, time } from "../console";
@@ -52,8 +52,8 @@ function TruthForm({ file, act }: { file: CaseFile; act: Act }) {
       <label>Decision
         <select name="verdict">
           <option value="CONFIRMED">The answer is wrong</option>
-          <option value="INVALID_FEEDBACK">The answer is right</option>
-          <option value="DISPUTED">Reviewers disagree</option>
+          {["RECEIVED", "VALIDATING", "DISPUTED"].includes(file.incident.status) && <option value="INVALID_FEEDBACK">The answer is right</option>}
+          {["RECEIVED", "VALIDATING"].includes(file.incident.status) && <option value="DISPUTED">Reviewers disagree</option>}
         </select>
       </label>
       <label>Correct fields
@@ -64,6 +64,37 @@ function TruthForm({ file, act }: { file: CaseFile; act: Act }) {
       <label>Reason <input name="rationale" required maxLength={1000} /></label>
       <button>Record decision</button>
     </form>
+  );
+}
+
+const CAN_CLOSE = ["NOT_REPRODUCED", "INCONCLUSIVE", "VERIFIED_FIXED"];
+const CAN_JOIN = ["RECEIVED", "VALIDATING"];
+
+function EndForm({ file, act }: { file: CaseFile; act: Act }) {
+  const { incident_id, status } = file.incident;
+  const close = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void act(`/v1/incidents/${incident_id}/close`, { rationale: text(new FormData(event.currentTarget), "rationale") } satisfies CloseIncident);
+  };
+  const join = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    void act(`/v1/incidents/${incident_id}/duplicate`, { canonical_id: text(new FormData(event.currentTarget), "canonical") } satisfies JoinIncident);
+  };
+  return (
+    <>
+      {CAN_CLOSE.includes(status) && (
+        <form className="act" onSubmit={close}>
+          <label>Reason for closing <input name="rationale" required maxLength={1000} /></label>
+          <button>Close case</button>
+        </form>
+      )}
+      {CAN_JOIN.includes(status) && (
+        <form className="act" onSubmit={join}>
+          <label>Same error as case <input name="canonical" required pattern="inc_[0-9a-f]{16}" placeholder="inc_…" /></label>
+          <button>Join as duplicate</button>
+        </form>
+      )}
+    </>
   );
 }
 
@@ -275,6 +306,9 @@ export default function Case({ id, roles, version, deployment, onChange }: {
   const { incident } = file;
   const latest = file.diagnoses.at(-1);
   const repairable = latest?.causes?.filter((c) => c === "source") ?? [];
+  // A reopened case gets a new diagnosis, and its earlier ranking and patches are history.
+  const ranked = file.attributions.some((a) => latest && a.created_at >= latest.created_at);
+  const patched = incident.status !== "DIAGNOSED" && file.patches.some((p) => !["REJECTED", "STALE", "EXPIRED", "SUPERSEDED"].includes(p.status));
   return (
     <section aria-label="Case">
       <h2>Case: {incident.input.text}</h2>
@@ -283,7 +317,7 @@ export default function Case({ id, roles, version, deployment, onChange }: {
         <ol>
           <Step name="Correct answer" state={file.reviews.length ? lower(file.reviews.at(-1)!.verdict) : "waiting for an adjudicator"}>
             {file.reviews.map((r) => <p key={r.created_at}>{r.rationale} <span className="small">Evidence: {r.evidence_ref}, {time(r.created_at)}</span></p>)}
-            {may("adjudicator") && ["RECEIVED", "VALIDATING", "DISPUTED"].includes(incident.status) && <TruthForm file={file} act={act} />}
+            {may("adjudicator") && ["RECEIVED", "VALIDATING", "DISPUTED", "NOT_REPRODUCED", "INCONCLUSIVE", "VERIFIED_FIXED", "CLOSED"].includes(incident.status) && <TruthForm file={file} act={act} />}
           </Step>
           {(file.diagnoses.length > 0 || incident.status === "CONFIRMED") && (
             <Step name="Diagnosis" state={latest?.verdict ? lower(latest.verdict) : latest ? lower(latest.job_status) : "not started"}>
@@ -295,7 +329,7 @@ export default function Case({ id, roles, version, deployment, onChange }: {
                 </div>
               ))}
               {may("ml_operator") && incident.status === "CONFIRMED" && (!latest || ended(latest.job_status)) && <DiagnosisForm file={file} act={act} />}
-              {may("ml_operator") && latest?.verdict === "COMPONENT" && repairable.length > 0 && file.patches.length === 0 && deployment && (
+              {may("ml_operator") && latest?.verdict === "COMPONENT" && repairable.length > 0 && !patched && deployment && (
                 <button onClick={() => void act("/v1/patches", { incident_id: id, parent_revision: deployment.stable_digest, changes: latest.plan.trusted } satisfies CreatePatch)}>
                   Propose the trusted version
                 </button>
@@ -308,10 +342,10 @@ export default function Case({ id, roles, version, deployment, onChange }: {
                 <div key={a.attribution_id}>
                   <JobLine job={a} />
                   {a.incidents.length > 1 && <p>Ranked for {a.incidents.length} incidents together.</p>}
-                  {a.job_status === "SUCCEEDED" && <Suspects id={a.attribution_id} incidents={[id, ...a.incidents.filter((i) => i !== id)]} canPropose={may("ml_operator") && file.patches.length === 0} act={act} />}
+                  {a.job_status === "SUCCEEDED" && <Suspects id={a.attribution_id} incidents={[id, ...a.incidents.filter((i) => i !== id)]} canPropose={may("ml_operator") && !patched} act={act} />}
                 </div>
               ))}
-              {may("ml_operator") && file.attributions.length === 0 && (
+              {may("ml_operator") && !ranked && (
                 <RankForm diagnosis={latest.diagnosis_id} file={file} act={act} />
               )}
             </Step>
@@ -339,6 +373,12 @@ export default function Case({ id, roles, version, deployment, onChange }: {
               <p className="small">Candidate is {lower(c.status)}.</p>
             </Step>
           ))}
+          {(["CLOSED", "VERIFIED_FIXED", "DUPLICATE"].includes(incident.status) || (may("adjudicator") && [...CAN_CLOSE, ...CAN_JOIN].includes(incident.status))) && (
+            <Step name="Outcome" state={lower(incident.status)}>
+              {incident.canonical_id && <p>Handled with case <code>{incident.canonical_id}</code>.</p>}
+              {may("adjudicator") && <EndForm file={file} act={act} />}
+            </Step>
+          )}
         </ol>
       </fieldset>
     </section>

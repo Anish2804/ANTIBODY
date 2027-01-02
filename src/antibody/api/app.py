@@ -44,6 +44,7 @@ from antibody.services import (
     monitoring,
     patches,
     releases,
+    resolution,
     telemetry,
     views,
 )
@@ -57,6 +58,8 @@ MAX_BODY_BYTES = 256 * 1024
 SSE_POLL_SECONDS = 0.5
 SSE_HEARTBEAT_SECONDS = 15.0
 SSE_BATCH = 200
+# A reader further behind than this reloads its lists instead of receiving every old event.
+SSE_MAX_BACKLOG = 1000
 SSE_LIMIT_PER_TENANT = 10
 
 STATUS = {
@@ -208,10 +211,13 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         return metrics.render()
 
     @app.post("/v1/session", status_code=201)
-    def login(request: body.Login, response: Response, service: Svc) -> dict[str, str]:
+    def login(
+        request: body.Login, http: Request, response: Response, service: Svc
+    ) -> dict[str, str]:
         try:
             with service.db.tx() as tx:
-                token, csrf = auth.login(tx, request.tenant, request.login, request.password)
+                token, csrf = auth.login(tx, request.tenant, request.login, request.password,
+                                         http.cookies.get("antibody_session"))  # fmt: skip
         except auth.Unauthenticated:
             with service.db.tx() as tx:
                 auth.record_failure(tx, request.tenant, request.login)
@@ -251,7 +257,9 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
                 if recent is not None and recent["n"] >= service.runs_per_minute:
                     metrics.REJECTED.labels("user_limit").inc()
                     raise HTTPException(429, "TOO_MANY_QUESTIONS", {"Retry-After": "60"})
-                chosen = releases.route(tx, who.tenant_id, who.principal_id)
+                chosen = releases.route(
+                    tx, who.tenant_id, who.principal_id, stable_only=request.profile == "stable"
+                )
                 bundle = intake.load_bundle(tx, who.tenant_id, chosen.bundle_digest)
                 shadow = (
                     intake.load_bundle(tx, who.tenant_id, chosen.shadow_digest)
@@ -317,7 +325,8 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
     def get_run(run_id: str, who: Who, tx: Db) -> Any:
         who.require("run.read")
         row = intake.get_run(tx, who, run_id)
-        return {k: v for k, v in row.items() if k != "tenant_id"}
+        shown = {k: v for k, v in row.items() if k != "tenant_id"}
+        return {**shown, "allowed_actions": intake.run_actions(tx, who, run_id)}
 
     @app.post("/v1/feedback", status_code=201)
     def create_feedback(request: body.CreateFeedback, who: Who, key: Key, tx: Db) -> JSONResponse:
@@ -356,6 +365,22 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         return command(tx, who, "truth.review", key, payload, lambda: (
             intake.review_truth(tx, who, incident_id, request.verdict, reference,
                                 request.evidence_ref, request.rationale)))  # fmt: skip
+
+    @app.post("/v1/incidents/{incident_id}/close", status_code=201)
+    def close_incident(
+        incident_id: str, request: body.CloseIncident, who: Who, key: Key, tx: Db
+    ) -> JSONResponse:
+        payload = {"close": incident_id, **request.model_dump()}
+        return command(tx, who, "truth.review", key, payload,
+                       lambda: resolution.close(tx, who, incident_id, request.rationale))  # fmt: skip
+
+    @app.post("/v1/incidents/{incident_id}/duplicate", status_code=201)
+    def join_incident(
+        incident_id: str, request: body.JoinIncident, who: Who, key: Key, tx: Db
+    ) -> JSONResponse:
+        payload = {"duplicate": incident_id, **request.model_dump()}
+        return command(tx, who, "truth.review", key, payload,
+                       lambda: resolution.join(tx, who, incident_id, request.canonical_id))  # fmt: skip
 
     @app.post("/v1/diagnoses", status_code=202)
     def create_diagnosis(request: body.CreateDiagnosis, who: Who, key: Key, tx: Db) -> JSONResponse:
@@ -634,23 +659,53 @@ async def _stream(
 ) -> AsyncIterator[str]:
     """Poll the event log. The log is the source of truth, so a dropped client loses nothing.
 
+    Nothing is queued per client: a slow reader falls behind in the log. Past ``SSE_MAX_BACKLOG``,
+    or with a position the log does not hold, it is told to reload and continues from the end.
+
     The session is resolved on every poll, which ends the stream soon after revocation.
     """
 
     def poll(after: int) -> list[dict[str, Any]]:
         with service.db.tx() as tx:
             auth.resolve(tx, token).principal.require("incident.read")
+            # A transaction still open may hold an earlier place, so events wait for it to end.
             return tx.execute(
                 "SELECT sequence, aggregate, aggregate_id, kind, revision, occurred_at, payload "
-                "FROM events WHERE tenant_id = %s AND sequence > %s ORDER BY sequence LIMIT %s",
-                (who.tenant_id, after, SSE_BATCH),
+                "FROM events WHERE tenant_id = %(tenant)s "
+                "AND txid < pg_snapshot_xmin(pg_current_snapshot()) AND (%(after)s = 0 OR "
+                "(txid, sequence) > (SELECT txid, sequence FROM events WHERE tenant_id = %(tenant)s "
+                "AND sequence = %(after)s)) ORDER BY txid, sequence LIMIT %(limit)s",
+                {"tenant": who.tenant_id, "after": after, "limit": SSE_BATCH},
             ).fetchall()
 
+    def resume(after: int) -> int | None:
+        """The end of the log if the reader cannot continue from its position, else None."""
+        with service.db.tx() as tx:
+            auth.resolve(tx, token).principal.require("incident.read")
+            row = tx.execute(
+                "WITH log AS (SELECT txid, sequence FROM events WHERE tenant_id = %(tenant)s "
+                "AND txid < pg_snapshot_xmin(pg_current_snapshot())), "
+                "place AS (SELECT txid, sequence FROM log WHERE sequence = %(after)s) "
+                "SELECT (SELECT sequence FROM log ORDER BY txid DESC, sequence DESC LIMIT 1) AS last,"
+                " EXISTS (SELECT 1 FROM place) AS known, "
+                "(SELECT count(*) FROM (SELECT 1 FROM log WHERE NOT EXISTS (SELECT 1 FROM place) "
+                " OR (txid, sequence) > (SELECT txid, sequence FROM place) LIMIT %(most)s) b) AS behind",
+                {"tenant": who.tenant_id, "after": after, "most": SSE_MAX_BACKLOG + 1},
+            ).fetchone()  # fmt: skip
+        assert row is not None
+        if (after == 0 or row["known"]) and row["behind"] <= SSE_MAX_BACKLOG:
+            return None
+        return int(row["last"] or 0)
+
     service.streams[who.tenant_id] = service.streams.get(who.tenant_id, 0) + 1
-    quiet_since = time.monotonic()
+    quiet_since, behind = time.monotonic(), True
     try:
         while not await request.is_disconnected():
             try:
+                end = await asyncio.to_thread(resume, cursor) if behind else None
+                if end is not None:
+                    cursor = end
+                    yield f"id: {cursor}\nevent: resync\ndata: {{}}\n\n"
                 rows = await asyncio.to_thread(poll, cursor)
             except (auth.Unauthenticated, Forbidden):
                 yield "event: closed\ndata: {}\n\n"
@@ -664,7 +719,8 @@ async def _stream(
             elif time.monotonic() - quiet_since > SSE_HEARTBEAT_SECONDS:
                 quiet_since = time.monotonic()
                 yield ": keep-alive\n\n"
-            if len(rows) < SSE_BATCH:
+            behind = len(rows) == SSE_BATCH
+            if not behind:
                 await asyncio.sleep(SSE_POLL_SECONDS)
     finally:
         service.streams[who.tenant_id] -= 1

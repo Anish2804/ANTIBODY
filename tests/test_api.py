@@ -1190,6 +1190,8 @@ def test_an_idle_event_stream_is_kept_alive_and_streams_are_bounded(
     async def idle() -> str:
         stream = api._stream(Connected(), service, who, session.cookie, 10**12)  # type: ignore[arg-type]
         try:
+            # The log does not hold this position, so the reader first has to reload.
+            assert "event: resync" in await asyncio.wait_for(anext(stream), 5)
             return await asyncio.wait_for(anext(stream), 5)
         finally:
             await stream.aclose()  # type: ignore[attr-defined]
@@ -1197,3 +1199,244 @@ def test_an_idle_event_stream_is_kept_alive_and_streams_are_bounded(
     assert asyncio.run(idle()) == ": keep-alive\n\n"
     client.app.state.service.streams[world.tenant] = api.SSE_LIMIT_PER_TENANT  # type: ignore[attr-defined]
     session.get("/v1/events", 429)
+
+
+class AlwaysConnected:
+    async def is_disconnected(self) -> bool:
+        return False
+
+
+def test_an_event_committed_late_is_still_delivered(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(api, "SSE_POLL_SECONDS", 0.01)
+    session = Session(client, world, "auditor")
+    with world.db.tx() as tx:
+        who = auth.resolve(tx, session.cookie).principal
+    service = Service(world.db, world.stub, POLICY)
+
+    async def read() -> list[str]:
+        stream = api._stream(AlwaysConnected(), service, who, session.cookie, 0)  # type: ignore[arg-type]
+        with world.db.tx() as slow:
+            ledger.emit(slow, world.tenant, "test", "slow", "test.first")
+            with world.db.tx() as fast:
+                ledger.emit(fast, world.tenant, "test", "fast", "test.second")
+            waiting = asyncio.ensure_future(anext(stream))  # type: ignore[arg-type]
+            await asyncio.sleep(0.1)
+            assert not waiting.done()
+        got = [await asyncio.wait_for(waiting, 5), await asyncio.wait_for(anext(stream), 5)]
+        await stream.aclose()  # type: ignore[attr-defined]
+        return [json.loads(m.split("data: ")[1])["kind"] for m in got]
+
+    assert asyncio.run(read()) == ["test.first", "test.second"]
+
+
+def test_a_reader_far_behind_reloads_and_continues_from_the_end(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(api, "SSE_POLL_SECONDS", 0.01)
+    monkeypatch.setattr(api, "SSE_BATCH", 2)
+    monkeypatch.setattr(api, "SSE_MAX_BACKLOG", 5)
+    session = Session(client, world, "auditor")
+    with world.db.tx() as tx:
+        who = auth.resolve(tx, session.cookie).principal
+    service = Service(world.db, world.stub, POLICY)
+
+    def emit(count: int) -> None:
+        with world.db.tx() as tx:
+            for i in range(count):
+                ledger.emit(tx, world.tenant, "test", "x", "test.event", i)
+
+    async def read() -> None:
+        emit(3)
+        stream = api._stream(AlwaysConnected(), service, who, session.cookie, 0)  # type: ignore[arg-type]
+        assert "test.event" in await asyncio.wait_for(anext(stream), 5)
+        emit(20)  # while this reader is still busy with its first batch
+        assert "test.event" in await asyncio.wait_for(anext(stream), 5)
+        resync = await asyncio.wait_for(anext(stream), 5)
+        assert "event: resync" in resync
+        with world.db.tx() as tx:
+            last = tx.execute("SELECT max(sequence) AS n FROM events WHERE tenant_id = %s",
+                              (world.tenant,)).fetchone()  # fmt: skip
+        assert last is not None
+        assert resync.startswith(f"id: {last['n']}\n")
+        emit(1)
+        message = await asyncio.wait_for(anext(stream), 5)
+        assert int(message.split("\n")[0].removeprefix("id: ")) > last["n"]
+        await stream.aclose()  # type: ignore[attr-defined]
+
+    asyncio.run(read())
+
+
+def test_a_new_login_ends_the_previous_session_and_outcomes_are_audited(
+    client: TestClient, world: World
+) -> None:
+    first = Session(client, world, "auditor")
+    account = {"tenant": world.tenant, "login": f"auditor-{world.tenant}"}
+    cookie = {"Cookie": f"antibody_session={first.cookie}"}
+    wrong = client.post("/v1/session", json={**account, "password": "not this one"}, headers=cookie)
+    assert wrong.status_code == 401
+    first.get("/v1/me")  # a refused login leaves the session alone
+    again = client.post("/v1/session", json={**account, "password": PASSWORD}, headers=cookie)
+    client.cookies.clear()
+    assert again.status_code == 201
+    assert again.cookies["antibody_session"] != first.cookie
+    first.get("/v1/me", 401)
+    with world.db.tx() as tx:
+        rows = tx.execute(
+            "SELECT action, detail FROM audit WHERE tenant_id = %s AND action LIKE 'session.%%' "
+            "ORDER BY audit_id", (world.tenant,),
+        ).fetchall()  # fmt: skip
+    assert [r["action"] for r in rows] == ["session.created", "session.refused", "session.created"]
+    assert "not this one" not in str(rows)
+    assert PASSWORD not in str(rows)
+
+
+def test_a_run_names_the_next_actions_of_its_reader(client: TestClient, world: World) -> None:
+    reporter, auditor = Session(client, world, "reporter"), Session(client, world, "auditor")
+    run = f"/v1/runs/{reporter.post('/v1/runs', QUESTION)['run_id']}"
+    assert reporter.get(run)["allowed_actions"] == ["feedback.create"]
+    assert auditor.get(run)["allowed_actions"] == []
+    reporter.post("/v1/feedback", {"run_id": run.rsplit("/", 1)[1], "reason": "UNCLEAR"})
+    assert reporter.get(run)["allowed_actions"] == []
+    assert auditor.get(run)["allowed_actions"] == ["incident.read"]
+
+
+def full_release(client: TestClient, world: World) -> None:
+    """Take the eligible candidate through every stage."""
+    candidate, evaluation_id = eligible_candidate(client, world)
+    release = Session(client, world, "release_maintainer")
+    step = {"candidate_id": candidate, "evaluation_id": evaluation_id}
+    for generation, traffic in enumerate((0, 25, 1000, 200), 1):
+        serve(client, world, traffic)
+        release.post("/v1/releases", step, If_Match=str(generation))
+
+
+def test_a_release_fixes_its_case_and_a_rollback_reopens_it(
+    client: TestClient, world: World
+) -> None:
+    full_release(client, world)
+    adjudicator = Session(client, world, "adjudicator")
+    release = Session(client, world, "release_maintainer")
+    row = adjudicator.get("/v1/incidents")["items"][0]
+    case = f"/v1/incidents/{row['incident_id']}"
+    assert row["status"] == "VERIFIED_FIXED"
+    release.post(f"{case}/close", {"rationale": "Released to everyone."}, 403)
+    assert adjudicator.post(f"{case}/close", {"rationale": "Released."})["status"] == "CLOSED"
+    assert adjudicator.post(f"{case}/close", {"rationale": "x"}, 409)["code"] == "INCIDENT_STATE"
+    release.post("/v1/releases/rollback", {"reason": "drill"}, If_Match="5")
+    assert adjudicator.get(case)["incident"]["status"] == "CONFIRMED"
+
+
+def test_a_recurrence_with_a_corrected_reference_replaces_the_permanent_case(
+    client: TestClient, world: World
+) -> None:
+    full_release(client, world)
+    adjudicator = Session(client, world, "adjudicator")
+    row = adjudicator.get("/v1/incidents")["items"][0]
+    incident = row["incident_id"]
+    # Seen again, and the rule turned out to give one day more.
+    adjudicator.post(f"/v1/incidents/{incident}/truth-reviews", {
+        "verdict": "CONFIRMED", "reference": {**TRUTH, "deadline": "2026-06-22"},
+        "evidence_ref": "KB-1@2", "rationale": "A holiday falls in the period."})  # fmt: skip
+    operator = Session(client, world, "ml_operator")
+    control = Session(client, world, "reporter").post("/v1/runs", LAMP)["run_id"]
+    operator.post("/v1/diagnoses", {
+        "incident_id": incident, "baseline_digest": STABLE.digest,
+        "trusted": {"tool": "deadline_v2"}, "control_runs": [control]}, 202)  # fmt: skip
+    with world.db.tx() as tx:  # the verdict of the diagnosis is not what is tested here
+        stored = tx.execute(
+            "SELECT i.incident_id, i.reference, r.input, r.task_time, r.bundle_digest "
+            "AS baseline_digest FROM incidents i JOIN runs r USING (tenant_id, run_id) "
+            "WHERE i.tenant_id = %s AND i.incident_id = %s", (world.tenant, incident),
+        ).fetchone()  # fmt: skip
+        assert stored is not None
+        investigation.Investigator._archive(tx, world.tenant, stored)
+        investigation.Investigator._archive(tx, world.tenant, stored)
+    cases = adjudicator.get("/v1/regressions")["items"]
+    assert [(c["task_version"], c["status"]) for c in cases] == [(1, "SUPERSEDED"), (2, "REQUIRED")]
+    assert [c["reference"]["deadline"] for c in cases] == ["2026-06-19", "2026-06-22"]
+
+
+def test_a_duplicate_hands_its_reports_to_the_first_case(client: TestClient, world: World) -> None:
+    reporter, other = Session(client, world, "reporter"), Session(client, world, "user2")
+    adjudicator = Session(client, world, "adjudicator")
+    runs = [reporter.post("/v1/runs", QUESTION)["run_id"] for _ in range(2)]
+    first, second = (
+        reporter.post("/v1/feedback", {"run_id": r, "reason": "WRONG_DEADLINE"})["incident_id"]
+        for r in runs
+    )
+    join = f"/v1/incidents/{second}/duplicate"
+    assert adjudicator.post(join, {"canonical_id": second}, 422)["code"] == "DUPLICATE_OF_ITSELF"
+    adjudicator.post(join, {"canonical_id": "inc_" + "0" * 16}, 404)
+    adjudicator.post(join, {"canonical_id": first})
+    back = adjudicator.post(f"/v1/incidents/{first}/duplicate", {"canonical_id": second}, 409)
+    assert back["code"] == "CANONICAL_IS_A_DUPLICATE"
+    assert adjudicator.get(f"/v1/incidents/{second}")["incident"]["canonical_id"] == first
+    with world.db.tx() as tx:
+        tx.execute("UPDATE runs SET principal_id = (SELECT principal_id FROM principals "
+                   "WHERE login = %s) WHERE tenant_id = %s AND run_id = %s",
+                   (f"user2-{world.tenant}", world.tenant, runs[1]))  # fmt: skip
+    late = other.post("/v1/feedback", {"run_id": runs[1], "reason": "WRONG_DEADLINE"})
+    assert late == {"incident_id": first, "status": "VALIDATING", "report_added": True}
+
+
+def test_rollback_drains_answers_in_progress_and_reports_a_closed_service(
+    client: TestClient, world: World, caplog: pytest.LogCaptureFixture
+) -> None:
+    full_release(client, world)
+    release, reporter = (
+        Session(client, world, "release_maintainer"),
+        Session(client, world, "reporter"),
+    )
+    fixed = STABLE.model_copy(update={"tool": "deadline_v2"})
+    begun, proceed = threading.Event(), threading.Event()
+    answer = world.stub.generate
+
+    def slow(bundle: Bundle, prompts: Sequence[str]) -> list[str]:
+        begun.set()
+        assert proceed.wait(10)
+        return answer(bundle, prompts)
+
+    with pytest.MonkeyPatch.context() as patch, ThreadPoolExecutor(1) as pool:
+        patch.setattr(world.stub, "generate", slow)
+        pending = pool.submit(reporter.post, "/v1/runs", QUESTION)
+        assert begun.wait(10)
+        release.post("/v1/releases/rollback", {"reason": "drill"}, If_Match="5")
+        proceed.set()
+        run = reporter.get(f"/v1/runs/{pending.result(10)['run_id']}")
+    # The answer begun before the rollback ends on the version it started with, and says so.
+    assert run["bundle_digest"] == fixed.digest
+    later = reporter.post("/v1/runs", QUESTION)["run_id"]
+    assert reporter.get(f"/v1/runs/{later}")["bundle_digest"] == STABLE.digest
+
+    world.stub.broken.add(STABLE.digest)
+    world.worker.watch_rollouts()
+    reporter.post("/v1/runs", QUESTION, 503)
+    assert f"service of tenant {world.tenant} is closed" in caplog.text
+    with world.db.tx() as tx:
+        kinds = [r["kind"] for r in tx.execute(
+            "SELECT kind FROM events WHERE tenant_id = %s", (world.tenant,))]  # fmt: skip
+    assert kinds.count("deployment.unavailable") == 1
+
+
+def test_the_stable_profile_keeps_a_caller_out_of_a_canary(
+    client: TestClient, world: World
+) -> None:
+    candidate, evaluation_id = eligible_candidate(client, world)
+    release = Session(client, world, "release_maintainer")
+    step = {"candidate_id": candidate, "evaluation_id": evaluation_id}
+    release.post("/v1/releases", step, If_Match="1")
+    serve(client, world, 25)
+    release.post("/v1/releases", step, If_Match="2")
+    with psycopg.connect(world.url) as owner:  # everyone is in the canary
+        owner.execute("UPDATE deployments SET share = 1 WHERE tenant_id = %s", (world.tenant,))
+    reporter = Session(client, world, "reporter")
+
+    def cohort(**choice: str) -> str:
+        run = reporter.post("/v1/runs", {**QUESTION, **choice})
+        return str(reporter.get(f"/v1/runs/{run['run_id']}")["cohort"])
+
+    assert cohort() == "candidate"
+    assert cohort(profile="stable") == "stable"
+    reporter.post("/v1/runs", {**QUESTION, "profile": "candidate"}, 422)

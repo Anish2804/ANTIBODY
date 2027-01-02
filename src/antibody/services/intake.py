@@ -76,6 +76,25 @@ def get_run(tx: Tx, who: Principal, run_id: str) -> Row:
     return row
 
 
+def run_actions(tx: Tx, who: Principal, run_id: str) -> list[str]:
+    """What the caller may do next with a run they can read."""
+    row = one(
+        tx,
+        "SELECT count(DISTINCT i.incident_id) AS incidents, "
+        "count(*) FILTER (WHERE f.principal_id = %s) AS own FROM incidents i "
+        "LEFT JOIN feedback f USING (tenant_id, incident_id) "
+        "WHERE i.tenant_id = %s AND i.run_id = %s",
+        who.principal_id, who.tenant_id, run_id,
+    )  # fmt: skip
+    assert row is not None
+    actions = []
+    if who.may("feedback.create") and not row["own"]:
+        actions.append("feedback.create")
+    if who.may("incident.read") and row["incidents"]:
+        actions.append("incident.read")
+    return actions
+
+
 def submit_feedback(
     tx: Tx, who: Principal, run_id: str, reason: str, correction: dict[str, Any] | None,
     evidence_ref: str | None,
@@ -85,6 +104,17 @@ def submit_feedback(
     Independent reporters of one run share the incident but each report is kept.
     """
     run = get_run(tx, who, run_id)
+    joined = one(
+        tx, "SELECT canonical_id FROM incidents WHERE tenant_id = %s AND run_id = %s "
+        "AND canonical_id IS NOT NULL", who.tenant_id, run_id,
+    )  # fmt: skip
+    if joined is not None:
+        incident = one(
+            tx, "SELECT incident_id, status FROM incidents WHERE tenant_id = %s "
+            "AND incident_id = %s", who.tenant_id, joined["canonical_id"],
+        )  # fmt: skip
+        assert incident is not None
+        return _add_report(tx, who, incident, reason, correction, evidence_ref)
     created = one(
         tx,
         "INSERT INTO incidents (tenant_id, incident_id, run_id, status, severity) "
@@ -103,6 +133,13 @@ def submit_feedback(
         who.tenant_id, run_id,
     )  # fmt: skip
     assert incident is not None
+    return _add_report(tx, who, incident, reason, correction, evidence_ref)
+
+
+def _add_report(
+    tx: Tx, who: Principal, incident: Row, reason: str, correction: dict[str, Any] | None,
+    evidence_ref: str | None,
+) -> dict[str, Any]:  # fmt: skip
     added = tx.execute(
         "INSERT INTO feedback (tenant_id, feedback_id, incident_id, principal_id, reason, "
         "proposed_correction, evidence_ref) VALUES (%s, %s, %s, %s, %s, %s, %s) "

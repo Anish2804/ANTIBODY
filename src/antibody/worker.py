@@ -82,7 +82,11 @@ class Worker:
                 report = releases.verify_recovery(
                     self._db, tenant, row["recovery_id"], self._investigator.probe
                 )
-                log.info("recovery %s healthy=%s", row["recovery_id"], report["healthy"])
+                if report["healthy"]:
+                    log.info("recovery %s verified", row["recovery_id"])
+                else:
+                    log.error("recovery %s failed, service of tenant %s is closed: %s",
+                              row["recovery_id"], tenant, report["error"] or report["failed"])  # fmt: skip
 
     def _process(self, held: jobs.Lease) -> None:
         lost: list[jobs.LeaseLost | jobs.Cancelled | jobs.TimeLimitReached] = []

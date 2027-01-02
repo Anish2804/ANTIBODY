@@ -57,6 +57,10 @@ def restore_database(stem: str, url: str, name: str) -> dict[str, int]:
             subprocess.run([*COMPOSE, "pg_restore", "-U", "antibody", "--exit-on-error", "-d", name],
                            stdin=handle, check=True)  # fmt: skip
     with psycopg.connect(urlsplit(url)._replace(path=f"/{name}").geturl()) as owner:
+        # Transaction numbers of the old server mean nothing here; restored events come first.
+        owner.execute("ALTER TABLE events DISABLE TRIGGER immutable")
+        owner.execute("UPDATE events SET txid = '0'")
+        owner.execute("ALTER TABLE events ENABLE TRIGGER immutable")
         return backup.repeat_deletions(owner, HOME)
 
 

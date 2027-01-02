@@ -10,6 +10,10 @@ export interface Answer {
   deadline: string | null;
 }
 
+export interface CloseIncident {
+  rationale: string;
+}
+
 export interface Compare {
   kind: "compare";
   edits: LabEdits;
@@ -69,6 +73,7 @@ export interface CreatePatch {
 export interface CreateRun {
   input: RunInput;
   task_time: string;
+  profile?: "released" | "stable";
 }
 
 export interface CreateTraining {
@@ -97,6 +102,10 @@ export interface Investigate {
   methods?: ("influence" | "gradient" | "checkpoints" | "neighbours" | "random")[];
   shown?: number;
   verify?: number;
+}
+
+export interface JoinIncident {
+  canonical_id: string;
 }
 
 export interface KeepModel {
