@@ -142,6 +142,21 @@ uv run python scripts/backup.py restore 20270101T105018Z antibody_restored .anti
 Then point `ANTIBODY_DATABASE_URL` at the new database, move the folder to `.antibody/artifacts`, run `make migrate` and
 start the processes.
 
+The database also archives its log to the volume `antibody_wal`, at least every ten minutes while something changes. From a
+backup and this log the database can be put back to any moment after the backup, for example just before a mistake:
+
+```bash
+uv run python scripts/backup.py recover 2027-01-02T10:00:00+00:00 antibody_recovered
+```
+
+A separate server without network replays the log and its database is copied beside the original under the given name. The
+archive is on the same disk as the database and not encrypted, so it helps after a mistake and not after the loss of the disk.
+`make recovery-drill` checks it: of two changes, only the one before the chosen moment may be there
+([result](../evidence/point-in-time.json)).
+
+After both kinds of restore every session has ended, jobs that were running start again, and database logins come from
+`make credentials` as usual, because backups hold no passwords of roles.
+
 `make drill` does this beside the original and compares every table, grant, trigger and file. It also damages a copy of the
 archive, and deletes the adapters from the restored folder, and checks that both are noticed.
 

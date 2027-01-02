@@ -5,9 +5,9 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | Status | Requirements |
 |---|---|
 | IMPLEMENTED | 1 |
-| PARTIAL | 131 |
+| PARTIAL | 127 |
 | BLOCKED | 1 |
-| VERIFIED | 276 |
+| VERIFIED | 280 |
 | NOT_APPLICABLE | 2 |
 
 ## S01 Mission and operating authority
@@ -252,7 +252,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S08.T12 | Startup and resource: Measure model load, process readiness, first inference, warmed latency, peak RSS/PSS, disk, CPU seconds, GPU time where applicable, cac... | VERIFIED | evidence/capacity.json;evidence/startup.json |  |
 | S08.T13 | UI: Field p75 LCP ≤2.5 s, INP ≤200 ms, CLS ≤0.1 where actual field data exists. Lab goals 1.8 s, 150 ms interaction proxy, 0.05 CLS.: Budget ≤200 KiB compres... | PARTIAL | web/tests/site.spec.ts<br>evidence/rendering.json | Laboratory figures only; there are no field users |
 | S08.T14 | Service: Proposed controlled-window valid-request success ≥99.9% at declared load excluding intended policy outcomes from errors. Count valid overload reject... | VERIFIED | evidence/endurance.json;evidence/load.json |  |
-| S08.T15 | Recovery: Zero lost acknowledged writes on tested durable-process restart. Pilot local restore objective ≤15 min with backups no older than 24 h, chosen for ... | PARTIAL | tests/test_store.py<br>evidence/restore-drill.json | Restore is verified; recovery to a point in time is not set up |
+| S08.T15 | Recovery: Zero lost acknowledged writes on tested durable-process restart. Pilot local restore objective ≤15 min with backups no older than 24 h, chosen for ... | VERIFIED | tests/test_store.py::test_a_restored_copy_ends_sessions_and_starts_running_jobs_again<br>evidence/restore-drill.json;evidence/point-in-time.json |  |
 | S08.L07 | Manifest host type, CPU topology, affinity, frequency governor, thermal readings, power mode, background tasks, RAM/swap, cgroups, storage mount, network, br... | VERIFIED | docs/environment.md;evidence/host-state.json |  |
 | S08.L08 | Benchmark metadata, queue admission, replay, retrieval, gradient scoring, training, model loading, generation, gate evaluation, shadow overhead, stage change... | PARTIAL | tests/test_store.py<br>evidence/load.json | Approval races and long contexts were not benchmarked |
 | S08.L09 | Start with single requests, then 2, 4, 8, 16 concurrent clients and expand safely to saturation. Use both constant-arrival open-loop and closed-loop tests. R... | VERIFIED | evidence/capacity.json;evidence/load.json |  |
@@ -310,7 +310,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S11.L05 | Deploy a sanitized static build to an authorized zero-cost host separate from private source history. Give visitors actual browser computation over exported ... | PARTIAL | README.md | Published on GitHub Pages and checked in three browsers; not confirmed clause by clause |
 | S11.L06 | If hosting a real inference API is feasible within confirmed free limits, place it behind authenticated quotas with no public administrative mutations. No pr... | BLOCKED |  | Needs the owner to approve a public inference host; the static site is published |
 | S11.L07 | Trace ingress, generation, retrieval, tool, feedback, review, replay, candidate generation, gradient scoring, training step summaries, evaluation, queue wait... | VERIFIED | tests/test_tracing.py<br>docs/operations.md |  |
-| S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | PARTIAL | evidence/restore-drill.json | Database and model files are restored and compared; replacing stale credentials and reconciling jobs after a restore are not rehearsed |
+| S11.L08 | Back up ledger, dataset and model manifests, reviewed artifacts, keys via authorized protected processes and previous release. Verify restore in a clean isol... | VERIFIED | tests/test_store.py::test_a_restored_copy_ends_sessions_and_starts_running_jobs_again<br>evidence/restore-drill.json;evidence/point-in-time.json |  |
 
 ## S12 Test plan and evidence gates
 
@@ -387,7 +387,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | U10 | Hardware and setup reuse with inspected capabilities — Sanitized environment report | VERIFIED | docs/environment.md |  |
 | U11 | Security and responsible AI throughout — Control matrix, incident drill, scan reports | VERIFIED | tests/test_api.py<br>docs/security.md;evidence/image-scan.json |  |
 | U12 | All applicable tests, independent validation and release gates — Suite manifest and failure reports | PARTIAL | tests/test_api.py;tests/test_ml.py | Some proposed suites are missing; see S12 |
-| U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | PARTIAL | evidence/staging.json;evidence/restore-drill.json | Recovery to a point in time is not set up |
+| U13 | Infrastructure, CI/CD, SLOs, model ops, observability and DR — Deployment, monitoring and restore evidence | VERIFIED | evidence/restore-drill.json;evidence/point-in-time.json |  |
 | U14 | Phased implementation with tracker and dependencies — Per-phase manifests and status history | VERIFIED | scripts/phase.py;docs/traceability.md |  |
 | U15 | Complete professional docs and artifact provenance — Documentation inventory and clean reproduction | PARTIAL | evidence/index.json;docs/extending.md;docs/reference.md | The real-model flow was not repeated from a clean checkout |
 | U16 | Multi-level demos, recruiter impact and evidence-based resumes — Timed walkthroughs and claim ledger | PARTIAL | docs/claims.csv | Timed walkthroughs need a person |
@@ -449,7 +449,7 @@ Generated from `requirements.csv` by `scripts/rtm.py render`. Do not edit.
 | S15.T14 | R14 Backend Developer: FastAPI, PostgreSQL, SSE: Idempotency, locking and resumable jobs: Report p95/p99 and duplicate work prevented: How are stale leases f... | VERIFIED | docs/role-evidence.md |  |
 | S15.T15 | R15 Full Stack Developer: React, TypeScript, charts and Python: UI state consistency and event replay: Report browser parity, event lag and accessibility: Ho... | VERIFIED | evidence/capacity.json;web/tests/console.spec.ts |  |
 | S15.T16 | R16 Cloud Engineer: Containers, object storage and public static hosting: Artifact separation and deployment economics: Show reproducible release and restore... | PARTIAL | docs/role-evidence.md | Object storage is not used; release and restore costs are times only |
-| S15.T17 | R17 DevOps Engineer: GitHub Actions, migrations, verification: Immutable builds, monitoring and recovery: Show CI duration, integrity checks and rollback: Wh... | PARTIAL | docs/role-evidence.md | CI duration is not recorded as evidence |
+| S15.T17 | R17 DevOps Engineer: GitHub Actions, migrations, verification: Immutable builds, monitoring and recovery: Show CI duration, integrity checks and rollback: Wh... | VERIFIED | .github/workflows/ci.yml<br>evidence/ci-times.json;evidence/release-drive.json;docs/role-evidence.md |  |
 
 ## S16 Documentation, presentation and understanding
 

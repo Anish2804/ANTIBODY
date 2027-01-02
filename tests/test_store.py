@@ -33,7 +33,7 @@ from antibody.services import (
     telemetry,
 )
 from antibody.services.errors import Conflict
-from antibody.store import credentials
+from antibody.store import backup, credentials
 from antibody.store.db import Database, migrate, one
 
 pytestmark = pytest.mark.db
@@ -293,6 +293,33 @@ def test_random_schedules_keep_every_job_rule(db: Database, tenant: str, seed: i
             )
             for a, b in itertools.pairwise([before, *between, after]):
                 lifecycle.require("job", a, b)
+
+
+def test_a_restored_copy_ends_sessions_and_starts_running_jobs_again(
+    database_url: str, db: Database, tenant: str
+) -> None:
+    kind = f"k-{tenant}"
+    with db.tx() as tx:
+        names = {jobs.enqueue(tx, tenant, kind, {}) for _ in range(3)}
+        first, second = (jobs.lease(tx, "w", 30, [kind]) for _ in range(2))
+        assert first is not None
+        assert second is not None
+        running, stopped = first.job_id, second.job_id
+        (waiting,) = names - {running, stopped}
+        jobs.cancel(tx, tenant, stopped)
+    # Undone at the end: other tests share this database.
+    with psycopg.connect(database_url) as owner:
+        done = backup.reconcile(owner)
+        rows = owner.execute(
+            "SELECT job_id, status, epoch FROM jobs WHERE kind = %s", (kind,)
+        ).fetchall()
+        sessions = owner.execute("SELECT count(*) FROM sessions").fetchone()
+        owner.rollback()
+    assert {r[0]: r[1:] for r in rows} == {
+        running: ("FAILED_RETRYABLE", 2), stopped: ("CANCELLED", 2), waiting: ("QUEUED", 0),
+    }  # fmt: skip
+    assert done["jobs_restarted"] >= 1
+    assert sessions == (0,)
 
 
 def test_retry_then_quarantine(db: Database, tenant: str) -> None:

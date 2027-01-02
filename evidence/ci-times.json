@@ -1,0 +1,62 @@
+{
+ "from": "2026-12-28",
+ "to": "2027-01-02",
+ "workflows": {
+  "CI": {
+   "cancelled": {
+    "runs": 1,
+    "median_seconds": 213.0,
+    "range_seconds": [
+     213.0,
+     213.0
+    ]
+   },
+   "failure": {
+    "runs": 6,
+    "median_seconds": 157.5,
+    "range_seconds": [
+     121.0,
+     183.0
+    ]
+   },
+   "success": {
+    "runs": 18,
+    "median_seconds": 176.0,
+    "range_seconds": [
+     117.0,
+     218.0
+    ]
+   }
+  },
+  "Infrastructure CI": {
+   "success": {
+    "runs": 1,
+    "median_seconds": 15.0,
+    "range_seconds": [
+     15.0,
+     15.0
+    ]
+   }
+  },
+  "Release": {
+   "success": {
+    "runs": 1,
+    "median_seconds": 219.0,
+    "range_seconds": [
+     219.0,
+     219.0
+    ]
+   }
+  },
+  "Site": {
+   "success": {
+    "runs": 7,
+    "median_seconds": 139.0,
+    "range_seconds": [
+     124.0,
+     212.0
+    ]
+   }
+  }
+ }
+}

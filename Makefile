@@ -170,6 +170,9 @@ backup: ## Encrypted backup of the database and the model files; removes those o
 drill: ## Back up the database, restore it beside the original and compare
 	$(RUN) python scripts/restore_drill.py
 
+recovery-drill: ## Go back to a moment between two changes of the database and compare
+	$(RUN) python scripts/point_in_time_drill.py
+
 staging: ## Install, upgrade, roll back and upgrade again in a separate installation (PREVIOUS=ref)
 	$(RUN) python scripts/staging.py --previous $(or $(PREVIOUS),origin/main)
 

@@ -32,6 +32,8 @@ def fingerprint(url: str) -> dict[str, Any]:
         ).fetchall()
         content = {}
         for (table,) in tables:
+            if table == "public.sessions":
+                continue  # a restore ends every session
             # Transaction numbers belong to one server and are reset by a restore.
             rows = connection.execute(
                 f"SELECT (to_jsonb(t) - 'txid')::text FROM {table} t"  # noqa: S608
@@ -119,6 +121,12 @@ def main() -> None:
     with psycopg.connect(url) as owner:
         # Otherwise the restored copy would rightly lack what is already due for deletion.
         store.repeat_deletions(owner, backup.HOME)
+        running = owner.execute(
+            "SELECT count(*) FROM jobs WHERE status IN "
+            "('LEASED', 'RUNNING', 'CHECKPOINTED', 'CANCEL_REQUESTED')"
+        ).fetchone()
+    if running is None or running[0]:
+        raise SystemExit("a job is running; its state would rightly differ in the copy")
     before = fingerprint(url)
     started = time.perf_counter()
     stem = backup.create(url)

@@ -1,0 +1,14 @@
+{
+ "change_before_the_moment_is_back": true,
+ "change_after_the_moment_is_gone": true,
+ "events_in_copy_and_source": [
+  207,
+  207
+ ],
+ "database_mib": 18,
+ "seconds": {
+  "backup": 7.4,
+  "recovery": 4.9
+ },
+ "log_is_archived_at_least_every_minutes": 10
+}

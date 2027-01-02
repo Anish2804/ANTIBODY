@@ -28,8 +28,8 @@ two roles.
 | R13 Software Development Engineer | 6 (1) | Python 5, monitoring 5, Kubernetes 4, Terraform 4, REST or APIs 3 | Fair queue, idempotent commands, measured overload | [load](../evidence/load.json), [soak](../evidence/soak.json) | Multi-host capacity not measured |
 | R14 Backend Developer | 69 (43) | agents 43, Docker 38, REST or APIs 34, monitoring 31, Kubernetes 30 | FastAPI, PostgreSQL, server-sent events, tenant isolation, per-user limits | [reference](reference.md), [load](../evidence/load.json) | Single region |
 | R15 Full Stack Developer | 61 (38) | REST or APIs 45, React or TypeScript 42, AWS, Azure or GCP 32, evaluation 30, SQL or PostgreSQL 30 | React and TypeScript console and static site, tested in three browsers with an accessibility checker | `web/tests`, [rendering](../evidence/rendering.json) | No screen reader session, no field analytics |
-| R16 Cloud Engineer | 12 (5) | monitoring 9, Docker 9, Kubernetes 9, AWS, Azure or GCP 9, Terraform 9 | Containers pinned by digest, static hosting, restore drill | [compose file](../infra/compose.yaml), [restore](../evidence/restore-drill.json) | No cloud account, Terraform or Kubernetes |
-| R17 DevOps Engineer | 55 (30) | monitoring 50, Docker 48, Python 45, Kubernetes 45, Terraform 41 | CI, hashed migrations, image and dependency scans, alerts, recovery drills | [operations](operations.md), [image scan](../evidence/image-scan.json) | CI starts by hand; no cluster |
+| R16 Cloud Engineer | 12 (5) | monitoring 9, Docker 9, Kubernetes 9, AWS, Azure or GCP 9, Terraform 9 | Containers pinned by digest, static hosting, restore drill | [compose file](../infra/compose.yaml), [restore](../evidence/restore-drill.json), [point in time](../evidence/point-in-time.json) | No cloud account, Terraform or Kubernetes |
+| R17 DevOps Engineer | 55 (30) | monitoring 50, Docker 48, Python 45, Kubernetes 45, Terraform 41 | CI, hashed migrations, image and dependency scans, alerts, recovery drills | [operations](operations.md), [image scan](../evidence/image-scan.json), [build times](../evidence/ci-times.json): CI 176 s in the median | No cluster |
 
 ## Repeated signals and gaps
 

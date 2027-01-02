@@ -12,6 +12,8 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `e2e.json` | A learned failure investigated over HTTP with the real model, including a killed worker | `scripts/e2e.py` |
 | `release-drive.json` | A configuration repair taken through every stage and rolled back | `scripts/release_drive.py` |
 | `restore-drill.json` | An encrypted backup restores with identical rows, grants and triggers, and a damaged one is refused | `make drill` |
+| `point-in-time.json` | The database goes back to a moment between two changes | `make recovery-drill` |
+| `ci-times.json` | Duration and outcome of every workflow run on GitHub | `scripts/ci_times.py` |
 | `database-connection.json` | Unencrypted and mistaken database connections are refused | `make check-connection` |
 | `load.json`, `load-before-connection-fix.json` | Latency and overload behaviour of the API, after and before issue 19 | `bench/load.py` |
 | `attribution-profile.json` | Where gradient scoring spends its time and memory, and what projected gradients keep | `bench/attribution.py` |
