@@ -48,6 +48,7 @@ its form or button only for the role that may act:
 | `ANTIBODY_POLICY` | `configs/release.yaml` | Release and drift policy |
 | `ANTIBODY_PROFILE` | `laptop` | Resource profile, see below |
 | `ANTIBODY_THREADS` | from the profile | Threads for generation in the API and for work in the worker |
+| `ANTIBODY_ACCEPT_LIBRARIES` | unset | `1` serves versions tested with another release series of PyTorch, Transformers, PEFT or Tokenizers. Without it they are refused. Set it after an upgrade to evaluate them again |
 | `ANTIBODY_RUNS_PER_MINUTE` | from the profile | Questions one user may ask per minute |
 | `ANTIBODY_WEB` | `web/dist` | Built interface to serve |
 | `ANTIBODY_INSECURE_COOKIES` | unset | `1` allows plain HTTP; for loopback only |

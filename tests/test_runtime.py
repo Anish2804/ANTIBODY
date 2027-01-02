@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from antibody.assistant.runtime import IncompatibleBundle, LocalModel
+from antibody.assistant.runtime import IncompatibleBundle, LocalModel, installed_libraries
 from antibody.domain.manifest import Bundle
 from antibody.ml import lm, training
 
@@ -91,3 +91,13 @@ def test_wrong_digest_and_escaping_path_are_refused(model: LocalModel, adapter: 
         model.generate(unloaded, PROMPTS)
     with pytest.raises(IncompatibleBundle, match="leaves the artifact root"):
         model.generate(unloaded.model_copy(update={"adapter_path": "../elsewhere"}), PROMPTS)
+
+
+def test_a_version_tested_with_other_libraries_is_refused(
+    model: LocalModel, adapter: Bundle
+) -> None:
+    tested = adapter.model_copy(update={"libraries": installed_libraries()})
+    assert model.generate(tested, PROMPTS) == model.generate(adapter, PROMPTS)
+    other = adapter.model_copy(update={"libraries": {**installed_libraries(), "torch": "1.0"}})
+    with pytest.raises(IncompatibleBundle, match="tested with"):
+        model.generate(other, PROMPTS)

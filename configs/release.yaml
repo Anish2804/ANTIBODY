@@ -1,5 +1,5 @@
 # Release policy. Changing any value requires a new version string.
-version: "2027-01-01.1"
+version: "2027-01-02.1"            # 2027-01-01.1 had the same gate and no burst_chance
 gate:
   max_retention_regression: 0.01   # one-sided 95% upper bound; needs 299 clean groups at zero failures
   min_retention_support: 299
@@ -9,11 +9,12 @@ gate:
   max_rss_mib: 3000
   max_subgroup_drop: 0.05
   min_subgroup_support: 20
-stage:
+stage:                             # the worker judges a stage after 20, 40, 80, ... answers
   min_events: 20                   # per stage, candidate-served or shadowed
   max_error_rate: 0.05
   max_invalid_rate: 0.05
   max_p95_ratio: 1.5
+  burst_chance: 0.001              # halts between those points if the allowed rate makes the failures this unlikely
 drift:                             # alerts only; compares users, not requests
   window_hours: 24
   reference_hours: 168

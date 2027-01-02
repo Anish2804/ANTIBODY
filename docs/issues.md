@@ -43,3 +43,4 @@
 | 39 | Fixed | A verdict that the state of a case does not allow was answered with 500 | 409 `INCIDENT_STATE` |
 | 40 | Fixed | The correct answers taught by a patch came from an arbitrary diagnosis when a case had several | The latest diagnosis is used |
 | 41 | Fixed | A model could become eligible although its training records carried no licence | Held with `DATA_RIGHTS_UNKNOWN` |
+| 42 | Fixed | A running job that failed just after somebody cancelled it went back to the queue and ran again | It ends as cancelled; randomized schedules in `tests/test_store.py` check every change of state |

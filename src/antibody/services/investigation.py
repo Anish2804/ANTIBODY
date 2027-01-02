@@ -13,7 +13,7 @@ from typing import Any, Literal
 from psycopg.types.json import Jsonb
 
 from antibody.assistant.pipeline import Assistant, RunInput, Trace, passage_rank
-from antibody.assistant.runtime import LocalModel
+from antibody.assistant.runtime import LocalModel, installed_libraries
 from antibody.data.frames import Example
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
@@ -390,7 +390,9 @@ class Investigator:
         digest = training.verify_checkpoint(self._artifacts / final)["sha256"][
             "adapter.safetensors"
         ]
-        bundle = parent.model_copy(update={"adapter_path": final, "adapter_sha256": digest})
+        bundle = parent.model_copy(update={
+            "adapter_path": final, "adapter_sha256": digest, "libraries": installed_libraries(),
+        })  # fmt: skip
         result = {k: report[k] for k in (
             "steps", "seconds", "trainable_parameters", "records", "tokens_read", "tokens_learned",
             "longest_record")}  # fmt: skip

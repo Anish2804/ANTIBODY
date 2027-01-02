@@ -22,7 +22,7 @@ from antibody.domain.conduct import ConductPolicy
 from antibody.domain.drift import DriftPolicy
 from antibody.domain.gates import GatePolicy
 from antibody.domain.manifest import Bundle
-from antibody.domain.rollout import StagePolicy, StageWindow, in_canary, judge
+from antibody.domain.rollout import StagePolicy, StageWindow, in_canary, judge, last_look, must_halt
 from antibody.services import resolution
 from antibody.services.errors import Conflict, NotFound, Stale, Unavailable
 from antibody.services.intake import load_bundle
@@ -155,23 +155,24 @@ def _p95(values: list[float]) -> float | None:
     return float(np.percentile(values, 95)) if values else None
 
 
-def stage_window(tx: Tx, tenant: str, current: Row) -> StageWindow:
-    """Observations since the stage began, against stable traffic of the same window."""
+def stage_window(tx: Tx, tenant: str, current: Row, first: int | None = None) -> StageWindow:
+    """Observations since the stage began, or the first of them, against stable traffic."""
     since, candidate = current["stage_started_at"], current["candidate_id"]
     if current["shadow"]:
         rows = tx.execute(
             "SELECT s.trace, r.trace AS stable FROM shadow_results s JOIN runs r "
-            "USING (tenant_id, run_id) WHERE s.tenant_id = %s AND s.candidate_id = %s",
-            (tenant, candidate),
+            "USING (tenant_id, run_id) WHERE s.tenant_id = %s AND s.candidate_id = %s "
+            "ORDER BY r.created_at, r.run_id LIMIT %s",
+            (tenant, candidate, first),
         ).fetchall()
         traces, stable = [r["trace"] for r in rows], [r["stable"] for r in rows]
     else:
         rows = tx.execute(
             "SELECT trace, cohort FROM runs WHERE tenant_id = %s AND created_at >= %s "
-            "AND cohort IN ('stable', 'candidate')",
+            "AND cohort IN ('stable', 'candidate') ORDER BY created_at, run_id",
             (tenant, since),
         ).fetchall()
-        traces = [r["trace"] for r in rows if r["cohort"] == "candidate"]
+        traces = [r["trace"] for r in rows if r["cohort"] == "candidate"][:first]
         stable = [r["trace"] for r in rows if r["cohort"] == "stable"]
     critical = one(
         tx,
@@ -422,11 +423,14 @@ def retry_recovery(tx: Tx, who: Principal, recovery_id: str) -> dict[str, Any]:
 
 
 def watch(tx: Tx, controller: Principal, policy: StagePolicy) -> dict[str, Any] | None:
-    """Automatic halt: roll back the active candidate if its window violates the policy."""
+    """Automatic halt: roll back the active candidate if its answers violate the policy."""
     current = deployment(tx, controller.tenant_id)
     if current["candidate_id"] is None:
         return None
-    verdict, reason = judge(stage_window(tx, controller.tenant_id, current), policy)
-    if verdict != "HALT":
+    whole = stage_window(tx, controller.tenant_id, current)
+    look = last_look(whole.events, policy)
+    at_look = stage_window(tx, controller.tenant_id, current, look) if look else None
+    reason = must_halt(whole, at_look, policy)
+    if reason is None:
         return None
     return begin_rollback(tx, controller, f"AUTOMATIC:{reason}", current["generation"])

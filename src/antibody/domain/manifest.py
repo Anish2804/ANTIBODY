@@ -31,10 +31,21 @@ class Bundle(BaseModel):
     # Multiplier on alpha/r at load time. 1.0 is what training used.
     adapter_scale: float = 1.0
     evaluator_version: str = "1"
+    # Weights are read and multiplied in this format. Decoding takes the most likely token, so an
+    # answer has no seed; the seed of the training run is in the adapter's own record.
+    precision: Literal["float32"] = "float32"
+    decoding: Literal["greedy"] = "greedy"
+    # Release series of the libraries the version was tested with. None in versions made earlier.
+    libraries: dict[str, str] | None = None
 
     @property
     def digest(self) -> str:
-        return canonical_digest(self.model_dump())
+        """Fields added later are left out at their default, so older versions keep their digest."""
+        content = self.model_dump()
+        for name in ("precision", "decoding", "libraries"):
+            if content[name] == type(self).model_fields[name].default:
+                del content[name]
+        return canonical_digest(content)
 
     def changed_fields(self, other: Bundle) -> tuple[str, ...]:
         mine, theirs = self.model_dump(), other.model_dump()

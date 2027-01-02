@@ -15,6 +15,7 @@ from pathlib import Path
 from typing import Any
 
 from antibody.assistant.pipeline import Document
+from antibody.assistant.runtime import installed_libraries
 from antibody.data.build import read_jsonl
 from antibody.data.frames import Example
 from antibody.domain.access import PERMISSIONS
@@ -114,6 +115,7 @@ def seed(owner: Tx, home: Path, experiment_seed: int, tenant: str = TENANT) -> d
     bundle = Bundle(
         base_sha256=BASE_SHA256, adapter_path=final, adapter_sha256=digest, prompt="json_v1",
         corpus_revision="2026-08", retriever="product_scoped", parser="strict", tool="deadline_v2",
+        libraries=installed_libraries(),
     )  # fmt: skip
     releases.initialize(owner, tenant, save_bundle(owner, tenant, bundle))
     return passwords

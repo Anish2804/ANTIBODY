@@ -1,0 +1,77 @@
+{
+ "rollouts_per_rate": 2000,
+ "answers": 640,
+ "max_error_rate": 0.05,
+ "true_error_rate": {
+  "0.0": {
+   "fixed_points_and_burst": {
+    "halted": 0.0,
+    "median_answers_until_halt": null
+   },
+   "after_every_answer": {
+    "halted": 0.0,
+    "median_answers_until_halt": null
+   }
+  },
+  "0.01": {
+   "fixed_points_and_burst": {
+    "halted": 0.016,
+    "median_answers_until_halt": 20.0
+   },
+   "after_every_answer": {
+    "halted": 0.066,
+    "median_answers_until_halt": 30.0
+   }
+  },
+  "0.02": {
+   "fixed_points_and_burst": {
+    "halted": 0.093,
+    "median_answers_until_halt": 20.0
+   },
+   "after_every_answer": {
+    "halted": 0.2405,
+    "median_answers_until_halt": 29
+   }
+  },
+  "0.05": {
+   "fixed_points_and_burst": {
+    "halted": 0.7415,
+    "median_answers_until_halt": 40
+   },
+   "after_every_answer": {
+    "halted": 0.9035,
+    "median_answers_until_halt": 31
+   }
+  },
+  "0.1": {
+   "fixed_points_and_burst": {
+    "halted": 1.0,
+    "median_answers_until_halt": 20.0
+   },
+   "after_every_answer": {
+    "halted": 1.0,
+    "median_answers_until_halt": 20.0
+   }
+  },
+  "0.2": {
+   "fixed_points_and_burst": {
+    "halted": 1.0,
+    "median_answers_until_halt": 20.0
+   },
+   "after_every_answer": {
+    "halted": 1.0,
+    "median_answers_until_halt": 20.0
+   }
+  },
+  "0.5": {
+   "fixed_points_and_burst": {
+    "halted": 1.0,
+    "median_answers_until_halt": 7.0
+   },
+   "after_every_answer": {
+    "halted": 1.0,
+    "median_answers_until_halt": 20.0
+   }
+  }
+ }
+}

@@ -2,6 +2,9 @@
 
 from __future__ import annotations
 
+import contextlib
+import itertools
+import random
 import re
 import threading
 import time
@@ -16,6 +19,7 @@ from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 
 import antibody.api.metrics  # noqa: F401  registers the request metrics
+from antibody.domain import lifecycle
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
 from antibody.services import (
@@ -227,6 +231,70 @@ def test_superseded_worker_is_fenced(db: Database, tenant: str) -> None:
     assert row == {"status": "SUCCEEDED", "result": {"from": "w2"}}
 
 
+@pytest.mark.parametrize("seed", range(4))
+def test_random_schedules_keep_every_job_rule(db: Database, tenant: str, seed: int) -> None:
+    """Six workers take, drop, finish, fail and cancel jobs in random order with short leases."""
+    kind = f"k-{tenant}"
+    with db.tx() as tx:
+        names = [jobs.enqueue(tx, tenant, kind, {}) for _ in range(12)]
+    written: list[str] = []
+
+    def work(index: int) -> None:
+        rng = random.Random(f"{seed}/{index}")
+        for _ in range(30):
+            if rng.random() < 0.2:
+                with contextlib.suppress(Conflict), db.tx() as tx:
+                    jobs.cancel(tx, tenant, rng.choice(names))
+            with db.tx() as tx:
+                jobs.reap(tx)
+                held = jobs.lease(tx, f"w{index}", rng.choice((0.002, 5)), [kind])
+            if held is None:
+                time.sleep(0.005)
+                continue
+            time.sleep(rng.choice((0, 0.02)))
+            end = rng.choice(("succeed", "fail", "vanish", "beat"))
+            try:
+                with db.tx() as tx:
+                    if end == "beat":
+                        jobs.heartbeat(tx, held, 5)
+                    if end == "fail":
+                        jobs.fail(tx, held, "random", retryable=rng.random() < 0.8)
+                    elif end in ("beat", "succeed"):
+                        jobs.succeed(tx, held, {"epoch": held.epoch})
+                if end in ("beat", "succeed"):
+                    written.append(held.job_id)
+            except jobs.LeaseLost:
+                continue
+            except jobs.Cancelled:
+                with contextlib.suppress(jobs.LeaseLost), db.tx() as tx:
+                    jobs.acknowledge_cancel(tx, held)
+
+    assert in_threads(6, work) == [None] * 6
+    assert len(written) == len(set(written))
+    with db.tx() as tx:
+        rows = tx.execute("SELECT job_id, status, result, epoch, attempts, max_attempts FROM jobs "
+                          "WHERE kind = %s", (kind,)).fetchall()  # fmt: skip
+        history = tx.execute(
+            "SELECT aggregate_id, kind FROM events WHERE tenant_id = %s "
+            "AND aggregate_id = ANY(%s) ORDER BY sequence", (tenant, names),
+        ).fetchall()  # fmt: skip
+    for row in rows:
+        assert (row["status"] == "SUCCEEDED") == (row["job_id"] in written)
+        assert row["attempts"] <= row["max_attempts"]
+        assert row["epoch"] == row["attempts"]
+        path = [h["kind"].removeprefix("job.").upper() for h in history
+                if h["aggregate_id"] == row["job_id"]]  # fmt: skip
+        assert path[0] == "QUEUED"
+        assert path[-1] == row["status"] or row["status"] == "RUNNING"
+        for before, after in itertools.pairwise(path):
+            # Starting to run and the last allowed failure are not events of their own.
+            between = {"LEASED": ["RUNNING"]}.get(before, []) + (
+                ["FAILED_RETRYABLE"] if after == "QUARANTINED" else []
+            )
+            for a, b in itertools.pairwise([before, *between, after]):
+                lifecycle.require("job", a, b)
+
+
 def test_retry_then_quarantine(db: Database, tenant: str) -> None:
     kind = f"k-{tenant}"
     with db.tx() as tx:
@@ -254,6 +322,8 @@ def test_cancellation_reaches_a_running_job(db: Database, tenant: str) -> None:
         assert jobs.cancel(tx, tenant, job_id) == "CANCEL_REQUESTED"
     with pytest.raises(jobs.Cancelled), db.tx() as tx:
         jobs.heartbeat(tx, held, 30)
+    with pytest.raises(jobs.Cancelled), db.tx() as tx:
+        jobs.succeed(tx, held, {})
     with db.tx() as tx:
         jobs.acknowledge_cancel(tx, held)
     queued_kind = kind + "q"
@@ -261,6 +331,17 @@ def test_cancellation_reaches_a_running_job(db: Database, tenant: str) -> None:
         queued = jobs.enqueue(tx, tenant, queued_kind, {})
         assert jobs.cancel(tx, tenant, queued) == "CANCELLED"
         assert jobs.lease(tx, "w", 30, [queued_kind]) is None
+
+
+def test_a_cancelled_job_that_fails_is_not_tried_again(db: Database, tenant: str) -> None:
+    kind = f"k-{tenant}"
+    with db.tx() as tx:
+        job_id = jobs.enqueue(tx, tenant, kind, {})
+        held = jobs.lease(tx, "w", 30, [kind])
+        assert held is not None
+        jobs.cancel(tx, tenant, job_id)
+        assert jobs.fail(tx, held, "connection lost", retryable=True) == "CANCELLED"
+        assert jobs.lease(tx, "w", 30, [kind]) is None
 
 
 def test_event_and_state_roll_back_together(db: Database, tenant: str) -> None:

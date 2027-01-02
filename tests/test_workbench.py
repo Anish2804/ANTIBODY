@@ -299,3 +299,17 @@ def test_a_saved_model_has_one_identity_in_both_runtimes() -> None:
         with pytest.raises(DatasetError) as refused:
             models.check(given | change)
         assert refused.value.code == "UNKNOWN_MODEL"
+
+
+def test_parquet_leaves_out_columns_that_hold_no_text() -> None:
+    import pyarrow as pa
+    import pyarrow.parquet as pq
+
+    sink = pa.BufferOutputStream()
+    table = pa.table({
+        "text": ["good", "bad"], "label": [1, 0], "picture": [b"\x00" * 50, b"\x01"],
+        "scores": [[0.1], [0.2, 0.3]],
+    })  # fmt: skip
+    pq.write_table(table, sink, row_group_size=1)
+    rows = datasets.read_rows(sink.getvalue().to_pybytes(), "parquet")
+    assert rows == [{"text": "good", "label": 1}, {"text": "bad", "label": 0}]

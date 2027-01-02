@@ -58,6 +58,8 @@ class FaultSpec:
     name: str
     cohort: str
     prevalence: float
+    # Hit whole groups of related records instead of records drawn one by one.
+    clustered: bool = False
 
 
 # Prevalence is varied on purpose: a sparse fault may cause no observable failure, and the
@@ -240,8 +242,15 @@ def inject_faults(
     planted: dict[str, str] = dict(copies or {})
     for fault in (f for f in faults if f.name != "contradiction"):
         members = sorted(e.example_id for e in train if e.cohort == fault.cohort)
-        for example_id in rng.sample(members, round(len(members) * fault.prevalence)):
-            planted[example_id] = fault.name
+        wanted = round(len(members) * fault.prevalence)
+        if fault.clustered:
+            group = {e.example_id: e.group for e in train}
+            names = sorted({group[m] for m in members})
+            place = {name: i for i, name in enumerate(rng.sample(names, len(names)))}
+            chosen = sorted(members, key=lambda m: (place[group[m]], m))[:wanted]
+        else:
+            chosen = rng.sample(members, wanted)
+        planted.update(dict.fromkeys(chosen, fault.name))
     faulty: list[Example] = []
     for example in train:
         name = planted.get(example.example_id)

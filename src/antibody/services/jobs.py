@@ -98,6 +98,15 @@ def heartbeat(
         emit(tx, held.tenant_id, "job", held.job_id, "job.progress", held.epoch, **progress)
 
 
+def _cancel_requested(tx: Tx, held: Lease) -> bool:
+    """Locks the job, so a request that comes later waits for the caller's outcome."""
+    row = one(
+        tx, "SELECT status FROM jobs WHERE tenant_id = %s AND job_id = %s FOR UPDATE",
+        held.tenant_id, held.job_id,
+    )  # fmt: skip
+    return row is not None and row["status"] == "CANCEL_REQUESTED"
+
+
 def _finish(
     tx: Tx, held: Lease, status: str, *, result: Any = None, error: str | None = None,
     delay: float = 0.0,
@@ -120,6 +129,8 @@ def _finish(
 
 def succeed(tx: Tx, held: Lease, result: dict[str, Any]) -> None:
     """Complete in the caller's transaction, so domain writes and completion are atomic."""
+    if _cancel_requested(tx, held):
+        raise Cancelled(held.job_id)
     _finish(tx, held, "SUCCEEDED", result=result)
 
 
@@ -135,6 +146,9 @@ def fail(tx: Tx, held: Lease, error: str, *, retryable: bool) -> str:
     assert row is not None
     if not retryable:
         status, delay = "FAILED_FINAL", 0.0
+    elif _cancel_requested(tx, held):
+        # A retry would start work that somebody has stopped.
+        status, delay = "CANCELLED", 0.0
     elif held.attempts >= row["max_attempts"]:
         status, delay = "QUARANTINED", 0.0
     else:

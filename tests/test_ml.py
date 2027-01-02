@@ -145,6 +145,32 @@ def test_resume_reproduces_uninterrupted_training(tokenizer: Any, tmp_path: Path
         torch.testing.assert_close(a, b, rtol=0, atol=0)
 
 
+def test_a_batch_split_by_tokens_trains_the_same(tokenizer: Any, tmp_path: Path) -> None:
+    assert training.within_budget([0, 1, 2, 3], [5, 50, 10, 20], 40) == [[0, 2], [3], [1]]
+    assert training.within_budget([2, 0], [5, 50, 10], 0) == [[2, 0]]
+    rows = SPLITS["train"][:16]
+    found = []
+    for budget in (0, 200):
+        config = training.TrainConfig(rank=4, epochs=1, warmup_steps=1, token_budget=budget)
+        model = fresh_tiny()
+        training.train(model, tokenizer, rows, config, tmp_path / str(budget))
+        found.append(torch.cat([p.flatten() for p in training.adapter_parameters(model).values()]))
+    assert torch.allclose(found[0], found[1], atol=1e-5)
+
+
+def test_clustered_faults_hit_whole_groups() -> None:
+    rows = SPLITS["train"]
+    spread, packed = (
+        build.inject_faults(
+            rows, 1, (build.FaultSpec("unit_swap", "policy/business_days", 0.3, clustered),)
+        )[1]
+        for clustered in (False, True)
+    )
+    group = {r.example_id: r.group for r in rows}
+    assert len(spread) == len(packed)
+    assert len({group[i] for i in packed}) < len({group[i] for i in spread})
+
+
 def test_anchors_hold_behaviour_and_survive_a_resume(tokenizer: Any, tmp_path: Path) -> None:
     rows, held = SPLITS["train"][:16], SPLITS["train"][16:48]
     first = training.TrainConfig(rank=4, epochs=2, checkpoint_fractions=(1.0,))

@@ -27,12 +27,19 @@ def _words(text: str) -> str:
     return next((f"<={limit}" for limit in (5, 10, 20, 40) if words <= limit), ">40")
 
 
+def _source(row: Row) -> str:
+    if row["task"] != "policy":
+        return "not needed"
+    return "found" if row["trace"].get("retrieved") else "missing"
+
+
 # Kept apart on purpose: a change in what users ask is not a change in how well it is answered.
 FEATURES: dict[str, tuple[str, Callable[[Row], str]]] = {
     "task": ("input", lambda r: str(r["task"])),
     "script": ("input", _script),
     "length": ("input", lambda r: _words(r["input"]["text"])),
     "result": ("outcome", lambda r: r["trace"]["error"] or "ANSWERED"),
+    "source": ("outcome", _source),
     # A cut-off answer also fails to parse, so it counts as an error under ``result``.
     "answer_length": ("outcome", lambda r: _words(r["trace"].get("raw") or "")),
 }

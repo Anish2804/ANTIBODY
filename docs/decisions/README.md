@@ -291,3 +291,14 @@ previous version therefore answers the questions of 5% of users unseen, and diff
 are chosen by the same hash as in the stages. A rollback ends the comparison.
 *Rejected:* serving the old version to 5% of users, who would keep receiving an error that is known to be repaired.
 *Reopen when* a second generation for 5% of users delays answers.
+
+## 34. A running stage is judged at fixed points
+
+The worker looks at a stage every few seconds. A limit tested after every answer is crossed by chance sooner or later, so a
+candidate with 2% errors under a 5% limit was halted in 24% of 2,000 simulated stages of 640 answers. The worker now judges
+the first 20, 40, 80 and so on answers, which halts 9%. Between these points it halts only if the allowed rate would produce
+the failures with a chance below 0.001. That also covers the time before the twentieth answer: a candidate that fails half
+of its answers is stopped after 7 instead of 20 ([simulation](../../evidence/halting.json)). A confirmed critical error still
+halts at once, and a move to the next stage still needs all answers within the limits.
+*Rejected:* a limit with a significance level at every point, which would let a candidate just above the limit continue.
+*Reopen when* a few users give most of the answers of a stage; the simulation assumes that answers are independent.

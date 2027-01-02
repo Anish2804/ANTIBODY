@@ -30,11 +30,14 @@ step. The last of three checkpoints carries 1.3% of the weight.
 records at once.
 
 **Result.** 174 s, with 49 of the top 50 unchanged. Eight records per batch gave 6.1 records per second
-against 4.3 one at a time; sixteen gave less.
+against 4.3 one at a time; sixteen gave less and used 2.9 GB at its peak instead of 2.0 GB (one at a time: 1.1 GB).
 ([ablation](../evidence/checkpoint-ablation.json), [timing](../evidence/attribution-service.json),
 [profile](../evidence/attribution-profile.json))
 
 **Rejected.** Keeping only the first checkpoint is twice as fast again but changes up to 42% of one top 50.
+Random projection of each gradient from 460,800 to 4,096 numbers kept all of the first ten records for four questions
+(rank correlation 0.97 to 0.99, 95% equal signs). It saves no time, because three quarters of the work is the matrix
+products that make the gradients. It would pay only if gradients were stored for later questions.
 
 ## An update that learned nothing
 
