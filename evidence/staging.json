@@ -1,7 +1,7 @@
 {
- "finished": "2027-01-02T07:37:06+00:00",
+ "finished": "2027-01-02T07:46:12+00:00",
  "previous": "4507fc48eedbed6775777182beb9d0c07b375e8e",
- "candidate": "1eb000f95a8217d9b47ebd8d04431574a3f314b1",
+ "candidate": "4301885e116d41c49235503179e3c12695bd52d5",
  "steps": [
   {
    "step": "install",
@@ -21,7 +21,7 @@
     "0012_conduct.sql",
     "0013_provenance.sql"
    ],
-   "ready_seconds": 4.6,
+   "ready_seconds": 4.5,
    "passed": [
     "console and its script",
     "security headers",
@@ -36,13 +36,13 @@
   },
   {
    "step": "upgrade",
-   "commit": "1eb000f95a8217d9b47ebd8d04431574a3f314b1",
+   "commit": "4301885e116d41c49235503179e3c12695bd52d5",
    "migrations": [
     "0014_event_order.sql",
     "0015_release_control.sql",
     "0016_private_reports.sql"
    ],
-   "ready_seconds": 10.4,
+   "ready_seconds": 10.6,
    "passed": [
     "console and its script",
     "security headers",
@@ -59,7 +59,7 @@
    "step": "rollback",
    "commit": "4507fc48eedbed6775777182beb9d0c07b375e8e",
    "migrations": null,
-   "ready_seconds": 4.7,
+   "ready_seconds": 4.4,
    "passed": [
     "console and its script",
     "security headers",
@@ -74,9 +74,9 @@
   },
   {
    "step": "upgrade-again",
-   "commit": "1eb000f95a8217d9b47ebd8d04431574a3f314b1",
+   "commit": "4301885e116d41c49235503179e3c12695bd52d5",
    "migrations": [],
-   "ready_seconds": 5.1,
+   "ready_seconds": 4.4,
    "passed": [
     "console and its script",
     "security headers",

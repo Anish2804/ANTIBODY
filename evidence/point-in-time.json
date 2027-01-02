@@ -7,8 +7,8 @@
  ],
  "database_mib": 19,
  "seconds": {
-  "backup": 4.9,
-  "recovery": 3.5
+  "backup": 4.7,
+  "recovery": 4.0
  },
  "log_is_archived_at_least_every_minutes": 10
 }

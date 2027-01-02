@@ -324,3 +324,13 @@ found all 201 ([slices](../../evidence/slices.json)). Earlier versions stay, bec
 *Rejected:* an embedding model, which needs 90 MB and time for every question and was not needed to close the gap; a wider passage
 budget, which hands the choice to a model that was trained on one passage.
 *Reopen when* questions name a product by another word than its policy does. Exact names are still required.
+
+## 37. A false repair may pass once in twenty, and a case may cost 120 reviewed labels
+
+*False repairs.* The gate decides at a confidence of 95%, so a repair that breaks 1% of the right answers passes in at most 5% of cases.
+With the smallest accepted support, 299 independent groups and none broken, that chance is 0.99^299 = 4.95%. A repair whose true gain
+is exactly the required minimum passes in about 2% of simulated cases ([power](../../evidence/power.json)). The level was fixed with the gate,
+before any result; this entry only names it as the budget.
+*Reviewer workload.* The plan allows 120 inspected labels for each repair, and the service at most 60 decisions an hour for each person.
+No time of a real reviewer has been measured, so the budget counts labels and not hours.
+*Reopen when* reviewers are measured, or a use needs fewer false repairs: that takes more independent cases, not another threshold.

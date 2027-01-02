@@ -2,11 +2,11 @@
  "generation_per_second": 0.9,
  "reads_per_second": 20,
  "load_average": [
-  4.52490234375,
-  3.6748046875,
-  3.0869140625
+  2.705078125,
+  3.04931640625,
+  2.71142578125
  ],
- "started": "2026-12-31",
+ "started": "2027-01-02",
  "slices": [
   {
    "minute": 1,
@@ -17,9 +17,9 @@
      "201": 54
     },
     "goodput_per_second": 0.9,
-    "p50_ms": 867.4,
-    "max_ms": 1147.2,
-    "client_lateness_max_ms": 2.4
+    "p50_ms": 881.6,
+    "max_ms": 952.5,
+    "client_lateness_max_ms": 2.3
    },
    "reads": {
     "offered_per_second": 20,
@@ -28,13 +28,13 @@
      "200": 1200
     },
     "goodput_per_second": 20.01,
-    "p50_ms": 8.5,
+    "p50_ms": 8.8,
     "p95_ms": 15.4,
-    "p99_ms": 18.3,
-    "max_ms": 114.3,
-    "client_lateness_max_ms": 3.3
+    "p99_ms": 18.4,
+    "max_ms": 38.9,
+    "client_lateness_max_ms": 4.0
    },
-   "rss_mib": 1015.2,
+   "rss_mib": 1031.2,
    "open_files": 14.0
   },
   {
@@ -46,9 +46,9 @@
      "201": 54
     },
     "goodput_per_second": 0.9,
-    "p50_ms": 881.3,
-    "max_ms": 1089.9,
-    "client_lateness_max_ms": 2.5
+    "p50_ms": 883.7,
+    "max_ms": 1021.3,
+    "client_lateness_max_ms": 2.2
    },
    "reads": {
     "offered_per_second": 20,
@@ -57,13 +57,13 @@
      "200": 1200
     },
     "goodput_per_second": 20.01,
-    "p50_ms": 8.6,
-    "p95_ms": 15.4,
-    "p99_ms": 17.8,
-    "max_ms": 23.1,
-    "client_lateness_max_ms": 3.8
+    "p50_ms": 8.8,
+    "p95_ms": 15.1,
+    "p99_ms": 19.1,
+    "max_ms": 20.3,
+    "client_lateness_max_ms": 3.2
    },
-   "rss_mib": 1015.2,
+   "rss_mib": 1031.7,
    "open_files": 14.0
   },
   {
@@ -75,9 +75,9 @@
      "201": 54
     },
     "goodput_per_second": 0.9,
-    "p50_ms": 868.4,
-    "max_ms": 1085.3,
-    "client_lateness_max_ms": 2.5
+    "p50_ms": 897.6,
+    "max_ms": 1005.0,
+    "client_lateness_max_ms": 2.1
    },
    "reads": {
     "offered_per_second": 20,
@@ -86,13 +86,13 @@
      "200": 1200
     },
     "goodput_per_second": 20.01,
-    "p50_ms": 8.5,
-    "p95_ms": 15.7,
+    "p50_ms": 8.8,
+    "p95_ms": 15.6,
     "p99_ms": 18.9,
-    "max_ms": 35.6,
-    "client_lateness_max_ms": 3.5
+    "max_ms": 40.0,
+    "client_lateness_max_ms": 3.2
    },
-   "rss_mib": 1015.4,
+   "rss_mib": 1031.7,
    "open_files": 14.0
   },
   {
@@ -104,9 +104,9 @@
      "201": 54
     },
     "goodput_per_second": 0.9,
-    "p50_ms": 873.4,
-    "max_ms": 990.7,
-    "client_lateness_max_ms": 2.1
+    "p50_ms": 892.6,
+    "max_ms": 957.9,
+    "client_lateness_max_ms": 2.5
    },
    "reads": {
     "offered_per_second": 20,
@@ -115,13 +115,13 @@
      "200": 1200
     },
     "goodput_per_second": 20.01,
-    "p50_ms": 8.5,
-    "p95_ms": 15.1,
-    "p99_ms": 17.7,
-    "max_ms": 27.2,
-    "client_lateness_max_ms": 3.3
+    "p50_ms": 8.8,
+    "p95_ms": 15.5,
+    "p99_ms": 19.2,
+    "max_ms": 25.8,
+    "client_lateness_max_ms": 2.9
    },
-   "rss_mib": 1015.4,
+   "rss_mib": 1031.7,
    "open_files": 14.0
   },
   {
@@ -133,8 +133,8 @@
      "201": 54
     },
     "goodput_per_second": 0.9,
-    "p50_ms": 869.3,
-    "max_ms": 1026.5,
+    "p50_ms": 891.8,
+    "max_ms": 988.3,
     "client_lateness_max_ms": 2.3
    },
    "reads": {
@@ -144,13 +144,13 @@
      "200": 1200
     },
     "goodput_per_second": 20.01,
-    "p50_ms": 8.5,
-    "p95_ms": 15.0,
-    "p99_ms": 17.2,
-    "max_ms": 40.1,
-    "client_lateness_max_ms": 2.5
+    "p50_ms": 8.8,
+    "p95_ms": 15.6,
+    "p99_ms": 19.0,
+    "max_ms": 38.2,
+    "client_lateness_max_ms": 2.7
    },
-   "rss_mib": 1015.5,
+   "rss_mib": 1031.7,
    "open_files": 14.0
   }
  ]

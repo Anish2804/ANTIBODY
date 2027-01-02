@@ -110,8 +110,9 @@ request that started it. `ANTIBODY_METRICS_PORT` moves the metrics ports.
 
 ## Check a change
 
-`make lint` and `make test` cover the code. `make coverage` reports what the tests reach without the language model:
-72% on 2027-01-01. The low files are the training and generation code, which `make test-model` runs. `make phase ID=02b` runs the check of one roadmap phase and
+`make lint` and `make test` cover the code. `make coverage` runs every suite and fails below 90% of lines and
+branches; it stood at 95% on 2027-01-02. `make qualify` takes about 20 minutes: load, backup, recovery to a moment, staging with a rollback, and the
+frozen evaluation. `make phase ID=02b` runs the check of one roadmap phase and
 `make verify` runs all automatic ones, two at a time. Each run is recorded with its duration, memory and
 test counts under `.antibody/checks/<commit>/`. The definitions are in `scripts/phase.py`.
 
@@ -177,6 +178,15 @@ throughput fell to 409 and the 95th percentile rose to 221 ms. Queueing a job to
 change reached a connected console after 264 ms (median) because the event log is read twice a second. The process holds 1 GiB, nearly all of it
 the model ([measurement](../evidence/capacity.json)). Questions are far slower, about 1.3 a second
 ([load test](../evidence/load.json)).
+
+To plan another size, take the larger of these two numbers of API processes, each with 4 cores and 1.3 GiB:
+
+- answers a second / (0.7 × 1.3), because one process generates one batch at a time
+- reads a second / (0.7 × 480)
+
+A hundred people who each ask twice a minute need 3.3 / 0.91, so 4 processes, and their reads need one. Add 1.5 GiB for each worker; one worker
+trains one job at a time. This is a calculation from one machine. Two things in it are not measured: several hosts on one
+database, and more than one API process, where `SSE_LIMIT_PER_TENANT` and the generator's waiting line count for each process alone.
 
 ## Eight hours of normal load
 

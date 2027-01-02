@@ -25,7 +25,7 @@ checkpoints/
 .mypy_cache/
 .ruff_cache/
 .hypothesis/
-.coverage
+.coverage*
 htmlcov/
 *.tsbuildinfo
 playwright-report/

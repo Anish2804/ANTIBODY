@@ -268,7 +268,7 @@
   "threshold_source": "invariant",
   "evidence": "evidence/restore-drill.json",
   "command": "make drill",
-  "evidence_commit": "71a6709"
+  "evidence_commit": "4301885"
  },
  {
   "check": "Failed requests in steady load",
@@ -289,7 +289,7 @@
    "S08.T12"
   ],
   "verdict": "PASS",
-  "observed": 0.3,
+  "observed": 0.5,
   "threshold": "under 50",
   "threshold_source": "project",
   "evidence": "evidence/soak.json",

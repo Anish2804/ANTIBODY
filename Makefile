@@ -62,20 +62,23 @@ test-rollout:
 
 test-service:
 	$(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --ignore-glob "tests/test_lab_*" \
-		--ignore tests/test_workbench.py -k "not (test_api and ($(ROLLOUT)))"
+		--ignore tests/test_workbench.py --ignore tests/test_data_loading.py -k "not (test_api and ($(ROLLOUT)))"
 
 test-lab: ## General engine, its command and its workspace
-	$(RUN) pytest -q -m "not model" tests/test_workbench.py tests/test_lab_command.py tests/test_lab_api.py
+	$(RUN) pytest -q -m "not model" tests/test_workbench.py tests/test_data_loading.py tests/test_lab_command.py tests/test_lab_api.py
 
 test-fast: ## Tests that need no language model
 	@$(MAKE) --no-print-directory -j2 --output-sync=target test-rollout test-service test-lab
 
-# Two halves at the same time; the report joins them.
+# Each suite writes its own file, because they run side by side.
+SUITES := test-rollout test-service test-lab test-model
+$(foreach suite,$(SUITES),$(eval $(suite): export COVERAGE_FILE = .coverage.$(suite)))
+
 coverage: ## Lines and branches reached by all tests; fails below 90%
-	rm -f .coverage.*
-	COVERAGE_FILE=.coverage.service $(RUN) pytest -q -m "not model" --ignore tests/test_ml.py --cov=antibody --cov-branch --cov-report= & \
-		COVERAGE_FILE=.coverage.model $(RUN) $(MAKE) --no-print-directory test-model PYTEST_ADDOPTS="--cov=antibody --cov-branch --cov-append --cov-report=" && wait $$!
-	$(RUN) coverage combine --quiet .coverage.service .coverage.model
+	rm -f $(SUITES:%=.coverage.%)
+	@PYTEST_ADDOPTS="--cov=antibody --cov-branch --cov-append --cov-report=" \
+		$(MAKE) --no-print-directory -j3 --output-sync=target $(SUITES)
+	$(RUN) coverage combine --quiet $(SUITES:%=.coverage.%)
 	$(RUN) coverage report --skip-covered --fail-under 90
 
 monitoring: ## Dashboards, traces and alerts on loopback (stop with `make down`)
