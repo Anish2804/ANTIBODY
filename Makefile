@@ -46,7 +46,7 @@ reference: ## Regenerate docs/reference.md from the code (needs `up`)
 	$(RUN) python scripts/client_types.py
 
 check-evidence: ## Recompute every verdict and checksum; fail if a committed one differs
-	python3 scripts/acceptance.py > /dev/null || true
+	$(RUN) --no-default-groups python scripts/acceptance.py > /dev/null || test $$? -eq 3
 	git diff --exit-code --stat -- evidence
 	python3 scripts/check_docs.py
 

@@ -22,6 +22,7 @@ import yaml
 ROOT = Path(__file__).parents[1]
 EVIDENCE = ROOT / "evidence"
 OWN = {"acceptance.json", "index.json"}
+MISSED = 3  # exit code for a missed target, so that it is not confused with a crash
 TARGETS = yaml.safe_load((ROOT / "configs/benchmarks.yaml").read_text())["metrics"]
 
 
@@ -203,7 +204,7 @@ def main() -> int:
         for p in files
     }  # fmt: skip
     (EVIDENCE / "index.json").write_text(json.dumps(index, indent=1) + "\n")
-    return int(any(r["verdict"] != "PASS" for r in rows))
+    return MISSED if any(r["verdict"] != "PASS" for r in rows) else 0
 
 
 if __name__ == "__main__":

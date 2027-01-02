@@ -346,7 +346,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/steady.json",
   "command": "bench/steady.py",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "4c86a02"
  },
  {
   "check": "Answer, worst median of a run, seconds",
@@ -359,7 +359,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/steady.json",
   "command": "bench/steady.py",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "4c86a02"
  },
  {
   "check": "Failed requests in any run",
@@ -372,7 +372,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/steady.json",
   "command": "bench/steady.py",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "4c86a02"
  },
  {
   "check": "Cold start to first right answer, worst run, seconds",
@@ -385,7 +385,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/steady.json",
   "command": "bench/steady.py",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "4c86a02"
  },
  {
   "check": "Memory of the service, worst run, MiB",
@@ -398,7 +398,7 @@
   "threshold_source": "plan",
   "evidence": "evidence/steady.json",
   "command": "bench/steady.py",
-  "evidence_commit": "uncommitted"
+  "evidence_commit": "4c86a02"
  },
  {
   "check": "False alarms of the traffic monitor, worst rate without a shift",
