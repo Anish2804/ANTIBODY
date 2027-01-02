@@ -109,6 +109,30 @@ test("the list of reported answers is filtered and continued on request", async 
   expect(asked.at(-1)).toBe("cursor=next&status=RECEIVED");
 });
 
+test("steady events reload the console now and then, and never while it is hidden", async ({ page }) => {
+  await open(page);
+  let reloads = 0;
+  page.on("request", (r) => { if (new URL(r.url()).pathname === "/v1/me") reloads++; });
+  // The stream ends after every message and the browser asks again at once: about five events a second.
+  await page.route("**/v1/events", (r) => r.fulfill({ contentType: "text/event-stream", body: "retry: 200\ndata: {}\n\n" }));
+  await expect.poll(() => reloads, { timeout: 15_000 }).toBeGreaterThan(0);
+  reloads = 0;
+  await page.waitForTimeout(6500);
+  expect(reloads).toBeGreaterThanOrEqual(1);
+  expect(reloads).toBeLessThanOrEqual(3);
+  const hide = (hidden: boolean) => page.evaluate((value) => {
+    Object.defineProperty(document, "hidden", { configurable: true, get: () => value });
+    document.dispatchEvent(new Event("visibilitychange"));
+  }, hidden);
+  await hide(true);
+  await page.waitForTimeout(500);
+  reloads = 0;
+  await page.waitForTimeout(4000);
+  expect(reloads).toBe(0);
+  await hide(false);
+  await expect.poll(() => reloads, { timeout: 5000 }).toBeGreaterThan(0);
+});
+
 test("ranking covers the other learned errors unless they are cleared", async ({ page }) => {
   const sent = await open(page);
   await page.getByRole("button", { name: "Rank training records for 2 incidents" }).click();

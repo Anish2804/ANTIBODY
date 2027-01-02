@@ -9,6 +9,7 @@ import {
   ApiError, get, post, rememberCsrf, remove,
   type Conduct, type Deployment, type Health, type Me, type OwnReport, type Regression, type Shadow, type TrainingRun,
 } from "../api";
+import { paced } from "../pace";
 import { OwnReports, Regressions, ShadowDifferences, StandingOut, TrainingRuns } from "./Listings";
 
 function SignIn({ onDone, notice }: { onDone: () => void; notice: string }) {
@@ -201,20 +202,28 @@ export default function Console() {
   const [connection, setConnection] = useState("connecting");
   const [problem, setProblem] = useState("");
 
-  const refresh = useCallback(async () => {
+  const refresh = useCallback(async (background = false) => {
+    // A reload that nobody waits for asks one thing at a time, so that it never holds up other users with eight requests at once.
+    let before: Promise<unknown> = Promise.resolve();
+    const ask = <T,>(path: string): Promise<T> => {
+      if (!background) return get<T>(path);
+      const answer = before.then(() => get<T>(path));
+      before = answer.catch(() => {});
+      return answer;
+    };
     try {
       const who = await get<Me>("/v1/me");
       setMe(who);
       // Roles differ in what they may read. A refusal hides that panel and leaves the rest usable.
       const [list, deployed, work, own, kept, trained, compared, reviewed] = await Promise.allSettled([
-        get("/v1/incidents?limit=1"),
-        get<Deployment>("/v1/deployment"),
-        get<Health>("/v1/health"),
-        get<{ items: OwnReport[] }>("/v1/my-reports"),
-        get<{ items: Regression[] }>("/v1/regressions"),
-        get<{ items: TrainingRun[] }>("/v1/training-runs"),
-        get<Shadow>("/v1/deployment/shadow"),
-        get<Conduct>("/v1/conduct"),
+        ask("/v1/incidents?limit=1"),
+        ask<Deployment>("/v1/deployment"),
+        ask<Health>("/v1/health"),
+        ask<{ items: OwnReport[] }>("/v1/my-reports"),
+        ask<{ items: Regression[] }>("/v1/regressions"),
+        ask<{ items: TrainingRun[] }>("/v1/training-runs"),
+        ask<Shadow>("/v1/deployment/shadow"),
+        ask<Conduct>("/v1/conduct"),
       ]);
       setReadsIncidents(list.status === "fulfilled");
       setDeployment(deployed.status === "fulfilled" ? deployed.value : null);
@@ -239,22 +248,17 @@ export default function Console() {
   useEffect(() => {
     if (!me || !readsIncidents) return;
     const events = new EventSource("/v1/events");
-    let pending = 0;
+    const { changed, stop } = paced(() => void refresh(true));
     events.onopen = () => setConnection("live");
     events.onerror = () => setConnection("reconnecting");
     events.addEventListener("closed", () => {
       events.close();
       void refresh();
     });
-    // A job can emit bursts of events; one reload per burst is enough.
-    const changed = () => {
-      window.clearTimeout(pending);
-      pending = window.setTimeout(() => void refresh(), 300);
-    };
     events.onmessage = changed;
     events.addEventListener("resync", changed);
     return () => {
-      window.clearTimeout(pending);
+      stop();
       events.close();
     };
   }, [me?.tenant, readsIncidents, refresh]);
