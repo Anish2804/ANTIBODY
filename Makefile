@@ -8,7 +8,7 @@ export
 # Checks defined once in scripts/phase.py. The ones that also exist as targets below are left out.
 CHECKS := inventory test-domain test-db test-jobs data-check test-assistant test-feedback test-replay test-triage injection-check retrieval-eval attribution-check test-patches test-training test-gates recovery test-ui demo-check benchmark release-check verify-docs
 
-.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site phase verify qualify reproduce soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill offsite legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
+.PHONY: $(CHECKS) audit-packages backup check-connection certificates credentials models lighthouse staging train evaluate confirm measure pooled site check-site compare-site phase verify qualify reproduce soak e2e image app security test-rollout test-service test-lab test-alerts coverage monitoring report track drill offsite legacy-audit demo reference check-reference check-evidence scan-image expire seed serve worker help doctor bootstrap up down migrate lint test test-fast test-model data experiment audit
 
 help: ## List targets
 	@grep -hE '^[a-z-]+:.*##' $(MAKEFILE_LIST) | sed -E 's/:.*## /\t/' | column -ts $$'\t'
@@ -155,6 +155,11 @@ lighthouse: ## Lighthouse scores of the built public site
 
 check-site: ## Run a live experiment on a deployed site: make check-site SITE_URL=https://...
 	cd web && SITE_URL="$(SITE_URL)" npx playwright test -c smoke.config.ts
+
+compare-site: ## Show which pages of a new build look different from the published site (SITE_URL=https://...)
+	cd web && npm run build:public
+	cd web && SITE_URL="$(SITE_URL)" npx playwright test -c visual.config.ts --update-snapshots
+	cd web && SITE_URL=http://localhost:5303/demo/ npx playwright test -c visual.config.ts
 
 demo: ## Show the recorded results on http://127.0.0.1:5302/ (no model, no database)
 	cd web && npm ci --ignore-scripts && npm run build:public
