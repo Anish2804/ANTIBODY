@@ -31,3 +31,8 @@ First version, not released.
 - A new login ends the previous session, refused logins are audited, and a caller can stay out of a staged release
 - Publishing with a live check, and a daily availability check
 - Guide from first principles, extension tutorial, generated reference, case studies and role evidence
+- Every console part and case has an address; patches show their changed answers, conflicts and retraining cost; users ask and report in the console
+- A staged release is judged after fixed numbers of answers, with a separate rule for bursts of failures
+- Bundles name the library versions they were tested with, and other release series are refused
+- Reports that hold personal data lose their text after 30 days
+- Recovery of the database to any moment since a backup; a restore ends sessions and restarts interrupted jobs

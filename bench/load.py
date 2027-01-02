@@ -33,15 +33,18 @@ Send = Callable[[], Awaitable[httpx.Response]]
 
 
 def percentiles(values: list[float]) -> dict[str, float]:
-    """A percentile is reported only when at least ten samples lie beyond it."""
+    """A percentile is reported only when enough samples lie beyond it: 100 above p99, else ten."""
     return {
         f"p{q:g}_ms": round(float(np.percentile(values, q)), 1)
-        for q in (50, 95, 99)
-        if len(values) * (100 - q) / 100 >= 10
+        for q in (50, 95, 99, 99.9, 99.99)
+        if len(values) * (100 - q) / 100 >= (100 if q > 99 else 10) - 1e-6
     }
 
 
-async def window(send: Send, rate: float, seconds: float) -> dict[str, Any]:
+async def window(
+    send: Send, rate: float, seconds: float, kept: list[float] | None = None
+) -> dict[str, Any]:
+    """``kept`` receives the single latencies, for percentiles over several windows."""
     statuses: Counter[str] = Counter()
     accepted: list[float] = []
     lateness: list[float] = []
@@ -62,6 +65,8 @@ async def window(send: Send, rate: float, seconds: float) -> dict[str, Any]:
     count = int(rate * seconds)
     await asyncio.gather(*(one(begin + i / rate) for i in range(count)))
     elapsed = time.perf_counter() - begin
+    if kept is not None:
+        kept += accepted
     return {
         "offered_per_second": rate, "requests": count, "statuses": dict(statuses),
         "goodput_per_second": round(len(accepted) / elapsed, 2), **percentiles(accepted),
