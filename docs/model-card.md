@@ -34,7 +34,9 @@ start from `faulty` and train for 3 epochs, 45 steps, at a peak learning rate of
 - Gradient alignment is a ranking heuristic. Training uses AdamW with clipping, so a score does not
   estimate how much one record changed the loss.
 - Accuracy varies between seeds. Read the intervals, not a single run.
-- Weights are not published. `antibody experiment --seed N` rebuilds them.
+- Two adapters of seed 0 are published for the browser, before and after the repair, with the base model in 8 bits
+  ([release](https://github.com/Anish2804/ANTIBODY/releases/tag/browser-model-1)). They show what a repair changes and are not fit for real
+  customers. `antibody experiment --seed N` rebuilds the others. Anyone who downloads public weights can copy or probe them; these hold generated text only.
 
 ## Models of the general engine
 

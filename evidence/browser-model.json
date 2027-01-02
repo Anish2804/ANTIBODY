@@ -1,0 +1,99 @@
+{
+ "formats_tried": {
+  "how": "120 hidden questions with ONNX Runtime 1.32.0 on the processor while another job trained, so only the counts are kept and not the times. Only the builder of the last format is kept.",
+  "cases": 120,
+  "formats": {
+   "4 bits in blocks of 32": {
+    "bytes": 115060485,
+    "faulty": {
+     "right": 42,
+     "right_in_32_bit": 65,
+     "same_text_as_32_bit": 66
+    },
+    "repaired": {
+     "right": 40,
+     "right_in_32_bit": 76,
+     "same_text_as_32_bit": 63
+    }
+   },
+   "4 bits, output layer 8 bits": {
+    "bytes": 129216261,
+    "faulty": {
+     "right": 40,
+     "right_in_32_bit": 65,
+     "same_text_as_32_bit": 69
+    },
+    "repaired": {
+     "right": 45,
+     "right_in_32_bit": 76,
+     "same_text_as_32_bit": 68
+    }
+   },
+   "8 bits in blocks of 32": {
+    "bytes": 182300421,
+    "faulty": {
+     "right": 67,
+     "right_in_32_bit": 65,
+     "same_text_as_32_bit": 114
+    },
+    "repaired": {
+     "right": 73,
+     "right_in_32_bit": 76,
+     "same_text_as_32_bit": 114
+    }
+   },
+   "8 bits for each column, inputs scaled while running": {
+    "bytes": 138222637,
+    "faulty": {
+     "right": 62,
+     "right_in_32_bit": 65,
+     "same_text_as_32_bit": 103
+    },
+    "repaired": {
+     "right": 66,
+     "right_in_32_bit": 76,
+     "same_text_as_32_bit": 94
+    }
+   },
+   "8 bits for each column, unpacked to 32 bits at the start": {
+    "bytes": 137846701,
+    "faulty": {
+     "right": 66,
+     "right_in_32_bit": 65,
+     "same_text_as_32_bit": 116
+    },
+    "repaired": {
+     "right": 75,
+     "right_in_32_bit": 76,
+     "same_text_as_32_bit": 119
+    }
+   }
+  }
+ },
+ "page": {
+  "browser": "Chromium 161.0.8219.4",
+  "processor": "11th Gen Intel(R) Core(TM) i5-1135G7 @ 2.40GHz",
+  "load_average_before": 2.21,
+  "threads": 1,
+  "model_sha256": "7984c837f1527ac78d1480621c7c6302a351ca8a203a8d9451e09d9a0fadec0f",
+  "download_mb": 141.8,
+  "ready_seconds": 2.9,
+  "peak_memory_mib": 2084,
+  "served_from": "loopback, so the download itself costs almost nothing",
+  "cases": 120,
+  "faulty": {
+   "right": 66,
+   "right_in_32_bit": 65,
+   "same_text_as_32_bit": 116,
+   "median_seconds": 1.1,
+   "p95_seconds": 1.4
+  },
+  "repaired": {
+   "right": 75,
+   "right_in_32_bit": 76,
+   "same_text_as_32_bit": 119,
+   "median_seconds": 1.1,
+   "p95_seconds": 1.4
+  }
+ }
+}

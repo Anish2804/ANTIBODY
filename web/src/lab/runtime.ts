@@ -3,6 +3,7 @@ import type { Method } from "./attribution";
 import type { Columns, DatasetSummary, Row } from "./dataset";
 import type { Doubt, Edits, Investigation, Judged, Overview, Prediction, Settings, Target } from "./experiment";
 import type { Limits } from "./gate";
+import type { Answer, Name } from "./language";
 import type { ModelComparison } from "./models";
 
 export type Source =
@@ -125,6 +126,8 @@ export class BrowserRuntime implements Runtime {
   model = (candidate?: string) => this.call<Record<string, unknown>>("model", [candidate]);
   loadModel = (side: Side, text: string, onStep: OnStep) => this.call<OpenedModel>("loadModel", [side, text], onStep);
   askModels = (text: string) => this.call<Partial<Record<Side, { label: string; chance: number }>>>("askModels", [text]);
+  openLanguage = (onStep: OnStep) => this.call<{ sha256: string }>("openLanguage", [], onStep);
+  askLanguage = (prompt: string, name: Name, onStep: OnStep) => this.call<Answer>("askLanguage", [prompt, name], onStep);
   compareModels = (source: Source, onStep: OnStep) => this.call<ModelComparison>("compareModels", [source], onStep);
   cancel() {
     this.stop(new RuntimeError("CANCELLED", "stopped"));

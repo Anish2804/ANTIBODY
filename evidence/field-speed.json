@@ -1,0 +1,24 @@
+{
+ "visitors": 0,
+ "needed_for_a_verdict": 20,
+ "measures": {
+  "paint_ms": {
+   "reports": 0,
+   "p75": null,
+   "limit": 2500,
+   "met": null
+  },
+  "interaction_ms": {
+   "reports": 0,
+   "p75": null,
+   "limit": 200,
+   "met": null
+  },
+  "shift": {
+   "reports": 0,
+   "p75": null,
+   "limit": 0.1,
+   "met": null
+  }
+ }
+}

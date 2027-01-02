@@ -131,8 +131,20 @@ built site and fails below 90 for speed or 100 for accessibility, best practices
 ## Back up and restore
 
 `make backup` writes the database and the model files, encrypted, to `.antibody/backups` and removes those older than 30
-days. It runs when called; no schedule is included. Copy the archives to another disk and `.antibody/private/backup.key`
-to a third place: the key opens every backup, and without it none can be read.
+days. It runs when called; no schedule is included. Copy `.antibody/private/backup.key` to another place: it opens every backup, and
+without it none can be read.
+
+A backup on the same disk does not survive the loss of that disk. Any S3-compatible store can hold a second copy. Set `ANTIBODY_OFFSITE_URL`,
+`AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` and `AWS_REGION`, then
+
+```sh
+uv run python scripts/offsite.py send 20270101T105018Z
+uv run python scripts/offsite.py fetch 20270101T105018Z     # on the new machine, then restore as below
+```
+
+The files are encrypted before they leave, and the key is not sent. Old copies in the store are removed by a lifecycle rule of the store; set it to 30
+days, because deleted texts must go from backups too. One backup a day keeps 1.5 GiB ([drill](../evidence/offsite.json), `make offsite`). No provider
+is set up for this installation.
 
 To recover, restore into a database and a folder that do not exist yet. Deletions made since the backup are repeated.
 
@@ -228,12 +240,20 @@ answer is evidence for a case, so both keep its record, without its text if it i
 ## Public site
 
 The site is static and is served by GitHub Pages from this repository. Pages allows 1 GB per site
-and about 100 GB of traffic a month; the site has 46 MB, of which 38 MB load only with the encoder.
+and about 100 GB of traffic a month; the site has 188 MB, of which 38 MB load only with the
+encoder and 142 MB only with the language model.
 
-A push to `main` that touches the site starts `.github/workflows/pages.yml`: fetch the pinned encoder and datasets,
-build, run a live experiment with both models on the build, publish, repeat the experiments on the published site. A
+A push to `main` that touches the site starts `.github/workflows/pages.yml`: fetch the pinned models and datasets,
+build, run a live experiment with both classifiers and ask the language model on the build, publish, repeat the experiments on the published site. A
 build that fails is not published. `availability.yml` repeats the last step daily; GitHub emails the owner if it fails.
+
+Before a merge, `make compare-site SITE_URL=https://anish2804.github.io/ANTIBODY/` photographs every page of the published site
+at two widths in light and dark, and lists the pages of the new build that look different. The pictures are in
+`web/test-results`. A page that was meant to change is listed too, so a person reads the list.
 
 To go back, revert the commit on a branch and merge it.
 `make check-site SITE_URL=https://anish2804.github.io/ANTIBODY/` runs the check by hand. For a local build with the encoder, run
 `uv run python scripts/lab_assets.py` first.
+
+The files of the language model come from the release `browser-model-1`. To change them, run `scripts/browser_model.py` as its first lines say, attach the files
+to a release with the next number, set that number in `scripts/lab_assets.py`, and commit both with the new `model.json`.

@@ -15,7 +15,7 @@ export default defineConfig({
       url: "http://localhost:5302/demo/", reuseExistingServer: false },
   ],
   projects: [
-    { name: "unit", testMatch: /(metrics|lab)\.spec/ },
+    { name: "unit", testMatch: /(metrics|lab|language|vitals)\.spec/ },
     { name: "public", testMatch: /public\.spec/, use: { ...devices["Desktop Chrome"], baseURL: "http://localhost:5302/demo/" } },
     { name: "public-firefox", testMatch: /public\.spec/, use: { ...devices["Desktop Firefox"], baseURL: "http://localhost:5302/demo/" } },
     { name: "public-webkit", testMatch: /public\.spec/, use: { ...devices["Desktop Safari"], baseURL: "http://localhost:5302/demo/" } },

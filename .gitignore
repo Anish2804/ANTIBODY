@@ -33,3 +33,5 @@ test-results/
 web/public/lab/*.onnx
 web/public/lab/*.bin
 web/public/lab/vocabulary.txt
+web/public/lab/language/*
+!web/public/lab/language/model.json

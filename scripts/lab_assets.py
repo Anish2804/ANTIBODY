@@ -1,6 +1,6 @@
 """Fetch the public datasets and the encoder of the playground, pinned by digest, and prepare them.
 
-python scripts/lab_assets.py            # everything; about 24 MB of downloads, kept in .antibody/lab
+python scripts/lab_assets.py            # everything; about 165 MB of downloads, kept in .antibody/lab
 python scripts/lab_assets.py --no-encoder
 """
 
@@ -54,6 +54,7 @@ ENCODER = {
         "be50c3628f2bf5bb5e3a7f17b1f74611b2561a3a27eeab05e5aa30f411572037",
     ),
 }
+LANGUAGE = "https://github.com/Anish2804/ANTIBODY/releases/download/browser-model-1"
 # One topic that the dataset itself finds hard: where is my money? Chosen by name, not by result.
 MONEY_WORDS = ("payment", "transfer", "top_up")
 
@@ -105,6 +106,16 @@ def export(dataset: Dataset, key: str) -> dict[str, Any]:
     return value
 
 
+def language_model() -> None:
+    """The files that scripts/browser_model.py built, compared with the digests in Git."""
+    folder = OUT / "language"
+    for name, about in json.loads((folder / "model.json").read_text())["files"].items():
+        shutil.copyfile(
+            fetch(f"language-{about['sha256'][:12]}", f"{LANGUAGE}/{name}", about["sha256"]),
+            folder / name,
+        )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--no-encoder", action="store_true")
@@ -116,6 +127,7 @@ def main() -> None:
         print(key, len(dataset.records), "records,", len(dataset.labels), "labels")
     if args.no_encoder:
         return
+    language_model()
     from antibody.workbench.features import OnnxEncoder
 
     model, tokenizer = (fetch(name, *ENCODER[name]) for name in ENCODER)

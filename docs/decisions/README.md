@@ -229,7 +229,7 @@ backup would lose the answers given since. Migrations therefore only add. Stagin
 accounts and ports on the development machine; a hosted copy would need a paid server.
 The release workflow refuses a tag whose code differs from what staging ran. It rebuilds everything from the tag,
 runs the CI gates, checks licences against an approved list, scans the image, writes checksums and component lists,
-and signs the provenance. Model weights and the container image are not published: the weights have their own source,
+and signs the provenance. Model weights and the container image are not part of a release: the weights have their own source,
 and the image is built from pinned bases with one command.
 *Rejected:* releasing from the development folder. The first source archive built there contained files that only a
 local git exclude hides, so the archive now has a list of contents and the workflow compares it with git.
@@ -343,3 +343,19 @@ new release counts from the next request on, which tests check. Two things are k
 under their SHA-256, and the base model. The comparisons of `bench/` remember answers within one run, by adapter and prompt; an
 evaluation by the service never does.
 *Reopen when* a library holds more than about 50,000 passages, where the linear scan would pass 100 ms.
+
+## 39. The public site runs the language model in the visitor's browser
+
+A public server with the model would need a paid host, or a laptop that stays on. The browser runs the base model and both adapters itself: no account, no quota, and no text leaves the device.
+
+*One base, adapters as inputs.* Merged weights would mean one 138 MB file for each version. Each LoRA branch is a part of the
+graph whose two matrices are inputs, so a version adds 0.9 MB.
+
+*Number format.* Five were tried on 120 hidden questions ([counts](../../evidence/browser-model.json)). In 4 bits the repaired model kept 40 to 45
+of its 76 right answers, no more than the faulty one. 8-bit blocks kept the answers, but the runtime unpacked every weight again for each
+token and needed about 12 s for an answer. Scaling the inputs while running was fast and lost ten answers of the repaired model. Chosen: 8 bits for the download, unpacked
+once to 32-bit floats at the start, which costs memory instead of answers.
+
+*Where the files live.* Git holds their digests. The files are attached to the GitHub release `browser-model-1`, and the site build and the visitor's
+browser both compare them. Nothing is downloaded before a click.
+*Reopen when* the runtime gets 8-bit block kernels for WebAssembly, or the site nears the 100 GB a month that GitHub Pages allows, which is about 700 first visits to this page.

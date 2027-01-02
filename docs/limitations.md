@@ -66,7 +66,12 @@
 - Word statistics read a new text only through words seen in training. The answer says when none was known.
 - Results of the 8-bit encoder differ slightly between processors. The site compares 12 shipped vectors with new
   ones and discards them all if the lowest similarity is under 0.98.
-- Memory use in the browser has not been measured, and no real phone has run the encoder.
+- The language model in the browser answers a few questions differently from the 32-bit model ([counts](../evidence/browser-model.json)). It knows only the two
+  generated tasks, and the browser needed 2.0 GiB at its peak, which rules out most phones. No real phone has run it or the encoder.
+- Repeating a training run from the same commit gives the same answers but not the same bytes: weights differed by up to
+  3e-5 ([comparison](../evidence/reproduction.json)). Which operation causes it was not traced.
+- An open console shows a single change at once. While changes keep coming it reloads every three seconds at most, and not at
+  all in a hidden tab, because each reload slows the service ([cost](../evidence/console-cost.json)).
 
 ## Models and scale
 

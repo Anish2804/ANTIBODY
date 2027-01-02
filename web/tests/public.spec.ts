@@ -12,7 +12,7 @@ test("the public site stands alone, asks for no password and obeys its content p
     const { pathname, origin, protocol } = new URL(r.url());
     if (protocol !== "data:" && !(origin === "http://localhost:5302" && pathname.startsWith("/demo/"))) outside.push(r.url());
   });
-  for (const view of ["overview", "live", "models", "history", "use", "status", "incident", "cause", "repair", "release", "method", "console"]) {
+  for (const view of ["overview", "live", "language", "models", "history", "use", "status", "incident", "cause", "repair", "release", "method", "console"]) {
     await page.goto(`./#/${view}`);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await expect(page.locator("[aria-busy=true]")).toHaveCount(0);
@@ -27,7 +27,7 @@ test("the public site stands alone, asks for no password and obeys its content p
 
 test("licence texts are published with the bundle", async ({ request }) => {
   const notices = await (await request.get("./THIRD-PARTY-LICENSES.txt")).text();
-  for (const name of ["react\n", "react-dom\n", "scheduler\n", "onnxruntime-web\n", "BANKING77", "SMS Spam Collection", "all-MiniLM-L6-v2"]) expect(notices).toContain(name);
+  for (const name of ["react\n", "react-dom\n", "scheduler\n", "onnxruntime-web\n", "BANKING77", "SMS Spam Collection", "all-MiniLM-L6-v2", "SmolLM2-135M-Instruct"]) expect(notices).toContain(name);
   expect(await (await request.get("./LICENSE.txt")).text()).toContain("Apache License");
 });
 
@@ -77,6 +77,31 @@ test("a visitor's own file is trained, investigated, repaired, judged and kept, 
   await expect(page.getByRole("region", { name: "Earlier experiments" })).toContainText("questions");
   expect(problems).toEqual([]);
   expect(outside).toEqual([]);
+});
+
+test("the language page says so when its model is missing or damaged", async ({ page }) => {
+  const files = "**/lab/language/";
+  await page.route(`${files}model-1.bin`, (r) => r.fulfill({ status: 200, body: Buffer.from("not the model") }));
+  await page.goto("./#/language");
+  await page.getByRole("button", { name: /Load the model, 142 MB/ }).click();
+  await expect(page.getByRole("alert")).toContainText("arrived damaged");
+  await expect(page.getByRole("button", { name: "Ask both versions" })).toBeDisabled();
+  await page.route(`${files}model.json`, (r) => r.fulfill({ status: 404 }));
+  await page.reload();
+  await expect(page.getByRole("alert")).toContainText("not part of this copy");
+});
+
+test("the speed of a visit is measured, shown and sent only by the visitor", async ({ page, browserName }) => {
+  const sent: string[] = [];
+  page.on("request", (r) => { if (r.method() !== "GET" && r.method() !== "HEAD") sent.push(r.url()); });
+  await page.goto("./#/overview");
+  await page.getByRole("link", { name: "Status" }).click();
+  const link = page.getByRole("link", { name: "Send them as a public GitHub issue" });
+  const report = async () => JSON.parse(new URL((await link.getAttribute("href"))!).searchParams.get("body")!) as Record<string, unknown>;
+  await expect(link).toBeVisible();
+  expect(Object.keys(await report())).toEqual(["paint_ms", "interaction_ms", "shift", "browser"]);
+  if (browserName === "chromium") await expect.poll(async () => (await report()).paint_ms).toBeGreaterThan(0);
+  expect(sent).toEqual([]);
 });
 
 test("stopping really ends the computation and a new one can start", async ({ page }) => {

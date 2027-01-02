@@ -22,6 +22,10 @@ First version, not released.
 - General engine for any labelled text dataset: influence functions, causal check by retraining, label check, repair, gate
 - Live experiments in the browser; workspace with stored datasets and experiments; `antibody lab`, CI action, notebook, MLflow copy
 - Guided example on the live page; resource profiles; a longest time for every background job; service objectives with alerts
+- A language model before and after a repair, answering in the visitor's browser
+- Encrypted backups can be sent to an S3-compatible store and fetched on a new machine
+- The status page measures the speed of a visit, and the visitor can send it as an issue
+- Hidden questions of the gate can be renewed, and each report counts the earlier decisions of its suite
 - Language models with LoRA on uploaded data; saved, compared, imported and exported models
 - OpenTelemetry traces, a Grafana dashboard, a staging drill with rollback, and a release workflow
 - Expiring database logins with separate rights, verified TLS to the database, encrypted backups, and hourly comparison of reviewers, reporters and heavy users
