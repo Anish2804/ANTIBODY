@@ -13,6 +13,7 @@ First version, not released.
 - Repair that updates the deployed adapter while holding its other behaviour, confirmed on new data
 - One ranking and one patch for several incidents, which can also teach their judged answers
 - Planned test of repairs from several incidents: not confirmed
+- Planned test of a partial update on two models and three fault rates: not confirmed
 - A candidate trained on a hidden question is rejected
 - At most 30 questions per minute and user; deletion of old answers, and of one person's on request
 - Lists of own reports, permanent test cases, trained repairs and shadow differences; the health panel shows the loaded model and what became of reports

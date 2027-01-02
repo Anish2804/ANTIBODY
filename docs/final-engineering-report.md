@@ -53,6 +53,12 @@ cases and caused 204 critical failures against 31. The gate refused all 16 repai
 memory condition also failed, because the peak included earlier training in the same process (issue 35); each of
 those repairs was refused for other reasons too. Numbers: [`pooled.json`](../evidence/pooled.json).
 
+**The partial update: not confirmed.** A third [plan](../configs/repair.yaml) compared a partial update with retraining, a
+prompt change and a random choice of records, on new data and two models. Three of four conditions held on the judged
+model; the gain over random records, 2.0 points, had an interval that includes zero. The release policy refused
+all 24 repairs of this kind. Numbers: [`repair.json`](../evidence/repair.json), reasoning in
+[decision 31](decisions/README.md).
+
 The first repair is strongest for business-day questions (4% to 43%) and fails for negated Hinglish requests
 (13% to 9%).
 

@@ -76,7 +76,7 @@ Targets for one installation with the `laptop` profile, over 30 days. The last c
 |---|---|---|---|
 | Reads within 100 ms | 95% | `SlowReads` | p95 5 to 14 ms ([load](../evidence/load.json)) |
 | Answers within 5 s, at up to one per second | 95% | `SlowAnswers` | slowest 0.83 s of 12 ([load](../evidence/load.json)) |
-| Requests without a server error | 99% | `ServerErrors`, above 5% | no failure in 5 minutes ([soak](../evidence/soak.json)) |
+| Requests without a server error | 99% | `ServerErrors`, above 5% | no failure in 601,920 requests over 8 hours ([endurance](../evidence/endurance.json)) |
 | A waiting job starts within 15 minutes | always | `JobsStalled` | |
 | A rollback answers correctly within 60 s | always | `ServiceClosed` | 1.5 s ([release](../evidence/release-drive.json)) |
 
@@ -161,6 +161,13 @@ throughput fell to 409 and the 95th percentile rose to 221 ms. Queueing a job to
 change reached a connected console after 264 ms (median) because the event log is read twice a second. The process holds 1 GiB, nearly all of it
 the model ([measurement](../evidence/capacity.json)). Questions are far slower, about 1.3 a second
 ([load test](../evidence/load.json)).
+
+## Eight hours of normal load
+
+At 0.9 questions and 20 reads a second with a training job every ten minutes, all 25,920 questions, 576,000 reads and
+48 jobs succeeded. The median answer took 0.78 s in the first hour and 0.82 s in the last, while the processor warmed
+from 69 to 87 °C. Memory of the API grew by 58 MiB in five hours and then stayed level; open files did not grow. The
+run used a separate installation on the development laptop ([measurement](../evidence/endurance.json)).
 
 ## Limit questions and delete old data
 

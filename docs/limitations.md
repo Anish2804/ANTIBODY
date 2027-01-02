@@ -53,6 +53,9 @@
 - Retraining itself changes answers. On exploration data, training the assistant again on right labels only broke 11 to 153 of 1152
   retention answers, where the release policy tolerates about five. It refused every repair tried there
   ([all of them](../evidence/repair-exploration.json)).
+- On new data a partial update broke fewer answers than retraining, but choosing its records by ranking was not shown to beat a
+  random choice on the planned model and fault rate. The release policy refused all 24 of these repairs
+  ([results](../evidence/repair.json)).
 - Comparing two saved models cannot tell whether one of them was trained on the test questions.
 - Word statistics read a new text only through words seen in training. The answer says when none was known.
 - Results of the 8-bit encoder differ slightly between processors. The site compares 12 shipped vectors with new
