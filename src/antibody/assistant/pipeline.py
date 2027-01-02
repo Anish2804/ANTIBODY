@@ -67,7 +67,27 @@ class Trace:
 def retrieve(
     documents: Sequence[Document], question: str, day: date, retriever: str
 ) -> list[Document]:
-    """Best single passage, or none.
+    """Best single passage, or none."""
+    ranked = rank_passages(documents, question, day, retriever)
+    return ranked[:1]
+
+
+def passage_rank(
+    documents: Sequence[Document], question: str, day: date, retriever: str, ref: str
+) -> int | None:
+    """Place of a passage in the ranking, or None if the retriever never considers it.
+
+    1 is what the model reads. A lower place means the ranking is at fault and a wider budget would
+    have included it; None means the library, the dates or the product filter left it out.
+    """
+    refs = [d.ref for d in rank_passages(documents, question, day, retriever)]
+    return refs.index(ref) + 1 if ref in refs else None
+
+
+def rank_passages(
+    documents: Sequence[Document], question: str, day: date, retriever: str
+) -> list[Document]:
+    """Passages that share a word with the question, best first.
 
     ``product_scoped`` considers only policies for a product the question names. Without that,
     ``effective`` lets shared words such as "have" and "return" outweigh the product. ``any_revision``
@@ -79,8 +99,8 @@ def retrieve(
     if not pool:
         return []
     scores = Bm25([f"{d.product} {d.body}" for d in pool]).scores(question)
-    best = int(stable_rank(scores, [d.ref for d in pool])[0])
-    return [pool[best]] if scores[best] > 0 else []
+    order = stable_rank(scores, [d.ref for d in pool])
+    return [pool[int(i)] for i in order if scores[int(i)] > 0]
 
 
 def build_prompt(run: RunInput, passages: Sequence[Document], version: str) -> str:

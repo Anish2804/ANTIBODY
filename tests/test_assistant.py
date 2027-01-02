@@ -166,3 +166,14 @@ def test_product_scope_beats_shared_words() -> None:
     assert refs(question, "product_scoped") == ["KB-204@1"]
     assert refs(question, "effective") == ["KB-201@1"]  # the projector policy
     assert refs("How long do I have to return my sofa?", "product_scoped") == []
+
+
+def test_the_rank_tells_a_filtered_passage_from_a_badly_ranked_one() -> None:
+    text = KETTLE.text
+    rank = pipeline.passage_rank
+    assert rank([OLD, NEW, OTHER], text, DAY, "effective", "KB-1@2") == 1
+    assert rank([OLD, NEW, OTHER], text, DAY, "effective", "KB-1@1") is None
+    echo = Document("KB-3@1", "lamp", "How long do I have to return my kettle? Ask the lamp desk.",
+                    date(2026, 1, 1), None)  # fmt: skip
+    assert rank([NEW, echo], text, DAY, "effective", "KB-1@2") == 2
+    assert pipeline.retrieve([NEW, echo], text, DAY, "effective") == [echo]

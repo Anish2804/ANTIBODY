@@ -3,7 +3,6 @@ name: antibody
 x-app: &app
   image: antibody:local
   build: {context: .., dockerfile: infra/Dockerfile}
-  profiles: [app]
   # The API and metrics listeners bind to loopback only, so they share the host's.
   network_mode: host
   user: "${APP_UID:-1000}:${APP_GID:-1000}"
@@ -28,6 +27,7 @@ x-app: &app
 services:
   api:
     <<: *app
+    profiles: [app, agent]
     # Only artifacts are mounted: hidden labels and account files stay on the host.
     volumes:
       - ../.antibody/artifacts:/state/artifacts:ro
@@ -44,6 +44,7 @@ services:
 
   worker:
     <<: *app
+    profiles: [app, training]
     command: [antibody, worker, --threads, "2"]
     healthcheck:
       test: [CMD, python, -c, "import urllib.request as u; u.urlopen('http://127.0.0.1:9301/metrics', timeout=3)"]

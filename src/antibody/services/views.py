@@ -55,20 +55,30 @@ def training_runs(tx: Tx, who: Principal) -> list[Row]:
 
 
 def shadow_differences(tx: Tx, who: Principal) -> dict[str, Any]:
-    """Questions the current shadow candidate would have answered differently."""
+    """Questions on which the unseen answer differs: the candidate's in the shadow stage, the
+    previous bundle's after a full release."""
+    current = tx.execute(
+        "SELECT d.candidate_id, a.candidate_id AS released FROM deployments d "
+        "LEFT JOIN candidates a ON a.tenant_id = d.tenant_id AND a.bundle_digest = d.stable_digest "
+        "AND a.status = 'ACTIVE_100' WHERE d.tenant_id = %s",
+        (who.tenant_id,),
+    ).fetchone()
+    chosen = current or {"candidate_id": None, "released": None}
+    scope = (
+        who.tenant_id, chosen["candidate_id"] or chosen["released"], chosen["candidate_id"] is None,
+    )  # fmt: skip
     counted = tx.execute(
         "SELECT count(*) AS compared, count(*) FILTER (WHERE NOT s.agrees) AS different "
-        "FROM shadow_results s JOIN deployments d USING (tenant_id, candidate_id) "
-        "WHERE s.tenant_id = %s",
-        (who.tenant_id,),
+        "FROM shadow_results s WHERE s.tenant_id = %s AND s.candidate_id = %s AND s.control = %s",
+        scope,
     ).fetchone()
     assert counted is not None
     cases = tx.execute(
         "SELECT s.run_id, r.input->>'text' AS question, r.final_answer AS served, "
         "s.trace->>'answer' AS candidate, s.trace->>'error' AS candidate_error, r.created_at "
-        "FROM shadow_results s JOIN deployments d USING (tenant_id, candidate_id) "
-        "JOIN runs r USING (tenant_id, run_id) WHERE s.tenant_id = %s AND NOT s.agrees "
+        "FROM shadow_results s JOIN runs r USING (tenant_id, run_id) "
+        "WHERE s.tenant_id = %s AND s.candidate_id = %s AND s.control = %s AND NOT s.agrees "
         "ORDER BY r.created_at DESC LIMIT 100",
-        (who.tenant_id,),
+        scope,
     ).fetchall()
-    return {**counted, "cases": cases}
+    return {**counted, "control": scope[2], "cases": cases}

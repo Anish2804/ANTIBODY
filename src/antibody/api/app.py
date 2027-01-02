@@ -243,7 +243,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
 
     @app.post("/v1/runs", status_code=201)
     async def create_run(
-        request: body.CreateRun, who: Caller, key: Key, service: Svc
+        request: body.CreateRun, http: Request, who: Caller, key: Key, service: Svc
     ) -> JSONResponse:
         who.require("run.create")
 
@@ -297,6 +297,8 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
 
         def persist() -> tuple[int, dict[str, Any]]:
             with service.db.tx() as tx:
+                # Rights may have ended while the model was busy; such an answer is not kept or shown.
+                auth.resolve(tx, http.cookies["antibody_session"]).principal.require("run.create")
 
                 def store() -> tuple[int, dict[str, Any]]:
                     run_id = intake.record_run(
@@ -533,7 +535,7 @@ def _add_routes(app: FastAPI, secure_cookies: bool) -> None:
         hidden = ("tenant_id", "salt")
         return {
             **{k: v for k, v in row.items() if k not in hidden},
-            "window": window, "history": history, "recoveries": recoveries,
+            "window": window, "assignment": releases.assignment(tx, who.tenant_id, row), "history": history, "recoveries": recoveries,
         }  # fmt: skip
 
     @app.get("/v1/drift")
@@ -735,10 +737,10 @@ def _shadow(
         trace = work()
         with service.db.tx() as tx:
             tx.execute(
-                "INSERT INTO shadow_results VALUES (%s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
+                "INSERT INTO shadow_results VALUES (%s, %s, %s, %s, %s, %s) ON CONFLICT DO NOTHING",
                 (
                     tenant, run_id, chosen.shadow_candidate, trace.outcome() == stable.outcome(),
-                    psycopg.types.json.Jsonb(asdict(trace)),
+                    psycopg.types.json.Jsonb(asdict(trace)), chosen.control,
                 ),
             )  # fmt: skip
     except Exception:  # a shadow failure must not affect the request that triggered it

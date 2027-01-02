@@ -6,6 +6,7 @@ import json
 from collections import defaultdict
 from collections.abc import Callable, Sequence
 from dataclasses import asdict
+from importlib.metadata import version
 from pathlib import Path
 from typing import Any
 
@@ -14,7 +15,7 @@ from psycopg.types.json import Jsonb
 from antibody.assistant.pipeline import Assistant, RunInput
 from antibody.assistant.runtime import IncompatibleBundle
 from antibody.domain import gates
-from antibody.domain.manifest import Bundle
+from antibody.domain.manifest import Bundle, canonical_digest
 from antibody.evals import scoring
 from antibody.services.intake import load_bundle, load_documents
 from antibody.services.ledger import emit
@@ -74,10 +75,20 @@ def _leaked(tx: Tx, tenant: str, adapter_sha256: str | None) -> int:
     return int(row["n"])
 
 
+def _rights_known(tx: Tx, tenant: str, adapter_sha256: str | None) -> bool:
+    row = one(
+        tx,
+        "SELECT d.licence FROM train_lineage t JOIN datasets d ON d.tenant_id = t.tenant_id "
+        "AND d.revision = t.dataset_revision WHERE t.tenant_id = %s AND t.adapter_sha256 = %s",
+        tenant, adapter_sha256,
+    )  # fmt: skip
+    return row is not None and bool(row["licence"])
+
+
 def build_evidence(
     kind: str, target: list[Row], retention: list[Row], mandatory: dict[str, bool],
     parents: tuple[str, str], latency_ratio: float | None, digest_valid: bool,
-    hidden_in_training: int = 0,
+    hidden_in_training: int = 0, data_rights_known: bool = True,
 ) -> gates.Evidence:  # fmt: skip
     """Reduce per-case results (``baseline``, ``candidate``, ``critical``) to gate inputs."""
     passing = [r for r in retention if r["baseline"]]
@@ -115,6 +126,7 @@ def build_evidence(
             gates.Subgroup(name, len(d), sum(d) / len(d)) for name, d in sorted(slices.items())
         ),
         hidden_in_training=hidden_in_training,
+        data_rights_known=data_rights_known,
     )
 
 
@@ -149,6 +161,7 @@ def evaluate_candidate(
         ).fetchall()
         documents = load_documents(tx, tenant, candidate.corpus_revision)
         leaked = _leaked(tx, tenant, candidate.adapter_sha256) if row["kind"] == "model" else 0
+        rights = row["kind"] != "model" or _rights_known(tx, tenant, candidate.adapter_sha256)
 
     reset_peak_memory()
     try:
@@ -190,8 +203,15 @@ def evaluate_candidate(
     ratio = seconds["candidate"] / seconds["baseline"] if seconds["baseline"] else None
     evidence = build_evidence(
         row["kind"], results["lockbox"], results["retention"], mandatory,
-        (row["parent_digest"], row["stable_digest"]), ratio, intact, leaked,
+        (row["parent_digest"], row["stable_digest"]), ratio, intact, leaked, rights,
     )  # fmt: skip
+    evaluator = {
+        "release": version("antibody"), "bootstrap_seed": BOOTSTRAP_SEED,
+        "suites": {
+            name: canonical_digest([[c["case_id"], c["prompt"], c["answer"]] for c in cases])
+            for name, cases in suites.items()
+        },
+    }  # fmt: skip
     kind: gates.RepairKind = "model" if row["kind"] == "model" else "configuration"
     decision = gates.evaluate(evidence, policy, kind)
     status = {"ELIGIBLE": "ELIGIBLE", "HOLD": "HELD"}.get(decision.outcome, "REJECTED")
@@ -201,7 +221,12 @@ def evaluate_candidate(
         decided = tx.execute(
             "UPDATE evaluations SET evidence = %s, decision = %s "
             "WHERE tenant_id = %s AND evaluation_id = %s AND decision IS NULL",
-            (Jsonb(asdict(evidence)), Jsonb(asdict(decision)), tenant, evaluation_id),
+            (
+                Jsonb({**asdict(evidence), "evaluator": evaluator}),
+                Jsonb(asdict(decision)),
+                tenant,
+                evaluation_id,
+            ),
         ).rowcount
         if not decided:
             standing = one(

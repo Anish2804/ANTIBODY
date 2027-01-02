@@ -134,9 +134,14 @@ function DiagnosisForm({ file, act }: { file: CaseFile; act: Act }) {
 function Comparisons({ id }: { id: string }) {
   const [found, setFound] = useState<Diagnosis | null>(null);
   useEffect(() => void get<Diagnosis>(`/v1/diagnoses/${id}`).then(setFound, () => setFound(null)), [id]);
-  if (!found?.comparisons.length) return null;
+  if (!found) return null;
+  const ranks = found.reproduction?.passage_rank;
+  const place = (rank: number | null) => rank === null ? "left out" : rank === 1 ? "read first" : `in place ${rank}, too low to be read`;
   return (
-    <div className="scroll" tabIndex={0} role="region" aria-label="Component comparisons">
+    <>
+    {found.reproduction && <p className="small">The error returned in {found.reproduction.failures} of {found.reproduction.attempts} repeats.</p>}
+    {ranks && <p className="small">Passage <code>{found.reproduction!.passage}</code>: {place(ranks.recorded)} in the recorded search, {place(ranks.trusted)} with the trusted one.</p>}
+    {found.comparisons.length > 0 && <div className="scroll" tabIndex={0} role="region" aria-label="Component comparisons">
       <table>
         <caption>One component at a time replaced by its trusted version</caption>
         <thead><tr><th scope="col">Replaced</th><th scope="col">Fixes the answer</th><th scope="col">Failure returns when undone</th><th scope="col">Controls kept</th><th scope="col">First difference</th></tr></thead>
@@ -150,7 +155,8 @@ function Comparisons({ id }: { id: string }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </div>}
+    </>
   );
 }
 

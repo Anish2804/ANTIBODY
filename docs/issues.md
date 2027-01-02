@@ -41,3 +41,5 @@
 | 37 | Fixed | A background job could run without end; only a person could stop it | Each kind has a longest time in `configs/profiles.yaml`; a job over it is failed with the reason |
 | 38 | Fixed | The event stream followed sequence numbers only. When two transactions committed in the opposite order, an open reader passed over the later one and never showed it | Readers follow the transaction and wait for earlier ones to end; a test commits two events in reverse |
 | 39 | Fixed | A verdict that the state of a case does not allow was answered with 500 | 409 `INCIDENT_STATE` |
+| 40 | Fixed | The correct answers taught by a patch came from an arbitrary diagnosis when a case had several | The latest diagnosis is used |
+| 41 | Fixed | A model could become eligible although its training records carried no licence | Held with `DATA_RIGHTS_UNKNOWN` |

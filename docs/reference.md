@@ -301,7 +301,7 @@ A `?` marks a column that may be null. The database refuses changes to immutable
 | `runs` |  | tenant_id text, run_id text, bundle_digest text, principal_id text, task text, input jsonb, task_time date, cohort text, state text, trace jsonb, final_answer text?, created_at time |
 | `schema_migrations` |  | name text, sha256 text |
 | `sessions` |  | token_sha256 text, csrf_sha256 text, principal_id text, tenant_id text, created_at time, expires_at time, revoked_at time? |
-| `shadow_results` |  | tenant_id text, run_id text, candidate_id text, agrees boolean, trace jsonb |
+| `shadow_results` |  | tenant_id text, run_id text, candidate_id text, agrees boolean, trace jsonb, control boolean |
 | `source_documents` |  | tenant_id text, corpus_revision text, doc_ref text, product text, body text, effective_from date, effective_to date? |
 | `stage_history` |  | tenant_id text, generation bigint, candidate_id text?, stage text, reason text, window_evidence jsonb?, occurred_at time |
 | `tenants` |  | tenant_id text, created_at time |

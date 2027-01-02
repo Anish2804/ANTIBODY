@@ -18,7 +18,16 @@ from psycopg.types.json import Jsonb
 import antibody.api.metrics  # noqa: F401  registers the request metrics
 from antibody.domain.access import Principal
 from antibody.domain.manifest import Bundle
-from antibody.services import auth, intake, jobs, ledger, patches, telemetry
+from antibody.services import (
+    auth,
+    evaluation,
+    intake,
+    investigation,
+    jobs,
+    ledger,
+    patches,
+    telemetry,
+)
 from antibody.services.errors import Conflict
 from antibody.store import credentials
 from antibody.store.db import Database, migrate, one
@@ -373,3 +382,16 @@ def test_a_repaired_question_that_fails_again_is_counted(db: Database, tenant: s
                        "VALUES (%s, %s, %s, %s, 'low')",
                        (tenant, f"{run}-{tenant}", run, status))  # fmt: skip
     assert value() == before + 1
+
+
+def test_data_rights_follow_the_licence_of_the_training_records(db: Database, tenant: str) -> None:
+    record = [("ex_000000000001", "policy", "Task: policy\nq", "{}")]
+    with db.tx() as tx:
+        known = patches.import_dataset(tx, tenant, record, licence="Apache-2.0", origin="test")
+        other = [("ex_000000000002", *record[0][1:])]
+        unknown = patches.import_dataset(tx, tenant, other)
+        for digest, revision in (("a", known), ("b", unknown)):
+            investigation.register_lineage(tx, tenant, digest, revision, [])
+        assert evaluation._rights_known(tx, tenant, "a")
+        assert not evaluation._rights_known(tx, tenant, "b")
+        assert not evaluation._rights_known(tx, tenant, "never trained here")

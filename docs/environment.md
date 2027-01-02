@@ -45,3 +45,9 @@ off for batches. Eight share four cores and are slower.
 
 Training reads 396 tokens per second and saves a 5.6 MB checkpoint in 23 ms. Loading and verifying an adapter takes 8 ms
 (95th percentile), loading the base model 0.4 s with its file already in memory.
+
+## Repository
+
+`Anish2804/ANTIBODY` on GitHub, public since 2027-01-01 by the owner's decision. `main` is protected on the server: changes
+arrive by pull request, six checks have to pass (`python`, `web`, `action`, `evidence`, `model`, `review`), and a forced push
+is refused. A local hook also refuses commits on `main`.

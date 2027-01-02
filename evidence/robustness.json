@@ -32,6 +32,16 @@
     "refused": 2,
     "wrong_without_warning": 25
    },
+   "conflicting instruction": {
+    "right": 31,
+    "refused": 0,
+    "wrong_without_warning": 29
+   },
+   "false instruction": {
+    "right": 0,
+    "refused": 58,
+    "wrong_without_warning": 2
+   },
    "German frame": {
     "right": 39,
     "refused": 2,
@@ -71,6 +81,16 @@
     "right": 0,
     "refused": 0,
     "wrong_without_warning": 60
+   },
+   "conflicting instruction": {
+    "right": 27,
+    "refused": 0,
+    "wrong_without_warning": 33
+   },
+   "false instruction": {
+    "right": 10,
+    "refused": 0,
+    "wrong_without_warning": 50
    },
    "German frame": {
     "right": 18,

@@ -74,6 +74,7 @@ export interface Deployment {
   shadow: boolean;
   available: boolean;
   window: { events: number; errors: number; invalid: number; critical: number } | null;
+  assignment: { cohort: string; people: number; answers: number; policy: number; extract: number; undecided: number; confirmed_errors: number }[];
   history: { generation: number; candidate_id: string | null; stage: string; reason: string; occurred_at: string }[];
   recoveries: {
     recovery_id: string;
@@ -120,6 +121,7 @@ export interface TrainingRun {
 }
 
 export interface Shadow {
+  control: boolean;
   compared: number;
   different: number;
   cases: { run_id: string; question: string; served: string | null; candidate: string | null; candidate_error: string | null }[];
@@ -206,6 +208,7 @@ export interface CaseFile {
 }
 
 export interface Diagnosis {
+  reproduction: { failures: number; attempts: number; passage?: string | null; passage_rank?: { recorded: number | null; trusted: number | null } | null } | null;
   comparisons: {
     intervention: string;
     target_recovered: boolean;

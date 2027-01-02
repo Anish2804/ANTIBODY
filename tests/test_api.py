@@ -206,6 +206,7 @@ def eligible_candidate(client: TestClient, world: World) -> tuple[str, str]:
     patch = operator.post("/v1/patches", {
         "incident_id": incident, "parent_revision": STABLE.digest,
         "changes": {"tool": "deadline_v2"}})  # fmt: skip
+    assert patch["changes"] == {"tool": "deadline_v2"}
     operator.post(f"/v1/patches/{patch['patch_id']}/apply", None, 409)
     reviewer = Session(client, world, "patch_reviewer")
     review = {"digest": patch["digest"], "decision": "APPROVE", "statement": "Tool fix."}
@@ -217,6 +218,7 @@ def eligible_candidate(client: TestClient, world: World) -> tuple[str, str]:
     report = operator.get(f"/v1/reports/{evaluated['evaluation_id']}")
     assert report["decision"]["outcome"] == "ELIGIBLE", report["decision"]
     assert report["evidence"]["mandatory_total"] == 1
+    assert report["evidence"]["evaluator"]["suites"].keys() == {"lockbox", "retention"}
     return candidate, evaluated["evaluation_id"]
 
 
@@ -1440,3 +1442,144 @@ def test_the_stable_profile_keeps_a_caller_out_of_a_canary(
     assert cohort() == "candidate"
     assert cohort(profile="stable") == "stable"
     reporter.post("/v1/runs", {**QUESTION, "profile": "candidate"}, 422)
+
+
+def test_after_a_full_release_the_previous_version_stays_as_a_control(
+    client: TestClient, world: World
+) -> None:
+    full_release(client, world)
+    chosen = serve(client, world, 400)
+    controls = [c for c in chosen if c.control]
+    assert 5 <= len(controls) <= 45
+    assert {c.shadow_digest for c in controls} == {STABLE.digest}
+    fixed = STABLE.model_copy(update={"tool": "deadline_v2"})
+    assert {c.bundle_digest for c in chosen} == {fixed.digest}
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(releases, "CONTROL_SHARE", 1.0)
+        answer = Session(client, world, "reporter").post("/v1/runs", QUESTION)
+    assert "2026-06-19" in answer["answer"]
+    client.app.state.service.executor.submit(lambda: None).result(10)  # type: ignore[attr-defined]
+    seen = Session(client, world, "release_maintainer").get("/v1/deployment/shadow")
+    assert (seen["control"], seen["different"]) == (True, 1)
+    assert "2026-06-15" in seen["cases"][0]["candidate"]
+
+
+def test_the_balance_of_a_canary_is_reported(client: TestClient, world: World) -> None:
+    candidate, evaluation_id = eligible_candidate(client, world)
+    release = Session(client, world, "release_maintainer")
+    step = {"candidate_id": candidate, "evaluation_id": evaluation_id}
+    release.post("/v1/releases", step, If_Match="1")
+    serve(client, world, 25)
+    release.post("/v1/releases", step, If_Match="2")
+    chosen = serve(client, world, 300)
+    shown = {r["cohort"]: r for r in release.get("/v1/deployment")["assignment"]}
+    for cohort in {c.cohort for c in chosen}:
+        expected = sum(c.cohort == cohort for c in chosen)
+        assert shown[cohort]["people"] == shown[cohort]["policy"] == expected
+        assert shown[cohort]["confirmed_errors"] == shown[cohort]["undecided"] == 0
+
+
+def test_rights_that_end_during_an_answer_stop_it(client: TestClient, world: World) -> None:
+    reporter = Session(client, world, "reporter")
+    answer = world.stub.generate
+
+    def revoked(bundle: Bundle, prompts: Sequence[str]) -> list[str]:
+        with world.db.tx() as tx:
+            tx.execute("UPDATE memberships SET roles = '{auditor}' WHERE tenant_id = %s AND "
+                       "principal_id = (SELECT principal_id FROM principals WHERE login = %s)",
+                       (world.tenant, f"reporter-{world.tenant}"))  # fmt: skip
+        return answer(bundle, prompts)
+
+    with pytest.MonkeyPatch.context() as patch:
+        patch.setattr(world.stub, "generate", revoked)
+        reporter.post("/v1/runs", QUESTION, 403)
+    with world.db.tx() as tx:
+        runs = tx.execute("SELECT 1 FROM runs WHERE tenant_id = %s", (world.tenant,)).fetchall()
+    assert runs == []
+
+
+def test_two_reviewers_at_once_leave_one_decision(client: TestClient, world: World) -> None:
+    incident, _, _ = confirmed_incident(client, world)
+    author = Principal("author", world.tenant, frozenset({"ml_operator"}))
+    with world.db.tx() as tx:
+        for state in ("REPRODUCED", "DIAGNOSED"):
+            ledger.move_incident(tx, world.tenant, incident, state)
+        patch = patches.propose_configuration_patch(
+            tx, author, incident, STABLE.digest, {"tool": "deadline_v2"}
+        )
+    together = threading.Barrier(2)
+
+    def decide(name: str, decision: Any) -> str:
+        reviewer = Principal(name, world.tenant, frozenset({"patch_reviewer"}))
+        together.wait(10)
+        try:
+            with world.db.tx() as tx:
+                patches.review(tx, reviewer, patch["patch_id"], patch["digest"], decision, "read")
+        except errors.Conflict as refused:
+            return refused.code
+        return str(decision)
+
+    with ThreadPoolExecutor(2) as pool:
+        results = list(pool.map(decide, ("first", "second"), ("APPROVE", "REJECT")))
+    (won,) = [r for r in results if r in ("APPROVE", "REJECT")]
+    with world.db.tx() as tx:
+        status = tx.execute(
+            "SELECT status FROM patches WHERE tenant_id = %s AND patch_id = %s",
+            (world.tenant, patch["patch_id"]),
+        ).fetchone()
+    assert status == {"status": {"APPROVE": "APPROVED", "REJECT": "REJECTED"}[won]}
+
+
+def test_a_crash_while_publishing_leaves_nothing_and_the_retry_publishes_once(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    incident, _, control = confirmed_incident(client, world)
+    operator = Session(client, world, "ml_operator")
+    operator.post("/v1/diagnoses", {
+        "incident_id": incident, "baseline_digest": STABLE.digest,
+        "trusted": {"tool": "deadline_v2"}, "control_runs": [control]}, 202)  # fmt: skip
+
+    def crash(*_: Any) -> None:
+        raise psycopg.OperationalError("connection lost")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(jobs, "succeed", crash)
+        world.worker.run_once()
+    auditor = Session(client, world, "auditor")
+    assert auditor.get(f"/v1/incidents/{incident}")["incident"]["status"] == "CONFIRMED"
+    assert auditor.get("/v1/regressions")["items"] == []
+    with world.db.tx() as tx:
+        waiting = tx.execute(
+            "UPDATE jobs SET available_at = now() WHERE tenant_id = %s RETURNING status",
+            (world.tenant,),
+        ).fetchall()
+    assert waiting == [{"status": "FAILED_RETRYABLE"}]
+    world.drain()
+    case = auditor.get(f"/v1/incidents/{incident}")
+    assert case["incident"]["status"] == "DIAGNOSED"
+    found = auditor.get(f"/v1/diagnoses/{case['diagnoses'][0]['diagnosis_id']}")
+    assert found["status"] == "SCORED"
+    assert found["reproduction"]["passage_rank"] == {"recorded": 1, "trusted": 1}
+    assert len(auditor.get("/v1/regressions")["items"]) == 1
+    operator.post("/v1/patches", {"incident_id": incident, "parent_revision": STABLE.digest,
+                                  "changes": {"tool": "deadline_v2"}})  # fmt: skip
+    again = auditor.get(f"/v1/diagnoses/{found['diagnosis_id']}")
+    assert again["status"] == "REVIEWED"
+
+
+def test_a_lost_database_is_answered_with_503_and_service_resumes(
+    client: TestClient, world: World, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    reporter = Session(client, world, "reporter")
+
+    def lost(*_: Any, **__: Any) -> Any:
+        raise psycopg.OperationalError("connection refused")
+
+    with monkeypatch.context() as patch:
+        patch.setattr(client.app.state.service.db, "tx", lost)  # type: ignore[attr-defined]
+        refused = reporter.post("/v1/runs", QUESTION, 503)
+        assert (refused["code"], refused["retryable"]) == ("DATABASE_UNAVAILABLE", True)
+        assert client.get("/readyz").status_code == 503
+        assert client.get("/livez").status_code == 200
+    assert reporter.post("/v1/runs", QUESTION)["answer"]

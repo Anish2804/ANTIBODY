@@ -48,6 +48,8 @@ class Evidence:
     subgroups: tuple[Subgroup, ...]
     # Hidden questions found among the training records. One makes the other numbers worthless.
     hidden_in_training: int = 0
+    # False if the training records carry no licence.
+    data_rights_known: bool = True
 
 
 @dataclass(frozen=True, slots=True)
@@ -89,6 +91,8 @@ def evaluate(evidence: Evidence, policy: GatePolicy, kind: RepairKind) -> Decisi
     elif evidence.retention_regression_upper > policy.max_retention_regression:
         reject.append("RETENTION_REGRESSION")
 
+    if not evidence.data_rights_known:
+        hold.append("DATA_RIGHTS_UNKNOWN")
     if kind == "model":
         if evidence.benefit_lower is None:
             hold.append("BENEFIT_EVIDENCE_MISSING")

@@ -34,6 +34,9 @@ NEXT_STAGE = {
     "CANARY_25": "ACTIVE_100",
 }  # fmt: skip
 
+# Share of users whose questions the previous bundle also answers, unseen, after a full release.
+CONTROL_SHARE = 0.05
+
 
 @dataclass(frozen=True, slots=True)
 class ReleasePolicy:
@@ -58,6 +61,8 @@ class Route:
     cohort: str
     shadow_candidate: str | None
     shadow_digest: str | None
+    control: bool = False
+    """The shadow is the previous bundle, kept as a control after a full release."""
 
 
 def initialize(tx: Tx, tenant: str, bundle_digest: str) -> None:
@@ -90,8 +95,10 @@ def route(tx: Tx, tenant: str, subject: str, *, stable_only: bool = False) -> Ro
 def _routing(tx: Tx, tenant: str) -> Row:
     row = one(
         tx,
-        "SELECT d.*, c.bundle_digest AS candidate_digest FROM deployments d "
-        "LEFT JOIN candidates c USING (tenant_id, candidate_id) WHERE d.tenant_id = %s",
+        "SELECT d.*, c.bundle_digest AS candidate_digest, a.candidate_id AS released "
+        "FROM deployments d LEFT JOIN candidates c USING (tenant_id, candidate_id) "
+        "LEFT JOIN candidates a ON a.tenant_id = d.tenant_id AND a.bundle_digest = d.stable_digest "
+        "AND a.status = 'ACTIVE_100' WHERE d.tenant_id = %s",
         tenant,
     )
     if row is None:
@@ -103,6 +110,12 @@ def _assign(row: Row, subject: str) -> Route:
     """Assignment is a pure function of subject, salt and share."""
     if row["candidate_id"] and in_canary(subject, row["salt"], row["share"]):
         return Route(row["generation"], row["candidate_digest"], "candidate", None, None)
+    if (
+        row["candidate_id"] is None and row["released"] and row["previous_digest"]
+        and in_canary(subject, row["salt"], CONTROL_SHARE)
+    ):  # fmt: skip
+        return Route(row["generation"], row["stable_digest"], "stable", row["released"],
+                     row["previous_digest"], control=True)  # fmt: skip
     shadow = (row["candidate_id"], row["candidate_digest"]) if row["shadow"] else (None, None)
     return Route(row["generation"], row["stable_digest"], "stable", *shadow)
 
@@ -175,6 +188,21 @@ def stage_window(tx: Tx, tenant: str, current: Row) -> StageWindow:
         _p95([t["milliseconds"]["generate"] for t in traces]),
         _p95([t["milliseconds"]["generate"] for t in stable]),
     )  # fmt: skip
+
+
+def assignment(tx: Tx, tenant: str, current: Row) -> list[Row]:
+    """How users and kinds of question fell on each side since the stage began."""
+    return tx.execute(
+        "SELECT r.cohort, count(DISTINCT r.principal_id) AS people, count(*) AS answers, "
+        "count(*) FILTER (WHERE r.task = 'policy') AS policy, "
+        "count(*) FILTER (WHERE r.task = 'extract') AS extract, "
+        "count(*) FILTER (WHERE i.status IN ('RECEIVED', 'VALIDATING', 'DISPUTED')) AS undecided, "
+        "count(*) FILTER (WHERE i.reference IS NOT NULL) AS confirmed_errors "
+        "FROM runs r LEFT JOIN incidents i ON i.tenant_id = r.tenant_id AND i.run_id = r.run_id "
+        "AND i.canonical_id IS NULL WHERE r.tenant_id = %s AND r.created_at >= %s "
+        "AND r.cohort IN ('stable', 'candidate') GROUP BY r.cohort ORDER BY r.cohort DESC",
+        (tenant, current["stage_started_at"]),
+    ).fetchall()
 
 
 def advance(

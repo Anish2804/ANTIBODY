@@ -272,3 +272,22 @@ abilities in two of four runs and broke 867 and 1010 answers. The retrained repa
 the comparison with them stands.
 *Rejected:* looser limits in the release policy; a prompt change, which broke 187 to 734 answers in every run of this model.
 *Reopen when* a recipe breaks at most five of 1152 answers and still gains ten points.
+
+## 32. Readers of the event log follow the transaction, not only the number
+
+An event gets its number when it is written and becomes visible when its transaction commits, so a later number can appear
+first. A reader that keeps only the last number then passes over the earlier event for good. Each event therefore also
+holds its transaction, and a reader sees events only once every earlier transaction has ended. The cost is a delay as
+long as the longest open transaction that writes. Nothing is queued per reader: one that is 1,000 events behind, or whose
+position is unknown, is told to reload its lists and continues from the end.
+*Rejected:* one lock per tenant around every event, which would add a second lock order to every command and with it
+deadlocks; sending recent events twice, which hides the loss only for short transactions.
+*Reopen when* a transaction that writes lasts longer than a reader may wait.
+
+## 33. The replaced version stays as a control
+
+After the last stage nobody receives the old version, so a slow loss of quality would have nothing to be compared with. The
+previous version therefore answers the questions of 5% of users unseen, and differences are listed in the console. Users
+are chosen by the same hash as in the stages. A rollback ends the comparison.
+*Rejected:* serving the old version to 5% of users, who would keep receiving an error that is known to be repaired.
+*Reopen when* a second generation for 5% of users delays answers.

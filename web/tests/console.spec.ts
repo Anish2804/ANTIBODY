@@ -27,16 +27,16 @@ const REPLIES: Record<string, unknown> = {
     next_cursor: null, counts: { status: { DIAGNOSED: 1, RECEIVED: 1 }, severity: { high: 2 }, task: { policy: 2 } } },
   "/v1/incidents/inc_1": file(false),
   "/v1/runs/run_inc_1": { run_id: "run_inc_1", input: { text: question }, trace },
-  "/v1/diagnoses/dia_1": { comparisons: [{ intervention: "source", target_recovered: false, reverted_failure: null, controls_passed: 1, controls_total: 1, detail: { divergence: null } }] },
+  "/v1/diagnoses/dia_1": { reproduction: { failures: 2, attempts: 2, passage: "KB-117@2", passage_rank: { recorded: 3, trusted: 1 } }, comparisons: [{ intervention: "source", target_recovered: false, reverted_failure: null, controls_passed: 1, controls_total: 1, detail: { divergence: null } }] },
   "/v1/attributions/att_1": {
     dataset_revision: "ds_1",
     candidates: [{ example_id: "ex_000000000001", harm_rank: 1, lexical_rank: 9, dense_rank: 4, suspected_harm: 0.0039, prompt: "Task: policy\n[KB-1@1] Return it within 5 business days.", answer: '{"unit":"calendar_days"}', record_sha256: DIGEST }],
   },
   "/v1/deployment": {
-    generation: 4, stable_digest: DIGEST, candidate_id: "can_1", share: 0, shadow: true, available: true, window: { events: 40, errors: 0, invalid: 0, critical: 0 },
+    generation: 4, stable_digest: DIGEST, candidate_id: "can_1", share: 0, shadow: true, available: true, window: { events: 40, errors: 0, invalid: 0, critical: 0 }, assignment: [],
     history: [{ generation: 4, candidate_id: "can_1", stage: "SHADOW", reason: "ADVANCED", occurred_at: AT }], recoveries: [],
   },
-  "/v1/deployment/shadow": { compared: 40, different: 1, cases: [{ run_id: "r", question, served: trace.answer, candidate: null, candidate_error: "UNGROUNDED_ANSWER" }] },
+  "/v1/deployment/shadow": { control: false, compared: 40, different: 1, cases: [{ run_id: "r", question, served: trace.answer, candidate: null, candidate_error: "UNGROUNDED_ANSWER" }] },
   "/v1/conduct": { checked_at: AT, compared: { decisions: 78, reports: 31, questions: 640 }, findings: [
     { person: "usr_1", sign: "FAVOURS_AUTHOR", value: 0.9, others: 0.4, p_value: 0.00002, cases: 30, author: "usr_2" },
     { person: "usr_1", sign: "HURRIED", value: 0.8, others: null, p_value: null, cases: 30, author: null },

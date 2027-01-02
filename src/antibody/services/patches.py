@@ -123,6 +123,15 @@ def _check_items(current: dict[str, Row], items: Sequence[PatchItem]) -> None:
             raise Invalid("ANSWER_SCHEMA", item.example_id)
 
 
+def mark_reviewed(tx: Tx, tenant: str, incidents: Sequence[str]) -> None:
+    """A person has read a diagnosis once they act on it."""
+    tx.execute(
+        "UPDATE diagnoses SET status = 'REVIEWED' WHERE tenant_id = %s AND incident_id = ANY(%s) "
+        "AND status = 'SCORED'",
+        (tenant, list(incidents)),
+    )
+
+
 def _insert(
     tx: Tx, who: Principal, incidents: Sequence[str], kind: str, parent: str, changes: Any
 ) -> dict[str, Any]:
@@ -138,6 +147,7 @@ def _insert(
             raise Conflict("INCIDENT_NOT_DIAGNOSED", incident["status"])
         if incident["status"] == "DIAGNOSED":
             move_incident(tx, who.tenant_id, incident_id, "REPAIR_PENDING")
+    mark_reviewed(tx, who.tenant_id, incidents)
     digest = canonical_digest({"kind": kind, "parent": parent, "changes": changes})
     patch_id = new_id("pat")
     tx.execute(
@@ -156,7 +166,8 @@ def _insert(
         )
     emit(tx, who.tenant_id, "patch", patch_id, "patch.submitted", digest=digest)
     audit(tx, who, "patch.submitted", patch_id, digest=digest, parent=parent)
-    return {"patch_id": patch_id, "digest": digest, "status": "SUBMITTED", "parent": parent}
+    return {"patch_id": patch_id, "digest": digest, "status": "SUBMITTED", "parent": parent,
+            "changes": changes}  # fmt: skip
 
 
 def _taught(tx: Tx, tenant: str, incidents: Sequence[str], known: set[str]) -> list[PatchItem]:
@@ -164,9 +175,10 @@ def _taught(tx: Tx, tenant: str, incidents: Sequence[str], known: set[str]) -> l
     rows = tx.execute(
         "SELECT DISTINCT ON (i.incident_id) i.incident_id, i.reference->'parsed' AS parsed, "
         "d.reproduction->>'learned_prompt' AS prompt FROM incidents i "
-        "JOIN diagnoses d USING (tenant_id, incident_id) WHERE i.tenant_id = %s "
+        "JOIN diagnoses d USING (tenant_id, incident_id) JOIN jobs j USING (tenant_id, job_id) "
+        "WHERE i.tenant_id = %s "
         "AND i.incident_id = ANY(%s) AND d.reproduction->>'verdict' = 'LEARNED' "
-        "ORDER BY i.incident_id, d.diagnosis_id",
+        "ORDER BY i.incident_id, j.created_at DESC",
         (tenant, list(incidents)),
     ).fetchall()
     made: dict[str, PatchItem] = {}

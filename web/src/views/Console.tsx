@@ -112,7 +112,20 @@ function Rollout({ state, shadow, canAct, onChange }: { state: Deployment; shado
         <button onClick={() => setConfirming(true)}>Roll back…</button>
       ))}
       {problem && <p role="alert" className="problem">{problem}</p>}
-      {state.shadow && shadow && <ShadowDifferences shadow={shadow} />}
+      {shadow && (state.shadow || (shadow.control && shadow.compared > 0)) && <ShadowDifferences shadow={shadow} />}
+      {state.candidate_id && !state.shadow && state.assignment.length > 0 && (
+        <div className="scroll" tabIndex={0} role="region" aria-label="Who received which version">
+          <table>
+            <caption>Who received which version in this stage</caption>
+            <thead><tr><th scope="col">Version</th><th scope="col">People</th><th scope="col">Answers</th><th scope="col">Policy questions</th><th scope="col">Requests</th><th scope="col">Confirmed errors</th><th scope="col">Reports without a verdict</th></tr></thead>
+            <tbody>
+              {state.assignment.map((a) => (
+                <tr key={a.cohort}><th scope="row">{lower(a.cohort)}</th><td>{a.people}</td><td>{a.answers}</td><td>{a.policy}</td><td>{a.extract}</td><td>{a.confirmed_errors}</td><td>{a.undecided}</td></tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
       <h3>History</h3>
       <div className="scroll" tabIndex={0} role="region" aria-label="Deployment history">
         <table>

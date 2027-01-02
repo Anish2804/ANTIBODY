@@ -53,9 +53,11 @@ def problems(rows: list[dict[str, str]]) -> list[str]:
         if status in ("BLOCKED", "PARTIAL", "NOT_APPLICABLE") and not row["blocker"]:
             found.append(f"{name}: {status} without a reason")
         for reference in filter(None, re.split(r"[; ]+", row["tests"] + ";" + row["evidence"])):
-            path = reference.split("::")[0]
+            path, _, test = reference.partition("::")
             if not path.startswith("http") and not (ROOT / path).exists():
                 found.append(f"{name}: missing {path}")
+            elif test and f"def {test}(" not in (ROOT / path).read_text(encoding="utf-8"):
+                found.append(f"{name}: no test {reference}")
     return found
 
 

@@ -12,7 +12,7 @@ from typing import Any, Literal
 
 from psycopg.types.json import Jsonb
 
-from antibody.assistant.pipeline import Assistant, RunInput, Trace
+from antibody.assistant.pipeline import Assistant, RunInput, Trace, passage_rank
 from antibody.assistant.runtime import LocalModel
 from antibody.data.frames import Example
 from antibody.domain.access import Principal
@@ -155,6 +155,13 @@ class Investigator:
             failing, trusted, references, execute, lineage_available=lineage is not None
         )
 
+        needed = (row["reference"]["parsed"] or {}).get("doc")
+        question, day = items[0]
+        ranks = {
+            name: passage_rank(corpora[b.corpus_revision], question.text, day, b.retriever, needed)
+            for name, b in (("recorded", failing), ("trusted", trusted))
+        } if needed else None  # fmt: skip
+
         def commit(tx: Tx) -> None:
             for item in result.comparisons:
                 tx.execute(
@@ -173,7 +180,8 @@ class Investigator:
                     list(result.causes),
                     Jsonb({"verdict": result.verdict, "reason": result.reason,
                            "failures": result.failures, "attempts": result.attempts,
-                           "learned_prompt": result.learned_prompt}),
+                           "learned_prompt": result.learned_prompt, "passage": needed,
+                           "passage_rank": ranks}),
                     tenant, diagnosis_id,
                 ),
             )  # fmt: skip
@@ -473,6 +481,7 @@ def plan_attribution(
         raise Conflict("DIFFERENT_BUNDLES", "pooled failures must come from one bundle")
     if len({row["incident_id"] for row in found}) != len(found):
         raise Conflict("DUPLICATE_INCIDENT", "choose one diagnosis per incident")
+    patches.mark_reviewed(tx, who.tenant_id, [row["incident_id"] for row in found])
     attribution_id = new_id("att")
     job_id = enqueue(tx, who.tenant_id, "attribution", {"attribution_id": attribution_id})
     config = {"retrieval_budget": retrieval_budget, "top_k": top_k,
