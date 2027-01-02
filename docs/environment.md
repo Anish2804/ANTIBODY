@@ -6,7 +6,7 @@ Everything in `evidence/` was measured on this machine unless a file says otherw
 |---|---|
 | CPU | Intel Core i5-1135G7, 4 cores, 8 threads, 8 MiB L3 |
 | Memory | 7.6 GiB, plus 4 GiB swap |
-| GPU | None used |
+| GPU | None in this laptop. The model studies ran on a free Tesla T4, one process for each GPU; their graphics memory was not recorded |
 | System | Linux 7.0.0-56, x86-64 |
 | Python | 3.12, uv 0.14.0 |
 | Model libraries | PyTorch 2.16.0 (CPU), Transformers 5.27.1, PEFT 0.22.0 |

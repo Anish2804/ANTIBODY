@@ -366,6 +366,8 @@ browser both compare them. Nothing is downloaded before a click.
 then train for a different number of steps, and the difference between arms would mix better labels with more training. The length is
 chosen once on earlier data and written into the plan; weight decay, dropout, clipping and the anchor are the means against overfitting.
 The general engine's classifier has one optimum, so nothing can be stopped early there.
+A later study showed the price: the faulty model peaked before the end in three of three seeds, by 6 to 12 of 168 development
+questions ([curves](../../evidence/training-study.json)). Choosing that peak would flatter the baseline by selection on the same questions.
 
 *Several comparisons.* A plan names few endpoints and confirms a claim only if all of them hold. Requiring all needs no correction, because
 each condition alone already bounds the chance of a false claim. Everything else in a report is called secondary or exploratory and
