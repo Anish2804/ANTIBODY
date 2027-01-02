@@ -1,0 +1,222 @@
+{
+ "seed": 20261231,
+ "generator": {
+  "path": "src/antibody/data",
+  "last_changed_in": "8589bca"
+ },
+ "same_files_when_built_again": true,
+ "label_provenance": "generated from typed frames; no human review",
+ "parents": {
+  "train_faulty": {
+   "parent": "train_clean",
+   "parent_sha256": "f6d7f60f51c9978a277674708aadf1b5cfb4a2ab98ea969b85cacc7ca7be721e",
+   "changed_labels": 189,
+   "by_kind": {
+    "extract/en/unquantified": 3,
+    "extract/hinglish/negated": 37,
+    "policy/business_days": 93,
+    "policy/opened_item": 56
+   }
+  }
+ },
+ "groups_shared_between_splits": 0,
+ "isolation": {
+  "groups": 680,
+  "prompts": 2342
+ },
+ "rejected": "none: records are generated, and a build with a shared group or prompt stops with an error",
+ "splits": {
+  "development": {
+   "sha256": "73a2b8cab98746a4188b828cfa51677c4f88b96583dbd73ae1adb750809c1af2",
+   "records": 168,
+   "groups": 36,
+   "templates": 25,
+   "task": {
+    "extract": 0.571,
+    "policy": 0.429
+   },
+   "language": {
+    "en": 0.607,
+    "hi": 0.113,
+    "hinglish": 0.28
+   },
+   "largest_kind": [
+    "policy/other",
+    0.173
+   ],
+   "most_repeated_answer": 3,
+   "repeated_prompts": 0,
+   "prompt_tokens": {
+    "least": 15,
+    "median": 31.0,
+    "most": 57
+   },
+   "answer_tokens": {
+    "least": 23,
+    "median": 27.0,
+    "most": 29
+   },
+   "dates_in_prompts": null
+  },
+  "discovery": {
+   "sha256": "5a6d66d0532922cc088b2174a54c8b6ca5ff74c8f8061df13a570809dcdc1cea",
+   "records": 168,
+   "groups": 36,
+   "templates": 26,
+   "task": {
+    "extract": 0.571,
+    "policy": 0.429
+   },
+   "language": {
+    "en": 0.595,
+    "hi": 0.214,
+    "hinglish": 0.19
+   },
+   "largest_kind": [
+    "policy/other",
+    0.185
+   ],
+   "most_repeated_answer": 2,
+   "repeated_prompts": 0,
+   "prompt_tokens": {
+    "least": 16,
+    "median": 31.0,
+    "most": 55
+   },
+   "answer_tokens": {
+    "least": 23,
+    "median": 27.0,
+    "most": 28
+   },
+   "dates_in_prompts": null
+  },
+  "lockbox": {
+   "sha256": "4a38eebecbf9c1450c81e8ea0beb4072142811a8355b467c0ffcf24c7da6e505",
+   "records": 352,
+   "groups": 48,
+   "templates": 27,
+   "task": {
+    "extract": 0.545,
+    "policy": 0.455
+   },
+   "language": {
+    "en": 0.648,
+    "hi": 0.188,
+    "hinglish": 0.165
+   },
+   "largest_kind": [
+    "policy/other",
+    0.188
+   ],
+   "most_repeated_answer": 3,
+   "repeated_prompts": 2,
+   "prompt_tokens": {
+    "least": 14,
+    "median": 31.0,
+    "most": 55
+   },
+   "answer_tokens": {
+    "least": 23,
+    "median": 26.0,
+    "most": 28
+   },
+   "dates_in_prompts": null
+  },
+  "retention": {
+   "sha256": "1e2cba18f90cf5b9bd9be13fdd525106f3357a659a19ffe33f922e2e787d8ff3",
+   "records": 384,
+   "groups": 384,
+   "templates": 24,
+   "task": {
+    "extract": 0.5,
+    "policy": 0.5
+   },
+   "language": {
+    "en": 0.669,
+    "hi": 0.219,
+    "hinglish": 0.112
+   },
+   "largest_kind": [
+    "policy/other",
+    0.5
+   ],
+   "most_repeated_answer": 1,
+   "repeated_prompts": 0,
+   "prompt_tokens": {
+    "least": 16,
+    "median": 38.5,
+    "most": 57
+   },
+   "answer_tokens": {
+    "least": 23,
+    "median": 26.0,
+    "most": 28
+   },
+   "dates_in_prompts": null
+  },
+  "train_clean": {
+   "sha256": "f6d7f60f51c9978a277674708aadf1b5cfb4a2ab98ea969b85cacc7ca7be721e",
+   "records": 592,
+   "groups": 176,
+   "templates": 19,
+   "task": {
+    "extract": 0.432,
+    "policy": 0.568
+   },
+   "language": {
+    "en": 0.709,
+    "hi": 0.142,
+    "hinglish": 0.149
+   },
+   "largest_kind": [
+    "policy/other",
+    0.225
+   ],
+   "most_repeated_answer": 2,
+   "repeated_prompts": 0,
+   "prompt_tokens": {
+    "least": 14,
+    "median": 44.0,
+    "most": 56
+   },
+   "answer_tokens": {
+    "least": 23,
+    "median": 27.0,
+    "most": 28
+   },
+   "dates_in_prompts": null
+  },
+  "train_faulty": {
+   "sha256": "17e323507c4a1ee2d2ada8ed8f84f6c356813faee37e56cac5d060e37b6a83b1",
+   "records": 592,
+   "groups": 176,
+   "templates": 19,
+   "task": {
+    "extract": 0.432,
+    "policy": 0.568
+   },
+   "language": {
+    "en": 0.709,
+    "hi": 0.142,
+    "hinglish": 0.149
+   },
+   "largest_kind": [
+    "policy/other",
+    0.225
+   ],
+   "most_repeated_answer": 2,
+   "repeated_prompts": 0,
+   "prompt_tokens": {
+    "least": 14,
+    "median": 44.0,
+    "most": 56
+   },
+   "answer_tokens": {
+    "least": 23,
+    "median": 26.0,
+    "most": 28
+   },
+   "dates_in_prompts": null
+  }
+ }
+}

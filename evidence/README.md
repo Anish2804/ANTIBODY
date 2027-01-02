@@ -21,7 +21,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `checkpoint-ablation.json` | Which checkpoints decide the ranking; exploratory | `bench/checkpoint_ablation.py` |
 | `shortlist.json` | What keyword, embedding and gradient ranking find, and what a shortlist loses | `uv run python -m bench.shortlist` |
 | `capacity.json` | Reads for 1 to 32 waiting clients, job admission, event delay, and the cost of a request | `uv run python -m bench.capacity` |
-| `drift-study.json` | False alarms and missed shifts of the traffic monitor | `scripts/drift_study.py` |
+| `drift-study.json` | False alarms and missed shifts of the traffic monitor, and the time until an alert | `scripts/drift_study.py` |
 | `legacy-audit.json` | Checksums and content of the earlier arithmetic data | `make legacy-audit` |
 | `legacy-inference.json` | Eight historical arithmetic cases on the local 3B model: free, grammar, calculator | `scripts/legacy_inference.py` |
 | `attribution-service.json` | Time and stability of the service's ranking after decision 13 | "Rank training records" in the console |
@@ -36,6 +36,7 @@ Each file is written by the command beside it. Failed and rejected outcomes are 
 | `contention.json` | Reviewers deciding at the same moment; answer time by length of the question | `python -m bench.contention PART` |
 | `profiles.json` | Where an answer, a training step, the encoder, list requests and their query spend time and memory | `python -m bench.profiles` |
 | `phase-checks.json` | Every automatic check of the roadmap: time, processor, memory, test counts, reasons for skips, checksum of the log | `make verify SCOPE=14b` |
+| `dataset-profile.json` | Size, groups, languages, lengths, parents and digests of the generated splits, built a second time | `scripts/dataset_profile.py` |
 | `calibration.json` | How often the classifiers are right at each level of confidence | `bench/calibration.py` |
 | `site-audit.json` | Every published file against the package that was built, and a search for private content | `scripts/site_audit.py` |
 | `console-delay.json` | Time until an open console shows a new report, from the event and from the request | `bench/console_delay.py` |
