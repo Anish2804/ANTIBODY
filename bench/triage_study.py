@@ -108,6 +108,12 @@ def macro(scores: dict[str, dict[str, Any]]) -> float:
     return sum(measured) / len(measured)
 
 
+def balanced(scores: dict[str, dict[str, Any]]) -> float:
+    """Mean recall over the causes, so that a frequent cause does not hide a rare one."""
+    found = [s["recall"] for s in scores.values() if s["cases"]]
+    return sum(found) / len(found)
+
+
 def main() -> None:
     started = time.time()
     rng = random.Random(727)
@@ -194,9 +200,9 @@ def main() -> None:
     component = [c for c in cases if c["planted"] != ["learned"]]
     learned = [c for c in cases if c["planted"] == ["learned"]]
     result = {
-        "cases": len(cases), "macro_f1": macro(scores),
+        "cases": len(cases), "macro_f1": macro(scores), "balanced_accuracy": balanced(scores),
         "rules_without_replay": {
-            "macro_f1": macro(ruled_scores),
+            "macro_f1": macro(ruled_scores), "balanced_accuracy": balanced(ruled_scores),
             "exact": sum(c["planted"] == c["by_rules"] for c in cases) / len(cases),
             "component_called_learned": sum(
                 "learned" in c["by_rules"] for c in cases if c["planted"] != ["learned"]),

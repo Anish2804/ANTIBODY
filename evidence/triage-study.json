@@ -1,8 +1,10 @@
 {
  "cases": 69,
  "macro_f1": 0.9956709956709957,
+ "balanced_accuracy": 1.0,
  "rules_without_replay": {
   "macro_f1": 0.637349000206143,
+  "balanced_accuracy": 0.7142857142857143,
   "exact": 0.6811594202898551,
   "component_called_learned": 0,
   "unplanted_called_learned": 6,
