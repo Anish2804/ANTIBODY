@@ -5,25 +5,25 @@
   {
    "recent_users": 30,
    "shift": 0.0,
-   "alert_rate": 0.005,
+   "alert_rate": 0.0033333333333333335,
    "trials": 600
   },
   {
    "recent_users": 30,
    "shift": 0.1,
-   "alert_rate": 0.1,
+   "alert_rate": 0.085,
    "trials": 200
   },
   {
    "recent_users": 30,
    "shift": 0.2,
-   "alert_rate": 0.41,
+   "alert_rate": 0.355,
    "trials": 200
   },
   {
    "recent_users": 30,
    "shift": 0.3,
-   "alert_rate": 0.87,
+   "alert_rate": 0.85,
    "trials": 200
   },
   {
@@ -35,13 +35,13 @@
   {
    "recent_users": 60,
    "shift": 0.1,
-   "alert_rate": 0.135,
+   "alert_rate": 0.125,
    "trials": 200
   },
   {
    "recent_users": 60,
    "shift": 0.2,
-   "alert_rate": 0.835,
+   "alert_rate": 0.82,
    "trials": 200
   },
   {
@@ -73,6 +73,88 @@
    "shift": 0.3,
    "alert_rate": 1.0,
    "trials": 200
+  }
+ ],
+ "hourly_checks": [
+  {
+   "users_a_day": 40,
+   "shift": 0.0,
+   "installations": 100,
+   "watched_hours": 168,
+   "alerted": 3,
+   "median_hours": 29.0,
+   "p90_hours": 34.6,
+   "median_questions": 189.0
+  },
+  {
+   "users_a_day": 40,
+   "shift": 0.1,
+   "installations": 100,
+   "watched_hours": 72,
+   "alerted": 56,
+   "median_hours": 27.5,
+   "p90_hours": 54.5,
+   "median_questions": 181.0
+  },
+  {
+   "users_a_day": 40,
+   "shift": 0.2,
+   "installations": 100,
+   "watched_hours": 72,
+   "alerted": 98,
+   "median_hours": 19.0,
+   "p90_hours": 32.3,
+   "median_questions": 127.5
+  },
+  {
+   "users_a_day": 40,
+   "shift": 0.3,
+   "installations": 100,
+   "watched_hours": 72,
+   "alerted": 100,
+   "median_hours": 14.0,
+   "p90_hours": 20.0,
+   "median_questions": 93.0
+  },
+  {
+   "users_a_day": 120,
+   "shift": 0.0,
+   "installations": 100,
+   "watched_hours": 168,
+   "alerted": 0,
+   "median_hours": null,
+   "p90_hours": null,
+   "median_questions": null
+  },
+  {
+   "users_a_day": 120,
+   "shift": 0.1,
+   "installations": 100,
+   "watched_hours": 72,
+   "alerted": 30,
+   "median_hours": 24.5,
+   "p90_hours": 53.2,
+   "median_questions": 485.0
+  },
+  {
+   "users_a_day": 120,
+   "shift": 0.2,
+   "installations": 100,
+   "watched_hours": 72,
+   "alerted": 100,
+   "median_hours": 18.0,
+   "p90_hours": 23.0,
+   "median_questions": 359.5
+  },
+  {
+   "users_a_day": 120,
+   "shift": 0.3,
+   "installations": 100,
+   "watched_hours": 72,
+   "alerted": 100,
+   "median_hours": 13.0,
+   "p90_hours": 17.0,
+   "median_questions": 260.5
   }
  ]
 }
