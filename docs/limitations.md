@@ -87,8 +87,9 @@
 ## Operations
 
 - Rollout, canary and recovery have run on local synthetic traffic only.
-- Drift alerts need 30 users in each window and mostly miss shifts near 10 percentage points
-  ([study](../evidence/drift-study.json)).
+- Drift alerts need 30 users in each window and mostly miss shifts near 10 percentage points. In simulations with 40 or 120 users
+  a day a shift of 20 points raised the alert after 18 to 19 hours (median); a quiet week gave a false alert in 3 and 0 of 100
+  installations ([study](../evidence/drift-study.json)).
 - The database, evaluator credentials and artifacts share one host. Role separation guards against
   mistakes, not against an attacker on that host.
 - There is no availability commitment. Backups are encrypted, but copying them off the machine is left to the operator.

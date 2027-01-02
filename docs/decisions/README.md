@@ -359,3 +359,16 @@ once to 32-bit floats at the start, which costs memory instead of answers.
 *Where the files live.* Git holds their digests. The files are attached to the GitHub release `browser-model-1`, and the site build and the visitor's
 browser both compare them. Nothing is downloaded before a click.
 *Reopen when* the runtime gets 8-bit block kernels for WebAssembly, or the site nears the 100 GB a month that GitHub Pages allows, which is about 700 first visits to this page.
+
+## 40. Training length is fixed in the plan, and a claim needs all of its conditions
+
+*No early stopping.* It would choose the length by looking at the development part after each epoch. Every arm of a comparison would
+then train for a different number of steps, and the difference between arms would mix better labels with more training. The length is
+chosen once on earlier data and written into the plan; weight decay, dropout, clipping and the anchor are the means against overfitting.
+The general engine's classifier has one optimum, so nothing can be stopped early there.
+
+*Several comparisons.* A plan names few endpoints and confirms a claim only if all of them hold. Requiring all needs no correction, because
+each condition alone already bounds the chance of a false claim. Everything else in a report is called secondary or exploratory and
+supports no claim. Monitors that do raise an alarm when any of several tests fires divide their level by the number of tests.
+*Rejected:* a correction such as Holm's over all reported numbers, which would suggest that the exploratory ones were planned.
+*Reopen when* training runs become long enough that stopping saves hours, or a plan has to claim "at least one of these holds".

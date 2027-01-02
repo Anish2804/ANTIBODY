@@ -419,11 +419,11 @@
    "S07.L06"
   ],
   "verdict": "PASS",
-  "observed": 0.005,
+  "observed": 0.0033,
   "threshold": "at most 0.01",
   "threshold_source": "project",
   "evidence": "evidence/drift-study.json",
   "command": "scripts/drift_study.py",
-  "evidence_commit": "96d483c"
+  "evidence_commit": "0aa9fa5"
  }
 ]

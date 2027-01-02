@@ -33,6 +33,9 @@ The nearest training record has a cosine similarity of 0.80 in the median and ne
 help: the half nearer to the training data scored lower than the farther half with both the faulty and the
 repaired adapter ([measurement](../evidence/near-duplicates.json)).
 
+Lengths, languages, parents and digests of every split are in the [profile](../evidence/dataset-profile.json). Building the dataset
+again from the present code gives the same files.
+
 ## Planted faults
 
 189 of 592 training labels (32%) are wrong by design. Prompts are never altered.
